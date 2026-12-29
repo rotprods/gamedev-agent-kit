@@ -11,7 +11,11 @@ uv sync --all-extras --dev
 bash scripts/ci_local.sh
 ```
 
-The last command runs the same checks as CI.
+The last command runs every check. To run it by itself before each push:
+
+```bash
+bash scripts/install_local_ci_hook.sh
+```
 
 ## Add or change a skill
 

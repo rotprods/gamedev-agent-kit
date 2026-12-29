@@ -1,9 +1,8 @@
 name: CI
 
+# Runs by hand. The same checks run on your computer before each push:
+# bash scripts/install_local_ci_hook.sh
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

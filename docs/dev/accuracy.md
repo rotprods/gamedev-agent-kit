@@ -12,7 +12,7 @@
 | Skills | frontmatter is valid and the name is the folder |
 | Paths and links | they exist |
 
-3. CI runs both. It fails if the registry is out of date.
+3. `scripts/ci_local.sh` runs both. It fails if the registry is out of date.
 
 ## Limits
 

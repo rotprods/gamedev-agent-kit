@@ -17,7 +17,8 @@ git submodule update --init --depth 1
 
 | Command | What it does |
 |---|---|
-| `bash scripts/ci_local.sh` | everything that CI runs |
+| `bash scripts/ci_local.sh` | every check |
+| `bash scripts/install_local_ci_hook.sh` | runs every check before each push |
 | `uv run pytest` | the Python tests |
 | `python3 scripts/validate_all.py` | names, paths and skills |
 | `python3 scripts/extract_tools.py` | writes the registry again |

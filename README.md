@@ -3,7 +3,6 @@
 Skills, checked tool lists and starter projects for using AI agents with Unity, Unreal Engine, Blender,
 Houdini, Godot, DaVinci Resolve and img2threejs.
 
-[![CI](https://github.com/rotprods/gamedev-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/rotprods/gamedev-agent-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [En español](README.es.md)
@@ -111,8 +110,8 @@ uv sync --all-extras --dev
 bash scripts/ci_local.sh
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [what is missing](ROADMAP.md). The game programs themselves are not part of the tests: CI
-checks names, files, graphs and Python code, not a live editor.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [what is missing](ROADMAP.md). The checks look at names, files,
+graphs and Python code. They do not open the game programs.
 
 ## Licence
 
