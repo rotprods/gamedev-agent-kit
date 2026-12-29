@@ -1,0 +1,106 @@
+{
+  "version": "2.0.0",
+  "updated": "2026-12-29",
+  "default": "DENY",
+  "fail_closed": true,
+  "note": "Default policy of this repository. Set a runtime to DENY for the servers you do not use.",
+  "entries": {
+    "mcp-blender": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "127.0.0.1:9876",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "execute_blender_code runs any Python inside Blender"
+    },
+    "mcp-houdini": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "127.0.0.1:9876",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "Same default port as Blender: change one of them to run both. execute_houdini_code runs any Python"
+    },
+    "mcp-godot": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "stdio",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ]
+    },
+    "mcp-unity": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "127.0.0.1:8080",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "execute_code runs any C# inside the editor"
+    },
+    "mcp-unity-ivan": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "stdio",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "script-execute runs any C# inside the editor"
+    },
+    "mcp-unreal": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "127.0.0.1:55557",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ]
+    },
+    "epic-unreal-mcp": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "DENY",
+      "bind": "127.0.0.1:8000",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "Epic's experimental plugin, not a submodule. It has no authentication"
+    },
+    "mcp-davinci-resolve": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "stdio",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "Needs DaVinci Resolve Studio with external scripting on"
+    },
+    "mcp-img2threejs": {
+      "runtime": "ALLOW",
+      "read_source": "ALLOW",
+      "install": "ALLOW",
+      "bind": "none",
+      "requires_env": [
+        "ALLOW_MCP_RUN",
+        "OPERATOR_CONFIRM"
+      ],
+      "note": "Local scripts, not a server"
+    }
+  }
+}

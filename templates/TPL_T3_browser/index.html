@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GLB viewer</title>
+  <style>
+    :root { --bg:#0e1116; --fg:#e8e6e3; --accent:#c4a574; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: "IBM Plex Sans", system-ui, sans-serif; }
+    #c { display:block; width:100%; height:100%; }
+    header { position:fixed; left:1.25rem; top:1.25rem; z-index:2; max-width:22rem; }
+    h1 { font-size:1.1rem; font-weight:600; margin:0 0 .35rem; letter-spacing:.04em; color:var(--accent); }
+    p { margin:0; font-size:.85rem; opacity:.8; line-height:1.4; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GLB viewer</h1>
+    <p>Drag to orbit, scroll to zoom.</p>
+  </header>
+  <canvas id="c"></canvas>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0e1116);
+    const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 2000);
+    camera.position.set(40, 30, 60);
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, 5, 0);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.1));
+    const dir = new THREE.DirectionalLight(0xfff2dd, 1.2);
+    dir.position.set(40, 80, 20);
+    scene.add(dir);
+    const loader = new GLTFLoader();
+    const model = new URLSearchParams(location.search).get("model") || "assets/SM_ContentOps_Test.glb";
+    loader.load(model, (gltf) => {
+      scene.add(gltf.scene);
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const size = box.getSize(new THREE.Vector3()).length();
+      const center = box.getCenter(new THREE.Vector3());
+      controls.target.copy(center);
+      camera.position.copy(center.clone().add(new THREE.Vector3(size * 0.9, size * 0.6, size * 0.9)));
+    }, undefined, (err) => {
+      console.error(err);
+      document.querySelector("p").textContent = "Could not load the model. Serve this folder with a local web server.";
+    });
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+    function tick() {
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>

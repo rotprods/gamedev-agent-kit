@@ -1,0 +1,57 @@
+# Instructions for agents
+
+This repository holds skills, a tool registry and templates for eight game development tools. Each tool
+is a git submodule in `upstream/`.
+
+## Find the right thing
+
+| Task | Start here |
+|---|---|
+| Use Blender, Unity, Unreal, Houdini, Godot, Resolve or img2threejs | the skill in `.claude/skills` |
+| Model a real place at 1:1 | the skill `model-real-place`. Its files are in `plugins/real-place-modeler` |
+| Does a tool exist, and where | `docs/TOOL_REGISTRY.md` or `docs/tool_registry.json` |
+| Move work between two programs | `lab/bridges/README.md`, then `docs/pipelines/` |
+| Start a project | `templates/` |
+| May I install or run this | `policies/studio_policies.json` and `scripts/policy_guard.py` |
+
+## What is where
+
+| Folder | What it holds |
+|---|---|
+| `.claude/skills` | the skills, one folder each |
+| `plugins` | what people install with `claude plugin install` |
+| `templates` | projects to copy |
+| `docs` | guides, the tool registry, `pipelines` and `upstream` (notes on each of the eight projects) |
+| `upstream` | the eight projects, as submodules. Read only |
+| `lab` | experiments: `bridges`, `graph` and `planner` |
+| `policies`, `scripts`, `tests` | the checks |
+
+## Rules
+
+1. Name only tools that are in the registry. If you are not sure, look.
+2. Do not edit files inside `upstream/`. They belong to other projects.
+3. Do not edit `docs/TOOL_REGISTRY.md` or `docs/tool_registry.json` by hand. Run
+   `python3 scripts/extract_tools.py`.
+4. Say what is real. A bridge that only builds a plan has the status "plan only". Code that does nothing
+   returns an error, not a success.
+5. Do not say that something works until you have run it. If you could not run it, say so.
+6. Prefer the standard library to a new dependency.
+7. Do not pipe a download into a shell. Keep `ignore-scripts=true` in `.npmrc`.
+8. No secrets, home folder paths or private project names. `python3 scripts/check_public.py` looks for
+   them.
+
+## Before you finish
+
+```bash
+bash scripts/ci_local.sh
+```
+
+It needs the submodules: `git submodule update --init`.
+
+## Commits
+
+`type(scope): description`, in lower case, with one topic for each commit.
+
+- Types: feat, fix, docs, style, refactor, test, chore, graph, audit, expand
+- Scopes: unity, unity-ivan, unreal, blender, houdini, davinci-resolve, godot, img2threejs, bridge, graph,
+  pipeline, agents, skills, plugins, templates, qa, ci, docs, policies

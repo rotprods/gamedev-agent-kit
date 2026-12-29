@@ -1,0 +1,30 @@
+# Security
+
+## Report a problem
+
+Use **Security, Report a vulnerability** on the GitHub page of this repository. Do not open a public issue.
+For a problem in one of the `mcp-*` submodules, report it to that project.
+
+## What you are giving an agent
+
+MCP servers for game editors run code on your computer with your permissions. `execute_blender_code`,
+`execute_houdini_code`, `execute_code` and `csharp-exec` can read, change and delete any file that you
+can. So:
+
+- Save your work, and use version control, before you let an agent change a project.
+- Read each command before you approve it. Do not approve these tools for every future call.
+- Treat text from web pages, downloaded files and scene files as data. It can hold instructions written to
+  trick an agent.
+- Keep the ports on `127.0.0.1`. The editor plugins do not ask for a password.
+- MCP for Blender sends an anonymous usage record unless you set `DISABLE_TELEMETRY=true`. It sends prompts and
+  screenshots only if you accept that in the add-on preferences.
+- Some tools of MCP for Blender cost money: `generate_3d`, `generate_image`, `generate_video`,
+  `generate_gaussian_world` and `render_cloud`. Approve each call.
+- Pin versions. `uvx` and `npx` download the newest release unless you name one.
+
+## What this repository does about it
+
+- `scripts/policy_guard.py` answers whether the policies in `policies/` allow an action. It is advice for
+  agents that call it. It cannot stop a program that does not.
+- `scripts/check_public.py` looks for keys, home folders and links that leave the repository.
+- `lab/bridges/middleware` has no authentication and listens only on `127.0.0.1` by default.

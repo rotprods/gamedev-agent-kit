@@ -1,0 +1,1815 @@
+{
+  "meta": {
+    "name": "GameDev Agent Kit Master Graph",
+    "version": "3.0.0",
+    "description": "Grafo maestro unificado que conecta 4 MCPs, 4 bridges, 6 pipelines, 16 agents, 11 conceptos, 5 formatos, 4 dominios",
+    "total_nodes": 103,
+    "total_edges": 182,
+    "dimensions": 20,
+    "schema": "kg-schema.json"
+  },
+  "nodes": [
+    {
+      "id": "mcp-hub",
+      "type": "system",
+      "label": "MCP Hub",
+      "description": "Central orchestrator for game dev MCPs"
+    },
+    {
+      "id": "unity-mcp",
+      "type": "mcp",
+      "label": "Unity MCP",
+      "quality": 9.0,
+      "tool_count": 50,
+      "description": "CoplayDev/unity-mcp v10.4.0"
+    },
+    {
+      "id": "unreal-mcp",
+      "type": "mcp",
+      "label": "Unreal Engine MCP",
+      "quality": 6.5,
+      "tool_count": 43,
+      "description": "flopperam/unreal-engine-mcp"
+    },
+    {
+      "id": "blender-mcp",
+      "type": "mcp",
+      "label": "Blender MCP",
+      "quality": 6.8,
+      "tool_count": 19,
+      "description": "ahujasid/mcp-for-blender"
+    },
+    {
+      "id": "houdini-mcp",
+      "type": "mcp",
+      "label": "Houdini MCP",
+      "quality": 5.5,
+      "tool_count": 25,
+      "description": "capoomgit/houdini-mcp"
+    },
+    {
+      "id": "tool-manage_scene",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Scene",
+      "actions": "create,load,save,get_hierarchy,validate",
+      "source_tool": "manage_scene"
+    },
+    {
+      "id": "tool-manage_gameobject",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage GameObject",
+      "actions": "create,modify,delete,duplicate,look_at",
+      "source_tool": "manage_gameobject"
+    },
+    {
+      "id": "tool-manage_components",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Components",
+      "actions": "add,remove,set_property",
+      "source_tool": "manage_components"
+    },
+    {
+      "id": "tool-manage_vfx",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage VFX",
+      "actions": "particle_*,vfx_*,line_*,trail_*",
+      "source_tool": "manage_vfx"
+    },
+    {
+      "id": "tool-manage_animation",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Animation",
+      "actions": "animator_*,controller_*,clip_*",
+      "source_tool": "manage_animation"
+    },
+    {
+      "id": "tool-manage_physics",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Physics",
+      "actions": "raycast,collision,forces,joints,rigidbody",
+      "source_tool": "manage_physics"
+    },
+    {
+      "id": "tool-manage_material",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Material",
+      "actions": "create,set_property,set_color,assign",
+      "source_tool": "manage_material"
+    },
+    {
+      "id": "tool-manage_script",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Script",
+      "actions": "create,edit,delete,validate,apply_text_edits",
+      "source_tool": "manage_script"
+    },
+    {
+      "id": "tool-manage_build",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Build",
+      "actions": "build,status,platform,settings,batch",
+      "source_tool": "manage_build"
+    },
+    {
+      "id": "tool-manage_camera",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Camera",
+      "actions": "create_camera,screenshot,set_lens,set_body",
+      "source_tool": "manage_camera"
+    },
+    {
+      "id": "tool-manage_prefabs",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage Prefabs",
+      "actions": "create,modify,open_stage",
+      "source_tool": "manage_prefabs"
+    },
+    {
+      "id": "tool-manage_ui",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Manage UI",
+      "actions": "create,read,update,delete,render_ui",
+      "source_tool": "manage_ui"
+    },
+    {
+      "id": "tool-execute_code",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Execute Code",
+      "actions": "execute Python/C# in Unity",
+      "source_tool": "execute_code"
+    },
+    {
+      "id": "tool-find_gameobjects",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Find GameObjects",
+      "actions": "search by name/tag/layer/component",
+      "source_tool": "find_gameobjects"
+    },
+    {
+      "id": "tool-run_tests",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Run Tests",
+      "actions": "run Unity tests",
+      "source_tool": "run_tests"
+    },
+    {
+      "id": "tool-unity_reflect",
+      "type": "tool",
+      "mcp": "unity",
+      "label": "Unity Reflect",
+      "actions": "reflect Unity API",
+      "source_tool": "unity_reflect"
+    },
+    {
+      "id": "tool-get_actors_in_level",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Get Actors",
+      "actions": "list all actors",
+      "source_tool": "get_actors_in_level"
+    },
+    {
+      "id": "tool-find_actors_by_name",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Find Actors",
+      "actions": "search by name pattern",
+      "source_tool": "find_actors_by_name"
+    },
+    {
+      "id": "tool-delete_actor",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Delete Actor",
+      "actions": "delete actor by name",
+      "source_tool": "delete_actor"
+    },
+    {
+      "id": "tool-set_actor_transform",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Set Transform",
+      "actions": "set location,rotation,scale",
+      "source_tool": "set_actor_transform"
+    },
+    {
+      "id": "tool-create_blueprint",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Create Blueprint",
+      "actions": "create BP class",
+      "source_tool": "create_blueprint"
+    },
+    {
+      "id": "tool-add_component_to_blueprint",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Add BP Component",
+      "actions": "add component to BP",
+      "source_tool": "add_component_to_blueprint"
+    },
+    {
+      "id": "tool-compile_blueprint",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Compile BP",
+      "actions": "compile Blueprint",
+      "source_tool": "compile_blueprint"
+    },
+    {
+      "id": "tool-read_blueprint_content",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Read BP",
+      "actions": "read BP structure",
+      "source_tool": "read_blueprint_content"
+    },
+    {
+      "id": "tool-analyze_blueprint_graph",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Analyze BP Graph",
+      "actions": "analyze BP graph",
+      "source_tool": "analyze_blueprint_graph"
+    },
+    {
+      "id": "tool-add_node",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Add BP Node",
+      "actions": "add node to BP graph",
+      "source_tool": "add_node"
+    },
+    {
+      "id": "tool-connect_nodes",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Connect BP Nodes",
+      "actions": "connect two BP nodes",
+      "source_tool": "connect_nodes"
+    },
+    {
+      "id": "tool-create_variable",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Create BP Variable",
+      "actions": "create variable in BP",
+      "source_tool": "create_variable"
+    },
+    {
+      "id": "tool-create_function",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Create BP Function",
+      "actions": "create function in BP",
+      "source_tool": "create_function"
+    },
+    {
+      "id": "tool-create_town",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Create Town",
+      "actions": "procedural town generation",
+      "source_tool": "create_town"
+    },
+    {
+      "id": "tool-create_castle_fortress",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Create Castle",
+      "actions": "procedural castle",
+      "source_tool": "create_castle_fortress"
+    },
+    {
+      "id": "tool-apply_material",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Apply Material",
+      "actions": "assign material to actor",
+      "source_tool": "apply_material_to_actor"
+    },
+    {
+      "id": "tool-set_physics",
+      "type": "tool",
+      "mcp": "unreal",
+      "label": "Set Physics",
+      "actions": "set physics properties",
+      "source_tool": "set_physics_properties"
+    },
+    {
+      "id": "tool-create_object",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Create Object",
+      "actions": "create 3D object",
+      "source_tool": "execute_blender_code"
+    },
+    {
+      "id": "tool-modify_object",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Modify Object",
+      "actions": "modify 3D object",
+      "source_tool": "execute_blender_code"
+    },
+    {
+      "id": "tool-delete_object",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Delete Object",
+      "actions": "delete object",
+      "source_tool": "execute_blender_code"
+    },
+    {
+      "id": "tool-get_scene_info",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Scene Info",
+      "actions": "get scene data",
+      "source_tool": "get_scene_info"
+    },
+    {
+      "id": "tool-set_material",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Set Material",
+      "actions": "set material on object",
+      "source_tool": "execute_blender_code"
+    },
+    {
+      "id": "tool-run_code",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Run Code",
+      "actions": "execute Python in Blender",
+      "source_tool": "execute_blender_code"
+    },
+    {
+      "id": "tool-import_poly_haven",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Poly Haven",
+      "actions": "import Poly Haven assets",
+      "source_tool": "import_asset"
+    },
+    {
+      "id": "tool-generate_3d",
+      "type": "tool",
+      "mcp": "blender",
+      "label": "Generate 3D",
+      "actions": "AI 3D generation",
+      "source_tool": "generate_3d"
+    },
+    {
+      "id": "tool-create_node",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Create Node",
+      "actions": "create Houdini node",
+      "source_tool": "create_node"
+    },
+    {
+      "id": "tool-set_parameters",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Set Parameters",
+      "actions": "set node parameters",
+      "source_tool": "set_parameters"
+    },
+    {
+      "id": "tool-get_parameter_schema",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Get Param Schema",
+      "actions": "get parameter schema",
+      "source_tool": "get_parameter_schema"
+    },
+    {
+      "id": "tool-connect_nodes_h",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Connect Nodes",
+      "actions": "connect Houdini nodes",
+      "source_tool": "connect_nodes"
+    },
+    {
+      "id": "tool-create_wrangle",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Create Wrangle",
+      "actions": "create VEX wrangle",
+      "source_tool": "create_wrangle"
+    },
+    {
+      "id": "tool-set_wrangle_code",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Set Wrangle Code",
+      "actions": "set VEX code",
+      "source_tool": "set_wrangle_code"
+    },
+    {
+      "id": "tool-find_error_nodes",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Find Errors",
+      "actions": "find error nodes",
+      "source_tool": "find_error_nodes"
+    },
+    {
+      "id": "tool-execute_houdini_code",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Execute Houdini Code",
+      "actions": "execute Python/Hscript",
+      "source_tool": "execute_houdini_code"
+    },
+    {
+      "id": "tool-render_view",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Render View",
+      "actions": "render single/quad view",
+      "source_tool": "render_single_view"
+    },
+    {
+      "id": "tool-import_opus",
+      "type": "tool",
+      "mcp": "houdini",
+      "label": "Import OPUS",
+      "actions": "import OPUS procedural assets",
+      "source_tool": "opus_import_model_url"
+    },
+    {
+      "id": "bridge-unity-blender",
+      "type": "bridge",
+      "label": "Unity-Blender Bridge",
+      "format": "FBX,glTF"
+    },
+    {
+      "id": "bridge-unreal-blender",
+      "type": "bridge",
+      "label": "Unreal-Blender Bridge",
+      "format": "FBX,USD"
+    },
+    {
+      "id": "bridge-unity-unreal",
+      "type": "bridge",
+      "label": "Unity-Unreal Bridge",
+      "format": "FBX,glTF,JSON"
+    },
+    {
+      "id": "bridge-houdini-all",
+      "type": "bridge",
+      "label": "Houdini-All Bridge",
+      "format": "USD,FBX"
+    },
+    {
+      "id": "pipeline-asset",
+      "type": "pipeline",
+      "label": "Asset Pipeline",
+      "description": "Blender -> FBX/glTF -> Unity/Unreal"
+    },
+    {
+      "id": "pipeline-animation",
+      "type": "pipeline",
+      "label": "Animation Pipeline",
+      "description": "Blender rig -> FBX -> Unity/Unreal"
+    },
+    {
+      "id": "pipeline-vfx",
+      "type": "pipeline",
+      "label": "VFX Pipeline",
+      "description": "Houdini VEX -> Unity/Unreal"
+    },
+    {
+      "id": "pipeline-material",
+      "type": "pipeline",
+      "label": "Material Pipeline",
+      "description": "Blender PBR -> Unity/Unreal"
+    },
+    {
+      "id": "pipeline-procedural",
+      "type": "pipeline",
+      "label": "Procedural Pipeline",
+      "description": "Houdini PDG -> All"
+    },
+    {
+      "id": "pipeline-terrain",
+      "type": "pipeline",
+      "label": "Terrain Pipeline",
+      "description": "Houdini Heightfield -> Unity/Unreal"
+    },
+    {
+      "id": "agent-orchestrator",
+      "type": "agent",
+      "label": "Master Orchestrator",
+      "description": "Central Cognitive OS orchestrator"
+    },
+    {
+      "id": "agent-unity-auditor",
+      "type": "agent",
+      "label": "Unity Auditor",
+      "description": "Audits Unity MCP"
+    },
+    {
+      "id": "agent-unreal-auditor",
+      "type": "agent",
+      "label": "Unreal Auditor",
+      "description": "Audits Unreal MCP"
+    },
+    {
+      "id": "agent-blender-auditor",
+      "type": "agent",
+      "label": "Blender Auditor",
+      "description": "Audits Blender MCP"
+    },
+    {
+      "id": "agent-houdini-auditor",
+      "type": "agent",
+      "label": "Houdini Auditor",
+      "description": "Audits Houdini MCP"
+    },
+    {
+      "id": "agent-graph-architect",
+      "type": "agent",
+      "label": "Graph Architect",
+      "description": "Designs knowledge graph"
+    },
+    {
+      "id": "agent-bridge-architect",
+      "type": "agent",
+      "label": "Bridge Architect",
+      "description": "Designs inter-MCP bridges"
+    },
+    {
+      "id": "agent-pipeline-engineer",
+      "type": "agent",
+      "label": "Pipeline Engineer",
+      "description": "Designs production pipelines"
+    },
+    {
+      "id": "agent-qa-engineer",
+      "type": "agent",
+      "label": "QA Engineer",
+      "description": "Quality assurance and testing"
+    },
+    {
+      "id": "agent-unity-builder",
+      "type": "agent",
+      "label": "Unity Builder",
+      "description": "Builds Unity knowledge graph"
+    },
+    {
+      "id": "agent-unreal-builder",
+      "type": "agent",
+      "label": "Unreal Builder",
+      "description": "Builds Unreal knowledge graph"
+    },
+    {
+      "id": "agent-blender-builder",
+      "type": "agent",
+      "label": "Blender Builder",
+      "description": "Builds Blender knowledge graph"
+    },
+    {
+      "id": "agent-houdini-builder",
+      "type": "agent",
+      "label": "Houdini Builder",
+      "description": "Builds Houdini knowledge graph"
+    },
+    {
+      "id": "agent-graph-engine",
+      "type": "agent",
+      "label": "GraphRAG Engine",
+      "description": "Processes and unifies graphs"
+    },
+    {
+      "id": "agent-bridge-engine",
+      "type": "agent",
+      "label": "Bridge Engine",
+      "description": "Builds inter-MCP bridges"
+    },
+    {
+      "id": "agent-pipeline-engine",
+      "type": "agent",
+      "label": "Pipeline Engine",
+      "description": "Builds production pipelines"
+    },
+    {
+      "id": "agent-test-engine",
+      "type": "agent",
+      "label": "Test Engine",
+      "description": "Testing and validation"
+    },
+    {
+      "id": "concept-scene",
+      "type": "concept",
+      "label": "Scene Management"
+    },
+    {
+      "id": "concept-mesh",
+      "type": "concept",
+      "label": "Mesh Pipeline"
+    },
+    {
+      "id": "concept-material",
+      "type": "concept",
+      "label": "Material System"
+    },
+    {
+      "id": "concept-animation",
+      "type": "concept",
+      "label": "Animation System"
+    },
+    {
+      "id": "concept-physics",
+      "type": "concept",
+      "label": "Physics System"
+    },
+    {
+      "id": "concept-lighting",
+      "type": "concept",
+      "label": "Lighting System"
+    },
+    {
+      "id": "concept-vfx",
+      "type": "concept",
+      "label": "VFX System"
+    },
+    {
+      "id": "concept-ui",
+      "type": "concept",
+      "label": "UI System"
+    },
+    {
+      "id": "concept-code",
+      "type": "concept",
+      "label": "Code Execution"
+    },
+    {
+      "id": "concept-blueprint",
+      "type": "concept",
+      "label": "Visual Scripting"
+    },
+    {
+      "id": "concept-pdg",
+      "type": "concept",
+      "label": "Procedural Generation"
+    },
+    {
+      "id": "domain-game-engine",
+      "type": "domain",
+      "label": "Game Engine Domain"
+    },
+    {
+      "id": "domain-dcc",
+      "type": "domain",
+      "label": "DCC Tool Domain"
+    },
+    {
+      "id": "domain-asset-pipeline",
+      "type": "domain",
+      "label": "Asset Pipeline Domain"
+    },
+    {
+      "id": "domain-ai",
+      "type": "domain",
+      "label": "AI Integration Domain"
+    },
+    {
+      "id": "format-fbx",
+      "type": "format",
+      "label": "FBX Format"
+    },
+    {
+      "id": "format-gltf",
+      "type": "format",
+      "label": "glTF Format"
+    },
+    {
+      "id": "format-usd",
+      "type": "format",
+      "label": "USD Format"
+    },
+    {
+      "id": "format-obj",
+      "type": "format",
+      "label": "OBJ Format"
+    },
+    {
+      "id": "format-json",
+      "type": "format",
+      "label": "JSON Format"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mcp-hub",
+      "to": "unity-mcp",
+      "type": "manages",
+      "weight": 1.0
+    },
+    {
+      "from": "mcp-hub",
+      "to": "unreal-mcp",
+      "type": "manages",
+      "weight": 1.0
+    },
+    {
+      "from": "mcp-hub",
+      "to": "blender-mcp",
+      "type": "manages",
+      "weight": 1.0
+    },
+    {
+      "from": "mcp-hub",
+      "to": "houdini-mcp",
+      "type": "manages",
+      "weight": 1.0
+    },
+    {
+      "from": "mcp-hub",
+      "to": "agent-orchestrator",
+      "type": "manages",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-unity-auditor",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-unreal-auditor",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-blender-auditor",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-houdini-auditor",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-graph-architect",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-bridge-architect",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-pipeline-engineer",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-qa-engineer",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-unity-builder",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-unreal-builder",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-blender-builder",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-houdini-builder",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-graph-engine",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-bridge-engine",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-pipeline-engine",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "agent-test-engine",
+      "type": "delegates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "pipeline-asset",
+      "type": "orchestrates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "pipeline-animation",
+      "type": "orchestrates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "pipeline-vfx",
+      "type": "orchestrates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "pipeline-material",
+      "type": "orchestrates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "pipeline-procedural",
+      "type": "orchestrates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "pipeline-terrain",
+      "type": "orchestrates",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "bridge-unity-blender",
+      "type": "routes",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "bridge-unreal-blender",
+      "type": "routes",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "bridge-unity-unreal",
+      "type": "routes",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "bridge-houdini-all",
+      "type": "routes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_scene",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_gameobject",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_components",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_vfx",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_animation",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_physics",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_material",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_script",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_build",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_camera",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_prefabs",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-manage_ui",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-execute_code",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-find_gameobjects",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-run_tests",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unity-mcp",
+      "to": "tool-unity_reflect",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-get_actors_in_level",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-find_actors_by_name",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-delete_actor",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-set_actor_transform",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-create_blueprint",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-add_component_to_blueprint",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-compile_blueprint",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-read_blueprint_content",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-analyze_blueprint_graph",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-add_node",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-connect_nodes",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-create_variable",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-create_function",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-create_town",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-create_castle_fortress",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-apply_material",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "tool-set_physics",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-create_object",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-modify_object",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-delete_object",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-get_scene_info",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-set_material",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-run_code",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-import_poly_haven",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "tool-generate_3d",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-create_node",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-set_parameters",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-get_parameter_schema",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-connect_nodes_h",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-create_wrangle",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-set_wrangle_code",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-find_error_nodes",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-execute_houdini_code",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-render_view",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "tool-import_opus",
+      "type": "exposes",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_scene",
+      "to": "concept-scene",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_gameobject",
+      "to": "concept-scene",
+      "type": "implements",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-manage_physics",
+      "to": "concept-physics",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_material",
+      "to": "concept-material",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_animation",
+      "to": "concept-animation",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_vfx",
+      "to": "concept-vfx",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_ui",
+      "to": "concept-ui",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-manage_script",
+      "to": "concept-code",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-execute_code",
+      "to": "concept-code",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-find_gameobjects",
+      "to": "concept-scene",
+      "type": "queries",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-run_tests",
+      "to": "mcp-hub",
+      "type": "validates",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-create_blueprint",
+      "to": "concept-blueprint",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-add_node",
+      "to": "concept-blueprint",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-connect_nodes",
+      "to": "concept-blueprint",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-create_variable",
+      "to": "concept-blueprint",
+      "type": "implements",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-create_function",
+      "to": "concept-blueprint",
+      "type": "implements",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-read_blueprint_content",
+      "to": "concept-blueprint",
+      "type": "analyzes",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-analyze_blueprint_graph",
+      "to": "concept-blueprint",
+      "type": "analyzes",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-apply_material",
+      "to": "concept-material",
+      "type": "implements",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-set_physics",
+      "to": "concept-physics",
+      "type": "implements",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-create_town",
+      "to": "concept-pdg",
+      "type": "implements",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-create_castle_fortress",
+      "to": "concept-pdg",
+      "type": "implements",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-create_object",
+      "to": "concept-mesh",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-modify_object",
+      "to": "concept-mesh",
+      "type": "implements",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-set_material",
+      "to": "concept-material",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-import_poly_haven",
+      "to": "concept-mesh",
+      "type": "imports",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-generate_3d",
+      "to": "concept-mesh",
+      "type": "generates",
+      "weight": 0.6
+    },
+    {
+      "from": "tool-create_node",
+      "to": "concept-pdg",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-create_wrangle",
+      "to": "concept-vfx",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-set_wrangle_code",
+      "to": "concept-vfx",
+      "type": "implements",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-find_error_nodes",
+      "to": "concept-vfx",
+      "type": "validates",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-execute_houdini_code",
+      "to": "concept-code",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "tool-import_opus",
+      "to": "concept-pdg",
+      "type": "imports",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "tool-manage_gameobject",
+      "type": "connects",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "tool-create_object",
+      "type": "connects",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "tool-manage_material",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "tool-set_material",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "concept-mesh",
+      "type": "bridges",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "format-fbx",
+      "type": "transforms",
+      "weight": 1.0
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "format-gltf",
+      "type": "transforms",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "tool-set_actor_transform",
+      "type": "connects",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "tool-create_object",
+      "type": "connects",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "tool-apply_material",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "tool-set_material",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "concept-mesh",
+      "type": "bridges",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "format-fbx",
+      "type": "transforms",
+      "weight": 1.0
+    },
+    {
+      "from": "bridge-unity-unreal",
+      "to": "tool-manage_script",
+      "type": "connects",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-unity-unreal",
+      "to": "tool-create_blueprint",
+      "type": "connects",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-unity-unreal",
+      "to": "format-json",
+      "type": "transforms",
+      "weight": 1.0
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "tool-create_wrangle",
+      "type": "connects",
+      "weight": 0.9
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "tool-manage_vfx",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "tool-add_node",
+      "type": "connects",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "format-usd",
+      "type": "transforms",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-asset",
+      "to": "bridge-unity-blender",
+      "type": "uses",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-asset",
+      "to": "bridge-unreal-blender",
+      "type": "uses",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-asset",
+      "to": "concept-mesh",
+      "type": "produces",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-animation",
+      "to": "bridge-unity-blender",
+      "type": "uses",
+      "weight": 0.9
+    },
+    {
+      "from": "pipeline-animation",
+      "to": "bridge-unreal-blender",
+      "type": "uses",
+      "weight": 0.9
+    },
+    {
+      "from": "pipeline-animation",
+      "to": "concept-animation",
+      "type": "produces",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-vfx",
+      "to": "bridge-houdini-all",
+      "type": "uses",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-vfx",
+      "to": "concept-vfx",
+      "type": "produces",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-material",
+      "to": "bridge-unity-blender",
+      "type": "uses",
+      "weight": 0.9
+    },
+    {
+      "from": "pipeline-material",
+      "to": "bridge-unreal-blender",
+      "type": "uses",
+      "weight": 0.9
+    },
+    {
+      "from": "pipeline-material",
+      "to": "concept-material",
+      "type": "produces",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-procedural",
+      "to": "bridge-houdini-all",
+      "type": "uses",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-procedural",
+      "to": "concept-pdg",
+      "type": "produces",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-terrain",
+      "to": "bridge-houdini-all",
+      "type": "uses",
+      "weight": 0.9
+    },
+    {
+      "from": "pipeline-terrain",
+      "to": "concept-pdg",
+      "type": "produces",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-manage_gameobject",
+      "to": "tool-manage_components",
+      "type": "depends",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-manage_gameobject",
+      "to": "tool-manage_physics",
+      "type": "depends",
+      "weight": 0.6
+    },
+    {
+      "from": "tool-manage_gameobject",
+      "to": "tool-manage_material",
+      "type": "depends",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-create_blueprint",
+      "to": "tool-add_component_to_blueprint",
+      "type": "depends",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-add_component_to_blueprint",
+      "to": "tool-compile_blueprint",
+      "type": "depends",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-add_node",
+      "to": "tool-connect_nodes",
+      "type": "depends",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-create_variable",
+      "to": "tool-add_node",
+      "type": "depends",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-create_object",
+      "to": "tool-set_material",
+      "type": "depends",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-create_object",
+      "to": "tool-modify_object",
+      "type": "depends",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-create_node",
+      "to": "tool-set_parameters",
+      "type": "depends",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-set_parameters",
+      "to": "tool-connect_nodes_h",
+      "type": "depends",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-create_wrangle",
+      "to": "tool-set_wrangle_code",
+      "type": "depends",
+      "weight": 0.9
+    },
+    {
+      "from": "tool-set_wrangle_code",
+      "to": "tool-find_error_nodes",
+      "type": "depends",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-manage_script",
+      "to": "tool-create_blueprint",
+      "type": "equivalent",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-manage_physics",
+      "to": "tool-set_physics",
+      "type": "equivalent",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-manage_gameobject",
+      "to": "tool-set_actor_transform",
+      "type": "equivalent",
+      "weight": 0.8
+    },
+    {
+      "from": "tool-manage_material",
+      "to": "tool-apply_material",
+      "type": "equivalent",
+      "weight": 0.7
+    },
+    {
+      "from": "tool-manage_scene",
+      "to": "tool-get_actors_in_level",
+      "type": "equivalent",
+      "weight": 0.6
+    },
+    {
+      "from": "unity-mcp",
+      "to": "domain-game-engine",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "domain-game-engine",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "blender-mcp",
+      "to": "domain-dcc",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "domain-dcc",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "pipeline-asset",
+      "to": "domain-asset-pipeline",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "agent-orchestrator",
+      "to": "domain-ai",
+      "type": "implements",
+      "weight": 1.0
+    },
+    {
+      "from": "unreal-mcp",
+      "to": "bridge-unreal-blender",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "houdini-mcp",
+      "to": "bridge-houdini-all",
+      "type": "connects",
+      "weight": 0.8
+    },
+    {
+      "from": "bridge-unreal-blender",
+      "to": "blender-mcp",
+      "type": "connects",
+      "weight": 0.7
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "unity-mcp",
+      "type": "connects",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "unreal-mcp",
+      "type": "connects",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-houdini-all",
+      "to": "blender-mcp",
+      "type": "connects",
+      "weight": 0.6
+    },
+    {
+      "from": "bridge-unity-blender",
+      "to": "blender-mcp",
+      "type": "connects",
+      "weight": 0.7
+    },
+    {
+      "from": "bridge-unity-unreal",
+      "to": "unreal-mcp",
+      "type": "connects",
+      "weight": 0.7
+    }
+  ]
+}

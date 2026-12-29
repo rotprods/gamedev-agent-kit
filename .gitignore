@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+
+# Environment
+.env
+.env.local
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+*.orig
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Mypy
+.mypy_cache/
+
+# Ruff
+.ruff_cache/
+
+# Docs
+site/
+
+# Logs
+*.log
+
+# Secret files
+**/secrets/
+**/credentials/
+**/auth_token*
+*.pem
+*.key
+**/client_secret*.json
+
+# Unity generated
+**/UnityProject/Library/
+**/UnityProject/Temp/
+**/UnityProject/Obj/
+**/UnityProject/Logs/
+**/UnityProject/UserSettings/
+**/UnityProject/*.csproj
+**/UnityProject/*.sln
+**/UnityProject/obj/
+
+# Godot / caches
+**/.godot/
+**/__pycache__/
+
+# Local
+.cursor/
+.venv*/
+*.venv/
+*.db-journal
+*.pyc
+
+# Your own words for scripts/check_public.py
+.private-words
+
+# Unreal Engine generated (never commit Saved/ caches)
+**/Saved/
+**/Intermediate/
+**/DerivedDataCache/
+**/Build/

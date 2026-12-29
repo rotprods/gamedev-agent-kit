@@ -1,0 +1,24 @@
+[submodule "mcp-unity"]
+	path = upstream/mcp-unity
+	url = https://github.com/CoplayDev/unity-mcp.git
+[submodule "mcp-unreal"]
+	path = upstream/mcp-unreal
+	url = https://github.com/flopperam/unreal-engine-mcp.git
+[submodule "mcp-blender"]
+	path = upstream/mcp-blender
+	url = https://github.com/ahujasid/mcp-for-blender.git
+[submodule "mcp-houdini"]
+	path = upstream/mcp-houdini
+	url = https://github.com/capoomgit/houdini-mcp.git
+[submodule "mcp-img2threejs"]
+	path = upstream/mcp-img2threejs
+	url = https://github.com/img2threejs/img2threejs.git
+[submodule "mcp-davinci-resolve"]
+	path = upstream/mcp-davinci-resolve
+	url = https://github.com/samuelgursky/davinci-resolve-mcp.git
+[submodule "mcp-unity-ivan"]
+	path = upstream/mcp-unity-ivan
+	url = https://github.com/IvanMurzak/Unity-MCP.git
+[submodule "mcp-godot"]
+	path = upstream/mcp-godot
+	url = https://github.com/Coding-Solo/godot-mcp.git

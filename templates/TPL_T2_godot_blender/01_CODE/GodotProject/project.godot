@@ -1,0 +1,14 @@
+; Engine configuration file.
+; TPL_T2_godot_blender — minimal Godot 4 project
+
+config_version=5
+
+[application]
+
+config/name="TPL_T2_GodotBlender"
+config/features=PackedStringArray("4.3", "Forward Plus")
+run/main_scene="res://scenes/ContentOps_Test.tscn"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"

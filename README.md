@@ -1,0 +1,121 @@
+# GameDev Agent Kit
+
+Skills, checked tool lists and starter projects for using AI agents with Unity, Unreal Engine, Blender,
+Houdini, Godot, DaVinci Resolve and img2threejs.
+
+[![CI](https://github.com/rotprods/gamedev-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/rotprods/gamedev-agent-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+[En español](README.es.md)
+
+An agent that works with a game engine often calls tools that do not exist, or misses the ones that
+do. This repository pins eight open-source projects, reads the names of their 290 tools and scripts
+from the source, and fails its own tests if a document names one that is not there.
+
+## What you get
+
+| Part | State |
+|---|---|
+| [Skills](.claude/skills) for Claude Code and other agents | 13, ready to use |
+| [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1 |
+| [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
+| [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
+| [Pipelines](docs/pipelines/README.md) | 10 written guides that say which steps are manual |
+| [Bridges](lab/bridges/README.md) | one works, two convert some data, the rest are plans or notes |
+| [Graph](lab/graph/README.md) and [planner](lab/planner/README.md) | experimental |
+
+The eight projects are submodules in `upstream/`. Everything experimental is in [`lab/`](lab/README.md).
+
+It is not a server that controls every program at once. You connect the MCP servers that you need, and
+the skills tell your agent how to use them.
+
+## Model a real place
+
+![Four renders of a temple in Madrid, made by an agent from open data](docs/images/real-place-draft.jpg)
+
+```bash
+claude plugin marketplace add rotprods/gamedev-agent-kit
+```
+
+```bash
+claude plugin install real-place-modeler@gamedev-agent-kit
+```
+
+Then ask: *Model the Temple of Debod in Madrid 1:1 in Blender, inside and outside.* The picture is a first
+draft, without photos. [How it works and how to get more from it](docs/real-places.md).
+
+## Use the skills
+
+Claude Code finds them by itself when you work inside this repository. To use them in your own project,
+copy the ones you need:
+
+```bash
+git clone https://github.com/rotprods/gamedev-agent-kit.git
+mkdir -p my-game/.claude/skills
+cp -r gamedev-agent-kit/.claude/skills/blender-mcp my-game/.claude/skills/
+```
+
+Some skills point to scripts, templates or upstream guides in this repository. The rest of their
+content works without it.
+
+| Skill | For |
+|---|---|
+| [blender-mcp](.claude/skills/blender-mcp/SKILL.md) | modelling, materials and export |
+| [houdini-mcp](.claude/skills/houdini-mcp/SKILL.md) | node networks, VEX and export |
+| [godot-mcp](.claude/skills/godot-mcp/SKILL.md) | scenes, importing models, running and debugging |
+| [unity-mcp](.claude/skills/unity-mcp/SKILL.md) | the CoplayDev server |
+| [unity-ivan-mcp](.claude/skills/unity-ivan-mcp/SKILL.md) | the IvanMurzak server |
+| [unreal-mcp](.claude/skills/unreal-mcp/SKILL.md) | the local Flopperam server |
+| [davinci-resolve-mcp](.claude/skills/davinci-resolve-mcp/SKILL.md) | cutting, grading and rendering |
+| [img2threejs-pipeline](.claude/skills/img2threejs-pipeline/SKILL.md) | image to Three.js, then to an engine |
+| [mcp-health](.claude/skills/mcp-health/SKILL.md) | connections that fail |
+| [game-asset-conventions](.claude/skills/game-asset-conventions/SKILL.md) | names, units and Git LFS |
+| [third-party-game-assets](.claude/skills/third-party-game-assets/SKILL.md) | licences of downloaded assets |
+| [game-visual-qa](.claude/skills/game-visual-qa/SKILL.md) | checking that a scene looks right |
+| [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | real places in Blender at 1:1. It is also a [plugin](plugins/real-place-modeler) |
+
+On Windows, `.claude/skills/model-real-place` is a symlink that needs `git config core.symlinks true`.
+Without it, install the plugin or copy the folder that it points to.
+
+## Connect a server
+
+Each server also needs its plugin inside the editor: see
+[Connect your first program](docs/getting-started.md).
+
+| Program | Upstream | Tools | Claude Code |
+|---|---|---|---|
+| Blender | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | 19 | `claude mcp add blender uvx mcp-for-blender` |
+| Godot | [Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp) | 14 | `claude mcp add godot -- npx @coding-solo/godot-mcp` |
+| Unity | [CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp) | 50 | in Unity: Window, MCP for Unity |
+| Unity | [IvanMurzak/Unity-MCP](https://github.com/IvanMurzak/Unity-MCP) | 26 | `npx unity-mcp-cli install-plugin ./MyProject`, then see [the skill](.claude/skills/unity-ivan-mcp/SKILL.md) |
+| Unreal | [flopperam/unreal-engine-mcp](https://github.com/flopperam/unreal-engine-mcp) | 43 | see upstream |
+| Houdini | [capoomgit/houdini-mcp](https://github.com/capoomgit/houdini-mcp) | 25 | see upstream |
+| DaVinci Resolve | [samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp) | 37 | `npx davinci-resolve-mcp setup` |
+| img2threejs | [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs) | 76 scripts | not a server |
+
+These servers let an agent run code on your computer with your permissions. Read
+[SECURITY.md](SECURITY.md) first.
+
+Check what is running:
+
+```bash
+python3 scripts/mcp_status.py
+```
+
+## Work on this repository
+
+```bash
+git clone --recurse-submodules https://github.com/rotprods/gamedev-agent-kit.git
+cd gamedev-agent-kit
+uv sync --all-extras --dev
+bash scripts/ci_local.sh
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [what is missing](ROADMAP.md). The game programs themselves are not part of the tests: CI
+checks names, files, graphs and Python code, not a live editor.
+
+## Licence
+
+MIT for the code in this repository. The submodules and some assets have their own licences: see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is not affiliated with Unity, Epic Games,
+the Blender Foundation, SideFX, the Godot Foundation or Blackmagic Design.

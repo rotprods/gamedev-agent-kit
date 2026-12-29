@@ -1,0 +1,68 @@
+[project]
+name = "gamedev-agent-kit"
+version = "0.1.0"
+description = "Skills, checked tool lists and starter projects for AI agents in game development"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.0.0",
+    "fastmcp>=0.1.0",
+    "networkx>=3.0",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=4.0",
+    "ruff>=0.5.0",
+    "mypy>=1.10",
+    "pre-commit>=3.0",
+]
+docs = [
+    "mkdocs>=1.5",
+    "mkdocs-material>=9.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [
+  "upstream",
+  "templates",
+  ".venv",
+  "node_modules",
+  ".agents",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"lab/bridges/**/connector.py" = ["E501", "UP035", "UP006", "UP045", "F401", "W292", "I001", "N806"]
+"lab/bridges/middleware/**" = ["E501", "UP045", "UP006", "UP035", "UP042"]
+"lab/bridges/tests/**" = ["N806", "E501", "I001", "F401", "UP035"]
+"tests/**" = ["N806", "E501", "I001", "F401", "F841", "W292", "UP035", "UP006", "UP045"]
+"scripts/**" = ["E501", "N806", "I001", "F841"]
+"lab/graph/**" = ["E501", "N806", "I001", "F401", "F841"]
+"lab/planner/**" = ["E501", "N806", "I001", "F841"]
+"lab/bridges/img2threejs-blender/**" = ["E501", "F401", "I001", "F841"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+allow_untyped_decorators = true
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["lab", "lab/bridges"]
+testpaths = ["tests", "lab/bridges/tests"]
+python_files = ["test_*.py"]
+
+[tool.coverage.run]
+source = ["lab", "scripts"]
+omit = ["*/tests/*", "*/test_*.py"]

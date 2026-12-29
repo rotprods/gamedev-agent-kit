@@ -1,0 +1,11 @@
+{
+  "source_id": "in_repo",
+  "slug": "prototype-textures",
+  "license": "CC0-1.0",
+  "files": [
+    "LICENSE.txt",
+    "textures/T_Proto_Orange.png",
+    "textures/T_Proto_Grid_B.png",
+    "textures/T_Proto_Grid_A.png"
+  ]
+}

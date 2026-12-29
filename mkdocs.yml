@@ -1,0 +1,55 @@
+site_name: GameDev Agent Kit
+site_description: Skills, checked tool lists and starter projects for AI agents in game development
+site_url: https://rotprods.github.io/gamedev-agent-kit
+repo_url: https://github.com/rotprods/gamedev-agent-kit
+repo_name: rotprods/gamedev-agent-kit
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: indigo
+    accent: cyan
+  features:
+    - navigation.tracking
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Connect your first program: getting-started.md
+  - Model a real place: real-places.md
+  - Pipelines:
+      - Overview: pipelines/README.md
+      - "3D reconstruction pipeline: image to model": pipelines/3d-reconstruction-pipeline/README.md
+      - "Animation pipeline: Blender to Unity or Unreal": pipelines/animation-pipeline/README.md
+      - "Asset pipeline: Blender to Unity, Unreal or Godot": pipelines/asset-pipeline/README.md
+      - "One asset, several engines": pipelines/cross-engine-pipeline/README.md
+      - "Game trailer pipeline": pipelines/game-trailer-pipeline/README.md
+      - "Material pipeline: Blender to Unity or Unreal": pipelines/material-pipeline/README.md
+      - "Procedural pipeline: Houdini to an engine": pipelines/procedural-pipeline/README.md
+      - "Terrain pipeline: Houdini to Unity or Unreal": pipelines/terrain-pipeline/README.md
+      - "VFX pipeline: Houdini to Unity": pipelines/vfx-pipeline/README.md
+      - "Video post-production with DaVinci Resolve": pipelines/video-post-production-pipeline/README.md
+  - Notes on each project:
+      - Overview: upstream/README.md
+      - "Blender": upstream/blender/TOOLS.md
+      - "DaVinci Resolve": upstream/davinci-resolve/TOOLS.md
+      - "Godot": upstream/godot/TOOLS.md
+      - "Houdini": upstream/houdini/TOOLS.md
+      - "img2threejs": upstream/img2threejs/TOOLS.md
+      - "Unity (CoplayDev)": upstream/unity/TOOLS.md
+      - "Unity (IvanMurzak)": upstream/unity-ivan/TOOLS.md
+      - "Unreal Engine": upstream/unreal/TOOLS.md
+  - Tool registry: TOOL_REGISTRY.md
+  - Development:
+      - Setup: dev/setup.md
+      - How names are checked: dev/accuracy.md
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - admonition
+  - toc:
+      permalink: true

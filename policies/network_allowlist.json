@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "updated": "2026-12-29",
+  "default": "DENY",
+  "fail_closed": true,
+  "always_allow": [
+    {
+      "host": "127.0.0.1",
+      "ports": "*"
+    },
+    {
+      "host": "localhost",
+      "ports": "*"
+    }
+  ],
+  "local_services": [
+    {
+      "host": "127.0.0.1",
+      "port": 9876,
+      "service": "blender or houdini plugin",
+      "requires": "ALLOW_MCP_RUN"
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 8080,
+      "service": "unity coplaydev http",
+      "requires": "ALLOW_MCP_RUN"
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 6400,
+      "service": "unity coplaydev editor bridge",
+      "requires": "ALLOW_MCP_RUN"
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 55557,
+      "service": "unreal plugin",
+      "requires": "ALLOW_MCP_RUN"
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 8000,
+      "service": "epic unreal plugin",
+      "requires": "ALLOW_MCP_RUN"
+    }
+  ],
+  "gated_egress": [
+    {
+      "id": "github_submodule_pin",
+      "hosts": [
+        "github.com"
+      ],
+      "requires": [
+        "ALLOW_MCP_MUTATE=1",
+        "operator_confirm"
+      ],
+      "purpose": "fetch a pinned submodule commit"
+    }
+  ],
+  "never": [
+    "discord.com/api/webhooks",
+    "hooks.slack.com",
+    "*.ngrok.io",
+    "curl | sh installers"
+  ]
+}

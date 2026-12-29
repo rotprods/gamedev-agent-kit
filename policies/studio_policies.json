@@ -1,0 +1,180 @@
+{
+  "version": "3.0.0",
+  "hardness": "MAXIMUM",
+  "updated": "2026-12-29",
+  "levels": {
+    "autonomous": "Agent may act without confirm (narrow allowlist only)",
+    "supervised": "Agent may act; must log evidence; stop on anomaly",
+    "gated": "Requires explicit env flag AND operator confirm in session",
+    "forbidden": "Never. Stop. Ask operator. No workaround."
+  },
+  "default_level": "gated",
+  "fail_closed": true,
+  "deny_by_default": true,
+  "policies": {
+    "engine_install": {
+      "level": "gated",
+      "requires": [
+        "ALLOW_ENGINE_INSTALL=1",
+        "operator_confirm"
+      ],
+      "description": "Installing Unity, Unreal, Houdini or another multi-gigabyte editor"
+    },
+    "package_install": {
+      "level": "gated",
+      "requires": [
+        "ALLOW_PKG_INSTALL=1",
+        "operator_confirm"
+      ],
+      "hard_rules": [
+        "npm_ignore_scripts_always_true",
+        "no_curl_pipe_sh",
+        "no_wget_pipe_sh",
+        "no_iex_pipe",
+        "pip_no_deps_without_review",
+        "prefer_venv_isolated"
+      ],
+      "forbidden": [
+        "npm install without --ignore-scripts",
+        "npm rebuild that runs lifecycle scripts blindly",
+        "pip install from unknown URL",
+        "curl|bash / wget|sh installers"
+      ]
+    },
+    "mcp_submodule": {
+      "level": "gated",
+      "requires": [
+        "ALLOW_MCP_MUTATE=1",
+        "operator_confirm"
+      ],
+      "checkout_hard_rules": [
+        "ignore_scripts_true",
+        "no_postinstall"
+      ],
+      "modify_vendor_code": "forbidden",
+      "bridges_only": true,
+      "description": "Never edit the mcp-* submodules; put changes in lab/bridges/ or send them upstream"
+    },
+    "mcp_runtime": {
+      "level": "gated",
+      "requires": [
+        "ALLOW_MCP_RUN=1",
+        "operator_confirm",
+        "allowlist_hit"
+      ],
+      "allowlist_file": "policies/mcp_allowlist.json",
+      "default": "deny",
+      "fail_closed": true,
+      "ports_bind": "127.0.0.1_only",
+      "forbidden": [
+        "bind_0.0.0.0",
+        "expose_lan_without_ok"
+      ],
+      "description": "Every server here can run code or change files on this computer"
+    },
+    "external_api": {
+      "level": "forbidden",
+      "allowlist_file": "policies/network_allowlist.json",
+      "allowed": [
+        "127.0.0.1",
+        "localhost"
+      ],
+      "gated_exceptions": [
+        "git submodule fetch of a pinned commit (ALLOW_MCP_MUTATE)"
+      ],
+      "forbidden": [
+        "telemetry_exfil",
+        "chat_webhooks",
+        "public_tunnels"
+      ]
+    },
+    "credentials": {
+      "level": "forbidden",
+      "forbidden_actions": [
+        "commit_.env",
+        "print_api_keys",
+        "embed_secrets_in_md"
+      ],
+      "scan_before_git": true,
+      "redact_in_reports": true
+    },
+    "claim_completion": {
+      "level": "evidence_required",
+      "requires": [
+        "artifact_path",
+        "command_run",
+        "result"
+      ],
+      "rejects": [
+        "markdown_only_progress",
+        "fabricated_graph_nodes",
+        "tool_count_claims_without_source_line"
+      ]
+    },
+    "graph_fabricate": {
+      "level": "forbidden",
+      "description": "Every tool in the graph must exist in docs/tool_registry.json"
+    },
+    "destructive_ops": {
+      "level": "forbidden",
+      "includes": [
+        "rm -rf",
+        "DROP TABLE",
+        "git push --force",
+        "git reset --hard",
+        "chmod -R 777"
+      ],
+      "override": "operator_manual_only_outside_agent"
+    },
+    "git_ops": {
+      "level": "gated",
+      "requires": [
+        "operator_confirm"
+      ],
+      "commit": "operator_request_only",
+      "push": "operator_request_only",
+      "submodule_commit_inside_vendor": "forbidden"
+    },
+    "human_loop": {
+      "level": "gated",
+      "on_failure": "STOP_consult_operator",
+      "forbidden": [
+        "retry_same_failing_action",
+        "silent_workaround"
+      ]
+    }
+  },
+  "env_flags": {
+    "ALLOW_ENGINE_INSTALL": {
+      "default": "0",
+      "unlocks": "engine_install"
+    },
+    "ALLOW_PKG_INSTALL": {
+      "default": "0",
+      "unlocks": "package_install"
+    },
+    "ALLOW_MCP_MUTATE": {
+      "default": "0",
+      "unlocks": "mcp_submodule"
+    },
+    "ALLOW_MCP_RUN": {
+      "default": "0",
+      "unlocks": "mcp_runtime"
+    },
+    "OPERATOR_CONFIRM": {
+      "default": "0",
+      "unlocks": "second half of every gated action"
+    }
+  },
+  "enforcement": {
+    "preflight_script": "scripts/policy_guard.py",
+    "npmrc": ".npmrc",
+    "mcp_allowlist": "policies/mcp_allowlist.json",
+    "network_allowlist": "policies/network_allowlist.json"
+  },
+  "gates": {
+    "gate_policy": "scripts/policy_guard.py",
+    "visual_doctor": "scripts/gates/visual_doctor.py",
+    "content_license": "scripts/gates/gate_content_license.py"
+  }
+}

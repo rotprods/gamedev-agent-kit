@@ -1,0 +1,22 @@
+{
+  "name": "gamedev-agent-kit",
+  "description": "Plugins for making games and 3D scenes with agents",
+  "owner": { "name": "rotprods", "url": "https://github.com/rotprods" },
+  "plugins": [
+    {
+      "name": "real-place-modeler",
+      "source": "./plugins/real-place-modeler",
+      "description": "Model a real place in Blender at 1:1, inside and out, from open data and photos"
+    },
+    {
+      "name": "superpowers",
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers",
+        "ref": "v7.1.0",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      },
+      "description": "Planning, tests and debugging, by Jesse Vincent (MIT). Skip it if you already have it"
+    }
+  ]
+}

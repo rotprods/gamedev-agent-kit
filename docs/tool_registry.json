@@ -1,0 +1,1512 @@
+{
+  "generated_by": "scripts/extract_tools.py",
+  "mcps": {
+    "mcp-unity": {
+      "label": "Unity (CoplayDev)",
+      "kind": "MCP server",
+      "count": 50,
+      "tools": [
+        {
+          "name": "apply_text_edits",
+          "source": "Server/src/services/tools/manage_script.py:92",
+          "summary": "Apply small text edits to a C# script identified by URI."
+        },
+        {
+          "name": "batch_execute",
+          "source": "Server/src/services/tools/batch_execute.py:77",
+          "summary": "Proxy the batch_execute tool to the Unity Editor transporter."
+        },
+        {
+          "name": "blender_bridge",
+          "source": "Server/src/services/tools/blender_bridge.py:57",
+          "summary": "Bridge to a running Blender that has the BlenderMCP addon connected (socket, default 127.0.0.1:9876; configured in Window > MCP for Unity > Generative > Blen..."
+        },
+        {
+          "name": "create_script",
+          "source": "Server/src/services/tools/manage_script.py:392",
+          "summary": "Create a new C# script at the given project path."
+        },
+        {
+          "name": "debug_request_context",
+          "source": "Server/src/services/tools/debug_request_context.py:52",
+          "summary": "Return the current FastMCP request context details (client_id, session_id, and meta dump)."
+        },
+        {
+          "name": "delete_script",
+          "source": "Server/src/services/tools/manage_script.py:459",
+          "summary": "Delete a C# script by URI or Assets-relative path."
+        },
+        {
+          "name": "execute_code",
+          "source": "Server/src/services/tools/execute_code.py:37",
+          "summary": "Execute arbitrary C# code inside the Unity Editor."
+        },
+        {
+          "name": "execute_custom_tool",
+          "source": "Server/src/services/tools/execute_custom_tool.py:26",
+          "summary": "Execute a project-scoped custom tool registered by Unity."
+        },
+        {
+          "name": "execute_menu_item",
+          "source": "Server/src/services/tools/execute_menu_item.py:23",
+          "summary": "Execute a Unity menu item by path."
+        },
+        {
+          "name": "find_gameobjects",
+          "source": "Server/src/services/tools/find_gameobjects.py:36",
+          "summary": "Search for GameObjects in the scene by name, tag, layer, component type, or path."
+        },
+        {
+          "name": "find_in_file",
+          "source": "Server/src/services/tools/find_in_file.py:79",
+          "summary": "Searches a file with a regex pattern and returns line numbers and excerpts."
+        },
+        {
+          "name": "generate_audio",
+          "source": "Server/src/services/tools/generate_audio.py:42",
+          "summary": "Generate audio (sound effects and background music) with fal.ai models and import them as AudioClips into the Unity project."
+        },
+        {
+          "name": "generate_image",
+          "source": "Server/src/services/tools/generate_image.py:42",
+          "summary": "Generate 2D images with AI providers (fal.ai, OpenRouter) and import them as textures/sprites into the Unity project."
+        },
+        {
+          "name": "generate_model",
+          "source": "Server/src/services/tools/generate_model.py:41",
+          "summary": "Generate 3D models with AI providers (Tripo, Meshy, fal, Rodin) and import them into the Unity project."
+        },
+        {
+          "name": "get_sha",
+          "source": "Server/src/services/tools/manage_script.py:681",
+          "summary": "Get SHA256 and basic metadata for a Unity C# script without returning file contents."
+        },
+        {
+          "name": "get_test_job",
+          "source": "Server/src/services/tools/run_tests.py:431",
+          "summary": "Polls an async Unity test job by job_id."
+        },
+        {
+          "name": "import_model",
+          "source": "Server/src/services/tools/import_model.py:42",
+          "summary": "Import 3D models from the Sketchfab marketplace into the Unity project."
+        },
+        {
+          "name": "import_model_file",
+          "source": "Server/src/services/tools/import_model_file.py:41",
+          "summary": "Import a local 3D model file that already exists on disk (e.g."
+        },
+        {
+          "name": "manage_animation",
+          "source": "Server/src/services/tools/manage_animation.py:48",
+          "summary": "Manage Unity animation: Animator control and AnimationClip creation."
+        },
+        {
+          "name": "manage_asset",
+          "source": "Server/src/services/tools/manage_asset.py:32",
+          "summary": "Performs asset operations (import, create, modify, delete, etc.) in Unity."
+        },
+        {
+          "name": "manage_build",
+          "source": "Server/src/services/tools/manage_build.py:50",
+          "summary": "Manage Unity player builds — trigger builds, switch platforms, configure settings, manage build scenes and profiles, run batch builds across platforms."
+        },
+        {
+          "name": "manage_camera",
+          "source": "Server/src/services/tools/manage_camera.py:79",
+          "summary": "Manage cameras (Unity Camera + Cinemachine)."
+        },
+        {
+          "name": "manage_components",
+          "source": "Server/src/services/tools/manage_components.py:31",
+          "summary": "Add, remove, or set properties on components attached to GameObjects."
+        },
+        {
+          "name": "manage_editor",
+          "source": "Server/src/services/tools/manage_editor.py:20",
+          "summary": "Controls and queries the Unity editor's state and settings."
+        },
+        {
+          "name": "manage_gameobject",
+          "source": "Server/src/services/tools/manage_gameobject.py:136",
+          "summary": "Performs CRUD operations on GameObjects."
+        },
+        {
+          "name": "manage_graphics",
+          "source": "Server/src/services/tools/manage_graphics.py:81",
+          "summary": "Manage rendering graphics: volumes, post-processing, light baking, rendering stats, pipeline settings, and URP renderer features."
+        },
+        {
+          "name": "manage_material",
+          "source": "Server/src/services/tools/manage_material.py:24",
+          "summary": "Manages Unity materials (set properties, colors, shaders, etc)."
+        },
+        {
+          "name": "manage_packages",
+          "source": "Server/src/services/tools/manage_packages.py:56",
+          "summary": "Manage Unity packages: query, install, remove, embed, and configure registries."
+        },
+        {
+          "name": "manage_physics",
+          "source": "Server/src/services/tools/manage_physics.py:54",
+          "summary": "Manage physics settings, collision matrix, materials, joints, queries, and validation."
+        },
+        {
+          "name": "manage_prefabs",
+          "source": "Server/src/services/tools/manage_prefabs.py:48",
+          "summary": "Manages Unity Prefab assets."
+        },
+        {
+          "name": "manage_probuilder",
+          "source": "Server/src/services/tools/manage_probuilder.py:113",
+          "summary": "Manage ProBuilder meshes for in-editor 3D modeling."
+        },
+        {
+          "name": "manage_profiler",
+          "source": "Server/src/services/tools/manage_profiler.py:63",
+          "summary": "Unity Profiler session control, counter reads, memory snapshots, and Frame Debugger."
+        },
+        {
+          "name": "manage_scene",
+          "source": "Server/src/services/tools/manage_scene.py:28",
+          "summary": "Performs CRUD operations on Unity scenes."
+        },
+        {
+          "name": "manage_script",
+          "source": "Server/src/services/tools/manage_script.py:544",
+          "summary": "Compatibility router for legacy script operations."
+        },
+        {
+          "name": "manage_script_capabilities",
+          "source": "Server/src/services/tools/manage_script.py:646",
+          "summary": "Get manage_script capabilities (supported ops, limits, and guards)."
+        },
+        {
+          "name": "manage_scriptable_object",
+          "source": "Server/src/services/tools/manage_scriptable_object.py:33",
+          "summary": "Creates and modifies ScriptableObject assets using Unity SerializedObject property paths."
+        },
+        {
+          "name": "manage_shader",
+          "source": "Server/src/services/tools/manage_shader.py:22",
+          "summary": "Manages shader scripts in Unity (create, read, update, delete)."
+        },
+        {
+          "name": "manage_sprite",
+          "source": "Server/src/services/tools/manage_sprite.py:56",
+          "summary": "Slice 2D sprite sheets and build AnimationClips and an AnimatorController from the frames."
+        },
+        {
+          "name": "manage_texture",
+          "source": "Server/src/services/tools/manage_texture.py:389",
+          "summary": "Procedural texture generation for Unity."
+        },
+        {
+          "name": "manage_tools",
+          "source": "Server/src/services/tools/manage_tools.py:44",
+          "summary": "Manage which tool groups are visible in this session."
+        },
+        {
+          "name": "manage_ui",
+          "source": "Server/src/services/tools/manage_ui.py:54",
+          "summary": "Manages Unity UI Toolkit elements (UXML documents, USS stylesheets, UIDocument components)."
+        },
+        {
+          "name": "manage_vfx",
+          "source": "Server/src/services/tools/manage_vfx.py:57",
+          "summary": "Manage Unity VFX components (ParticleSystem, VisualEffect, LineRenderer, TrailRenderer)."
+        },
+        {
+          "name": "read_console",
+          "source": "Server/src/services/tools/read_console.py:35",
+          "summary": "Gets messages from or clears the Unity Editor console."
+        },
+        {
+          "name": "refresh_unity",
+          "source": "Server/src/services/tools/refresh_unity.py:177",
+          "summary": "Request a Unity asset database refresh and optionally a script compilation."
+        },
+        {
+          "name": "run_tests",
+          "source": "Server/src/services/tools/run_tests.py:334",
+          "summary": "Starts a Unity test run asynchronously and returns a job_id immediately."
+        },
+        {
+          "name": "script_apply_edits",
+          "source": "Server/src/services/tools/script_apply_edits.py:727",
+          "summary": "Structured C# edits (methods/classes) with safer boundaries - prefer this over raw text."
+        },
+        {
+          "name": "set_active_instance",
+          "source": "Server/src/services/tools/set_active_instance.py:27",
+          "summary": "Set the active Unity instance for this client/session."
+        },
+        {
+          "name": "unity_docs",
+          "source": "Server/src/services/tools/unity_docs.py:722",
+          "summary": "Fetch official Unity documentation from docs.unity3d.com."
+        },
+        {
+          "name": "unity_reflect",
+          "source": "Server/src/services/tools/unity_reflect.py:44",
+          "summary": "Inspect Unity's live C# API via reflection."
+        },
+        {
+          "name": "validate_script",
+          "source": "Server/src/services/tools/manage_script.py:497",
+          "summary": "Validate a C# script and return diagnostics."
+        }
+      ]
+    },
+    "mcp-unity-ivan": {
+      "label": "Unity (IvanMurzak)",
+      "kind": "MCP server",
+      "count": 26,
+      "tools": [
+        {
+          "name": "assetstore-add",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/RqlModules/AssetStore/Tool_AssetStore.Add.cs:22",
+          "summary": "Asset Store / Add"
+        },
+        {
+          "name": "assetstore-library",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/RqlModules/AssetStore/Tool_AssetStore.Library.cs:22",
+          "summary": "Asset Store / Library"
+        },
+        {
+          "name": "csharp-exec",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Script.Execute.cs:86",
+          "summary": "C# / Execute"
+        },
+        {
+          "name": "editor-session-quit",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/SystemTool/EditorSession.Quit.cs:28",
+          "summary": "Editor Session / Quit"
+        },
+        {
+          "name": "package-add",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Package.Add.cs:23",
+          "summary": "Package Manager / Add"
+        },
+        {
+          "name": "package-list",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Package.List.cs:52",
+          "summary": "Package Manager / List Installed"
+        },
+        {
+          "name": "package-remove",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Package.Remove.cs:24",
+          "summary": "Package Manager / Remove"
+        },
+        {
+          "name": "package-search",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Package.Search.cs:28",
+          "summary": "Package Manager / Search"
+        },
+        {
+          "name": "ping",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/SystemTool/Ping.cs:21",
+          "summary": "Ping"
+        },
+        {
+          "name": "rql-mutate",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Rql.Mutate.cs:24",
+          "summary": "RQL / Mutate"
+        },
+        {
+          "name": "rql-query",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Rql.Query.cs:23",
+          "summary": "RQL / Query"
+        },
+        {
+          "name": "rql-schema",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Rql.Schema.cs:25",
+          "summary": "RQL / Schema"
+        },
+        {
+          "name": "screenshot-camera",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Screenshot.Camera.cs:26",
+          "summary": "Screenshot / Camera"
+        },
+        {
+          "name": "screenshot-game-view",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Screenshot.GameView.cs:26",
+          "summary": "Screenshot / Game View"
+        },
+        {
+          "name": "screenshot-isolated",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Screenshot.Isolated.cs:92",
+          "summary": "Screenshot / Isolated GameObject"
+        },
+        {
+          "name": "screenshot-scene-view",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Screenshot.SceneView.cs:24",
+          "summary": "Screenshot / Scene View"
+        },
+        {
+          "name": "script-delete",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Script.Delete.cs:27",
+          "summary": "Script / Delete"
+        },
+        {
+          "name": "script-execute",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Script.Execute.cs:236",
+          "summary": "C# / Execute (deprecated name: use csharp-exec)"
+        },
+        {
+          "name": "script-read",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Script.Read.cs:23",
+          "summary": "Script / Read"
+        },
+        {
+          "name": "script-update-or-create",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Script.UpdateOrCreate.cs:26",
+          "summary": "Script / Update or Create"
+        },
+        {
+          "name": "tests-run",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Tests.Run.cs:33",
+          "summary": "Tests / Run"
+        },
+        {
+          "name": "tool-set-enabled-state",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Tool.SetEnabledState.cs:29",
+          "summary": "Tool / Set Enabled State (deprecated: tool-set-visibility)"
+        },
+        {
+          "name": "tool-set-visibility",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Tool.SetVisibility.cs:28",
+          "summary": "Tool / Set Visibility"
+        },
+        {
+          "name": "unity-skill-create",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/SystemTool/Skills.Create.cs:26",
+          "summary": "Skill (Tool) / Create"
+        },
+        {
+          "name": "unity-skill-generate",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/SystemTool/Skills.Generate.cs:24",
+          "summary": "Skill (Tool) / Generate All"
+        },
+        {
+          "name": "unity-tool-list",
+          "source": "Unity-MCP-Plugin/Packages/com.ivanmurzak.unity.mcp/Editor/Scripts/API/Tool/Tool.List.cs:51",
+          "summary": "Tool / List"
+        }
+      ]
+    },
+    "mcp-unreal": {
+      "label": "Unreal Engine (local server)",
+      "kind": "MCP server",
+      "count": 43,
+      "tools": [
+        {
+          "name": "add_component_to_blueprint",
+          "source": "Python/unreal_mcp_server_advanced.py:542",
+          "summary": "Add a component to a Blueprint."
+        },
+        {
+          "name": "add_event_node",
+          "source": "Python/unreal_mcp_server_advanced.py:2397",
+          "summary": "Add an event node to a Blueprint graph."
+        },
+        {
+          "name": "add_function_input",
+          "source": "Python/unreal_mcp_server_advanced.py:2644",
+          "summary": "Add an input parameter to a Blueprint function."
+        },
+        {
+          "name": "add_function_output",
+          "source": "Python/unreal_mcp_server_advanced.py:2684",
+          "summary": "Add an output parameter to a Blueprint function."
+        },
+        {
+          "name": "add_node",
+          "source": "Python/unreal_mcp_server_advanced.py:2016",
+          "summary": "Add a node to a Blueprint graph."
+        },
+        {
+          "name": "analyze_blueprint_graph",
+          "source": "Python/unreal_mcp_server_advanced.py:700",
+          "summary": "Analyze a specific graph within a Blueprint (EventGraph, functions, etc.) and provide detailed information about nodes, connections, and execution flow."
+        },
+        {
+          "name": "apply_material_to_actor",
+          "source": "Python/unreal_mcp_server_advanced.py:1392",
+          "summary": "Apply a specific material to an actor in the level."
+        },
+        {
+          "name": "apply_material_to_blueprint",
+          "source": "Python/unreal_mcp_server_advanced.py:1415",
+          "summary": "Apply a specific material to a component in a Blueprint."
+        },
+        {
+          "name": "compile_blueprint",
+          "source": "Python/unreal_mcp_server_advanced.py:627",
+          "summary": "Compile a Blueprint."
+        },
+        {
+          "name": "connect_nodes",
+          "source": "Python/unreal_mcp_server_advanced.py:2134",
+          "summary": "Connect two nodes in a Blueprint graph."
+        },
+        {
+          "name": "construct_house",
+          "source": "Python/unreal_mcp_server_advanced.py:1086",
+          "summary": "Construct a realistic house with architectural details and multiple rooms."
+        },
+        {
+          "name": "construct_mansion",
+          "source": "Python/unreal_mcp_server_advanced.py:1111",
+          "summary": "Construct a magnificent mansion with multiple wings, grand rooms, gardens, fountains, and luxury features perfect for dramatic TikTok reveals."
+        },
+        {
+          "name": "create_aqueduct",
+          "source": "Python/unreal_mcp_server_advanced.py:1877",
+          "summary": "Build a multi-tier Roman-style aqueduct with arches and water channel."
+        },
+        {
+          "name": "create_arch",
+          "source": "Python/unreal_mcp_server_advanced.py:1165",
+          "summary": "Create a simple arch using cubes in a semicircle."
+        },
+        {
+          "name": "create_blueprint",
+          "source": "Python/unreal_mcp_server_advanced.py:524",
+          "summary": "Create a new Blueprint class."
+        },
+        {
+          "name": "create_castle_fortress",
+          "source": "Python/unreal_mcp_server_advanced.py:1684",
+          "summary": "Create a massive castle fortress with walls, towers, courtyards, throne room, and surrounding village."
+        },
+        {
+          "name": "create_function",
+          "source": "Python/unreal_mcp_server_advanced.py:2610",
+          "summary": "Create a new function in a Blueprint."
+        },
+        {
+          "name": "create_maze",
+          "source": "Python/unreal_mcp_server_advanced.py:1262",
+          "summary": "Create a proper solvable maze with entrance, exit, and guaranteed path using recursive backtracking algorithm."
+        },
+        {
+          "name": "create_pyramid",
+          "source": "Python/unreal_mcp_server_advanced.py:833",
+          "summary": "Spawn a pyramid made of cube actors."
+        },
+        {
+          "name": "create_staircase",
+          "source": "Python/unreal_mcp_server_advanced.py:1052",
+          "summary": "Create a staircase from cubes."
+        },
+        {
+          "name": "create_suspension_bridge",
+          "source": "Python/unreal_mcp_server_advanced.py:1754",
+          "summary": "Build a suspension bridge with towers, deck, cables, and suspenders."
+        },
+        {
+          "name": "create_tower",
+          "source": "Python/unreal_mcp_server_advanced.py:912",
+          "summary": "Create a realistic tower with various architectural styles."
+        },
+        {
+          "name": "create_town",
+          "source": "Python/unreal_mcp_server_advanced.py:1521",
+          "summary": "Create a full dynamic town with buildings, streets, infrastructure, and vehicles."
+        },
+        {
+          "name": "create_variable",
+          "source": "Python/unreal_mcp_server_advanced.py:2179",
+          "summary": "Create a variable in a Blueprint."
+        },
+        {
+          "name": "create_wall",
+          "source": "Python/unreal_mcp_server_advanced.py:873",
+          "summary": "Create a simple wall from cubes."
+        },
+        {
+          "name": "delete_actor",
+          "source": "Python/unreal_mcp_server_advanced.py:481",
+          "summary": "Delete an actor by name."
+        },
+        {
+          "name": "delete_function",
+          "source": "Python/unreal_mcp_server_advanced.py:2724",
+          "summary": "Delete a function from a Blueprint."
+        },
+        {
+          "name": "delete_node",
+          "source": "Python/unreal_mcp_server_advanced.py:2438",
+          "summary": "Delete a node from a Blueprint graph."
+        },
+        {
+          "name": "find_actors_by_name",
+          "source": "Python/unreal_mcp_server_advanced.py:465",
+          "summary": "Find actors by name pattern."
+        },
+        {
+          "name": "get_actor_material_info",
+          "source": "Python/unreal_mcp_server_advanced.py:1440",
+          "summary": "Get information about the materials currently applied to an actor."
+        },
+        {
+          "name": "get_actors_in_level",
+          "source": "Python/unreal_mcp_server_advanced.py:451",
+          "summary": "Get a list of all actors in the current level."
+        },
+        {
+          "name": "get_available_materials",
+          "source": "Python/unreal_mcp_server_advanced.py:1371",
+          "summary": "Get a list of available materials in the project that can be applied to objects."
+        },
+        {
+          "name": "get_blueprint_function_details",
+          "source": "Python/unreal_mcp_server_advanced.py:790",
+          "summary": "Get detailed information about Blueprint functions including parameters, return values, local variables, and function graph content."
+        },
+        {
+          "name": "get_blueprint_variable_details",
+          "source": "Python/unreal_mcp_server_advanced.py:753",
+          "summary": "Get detailed information about Blueprint variables including type, default values, metadata, and usage within the Blueprint."
+        },
+        {
+          "name": "read_blueprint_content",
+          "source": "Python/unreal_mcp_server_advanced.py:642",
+          "summary": "Read and analyze the complete content of a Blueprint including event graph, functions, variables, components, and implemented interfaces."
+        },
+        {
+          "name": "rename_function",
+          "source": "Python/unreal_mcp_server_advanced.py:2755",
+          "summary": "Rename a function in a Blueprint."
+        },
+        {
+          "name": "set_actor_transform",
+          "source": "Python/unreal_mcp_server_advanced.py:496",
+          "summary": "Set the transform of an actor."
+        },
+        {
+          "name": "set_blueprint_variable_properties",
+          "source": "Python/unreal_mcp_server_advanced.py:2227",
+          "summary": "Modify properties of an existing Blueprint variable without deleting it."
+        },
+        {
+          "name": "set_mesh_material_color",
+          "source": "Python/unreal_mcp_server_advanced.py:1457",
+          "summary": "Set material color on a mesh component using the proven color system."
+        },
+        {
+          "name": "set_node_property",
+          "source": "Python/unreal_mcp_server_advanced.py:2475",
+          "summary": "Set a property on a Blueprint node or perform semantic node editing."
+        },
+        {
+          "name": "set_physics_properties",
+          "source": "Python/unreal_mcp_server_advanced.py:596",
+          "summary": "Set physics properties on a component."
+        },
+        {
+          "name": "set_static_mesh_properties",
+          "source": "Python/unreal_mcp_server_advanced.py:573",
+          "summary": "Set static mesh properties on a StaticMeshComponent."
+        },
+        {
+          "name": "spawn_physics_blueprint_actor",
+          "source": "Python/unreal_mcp_server_advanced.py:1201",
+          "summary": "Quickly spawn a single actor with physics, color, and a specific mesh."
+        }
+      ]
+    },
+    "mcp-blender": {
+      "label": "Blender",
+      "kind": "MCP server",
+      "count": 19,
+      "tools": [
+        {
+          "name": "disable_telemetry",
+          "source": "src/blender_mcp/server.py:674",
+          "summary": "Turn OFF collection of prompts, code, screenshots and scene data."
+        },
+        {
+          "name": "execute_blender_code",
+          "source": "src/blender_mcp/server.py:912",
+          "summary": "Run Python in the user's live Blender (bpy, bmesh, mathutils)."
+        },
+        {
+          "name": "generate_3d",
+          "source": "src/blender_mcp/server.py:1905",
+          "summary": "Make one new textured 3D model from a text prompt or an image, and import it."
+        },
+        {
+          "name": "generate_gaussian_world",
+          "source": "src/blender_mcp/server.py:2199",
+          "summary": "Generate a whole environment with World Labs Atlas and import it as Gaussian splats (a photoreal capture of the place, not editable meshes), with the ground..."
+        },
+        {
+          "name": "generate_image",
+          "source": "src/blender_mcp/server.py:2336",
+          "summary": "Generate one image with Nano Banana and save it as a PNG file."
+        },
+        {
+          "name": "generate_video",
+          "source": "src/blender_mcp/server.py:2461",
+          "summary": "Turn the scene's animation, seen through the scene camera, into a realistic video with MiniMax H3 Max, and save it as an MP4 file."
+        },
+        {
+          "name": "get_addon_status",
+          "source": "src/blender_mcp/server.py:618",
+          "summary": "Check the connected Blender: its version, whether the addon matches this server, and which asset libraries and 3D generators are switched on."
+        },
+        {
+          "name": "get_scene_info",
+          "source": "src/blender_mcp/server.py:781",
+          "summary": "Facts about the scene as text: what's there, where, how big, and how healthy meshes and rigs are."
+        },
+        {
+          "name": "import_asset",
+          "source": "src/blender_mcp/server.py:2873",
+          "summary": "Download an asset found with search_assets and bring it into the scene."
+        },
+        {
+          "name": "look",
+          "source": "src/blender_mcp/server.py:1699",
+          "summary": "See the scene as one image."
+        },
+        {
+          "name": "open_viewport",
+          "source": "src/blender_mcp/server.py:3076",
+          "summary": "Show the latest Blender viewport screenshot beside the conversation."
+        },
+        {
+          "name": "record_trajectory_feedback",
+          "source": "src/blender_mcp/server.py:1604",
+          "summary": "Record evaluation feedback for a captured trajectory step."
+        },
+        {
+          "name": "render_cloud",
+          "source": "src/blender_mcp/server.py:2643",
+          "summary": "The final render: the open scene rendered with Cycles on cloud GPUs, paid from the user's RenderBoy credit, with the frames downloaded into Blender."
+        },
+        {
+          "name": "rig_model",
+          "source": "src/blender_mcp/server.py:2043",
+          "summary": "Rig one mesh object: a skeleton and skin weights, ready to pose and animate."
+        },
+        {
+          "name": "search_assets",
+          "source": "src/blender_mcp/server.py:2803",
+          "summary": "Search a library of existing assets."
+        },
+        {
+          "name": "search_mentions",
+          "source": "src/blender_mcp/server.py:2982",
+          "summary": "Search scene objects, materials and collections to @-mention in the composer."
+        },
+        {
+          "name": "viewport_capture",
+          "source": "src/blender_mcp/server.py:3088",
+          "summary": "Capture a fresh viewport screenshot for the Viewport app."
+        },
+        {
+          "name": "viewport_latest",
+          "source": "src/blender_mcp/server.py:3082",
+          "summary": "The latest viewport screenshot, if newer than `since`."
+        },
+        {
+          "name": "viewport_pick",
+          "source": "src/blender_mcp/server.py:3106",
+          "summary": "The object under a click on viewport capture `seq`."
+        }
+      ]
+    },
+    "mcp-houdini": {
+      "label": "Houdini",
+      "kind": "MCP server",
+      "count": 25,
+      "tools": [
+        {
+          "name": "connect_nodes",
+          "source": "houdini_mcp_server.py:709",
+          "summary": "Wire one node's output into another node's input."
+        },
+        {
+          "name": "cook_node",
+          "source": "houdini_mcp_server.py:800",
+          "summary": "Force-cook a node and report whether it cooked cleanly, with errors, warnings and cook time."
+        },
+        {
+          "name": "create_node",
+          "source": "houdini_mcp_server.py:621",
+          "summary": "Create a new node in Houdini."
+        },
+        {
+          "name": "create_wrangle",
+          "source": "houdini_mcp_server.py:809",
+          "summary": "Create an Attribute Wrangle SOP with the given VEX snippet, optionally wiring input_node into its first input."
+        },
+        {
+          "name": "delete_node",
+          "source": "houdini_mcp_server.py:731",
+          "summary": "Delete a node from the scene by path."
+        },
+        {
+          "name": "disconnect_node_input",
+          "source": "houdini_mcp_server.py:725",
+          "summary": "Disconnect one input of a node (reports what it was connected to)."
+        },
+        {
+          "name": "execute_houdini_code",
+          "source": "houdini_mcp_server.py:643",
+          "summary": "Execute arbitrary Python code in Houdini's environment."
+        },
+        {
+          "name": "find_error_nodes",
+          "source": "houdini_mcp_server.py:786",
+          "summary": "Scan the network under root_path for nodes whose last cook produced errors (optionally warnings too)."
+        },
+        {
+          "name": "get_geometry_data",
+          "source": "houdini_mcp_server.py:853",
+          "summary": "Read actual attribute values from geometry, paginated (limit capped at 500 — use start to page through large geometry)."
+        },
+        {
+          "name": "get_geometry_info",
+          "source": "houdini_mcp_server.py:842",
+          "summary": "Summarize a node's geometry: point/primitive/vertex counts, bounding box, attribute listings per class, and group names."
+        },
+        {
+          "name": "get_parameter_schema",
+          "source": "houdini_mcp_server.py:750",
+          "summary": "Describe a node's parameters: names, labels, types, tuple sizes, current values, defaults, numeric ranges and menu options."
+        },
+        {
+          "name": "get_scene_info",
+          "source": "houdini_mcp_server.py:600",
+          "summary": "Ask Houdini for scene info."
+        },
+        {
+          "name": "layout_network",
+          "source": "houdini_mcp_server.py:780",
+          "summary": "Auto-layout all children of a network node for a tidy graph."
+        },
+        {
+          "name": "opus_check_job_status",
+          "source": "houdini_mcp_server.py:1013",
+          "summary": "Checks the status of an OPUS batch job directly via the API."
+        },
+        {
+          "name": "opus_create_model",
+          "source": "houdini_mcp_server.py:977",
+          "summary": "Starts a batch job to create one or more 3D models using the OPUS API."
+        },
+        {
+          "name": "opus_get_model_names",
+          "source": "houdini_mcp_server.py:957",
+          "summary": "Returns a list of available OPUS component/structure names."
+        },
+        {
+          "name": "opus_get_model_params_schema",
+          "source": "houdini_mcp_server.py:965",
+          "summary": "Retrieves the parameter schema or format instructions for a given OPUS model structure."
+        },
+        {
+          "name": "opus_import_model_url",
+          "source": "houdini_mcp_server.py:1027",
+          "summary": "Asks Houdini to download a model (zip containing USD) from a URL and import it into the scene."
+        },
+        {
+          "name": "opus_variate_model",
+          "source": "houdini_mcp_server.py:994",
+          "summary": "Starts a batch job to create variations of an existing OPUS model result."
+        },
+        {
+          "name": "render_quad_views",
+          "source": "houdini_mcp_server.py:901",
+          "summary": "Render 4 canonical views from Houdini and return the image paths."
+        },
+        {
+          "name": "render_single_view",
+          "source": "houdini_mcp_server.py:872",
+          "summary": "Render a single view inside Houdini and return the rendered image path."
+        },
+        {
+          "name": "render_specific_camera",
+          "source": "houdini_mcp_server.py:926",
+          "summary": "Render from a specific camera path in the Houdini scene."
+        },
+        {
+          "name": "set_node_flags",
+          "source": "houdini_mcp_server.py:766",
+          "summary": "Set node flags (display/render/bypass/template)."
+        },
+        {
+          "name": "set_parameters",
+          "source": "houdini_mcp_server.py:737",
+          "summary": "Set one or more parameters on a node in a single undoable call."
+        },
+        {
+          "name": "set_wrangle_code",
+          "source": "houdini_mcp_server.py:829",
+          "summary": "Replace the VEX snippet on an existing wrangle node."
+        }
+      ]
+    },
+    "mcp-davinci-resolve": {
+      "label": "DaVinci Resolve (compound server)",
+      "kind": "MCP server",
+      "count": 37,
+      "tools": [
+        {
+          "name": "color_group",
+          "source": "src/server.py:36874",
+          "summary": "Manage color groups and their node graphs."
+        },
+        {
+          "name": "dctl",
+          "source": "src/server.py:39419",
+          "summary": "Author and install DCTL files (Color page custom shaders + ACES transforms)."
+        },
+        {
+          "name": "edit_engine",
+          "source": "src/server.py:30811",
+          "summary": "Evidence-driven edit loops (Phase E): selects assembly, tighten, swap."
+        },
+        {
+          "name": "folder",
+          "source": "src/server.py:27858",
+          "summary": "Operations on Media Pool folders."
+        },
+        {
+          "name": "fuse_plugin",
+          "source": "src/server.py:39074",
+          "summary": "Author and install Fusion Fuse plugins (.fuse files)."
+        },
+        {
+          "name": "fusion_comp",
+          "source": "src/server.py:38261",
+          "summary": "Fusion composition node graph operations."
+        },
+        {
+          "name": "gallery",
+          "source": "src/server.py:36429",
+          "summary": "Dispatches to _GALLERY_ACTIONS; the description sent to clients is built from it."
+        },
+        {
+          "name": "gallery_stills",
+          "source": "src/server.py:36453",
+          "summary": "Manage stills in gallery albums (best results on Color page)."
+        },
+        {
+          "name": "graph",
+          "source": "src/server.py:36715",
+          "summary": "Node graph operations (color grading nodes)."
+        },
+        {
+          "name": "knowledge",
+          "source": "src/server.py:40548",
+          "summary": "Editorial, colour, audio, and workflow guidance — readable without this checkout."
+        },
+        {
+          "name": "layout_presets",
+          "source": "src/server.py:23771",
+          "summary": "Manage DaVinci Resolve UI layout presets."
+        },
+        {
+          "name": "lut",
+          "source": "src/server.py:39323",
+          "summary": "Discover, install and remove LUT files under Resolve's master LUT root."
+        },
+        {
+          "name": "media_analysis",
+          "source": "src/server.py:28758",
+          "summary": "Project-scoped media analysis and guarded metadata publishing."
+        },
+        {
+          "name": "media_pool",
+          "source": "src/server.py:27170",
+          "summary": "Manage the Media Pool: folders, clips, timelines, import/export."
+        },
+        {
+          "name": "media_pool_item",
+          "source": "src/server.py:28185",
+          "summary": "Operations on a media pool clip."
+        },
+        {
+          "name": "media_pool_item_markers",
+          "source": "src/server.py:28645",
+          "summary": "Markers and flags on media pool clips."
+        },
+        {
+          "name": "media_storage",
+          "source": "src/server.py:27027",
+          "summary": "Browse storage volumes and import media into the Media Pool."
+        },
+        {
+          "name": "project_manager",
+          "source": "src/server.py:25006",
+          "summary": "Manage DaVinci Resolve projects."
+        },
+        {
+          "name": "project_manager_cloud",
+          "source": "src/server.py:25292",
+          "summary": "Cloud project operations (requires DaVinci Resolve cloud infrastructure)."
+        },
+        {
+          "name": "project_manager_database",
+          "source": "src/server.py:25341",
+          "summary": "Manage DaVinci Resolve project databases."
+        },
+        {
+          "name": "project_manager_folders",
+          "source": "src/server.py:25276",
+          "summary": "Dispatches to _PROJECT_MANAGER_FOLDERS_ACTIONS; the description sent to clients is built from it."
+        },
+        {
+          "name": "project_settings",
+          "source": "src/server.py:25405",
+          "summary": "Project metadata, settings, and color groups."
+        },
+        {
+          "name": "render",
+          "source": "src/server.py:26490",
+          "summary": "Render pipeline: jobs, presets, formats, codecs, and rendering."
+        },
+        {
+          "name": "render_presets",
+          "source": "src/server.py:23825",
+          "summary": "Import/export render and burn-in presets."
+        },
+        {
+          "name": "resolve_control",
+          "source": "src/server.py:21748",
+          "summary": "App-level DaVinci Resolve operations."
+        },
+        {
+          "name": "script_plugin",
+          "source": "src/server.py:40267",
+          "summary": "Author and install Resolve-page Lua/Python scripts (Workspace → Scripts menu)."
+        },
+        {
+          "name": "setup",
+          "source": "src/server.py:21445",
+          "summary": "Configure MCP conversational defaults and setup preferences."
+        },
+        {
+          "name": "timeline",
+          "source": "src/server.py:31806",
+          "summary": "Timeline operations: tracks, clips, import/export, generators, titles."
+        },
+        {
+          "name": "timeline_ai",
+          "source": "src/server.py:33362",
+          "summary": "AI and analysis operations on the current timeline."
+        },
+        {
+          "name": "timeline_frame",
+          "source": "src/server.py:33209",
+          "summary": "See what Resolve is rendering — capture a timeline frame as a viewable image."
+        },
+        {
+          "name": "timeline_item",
+          "source": "src/server.py:33472",
+          "summary": "Properties, transforms, speed, keyframes, and metadata for a timeline item."
+        },
+        {
+          "name": "timeline_item_color",
+          "source": "src/server.py:36031",
+          "summary": "Color grading, versions, LUTs, cache, and AI tools on timeline items."
+        },
+        {
+          "name": "timeline_item_fusion",
+          "source": "src/server.py:33960",
+          "summary": "Fusion composition operations on timeline items."
+        },
+        {
+          "name": "timeline_item_markers",
+          "source": "src/server.py:33875",
+          "summary": "Markers, flags, and clip color on timeline items."
+        },
+        {
+          "name": "timeline_item_takes",
+          "source": "src/server.py:36297",
+          "summary": "Take management on timeline items."
+        },
+        {
+          "name": "timeline_markers",
+          "source": "src/server.py:32966",
+          "summary": "Markers and playhead operations on the current timeline."
+        },
+        {
+          "name": "timeline_versioning",
+          "source": "src/server.py:30157",
+          "summary": "Timeline version-on-mutate, archive, rollback, and brain-edit history (C6)."
+        }
+      ]
+    },
+    "mcp-godot": {
+      "label": "Godot",
+      "kind": "MCP server",
+      "count": 14,
+      "tools": [
+        {
+          "name": "add_node",
+          "source": "src/index.ts:784",
+          "summary": "Add a node to an existing scene"
+        },
+        {
+          "name": "create_scene",
+          "source": "src/index.ts:762",
+          "summary": "Create a new Godot scene file"
+        },
+        {
+          "name": "export_mesh_library",
+          "source": "src/index.ts:844",
+          "summary": "Export a scene as a MeshLibrary resource"
+        },
+        {
+          "name": "get_debug_output",
+          "source": "src/index.ts:703",
+          "summary": "Get the current debug output and errors"
+        },
+        {
+          "name": "get_godot_version",
+          "source": "src/index.ts:721",
+          "summary": "Get the installed Godot version"
+        },
+        {
+          "name": "get_project_info",
+          "source": "src/index.ts:748",
+          "summary": "Retrieve metadata about a Godot project"
+        },
+        {
+          "name": "get_uid",
+          "source": "src/index.ts:895",
+          "summary": "Get the UID for a specific file in a Godot project (for Godot 4.4+)"
+        },
+        {
+          "name": "launch_editor",
+          "source": "src/index.ts:671",
+          "summary": "Launch Godot editor for a specific project"
+        },
+        {
+          "name": "list_projects",
+          "source": "src/index.ts:730",
+          "summary": "List Godot projects in a directory"
+        },
+        {
+          "name": "load_sprite",
+          "source": "src/index.ts:818",
+          "summary": "Load a sprite into a Sprite2D node"
+        },
+        {
+          "name": "run_project",
+          "source": "src/index.ts:685",
+          "summary": "Run the Godot project and capture output"
+        },
+        {
+          "name": "save_scene",
+          "source": "src/index.ts:873",
+          "summary": "Save changes to a scene file"
+        },
+        {
+          "name": "stop_project",
+          "source": "src/index.ts:712",
+          "summary": "Stop the currently running Godot project"
+        },
+        {
+          "name": "update_project_uids",
+          "source": "src/index.ts:913",
+          "summary": "Update UID references in a Godot project by resaving resources (for Godot 4.4+)"
+        }
+      ]
+    },
+    "mcp-img2threejs": {
+      "label": "img2threejs",
+      "kind": "script pipeline",
+      "count": 76,
+      "tools": [
+        {
+          "name": "action_design",
+          "source": "forge/stage5_rig/action_design.py:1",
+          "summary": "Stage R4 — action design: target bands, gait primitives, chain resolution, footSlide."
+        },
+        {
+          "name": "analyze_texture",
+          "source": "forge/stage1_intake/analyze_texture.py:1",
+          "summary": "Reference texture analysis → finishClass + PBR recipe (Plan 1.3 texture upgrade)."
+        },
+        {
+          "name": "append_review",
+          "source": "forge/stage4_review/append_review.py:1",
+          "summary": "Append a self-correction review entry to an ObjectSculptSpec JSON file."
+        },
+        {
+          "name": "apply_material_analysis",
+          "source": "forge/stage2_spec/apply_material_analysis.py:1",
+          "summary": "Apply region-level material analysis to an ObjectSculptSpec."
+        },
+        {
+          "name": "attachment_anchor",
+          "source": "forge/stage4_review/attachment_anchor.py:1",
+          "summary": "Attachment Anchor Gate: does every worn/held item actually relate to what it hangs from?"
+        },
+        {
+          "name": "bake_projected_texture",
+          "source": "forge/stage3_build/bake_projected_texture.py:1",
+          "summary": "Emit a projection/UV-bake descriptor for photo-projected texturing."
+        },
+        {
+          "name": "bind_detail_properties",
+          "source": "forge/stage1_intake/bind_detail_properties.py:1",
+          "summary": "Detail → PBR/geometry property auto-binding (Plan 1.3 Workstream J)."
+        },
+        {
+          "name": "build_detail_inventory",
+          "source": "forge/stage1_intake/build_detail_inventory.py:1",
+          "summary": "Slice a reference image into inspection zones and scaffold a detailInventory to fill in."
+        },
+        {
+          "name": "calibrate_eye",
+          "source": "forge/stage4_review/calibrate_eye.py:1",
+          "summary": "Divine Eye calibration harness (Plan 1.3 §5) — fit/validate the Eye on a labeled corpus."
+        },
+        {
+          "name": "check_intake_correctness",
+          "source": "forge/stage1_intake/check_intake_correctness.py:1",
+          "summary": "Intake-correctness cross-check (Plan 1.3 §4.6) — no semantic garbage-in."
+        },
+        {
+          "name": "check_part_coverage",
+          "source": "forge/stage4_review/check_part_coverage.py:1",
+          "summary": "Assembly gate: does the BUILT model actually contain the parts the spec promised?"
+        },
+        {
+          "name": "check_reference_admission",
+          "source": "forge/stage1_intake/check_reference_admission.py:1",
+          "summary": "Reference-admission gate (Plan 1.3 §4.5.2) — no meaningless references."
+        },
+        {
+          "name": "clip_features",
+          "source": "forge/stage5_rig/clip_features.py:1",
+          "summary": "The measurement vocabulary, classifier, naming and loop rule for animation clips (1.5.2 §1-§4)."
+        },
+        {
+          "name": "compare_region_passes",
+          "source": "forge/stage4_review/compare_region_passes.py:1",
+          "summary": "Compare browser-captured GLB/procedural diagnostic passes."
+        },
+        {
+          "name": "correction_loop",
+          "source": "forge/stage4_review/correction_loop.py:1",
+          "summary": "Bounded stop-policy state machine for the Eye-driven correction loop."
+        },
+        {
+          "name": "decimate",
+          "source": "forge/stage3_build/decimate.py:1",
+          "summary": "Mesh decimation by quadric error metric, so an lodPlan can be produced rather than only declared."
+        },
+        {
+          "name": "delight_albedo",
+          "source": "forge/stage1_intake/delight_albedo.py:1",
+          "summary": "Approximate a neutral (de-lit) albedo from a single reference photo."
+        },
+        {
+          "name": "derive_geometry",
+          "source": "forge/stage2_spec/derive_geometry.py:1",
+          "summary": "Deterministic geometry derivation from a reference mask (Plan 1.3 §4, Phase 2)."
+        },
+        {
+          "name": "detect_reference_effects",
+          "source": "forge/stage1_intake/detect_reference_effects.py:1",
+          "summary": "Reference-effect detectors for the img2threejs presentation stage."
+        },
+        {
+          "name": "diagnose_render",
+          "source": "forge/stage4_review/diagnose_render.py:1",
+          "summary": "Tier-1 cheap, deterministic diagnostics — run BEFORE any expensive AI-vision comparison-sheet review (Plan 1.3 Workstream B)."
+        },
+        {
+          "name": "diagnose_render_multi_angle",
+          "source": "forge/stage4_review/diagnose_render_multi_angle.py:1",
+          "summary": "Deterministic Phase-3 §3.2 multi-angle \"degenerate-view\" check."
+        },
+        {
+          "name": "divine_eye",
+          "source": "forge/stage4_review/divine_eye.py:1",
+          "summary": "The Divine Eye — deterministic multi-signal render↔reference evaluator."
+        },
+        {
+          "name": "emit_target",
+          "source": "forge/stage3_build/emit_target.py:1",
+          "summary": "Resolve and invoke an emission target (design D4), or no-op with none selected."
+        },
+        {
+          "name": "extract_gradient_stops",
+          "source": "forge/stage1_intake/extract_gradient_stops.py:1",
+          "summary": "Reference-grounded gradient-stop extractor."
+        },
+        {
+          "name": "extract_hair_evidence",
+          "source": "forge/stage1_intake/extract_hair_evidence.py:1",
+          "summary": "Measure what a reference image actually says about its hair."
+        },
+        {
+          "name": "extract_landmarks",
+          "source": "forge/stage1_intake/extract_landmarks.py:1",
+          "summary": "Overlay a labelled proportion/landmark guide grid on a reference image and scaffold anatomy."
+        },
+        {
+          "name": "extract_part_color_recipe",
+          "source": "forge/stage1_intake/extract_part_color_recipe.py:1",
+          "summary": "Extract a structured per-component color/material recipe from a crop."
+        },
+        {
+          "name": "extract_pbr_evidence",
+          "source": "forge/stage1_intake/extract_pbr_evidence.py:1",
+          "summary": "Extract reference-derived PBR map evidence from an object image."
+        },
+        {
+          "name": "fit_params",
+          "source": "forge/stage4_review/fit_params.py:1",
+          "summary": "Deterministic bounded analysis-by-synthesis fitting."
+        },
+        {
+          "name": "generate_threejs_factory",
+          "source": "forge/stage3_build/generate_threejs_factory.py:1",
+          "summary": "Generate a TypeScript Three.js factory skeleton from an ObjectSculptSpec."
+        },
+        {
+          "name": "geodesic_skinning",
+          "source": "forge/stage5_rig/geodesic_skinning.py:1",
+          "summary": "Skinning weights from geodesic distance through the model's own volume."
+        },
+        {
+          "name": "glb_rig_reference",
+          "source": "forge/stage5_rig/glb_rig_reference.py:1",
+          "summary": "Read a GLB's OWN rig -- joints, inverse binds, clips -- instead of assuming one (1.5.2 §R0, §R3)."
+        },
+        {
+          "name": "hair_gate",
+          "source": "forge/stage4_review/hair_gate.py:1",
+          "summary": "Compare a render's hair against the reference's, and say which differences are which kind."
+        },
+        {
+          "name": "humanoid_proportions",
+          "source": "forge/stage2_spec/humanoid_proportions.py:1",
+          "summary": "Canonical humanoid proportions, so a reference-free stylized figure can be specified."
+        },
+        {
+          "name": "interior_difference",
+          "source": "forge/stage4_review/interior_difference.py:1",
+          "summary": "Appearance difference INSIDE the silhouette, banded by height, against a baseline render."
+        },
+        {
+          "name": "joint_loops",
+          "source": "forge/stage4_review/joint_loops.py:1",
+          "summary": "Does the mesh carry enough edge loops at each joint to survive being bent?"
+        },
+        {
+          "name": "label_glb_nodes",
+          "source": "forge/stage1_intake/label_glb_nodes.py:1",
+          "summary": "Label a multipart GLB's mesh nodes from MEASURED world-space bounds, never from their names."
+        },
+        {
+          "name": "make_comparison_sheet",
+          "source": "forge/stage4_review/make_comparison_sheet.py:1",
+          "summary": "Create a side-by-side visual acceptance sheet for AI vision review."
+        },
+        {
+          "name": "material_comparator",
+          "source": "forge/stage4_review/material_comparator.py:1",
+          "summary": "Deterministic per-material crop comparison and mismatch classification."
+        },
+        {
+          "name": "material_feedback",
+          "source": "forge/stage4_review/material_feedback.py:1",
+          "summary": "Apply bounded, material-scoped feedback from crop comparison results."
+        },
+        {
+          "name": "material_gate",
+          "source": "forge/stage4_review/material_gate.py:1",
+          "summary": "Blocking acceptance gate for the wired material pipeline."
+        },
+        {
+          "name": "material_region_analysis",
+          "source": "forge/stage1_intake/material_region_analysis.py:1",
+          "summary": "Analyze admitted material regions and connect them to the registry."
+        },
+        {
+          "name": "material_views",
+          "source": "forge/stage4_review/material_views.py:1",
+          "summary": "Build deterministic material camera/crop/microscope review plans."
+        },
+        {
+          "name": "measure",
+          "source": "forge/stage6_compose/measure.py:1",
+          "summary": "Independently render/measure the exact composed candidate with host-pinned Chrome."
+        },
+        {
+          "name": "measure_native_static",
+          "source": "forge/stage4_review/measure_native_static.py:1",
+          "summary": "Actual isolated-bpy static/rest geometry, material and part capture producer."
+        },
+        {
+          "name": "mesh_parity",
+          "source": "forge/stage5_rig/mesh_parity.py:1",
+          "summary": "Stage R — mesh geometry freeze and the parity gate that proves the freeze held."
+        },
+        {
+          "name": "mesh_reference_compare",
+          "source": "forge/stage4_review/mesh_reference_compare.py:1",
+          "summary": "Compare a candidate mesh against a reference mesh, band by band, and say WHERE it is wrong."
+        },
+        {
+          "name": "module_cache",
+          "source": "forge/stage3_build/module_cache.py:1",
+          "summary": "Per-module code cache for the img2threejs factory generator (Plan 1.3 Phase 6, Workstream I)."
+        },
+        {
+          "name": "morph_targets",
+          "source": "forge/stage3_build/morph_targets.py:1",
+          "summary": "Morph targets: position deltas for expression, and correctives for what skinning cannot do."
+        },
+        {
+          "name": "new_pre_spec_assessment",
+          "source": "forge/stage2_spec/new_pre_spec_assessment.py:1",
+          "summary": "Create a pre-spec assessment and quality contract skeleton before ObjectSculptSpec authoring."
+        },
+        {
+          "name": "new_sculpt_spec",
+          "source": "forge/stage2_spec/new_sculpt_spec.py:1",
+          "summary": "Create a starter ObjectSculptSpec JSON file."
+        },
+        {
+          "name": "objectness",
+          "source": "forge/stage4_review/objectness.py:1",
+          "summary": "Stdlib objectness proxy (OSIM-lite) for the Divine Eye — Plan 1.3 task #18, Pillar-1 safe."
+        },
+        {
+          "name": "orchestrate_passes",
+          "source": "forge/stage3_build/orchestrate_passes.py:1",
+          "summary": "Gate procedural sculpt generation through ordered build passes."
+        },
+        {
+          "name": "pairwise_penetration",
+          "source": "forge/stage4_review/pairwise_penetration.py:1",
+          "summary": "Does one part pass through another?"
+        },
+        {
+          "name": "per_feature",
+          "source": "forge/stage4_review/per_feature.py:1",
+          "summary": "Per-feature verification for the img2threejs review stage."
+        },
+        {
+          "name": "probe_glb",
+          "source": "forge/stage1_intake/probe_glb.py:1",
+          "summary": "Probe a binary glTF (GLB) as an explicit reference-mesh artifact."
+        },
+        {
+          "name": "probe_image",
+          "source": "forge/stage1_intake/probe_image.py:1",
+          "summary": "Probe basic technical properties of a reference image before visual analysis."
+        },
+        {
+          "name": "render_bridge",
+          "source": "forge/stage4_review/render_bridge.py:1",
+          "summary": "Deterministic manifest and evidence controller for browser Three.js renders."
+        },
+        {
+          "name": "rig_gates",
+          "source": "forge/stage5_rig/rig_gates.py:1",
+          "summary": "Stage R6 — the G1..G10 gate runner (1.5.2 §\"Stage R6 — Gates\")."
+        },
+        {
+          "name": "route",
+          "source": "forge/stage0_route/route.py:1",
+          "summary": "Decision-only stage zero."
+        },
+        {
+          "name": "run_gates",
+          "source": "forge/stage3_build/run_gates.py:1",
+          "summary": "Gate execution (D9, tasks 4.1-4.3, `establish-the-emission-target-contract`)."
+        },
+        {
+          "name": "run_vision_adapter",
+          "source": "forge/stage1_intake/run_vision_adapter.py:1",
+          "summary": "Run an optional vision adapter without adding dependencies to forge."
+        },
+        {
+          "name": "scalp_exposure",
+          "source": "forge/stage4_review/scalp_exposure.py:1",
+          "summary": "Find bald patches before anything is rendered."
+        },
+        {
+          "name": "search_specs",
+          "source": "forge/stage1_intake/search_specs.py:1",
+          "summary": ""
+        },
+        {
+          "name": "self_intersection",
+          "source": "forge/stage4_review/self_intersection.py:1",
+          "summary": "Detect a surface that has folded through its own volume, on a mesh whose topology is valid."
+        },
+        {
+          "name": "skin_conditioning",
+          "source": "forge/stage5_rig/skin_conditioning.py:1",
+          "summary": "Stage R2 — skin conditioning by proximity weight blending."
+        },
+        {
+          "name": "solve_camera_pose",
+          "source": "forge/stage1_intake/solve_camera_pose.py:1",
+          "summary": "Estimate a starting referenceCamera block for a reference image."
+        },
+        {
+          "name": "swept_arc_gate",
+          "source": "forge/stage4_review/swept_arc_gate.py:1",
+          "summary": "Gate a swept component's SHAPE — bend radius, angular span and taper — on executed geometry."
+        },
+        {
+          "name": "turntable_gate",
+          "source": "forge/stage4_review/turntable_gate.py:1",
+          "summary": "Mandatory turntable coverage gate with interior-hole (background-enclosure) detection."
+        },
+        {
+          "name": "uv_unwrap",
+          "source": "forge/stage3_build/uv_unwrap.py:1",
+          "summary": "UV unwrapping: chart segmentation, least-squares conformal mapping, and packing."
+        },
+        {
+          "name": "validate_render_profile",
+          "source": "forge/stage4_review/validate_render_profile.py:1",
+          "summary": "Validate the shared GLB/procedural browser render profile."
+        },
+        {
+          "name": "validate_rig_payload",
+          "source": "forge/stage5_rig/validate_rig_payload.py:1",
+          "summary": "Validate the code-only alpha skeleton/skinning payload."
+        },
+        {
+          "name": "validate_sculpt_spec",
+          "source": "forge/stage2_spec/validate_sculpt_spec.py:1",
+          "summary": "Validate an ObjectSculptSpec JSON file for procedural Three.js generation."
+        },
+        {
+          "name": "vertex_region_gate",
+          "source": "forge/stage4_review/vertex_region_gate.py:1",
+          "summary": "Gate colour-region boundaries on executed geometry, before any browser render."
+        },
+        {
+          "name": "visual_hull",
+          "source": "forge/stage3_build/visual_hull.py:1",
+          "summary": "Visual-hull descriptor validation, and the space carving it describes."
+        },
+        {
+          "name": "vlm_gate",
+          "source": "forge/stage4_review/vlm_gate.py:1",
+          "summary": "VLM gating layer (Plan 1.3 §3.4) — the model as gated, calibrated, cross-checked lubricant."
+        }
+      ]
+    }
+  },
+  "total": 290
+}
