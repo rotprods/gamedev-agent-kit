@@ -2,6 +2,12 @@
 
 What is missing, most useful first. Each line is done when somebody has run it and shown the result.
 
+## Version 0.4.0 is done when
+
+- [x] Each part that came in has been reviewed by an agent that did not write it, and what it found is corrected with tests.
+- [x] Each new skill says what nobody has tried with it yet.
+- [ ] It has a tag and a release.
+
 ## Version 0.3.0 is done when
 
 - [x] The real place modeler has been tried with photos of a known monument, in three rounds, and the

@@ -1,23 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-30)
 
-- Skill `check-prop-geometry`: finds a loose piece inside out, turned faces, bodies joined at one point and a piece that
-  goes through itself. Before, a mesh with these faults could pass. With `--op`, it compares a union or a cut with its
-  inputs.
-- Skill `check-prop-geometry`: a prop that passed before can fail now. The default tolerance is 0.1 % of the diagonal for
-  props of less than 1 m, and `--crossing` allows a surface that goes through itself or joins at one point. Exit code 3 is new: the test of
-  crossings did not finish.
-- Plugin `real-place-modeler`: new script `rock_from_photos.py` and reference `rock.md`, for caves, arches, pillars and
-  cliffs from the outlines of the photos. Tested with invented shapes, not yet with a new real place.
-- Six lessons: the mouth of a cave, dividing a mesh, the error of a camera, scoring openings, measures and guesses, and
-  small details.
 - New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
   their plants and animals. Tried with written plans only: nobody has modelled a place with it yet.
 - New skill `model-monument`, in the same plugin: statues, castles, towers and ruins with all that is around them. It has
   three scripts: the camera of a photo from the hills behind it, stone cloth and old walls by code, and haze without a
   volume. Tried with written plans only: nobody has made a second monument with it yet.
-
+- Plugin `real-place-modeler`: new script `rock_from_photos.py` and reference `rock.md`, for caves, arches, pillars and
+  cliffs from the outlines of the photos. Tested with invented shapes, not yet with a new real place.
+- Skill `check-prop-geometry`: finds a loose piece inside out, turned faces, bodies joined at one point and a piece that
+  goes through itself. Before, a mesh with these faults could pass. With `--op`, it compares a union or a cut with its
+  inputs.
+- Skill `check-prop-geometry`: **a prop that passed before can fail now.** The default tolerance is 0.1 % of the diagonal
+  for props of less than 1 m. `--crossing` allows a surface that goes through itself or joins at one point. Exit code 3 is
+  new: the test of crossings did not finish.
+- `lab/room-kit`: commands to prepare and check the test of its Unreal plugin. It has still not been compiled with the engine.
+- Six lessons: the mouth of a cave, dividing a mesh, the error of a camera, scoring openings, measures and guesses, and
+  small details.
 - Guide "Make it look real": three notes on materials, and how to test the judge of a blind test.
 - The checks also run when you push from a git worktree.
 
