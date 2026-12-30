@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Plugin `real-place-modeler`: LiDAR no longer writes the height of a roof on the mapped parts that lie under it. Whole
+  buildings also get `top`, the height of the tower, dome or chimney. Tried with a real file, `.las` and `.laz`.
+- Plugin `real-place-modeler`: with `--laz`, the terrain comes from the ground points of the LiDAR.
+
 ## 0.2.0 (2026-12-30)
 
 - New skill `check-prop-geometry`: measures an exported model and compares it with the numbers of the brief.

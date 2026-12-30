@@ -7,7 +7,7 @@ Writes place.json (buildings, roads, trees), terrain.json, ortho.jpg where there
 sources.json. x is east, y is north, z is metres above the ground at the origin.
 
 Terrain is the 2 m model of the IGN in Spain and the global Terrain Tiles elsewhere. Building
-heights come from OpenStreetMap tags, or from your own classified .laz files with --laz (this
+heights come from OpenStreetMap tags. Your own classified .laz files (--laz) replace both (this
 needs `pip install laspy lazrs pyproj numpy`). A height nobody measured is null, never a guess.
 """
 
@@ -349,32 +349,100 @@ def inside(point, ring) -> bool:
     return hit
 
 
-def lidar_heights(files: list[Path], epsg: int | None, frame: Frame, buildings: list) -> int:
-    """Roof (P90 of class 6) minus ground (P10 of class 2 within 3 m of the walls)."""
-    import laspy
-    import numpy as np
-    from pyproj import Transformer
+def read_lidar(files: list[Path], epsg: int | None, frame: Frame, reach: float):
+    """Rows of x, y, z, class for ground (2) and buildings (6) within `reach` metres."""
+    missing = "Reading LiDAR needs: pip install laspy lazrs pyproj numpy"
+    try:
+        import laspy
+        import numpy as np
+        from pyproj import Transformer
+    except ImportError as error:
+        raise SystemExit(f"{missing} ({error})") from error
 
-    limit = 3 + max((abs(v) for b in buildings for p in b["outline"] for v in p), default=0)
-    clouds = []
+    clouds = [np.empty((0, 4))]
     for file in files:
-        with laspy.open(file) as source:
-            crs = epsg or source.header.parse_crs()
-            if crs is None:
-                raise SystemExit(f"{file}: no coordinate system inside, pass --laz-epsg")
-            # A compound CRS also moves the heights, so x and y are converted alone.
-            to_ll = Transformer.from_crs(crs, 4326, always_xy=True)
-            for points in source.chunk_iterator(2_000_000):
-                kind = np.asarray(points.classification)
-                keep = (kind == 2) | (kind == 6)
-                lon, lat = to_ll.transform(np.asarray(points.x)[keep], np.asarray(points.y)[keep])
-                x, y = (lon - frame.lon) * frame.mx, (lat - frame.lat) * frame.my
-                near = (np.abs(x) < limit) & (np.abs(y) < limit)
-                z = np.asarray(points.z)[keep]
-                clouds.append(np.column_stack([x, y, z, kind[keep]])[near])
-    cloud = np.concatenate(clouds) if clouds else np.empty((0, 4))
+        try:
+            with laspy.open(file) as source:
+                crs = epsg or source.header.parse_crs()
+                if crs is None:
+                    raise SystemExit(f"{file}: no coordinate system inside, pass --laz-epsg")
+                # A compound CRS also moves the heights, so x and y are converted alone.
+                to_ll = Transformer.from_crs(crs, 4326, always_xy=True)
+                for points in source.chunk_iterator(2_000_000):
+                    kind = np.asarray(points.classification)
+                    keep = (kind == 2) | (kind == 6)
+                    east, north = np.asarray(points.x)[keep], np.asarray(points.y)[keep]
+                    lon, lat = to_ll.transform(east, north)
+                    x, y = (lon - frame.lon) * frame.mx, (lat - frame.lat) * frame.my
+                    near = (np.abs(x) < reach) & (np.abs(y) < reach)
+                    z = np.asarray(points.z)[keep]
+                    clouds.append(np.column_stack([x, y, z, kind[keep]])[near])
+        except laspy.errors.LaspyException as error:
+            raise SystemExit(f"{file}: {error}. {missing}") from error
+    return np.concatenate(clouds)
+
+
+def fill_holes(grid):
+    """Fill the empty cells (nan) of a grid from the cells around them, smoothly."""
+    import numpy as np
+
+    empty = np.isnan(grid)
+    if not empty.any():
+        return grid
+    rows, cols = grid.shape
+    # Halve the grid until no cell is empty, and use that rough answer as the start.
+    padded = np.pad(grid, ((0, rows % 2), (0, cols % 2)), constant_values=np.nan)
+    blocks = padded.reshape(padded.shape[0] // 2, 2, padded.shape[1] // 2, 2)
+    count = (~np.isnan(blocks)).sum((1, 3))
+    small = np.where(count > 0, np.nansum(blocks, (1, 3)) / np.maximum(count, 1), np.nan)
+    rough = fill_holes(small).repeat(2, 0).repeat(2, 1)[:rows, :cols]
+    out = np.where(empty, rough, grid)
+    r, c = np.nonzero(empty)
+    up, down = np.maximum(r - 1, 0), np.minimum(r + 1, rows - 1)
+    left, right = np.maximum(c - 1, 0), np.minimum(c + 1, cols - 1)
+    for _ in range(100):
+        out[r, c] = (out[up, c] + out[down, c] + out[r, left] + out[r, right]) / 4
+    return out
+
+
+def lidar_terrain(cloud, frame: Frame, r: float, step: float = 2.0) -> Raster | None:
+    """Median ground in each cell. None if less than half of the cells have ground."""
+    import numpy as np
+
+    ground = cloud[cloud[:, 3] == 2]
+    half = int(r / step) + 2  # cells on each side of the origin
+    size = 2 * half + 1
+    col = np.rint(ground[:, 0] / step).astype(int) + half
+    row = half - np.rint(ground[:, 1] / step).astype(int)
+    ok = (col >= 0) & (col < size) & (row >= 0) & (row < size)
+    cell, z = (row * size + col)[ok], ground[ok, 2]
+    order = np.lexsort((z, cell))
+    cells, first, count = np.unique(cell[order], return_index=True, return_counts=True)
+    grid = np.full(size * size, np.nan)
+    grid[cells] = z[order][first + count // 2]
+    grid = grid.reshape(size, size)
+    if np.isnan(grid[2:-2, 2:-2]).mean() > 0.5:
+        return None
+
+    def where(lat: float, lon: float) -> tuple[float, float]:
+        x, y = frame.xy(lat, lon)
+        return x / step + half, half - y / step
+
+    return Raster(fill_holes(grid).tolist(), where)
+
+
+def lidar_heights(cloud, buildings: list) -> int:
+    """Roof (P90 of class 6) minus ground (P10 of class 2 within 3 m of the walls), and the top.
+
+    Only for whole buildings. LiDAR sees the highest surface, so a mapped part that lies under
+    another one would get the height of the roof above it.
+    """
+    import numpy as np
+
     done = 0
     for item in buildings:
+        if item.get("part"):
+            continue
         ring = np.array(item["outline"])
         low, high = ring.min(0) - 3, ring.max(0) + 3
         box = cloud[((cloud[:, :2] > low) & (cloud[:, :2] < high)).all(1)]
@@ -387,8 +455,14 @@ def lidar_heights(files: list[Path], epsg: int | None, frame: Frame, buildings: 
         if len(roof) < 10 or len(ground) < 3:
             continue
         base = np.percentile(ground, 10)
-        item["height"] = round(float(np.percentile(roof, 90) - base), 2)
-        item["eaves"] = round(float(np.percentile(roof, 10) - base), 2)
+        eaves, height, top = (float(v - base) for v in np.percentile(roof, [10, 90, 99.5]))
+        if height <= (item.get("min_height") or 0):
+            continue
+        item["height"], item["eaves"], item["top"] = (
+            round(height, 2),
+            round(eaves, 2),
+            round(top, 2),
+        )
         item["height_source"] = "lidar"
         done += 1
     return done
@@ -415,8 +489,20 @@ def main() -> int:
         sources.append(row | {"date": today})
 
     in_spain = 27 < args.lat < 44.5 and -18.5 < args.lon < 4.8
+    elements, service = osm(frame, r)
+    found = read_osm(elements, frame)
     raster, step = None, 2.0
-    if in_spain:
+    if args.laz:
+        corners = [abs(v) for b in found["buildings"] for p in b["outline"] for v in p]
+        cloud = read_lidar(args.laz, args.laz_epsg, frame, max([r + 10, *corners]) + 3)
+        raster = lidar_terrain(cloud, frame, r, max(step, r / 250))
+        if raster is None:
+            print("The LiDAR ground covers less than half of the area: not used", file=sys.stderr)
+        else:
+            source(
+                "terrain, ground points of the LiDAR", "files from the user", "check it", "check it"
+            )
+    if raster is None and in_spain:
         try:
             raster = ign_terrain(frame, r)
             source("terrain, 2 m grid", IGN_WCS, "CC BY 4.0", IGN_CREDIT)
@@ -440,13 +526,12 @@ def main() -> int:
     terrain = {"x0": -r, "y0": -r, "step": step, "n": count, "z": grid}
     (args.out / "terrain.json").write_text(json.dumps(terrain))
 
-    elements, service = osm(frame, r)
     place = {
         "origin": {"lat": args.lat, "lon": args.lon, "elevation": round(z0, 2)},
         "radius": r,
         "terrain_source": sources[0]["what"],
     }
-    place |= read_osm(elements, frame)
+    place |= found
     source(
         "buildings, roads, water, walls, trees", service, "ODbL 1.0", "© OpenStreetMap contributors"
     )
@@ -477,8 +562,9 @@ def main() -> int:
             print(f"No aerial photo ({error})", file=sys.stderr)
 
     if args.laz:
-        done = lidar_heights(args.laz, args.laz_epsg, frame, place["buildings"])
-        print(f"LiDAR gave a height to {done} of {len(place['buildings'])} buildings")
+        done = lidar_heights(cloud, place["buildings"])
+        whole = sum(not b["part"] for b in place["buildings"])
+        print(f"LiDAR gave a height to {done} of {whole} buildings. Mapped parts keep their own")
         source("building heights", "LiDAR files from the user", "check it", "check it")
 
     (args.out / "place.json").write_text(json.dumps(place, ensure_ascii=False, indent=1))

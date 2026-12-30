@@ -11,7 +11,6 @@ What is missing, most useful first. Each line is done when somebody has run it a
 
 ## Not tested yet
 
-- [ ] LiDAR in the real place modeler with a real `.laz` file. So far only made-up points were read.
 - [ ] The real place modeler with photos of the place, and with several agents at the same time.
 - [ ] The Unreal plugin of [`lab/room-kit`](lab/room-kit/README.md), compiled and run with the real engine.
 - [ ] The guide for [Unreal with agents](docs/guides/unreal-with-agents.md), followed step by step in the editor.

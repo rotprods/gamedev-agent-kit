@@ -27,15 +27,21 @@ aerial photo, and sometimes ready 3D buildings (CityGML). Check the licence and 
 
 The IGN gives classified LiDAR for free, but its site has a captcha: **ask the user to download the
 files**, and do not try to get round it. The page is
-<https://centrodedescargas.cnig.es/CentroDescargas/lidar-tercera-cobertura>. Then:
+<https://centrodedescargas.cnig.es/CentroDescargas/lidar-tercera-cobertura>. Other places give it without a
+captcha: look for the open data of the country or the city, and check that the points have classes 2 and 6. Then:
 
 ```bash
 pip install laspy lazrs pyproj numpy
 python3 fetch_place.py --lat ... --lon ... --radius 150 --out my-place/data --laz tile1.laz tile2.laz
 ```
 
-`height` is the 90th percentile of the roof points above the ground next to the walls, and `eaves` the
-10th. On a pitched roof, model both. A tower or a chimney can be higher: look at the photos.
+- `height` is the 90th percentile of the roof points above the ground next to the walls, `eaves` the 10th and
+  `top` the 99.5th. On a pitched roof, model `eaves` and `top`. If `top` is much higher than `height`, there is a
+  tower, a dome or a chimney: look at the photos.
+- The parts of a building (`"part": true`) keep the height of the map, because LiDAR sees only the highest surface.
+  When a part has no height, take it from the photos and compare the tallest one with `top`.
+- The terrain also comes from the ground points, if they cover half of the area. Under a building there are none, and
+  the ground there is filled in from around it.
 
 ## Photos and satellite images from the user
 

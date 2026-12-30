@@ -143,10 +143,95 @@ def test_lidar_height(tmp_path):
     cloud.write(tmp_path / "a.las")
     building = {"outline": SQUARE, "height": None}
     far = {"outline": [[p[0] + 500, p[1]] for p in SQUARE], "height": None}
-    assert fetch.lidar_heights([tmp_path / "a.las"], 25830, frame, [building, far]) == 1
+    points = fetch.read_lidar([tmp_path / "a.las"], 25830, frame, 600)
+    assert fetch.lidar_heights(points, [building, far]) == 1
     assert building["height"] == pytest.approx(7, abs=0.01)
     assert building["height_source"] == "lidar"
     assert far["height"] is None
+
+
+def tower():
+    """Ground at 0 m, a roof of 10 x 10 m at 30 m and on it a tower of 1 m2 at 40 m."""
+    np = pytest.importorskip("numpy")
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(-8, 8, 0.2), np.arange(-8, 8, 0.2)))
+    roof = (abs(x) < 5) & (abs(y) < 5)
+    z = np.where(roof, 30.0, 0.0)
+    z[(abs(x) < 0.5) & (abs(y) < 0.5)] = 40
+    return np.column_stack([x, y, z, np.where(roof, 6, 2)])
+
+
+def block(height, source, part=False, min_height=0):
+    ring = [[-5, -5], [5, -5], [5, 5], [-5, 5]]
+    return {
+        "outline": ring,
+        "part": part,
+        "height": height,
+        "height_source": source,
+        "min_height": min_height,
+    }
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        pytest.param(block(3.65, "osm height", part=True), id="mapped part"),
+        pytest.param(block(None, "unknown", part=True), id="covered part without a height"),
+        pytest.param(block(38, "osm height", min_height=35), id="roof below the base"),
+    ],
+)
+def test_lidar_leaves_alone(item):
+    before = dict(item)
+    assert fetch.lidar_heights(tower(), [item]) == 0
+    assert item == before
+
+
+def test_lidar_writes_the_top():
+    item = block(None, "unknown")
+    assert fetch.lidar_heights(tower(), [item]) == 1
+    assert item["height"] == pytest.approx(30, abs=0.1)
+    assert item["top"] == pytest.approx(40, abs=0.1)
+    assert item["height_source"] == "lidar"
+
+
+def test_lidar_keeps_new_buildings():
+    cloud = tower()
+    cloud[:, 3] = 2  # flown before the building was there
+    item = block(12, "osm height")
+    assert fetch.lidar_heights(cloud, [item]) == 0
+    assert item["height"] == 12
+    assert "top" not in item
+
+
+def slope(reach=50):
+    np = pytest.importorskip("numpy")
+    x, y = (v.ravel() for v in np.meshgrid(*[np.arange(-reach, reach, 0.5)] * 2))
+    keep = (abs(x) > 5) | (abs(y) > 5)
+    return np.column_stack([x, y, 100 + 0.1 * x, np.full(len(x), 2)])[keep]
+
+
+def test_lidar_terrain_follows_a_slope():
+    frame = fetch.Frame(40.0, -3.5)
+    raster = fetch.lidar_terrain(slope(), frame, 40)
+    for x in range(-40, 41, 4):
+        for y in (-40, -13, 0, 3, 40):
+            assert raster.at(*frame.ll(x, y)) == pytest.approx(100 + 0.1 * x, abs=0.15)
+
+
+def test_lidar_terrain_refuses_half_a_map():
+    cloud = slope()
+    quarter = cloud[(cloud[:, 0] < 0) & (cloud[:, 1] < 0)]
+    assert fetch.lidar_terrain(quarter, fetch.Frame(40.0, -3.5), 40) is None
+
+
+def test_laz_without_lazrs_says_what_to_install(tmp_path, monkeypatch):
+    laspy = pytest.importorskip("laspy")
+    pytest.importorskip("lazrs")
+    cloud = laspy.create(point_format=6, file_version="1.4")
+    cloud.x = cloud.y = cloud.z = [1.0, 2.0]
+    cloud.write(tmp_path / "a.laz")
+    monkeypatch.setattr(laspy.LazBackend, "detect_available", classmethod(lambda cls: ()))
+    with pytest.raises(SystemExit, match="pip install laspy lazrs"):
+        fetch.read_lidar([tmp_path / "a.laz"], 25830, fetch.Frame(40.0, -3.5), 50)
 
 
 def test_new_project_keeps_what_exists(tmp_path):
