@@ -22,17 +22,34 @@ bash tools/gate.sh flags                     # also compares the result between 
 | `tests/tests.cpp` | 13 tests of the core |
 | `tests/adapter_tests.cpp` | 9 tests of the real adapter against the simulated API |
 | `tests/ue_shim/` | Minimal imitation of the Unreal API. **It is not the engine** |
+| `tests/unreal_script.sh` | Tests of `tools/unreal.sh` with a false engine. It compiles nothing |
 | `adapters/unreal/RoomKit/` | Plugin for Unreal 5.5 or later |
+| `adapters/unreal/RoomHost/` | Empty C++ project where the plugin is tested |
 | `tools/gate.sh` | Quality gate. Exit code 0 = it can be merged |
-| `tools/unreal.sh` | `stage`, `build` and `test` of the plugin |
+| `tools/unreal.sh` | `doctor`, `stage`, `build`, `project` and `test` of the plugin |
 
 ## Take it to Unreal
 
+`UE_ROOT` is the folder that holds `Engine/`. On macOS, the Epic Games Launcher puts it in the shared
+users folder, as `Epic Games/UE_5.8`.
+
 ```bash
-bash tools/unreal.sh stage <Project>/Plugins
-UE_ROOT=<engine> bash tools/unreal.sh build
-UE_ROOT=<engine> bash tools/unreal.sh test <Project>/<Project>.uproject
+export UE_ROOT="<engine>"
+bash tools/unreal.sh doctor                              # what is missing on this computer
+bash tools/unreal.sh build                               # the plugin on its own
+bash tools/unreal.sh project <new folder>                # an empty C++ project with the plugin
+bash tools/unreal.sh test <new folder>/RoomHost.uproject # compiles it and runs the test in the editor
 ```
+
+For a project that you already have: `bash tools/unreal.sh stage <Project>/Plugins`, and then `test` with its
+`.uproject`. Its editor target must be called `<Project>Editor`.
+
+`test` reads the JSON report of the engine and not the log, because the log writes the result
+in the language of the computer.
+The [command line is the one that Epic documents](https://dev.epicgames.com/documentation/unreal-engine/run-automation-tests-in-unreal-engine).
+
+On macOS, the engine needs the full Xcode. [Epic's table](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine)
+gives the version for each engine. For 5.8 it asks for 26.0 or later, recommends 26.1.1 and says that 26.4 does not work with it.
 
 Do not copy `adapters/unreal/RoomKit` by hand: it lacks the core, which `stage` adds. `stage` replaces a
 `RoomKit` folder that is already there.
@@ -43,5 +60,9 @@ Do not copy `adapters/unreal/RoomKit` by hand: it lacks the core, which `stage` 
   with GCC 12.2 and Clang 22.1.
 - With Apple clang on that macOS, the address sanitizer hangs on an empty program. The gate says so and uses
   only the undefined behaviour one. With Clang 22.1.7 both ran (last run: 2026-12-30).
-- **Never compiled with the real Unreal.** `build` and `test` have never been run.
+- **Never compiled with the real Unreal.** `build`, `project` and `test` have only run with a false engine, which copies
+  the names and options of the real one. The world subsystem and the test flags were compared with the public
+  documentation of 5.9 (2026-12-30). `EAutomationTestFlags_ApplicationContextMask` is not in that page: it comes from
+  public plugins that compile with 5.5 to 5.8.
+- `doctor` ran on a Mac without Xcode. Its checks of the version of Xcode have not run with a real engine.
 - Not tested on Windows.
