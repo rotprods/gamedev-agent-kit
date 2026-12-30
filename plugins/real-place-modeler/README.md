@@ -41,6 +41,7 @@ some of its scripts, so copy it with them.
 | [`SKILL.md`](skills/model-real-place/SKILL.md) | the master skill: six steps from the request to the hand over |
 | [`model-natural-place`](skills/model-natural-place/SKILL.md) | a second skill, for land, water, plants and animals: recipes with numbers and a gate for each step |
 | [`model-monument`](skills/model-monument/SKILL.md) | a third skill, for statues, castles, towers and ruins, with three scripts: camera from the hills, sculpture by code and haze |
+| [`model-real-building`](skills/model-real-building/SKILL.md) | a fourth skill, for large buildings with rooms, shops and shopping centres, with a checker for the plan and `finish.py`, which finds flat colour and gives it grain |
 | [`taste/`](skills/model-real-place/taste) | reusable taste: a core, and one file each for buildings, interiors, cities, land and props |
 | [`templates/`](skills/model-real-place/templates) | brief, progress, decisions with their other options, sources |
 | [`references/`](skills/model-real-place/references) | data, assets, natural rock, details that look false, and the improvement loop |
@@ -70,6 +71,8 @@ Each project gets its own copy of the taste, because it changes with the place.
 - LiDAR was tried with one real file, from Washington, D.C. Files of the Spanish IGN were not tried.
 - `model-natural-place` and `model-monument` were compared with written plans only. The rock method was tried with invented
   shapes. Nobody has made a new real place with any of the three yet.
+- `model-real-building` was compared with written plans. Its shop guide was tried by modelling one invented shop: the first
+  version lost against the shop made without it, and the corrected one won by a little (9.5 to 8 of 12). One shop for each version.
 - The loop with several agents at the same time was not measured against one agent alone.
 
 The code and texts are MIT. Data and assets that you download keep their own licence.

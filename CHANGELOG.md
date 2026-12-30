@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New skill `model-real-building`, in the plugin `real-place-modeler`: large buildings with rooms, shops and shopping centres, and the
+  finish pass of any interior, with `finish.py`. The shop guide was tried by modelling one shop: its first version lost a
+  blind test, the corrected one won by a little. Nobody has made a whole new building with it yet.
+
 ## 0.4.0 (2026-12-30)
 
 - New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
