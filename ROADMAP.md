@@ -21,6 +21,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The real place modeler with several agents at the same time, and with a LiDAR file of the Spanish IGN.
 - [ ] The real place modeler with library trees. In the monument, the trees gave the render away.
 - [ ] The skill `model-natural-place`, with a whole place modelled from start to end. Only plans were compared.
+- [ ] The skill `model-monument`, with a second monument from start to end, and its `horizon.py solve` with a real photo.
 - [ ] The Unreal plugin of [`lab/room-kit`](lab/room-kit/README.md), compiled and run with the real engine.
 - [ ] The guide for [Unreal with agents](docs/guides/unreal-with-agents.md), followed step by step in the editor.
 - [ ] `lab/room-kit` on Windows with MSVC.

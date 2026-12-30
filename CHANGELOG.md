@@ -4,6 +4,9 @@
 
 - New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
   their plants and animals. Tried with written plans only: nobody has modelled a place with it yet.
+- New skill `model-monument`, in the same plugin: statues, castles, towers and ruins with all that is around them. It has
+  three scripts: the camera of a photo from the hills behind it, stone cloth and old walls by code, and haze without a
+  volume. Tried with written plans only: nobody has made a second monument with it yet.
 
 ## 0.3.0 (2026-12-30)
 
