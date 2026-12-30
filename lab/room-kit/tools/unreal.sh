@@ -1,7 +1,9 @@
 #!/bin/bash
-# Unreal plugin with the core inside. "build" and "test" need UE_ROOT=<folder that holds Engine/>.
+# Unreal plugin with the core inside. "doctor", "build" and "test" need UE_ROOT=<folder that holds Engine/>.
+#   tools/unreal.sh doctor                   says what is missing on this computer. Changes nothing
 #   tools/unreal.sh stage <folder>           puts the full RoomKit/ in that folder (for example, <Project>/Plugins)
 #   tools/unreal.sh build                    compiles the plugin on its own, for this system
+#   tools/unreal.sh project <new folder>     makes an empty C++ project, RoomHost, with the plugin inside
 #   tools/unreal.sh test <Project.uproject>  compiles the project and runs RoomKit.GoldenReplay in the editor
 set -eu
 K=$(cd "$(dirname "$0")/.." && pwd)
@@ -25,7 +27,11 @@ editor() { # the first one that this installation has
   stop "No editor in $U/Engine/Binaries/$HOST"
 }
 case ${1:-} in
+  doctor) engine; python3 "$K/tools/unreal_doctor.py" "$U" "$HOST" ;;
   stage) stage "${2:?folder missing}"; echo "RoomKit in $2" ;;
+  project)
+    D=${2:?folder missing}; [[ ! -e $D ]] || stop "$D already exists. Give a new folder"
+    mkdir -p "$(dirname "$D")"; cp -r "$K/adapters/unreal/RoomHost" "$D"; stage "$D/Plugins"; echo "$D/RoomHost.uproject" ;;
   build)
     engine; O="$K/build/unreal"; rm -rf "$O"; stage "$O/src"
     # Only this system: without that option, the tool also tries the other platforms of the engine.
@@ -42,5 +48,5 @@ case ${1:-} in
       -unattended -nullrhi -nosplash -nosound -stdout > "$L" 2>&1 || code=$?
     # The report and not the log: the log writes the result in the language of the computer.
     python3 "$K/tools/unreal_report.py" "$R/report/index.json" RoomKit.GoldenReplay || stop "Exit code of the editor: $code. Log: $L" ;;
-  *) sed -n 2,5p "$0"; exit 2 ;;
+  *) sed -n 2,7p "$0"; exit 2 ;;
 esac
