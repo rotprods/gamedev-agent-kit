@@ -25,6 +25,15 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 MAX_TRIS = 200_000
+PLACES = 12  # where two pieces touch, how many places are looked at
+# Directions with no zero and no equal numbers, so that they do not run along the faces.
+AROUND = [
+    (x * a, y * b, z * c)
+    for x in (-1, 1)
+    for y in (-1, 1)
+    for z in (-1, 1)
+    for a, b, c in ((0.51, 0.62, 0.59), (0.93, 0.21, 0.29), (0.23, 0.94, 0.27), (0.28, 0.22, 0.92))
+]
 
 
 def place(co):
@@ -50,15 +59,71 @@ def split_pieces(bm):
     return pieces
 
 
-def triangles(bm, pieces):
-    """Corners, triangles and the piece of each corner, as arrays."""
+def triangles(bm, pieces, broken):
+    """Corners, triangles, the piece of each corner and which pieces are closed, as arrays."""
     bm.verts.index_update()
     piece_of = np.zeros(len(bm.verts), int)
     for n, piece in enumerate(pieces):
         piece_of[[v.index for v in piece]] = n
     co = np.array([v.co[:] for v in bm.verts], float)
     tris = [[corner.vert.index for corner in tri] for tri in bm.calc_loop_triangles()]
-    return co, np.array(tris), piece_of
+    closed = np.array([broken.isdisjoint(piece) for piece in pieces])
+    return co, np.array(tris), piece_of, closed
+
+
+def windings(corners, points):
+    """How many times a closed piece goes round each point: 1 inside, 0 outside, 2 if it folds."""
+    out = []
+    for some in np.array_split(points, math.ceil(len(points) * len(corners) / 200_000)):
+        a, b, c = (corners[None, :, k] - some[:, None] for k in range(3))
+        la, lb, lc = (np.linalg.norm(v, axis=2) for v in (a, b, c))
+        top = (a * np.cross(b, c)).sum(2)
+        low = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
+        out.append(np.arctan2(top, low).sum(1) / (2 * math.pi))
+    return np.concatenate(out)
+
+
+def shared_line(one, two, normal_one, normal_two, tol):
+    """Middle and length of the line where the planes of two triangles meet inside both."""
+    along = np.cross(normal_one, normal_two)
+    slope = np.linalg.norm(along, axis=1)
+    along /= np.maximum(slope, 1e-300)[:, None]
+    ends = []
+    for tri, plane, other in ((one, two, normal_two), (two, one, normal_one)):
+        d = ((tri - plane[:, :1]) * other[:, None]).sum(2)
+        d[np.abs(d) <= tol[:, None]] = 0
+        spots, there = [tri], [d == 0]
+        for k in range(3):
+            p, q, dp, dq = tri[:, k], tri[:, k - 2], d[:, k], d[:, k - 2]
+            cut = dp * dq < 0
+            spots.append((p + (q - p) * (dp / np.where(cut, dp - dq, 1))[:, None])[:, None])
+            there.append(cut[:, None])
+        spots, there = np.concatenate(spots, 1), np.concatenate(there, 1)
+        t = (spots * along[:, None]).sum(2)
+        ends.append((np.where(there, t, np.inf).min(1), np.where(there, t, -np.inf).max(1)))
+        if len(ends) == 1:
+            start = np.arange(len(t)), there.argmax(1)
+            base, base_t = spots[start], t[start]
+    low, high = np.maximum(ends[0][0], ends[1][0]), np.minimum(ends[0][1], ends[1][1])
+    real = np.isfinite(low) & np.isfinite(high) & (slope > 1e-4)
+    low, high = np.where(real, low, 0), np.where(real, high, 0)
+    return base + ((low + high) / 2 - base_t)[:, None] * along, high - low
+
+
+def goes_in(one, two, normals, at, length):
+    """Whether two closed surfaces that meet on a line share volume there, or only touch.
+
+    With the same piece twice, whether it folds over itself.
+    """
+    ways = [np.array(way, float) for way in AROUND]
+    ways.append(-normals.sum(0))
+    ways = np.array([way / max(np.linalg.norm(way), 1e-300) for way in ways])
+    points = np.concatenate([at + ways * length * step for step in (0.05, 0.002)])
+    first = windings(one, points)
+    if two is None:
+        return bool(((first > 1.5) | (first < -0.5)).any())
+    inside = points[first > 0.5]
+    return len(inside) > 0 and bool((windings(two, inside) > 0.5).any())
 
 
 def crossings(meshes):
@@ -66,7 +131,8 @@ def crossings(meshes):
 
     Takes the arrays of each part. Returns (part, first place, pairs) for the pairs inside one
     piece, and the same for the pairs between pieces. Faces that only touch, or that lie in the
-    same plane, are not reported.
+    same plane, are not reported. An edge that meets the other triangle exactly on its border can
+    be either thing: there, closed pieces are asked if a point close by is inside both.
     """
     corners = np.cumsum([0] + [len(m[0]) for m in meshes])
     counts = np.cumsum([0] + [m[2].max() + 1 for m in meshes])
@@ -74,6 +140,7 @@ def crossings(meshes):
     tris = np.concatenate([m[1] + n for m, n in zip(meshes, corners[:-1], strict=True)])
     piece_of = np.concatenate([m[2] + n for m, n in zip(meshes, counts[:-1], strict=True)])
     part_of = np.repeat(np.arange(len(meshes)), [len(m[1]) for m in meshes])
+    closed = np.concatenate([m[3] for m in meshes])
     slack = np.array([max(*precision(m[0])) for m in meshes])[part_of]
     tree = BVHTree.FromPolygons(co.tolist(), tris.tolist(), all_triangles=True)
     pairs = np.array(tree.overlap(tree), dtype=np.int64).reshape(-1, 2)
@@ -95,11 +162,38 @@ def crossings(meshes):
         through = (np.minimum(dp, dq) < -tol) & (np.maximum(dp, dq) > tol) & (size > 0)
         x = p + (q - p) * (dp / np.where(through, dp - dq, 1))[:, None]
         for u, v in ((a, b), (b, c), (c, a)):
-            through &= (np.cross(v - u, x - u) * normal).sum(1) >= -1e-6 * size
+            through &= (np.cross(v - u, x - u) * normal).sum(1) > 1e-6 * size
         new = through & ~hit
         hit |= new
         where[new] = x[new]
-    same = piece_of[first[:, 0]] == piece_of[second[:, 0]]
+    ours, theirs = piece_of[first[:, 0]], piece_of[second[:, 0]]
+    same = ours == theirs
+    doubt = ~hit & closed[ours] & closed[theirs] & (pairs[:, 0] < pairs[:, 1])
+    known = set(zip(ours[hit].tolist(), theirs[hit].tolist(), strict=True))
+    rows = np.flatnonzero(doubt)
+    corners_of = {}
+    if len(rows):
+        one, two = co[first[rows]], co[second[rows]]
+        normals = [np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) for t in (one, two)]
+        normals = [n / np.maximum(np.linalg.norm(n, axis=1), 1e-300)[:, None] for n in normals]
+        at, length = shared_line(one, two, *normals, tol[rows])
+        groups = {}
+        for k in np.flatnonzero(length > 200 * tol[rows]).tolist():
+            groups.setdefault((int(ours[rows[k]]), int(theirs[rows[k]])), []).append(k)
+        for (i, j), places in groups.items():
+            if (i, j) in known or (j, i) in known:
+                continue
+            for n in (i, j):
+                if n not in corners_of:
+                    corners_of[n] = co[tris[piece_of[tris[:, 0]] == n]]
+            few = np.unique(np.linspace(0, len(places) - 1, PLACES).round().astype(int))
+            for k in (places[n] for n in few):
+                around = np.array([normals[0][k], normals[1][k]])
+                other = None if i == j else corners_of[j]
+                if goes_in(corners_of[i], other, around, at[k], length[k]):
+                    hit[rows[k]], where[rows[k]] = True, at[k]
+                    known.add((i, j))
+                    break
 
     def found(mask):
         out = []
@@ -137,7 +231,7 @@ def inside_out(pieces):
     return [
         f"INVERTED {name} has its faces pointing inwards, near {place(low)}"
         for name, volume, low, high in pieces
-        if volume < 0
+        if volume < -1e-6 * math.dist(low, high) ** 3  # a flat leaf with two sides has none
         and not any(
             v > -volume and all(a[i] <= low[i] and high[i] <= b[i] for i in range(3))
             for _, v, a, b in pieces
@@ -149,7 +243,7 @@ def cross_faults(parts, max_tris):
     """Faults, notes and unfinished checks about surfaces that cross, for the whole file."""
     faults, notes, unsure = [], [], []
     parts = [(p["name"], p["mesh"]) for p in parts if p["mesh"]]
-    for name, (co, _, _) in parts:
+    for name, (co, *_) in parts:
         size, far = precision(co)
         if far > 1000 * size:
             unsure.append(
@@ -216,7 +310,7 @@ def measure_part(bm, name):
         "faults": faults,
         "name": name,
         "solids": [] if nan else solids(name, pieces, broken),
-        "mesh": triangles(bm, pieces) if bm.faces and not nan else None,
+        "mesh": triangles(bm, pieces, broken) if bm.faces and not nan else None,
     }
 
 
@@ -249,7 +343,9 @@ def measure(objects, max_tris=MAX_TRIS):
 
 
 def compare(got, want):
-    bad = [x for x in got["faults"] if not (want.crossing and x.startswith("SELF_CROSS"))]
+    bad = [
+        x for x in got["faults"] if not (want.crossing and x.startswith(("SELF_CROSS", "PINCH")))
+    ]
     # 1 mm is too loose for a small bolt.
     tol = min(0.001, 0.001 * math.hypot(*got["size"])) if want.tol is None else want.tol
     for axis, real, asked in zip("XYZ", got["size"], want.size or got["size"], strict=True):
@@ -266,7 +362,7 @@ def compare(got, want):
             f"{got['bad_edges']} edges are open or shared by more than two faces, "
             f"first at {got['first_bad'][0]}"
         )
-    if not got["bad_edges"] and got["volume"] <= 0:
+    if not got["bad_edges"] and not want.open and got["volume"] <= 0:
         bad.append("volume is not positive: faces point inwards")
     return bad
 
@@ -356,7 +452,9 @@ def parser():
     )
     p.add_argument("--open", action="store_true", help="allow open edges, for cards and cloth")
     p.add_argument(
-        "--crossing", action="store_true", help="allow a surface that goes through itself"
+        "--crossing",
+        action="store_true",
+        help="allow a surface that goes through itself or joins at one point",
     )
     p.add_argument("--op", choices=("union", "cut"), help="the file is the result of this boolean")
     p.add_argument("--inputs", nargs=2, metavar=("A", "B"), help="its inputs. In a cut, B cuts A")
@@ -364,7 +462,8 @@ def parser():
         "--max-tris",
         type=int,
         default=MAX_TRIS,
-        help="above this a part is not tested for crossings (default: %(default)s)",
+        help="above this many triangles in the file, crossings are not tested in full "
+        "(default: %(default)s)",
     )
     p.add_argument("--selftest", action="store_true", help="find mistakes made on purpose")
     return p

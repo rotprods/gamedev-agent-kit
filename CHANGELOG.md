@@ -6,7 +6,7 @@
   goes through itself. Before, a mesh with these faults could pass. With `--op`, it compares a union or a cut with its
   inputs.
 - Skill `check-prop-geometry`: a prop that passed before can fail now. The default tolerance is 0.1 % of the diagonal for
-  props of less than 1 m, and `--crossing` allows a surface that goes through itself. Exit code 3 is new: the test of
+  props of less than 1 m, and `--crossing` allows a surface that goes through itself or joins at one point. Exit code 3 is new: the test of
   crossings did not finish.
 - Plugin `real-place-modeler`: new script `rock_from_photos.py` and reference `rock.md`, for caves, arches, pillars and
   cliffs from the outlines of the photos. Tested with invented shapes, not yet with a new real place.

@@ -1,13 +1,14 @@
 """Cases of "check_prop.py -- --selftest": good meshes, and meshes with one mistake each."""
 
 import math
+import random
 import tempfile
 from pathlib import Path
 
 import bpy  # isort: skip  (the modules bmesh and mathutils exist only after this)
 import bmesh
 from check_prop import compare, compare_op, load, measure, parser
-from mathutils import Matrix
+from mathutils import Euler, Matrix, Vector
 
 
 def plate(path, cut=True, extra=False, drop=False, flip=False, scale=1.0):
@@ -81,6 +82,42 @@ def moved(bm, x):
 def one_face_turned():
     bm = cube()
     bmesh.ops.reverse_faces(bm, faces=[max(bm.faces, key=lambda f: f.calc_center_median().z)])
+    return bm
+
+
+def cut_on_a_grid(bm, step):
+    """The same shape, with an edge on each plane of a grid."""
+    for axis in range(3):
+        normal = [float(k == axis) for k in range(3)]
+        for k in range(-20, 21):
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            at = [n * k * step for n in normal]
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=at, plane_no=normal, dist=1e-6)
+    return bm
+
+
+def turned(bm):
+    bm.transform(Euler((0.3, 0.5, 0.7)).to_matrix().to_4x4())
+    return bm
+
+
+def clamp(gap):
+    """One piece like a C, with a tongue that comes down to the base."""
+    ring = [(0, 0), (1, 0), (1, 0.1), (0.1, 0.1), (0.1, 0.5), (0.6, 0.5)]
+    ring += [(0.6, 0.1 + gap), (0.7, 0.1 + gap), (0.7, 0.6), (0, 0.6)]
+    return prism(ring, 0, 0.3)
+
+
+def leaves():
+    """A trunk, and flat leaves with two sides that are split along different diagonals."""
+    bm, chance = cube(), random.Random(2)
+    for _ in range(50):
+        turn = Euler([chance.uniform(0, 6) for _ in range(3)]).to_matrix().to_4x4()
+        at = Matrix.Translation([chance.uniform(2, 4) for _ in range(3)])
+        corners = [(0, 0, 0), (0.05, 0, 0), (0.05, 0.1, 0), (0, 0.1, 0)]
+        a, b, c, d = (bm.verts.new((at @ turn @ Vector(x))[:]) for x in corners)
+        for face in ((a, b, c), (a, c, d), (d, c, b), (d, b, a)):
+            bm.faces.new(face)
     return bm
 
 
@@ -213,6 +250,30 @@ MESHES += [
         set(),
     ),
     ("parts that overlap", lambda: [cube(), cube(at=(0.5, 0.3, 0.2))], "--volume 2", {"note"}),
+    ("a box on a table", lambda: [cube(), cube(None, 3, (0.2, 0.3, -2))], "--parts 2", set()),
+    (
+        "a box on a table, turned",
+        lambda: [turned(cube()), turned(cube(None, 3, (0.2, 0.3, -2)))],
+        "",
+        set(),
+    ),
+    ("a tongue that touches its base", lambda: [clamp(0)], "--pieces 1", set()),
+    ("the same, turned", lambda: [turned(clamp(0))], "--pieces 1", set()),
+    ("a tongue that goes into its base", lambda: [clamp(-0.02)], "", {"SELF_CROSS"}),
+    (
+        "overlap on a shared grid",
+        lambda: [cut_on_a_grid(cube(at=(x, x, x)), 0.25) for x in (0, 0.5)],
+        "",
+        {"note"},
+    ),
+    (
+        "pockets that cross, on a grid",
+        lambda: [cut_on_a_grid(pockets(0.6, 0.6), 0.05)],
+        "",
+        {"edges"},  # the corners fall in the same place and become one
+    ),
+    ("a tree with flat leaves", lambda: [leaves()], "--open", set()),
+    ("one corner, allowed", lambda: [cube(cube(), at=(1, 1, 1))], "--crossing", set()),
     ("far away", lambda: [moved(pockets(0.6, 0.41), 100_000)], "", {"UNVERIFIED"}),
     ("small and not far", lambda: [moved(cube(size=0.05), 20)], "", set()),
 ]
@@ -254,6 +315,22 @@ BOOLEANS = [
         cube,
         lambda: cube(at=(0.5, 0.3, 0.2)),
         {"OVERLAP_RESULT"},
+    ),
+    (
+        "union that was not made, on a grid",
+        "union",
+        lambda: cut_on_a_grid(cube(cube(), at=(0.5, 0.5, 0.5)), 0.25),
+        cube,
+        lambda: cube(at=(0.5, 0.5, 0.5)),
+        {"edges", "OPEN_RESULT"},
+    ),
+    (
+        "input with pieces that touch",
+        "union",
+        lambda: cube(cube(cube(), 3, (0.2, 0.3, -2)), at=(5, 0, 0)),
+        lambda: cube(cube(), 3, (0.2, 0.3, -2)),
+        lambda: cube(at=(5, 0, 0)),
+        set(),
     ),
     ("input already broken", "union", cube, cube, one_face_turned, {"INPUT"}),
 ]
