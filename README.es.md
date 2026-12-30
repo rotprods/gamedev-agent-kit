@@ -21,6 +21,17 @@ claude plugin install real-place-modeler@gamedev-agent-kit
 Después pídelo en español: «Modela el Templo de Debod 1:1 en Blender, por dentro y por fuera», y pega tus
 fotos. El agente te contesta en tu idioma. [Cómo funciona](docs/real-places.md).
 
+El plugin trae tres skills:
+
+| Skill | Para |
+|---|---|
+| [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | edificios, interiores y ciudades, y roca natural a partir de fotos: cuevas, arcos, pilares y acantilados |
+| [model-natural-place](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) | playas, humedales, sierras y cañones, con sus plantas y animales |
+| [model-monument](plugins/real-place-modeler/skills/model-monument/SKILL.md) | estatuas, castillos, torres y ruinas, con lo que tienen alrededor |
+
+La primera se probó con dos lugares reales. Las otras dos y el método de la roca salen de trabajo real, pero nadie ha
+hecho todavía un segundo lugar con ellos.
+
 ## Usar las skills
 
 ```bash

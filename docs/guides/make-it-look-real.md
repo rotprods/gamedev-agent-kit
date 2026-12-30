@@ -20,6 +20,11 @@ What to look at, and in which order. Start with the light: it changes more than 
 - **Wear is small.** It is on edges and where things rub. Large and dark, it looks like a mistake.
 - **Few strong colours.** Keep them for a few small things.
 - **Not everything has the same roughness.** If it does, all of it looks like plastic.
+- **Car paint:** put the metal flakes in the base layer, never in the clear coat.
+- **Small worn objects:** fine damage looks better than large stains. In one test with a crate, four of four AI judges
+  chose the fine damage. They were not people.
+- **Far away, replace a mark with its mean colour and roughness.** Look at the result: with bare metal in it, the simple mean
+  came out 38 % lighter.
 - **Count the bricks or tiles** in a texture before you choose its size.
 
 ## Shapes and composition
@@ -50,5 +55,8 @@ From gary-hometown-3d. It finds what you have stopped seeing.
 2. Mix them with real photos of a similar place.
 3. Give them to somebody who has not worked on the scene, and ask which are false. Do not say how many there
    are.
-4. Ask what gave each one away. Fix that, and repeat.
-5. Try it with people too. An AI does not look at the same things.
+4. Test the judge too: include one pair of equal pictures and one with a fault that you know. If it fails them, do not
+   use its other answers. Always show a good picture beside the one to judge. With that, four AI judges found 55 of 56 faults
+   made on purpose. We did not try without it.
+5. Ask what gave each one away. Fix that, and repeat.
+6. Try it with people too. An AI does not look at the same things.

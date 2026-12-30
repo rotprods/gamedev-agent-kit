@@ -1,6 +1,7 @@
 # Real place modeler
 
-A plugin for Claude Code that models a real place in Blender at real size, inside and out. Say:
+A plugin for Claude Code that models a real place in Blender at real size: buildings inside and out, cities, natural places
+and monuments. Say:
 
 > Model the Temple of Debod in Madrid 1:1 in Blender, inside and outside.
 
@@ -29,7 +30,8 @@ claude plugin install superpowers@gamedev-agent-kit
 ```
 
 You need Blender 5.0 or later and Python 3.11 or later. With other agents, copy the folder
-`skills/model-real-place` to where they keep their skills: it does not need the rest of the plugin.
+`skills/model-real-place` to where they keep their skills: it does not need the rest of the plugin. The other two skills use
+some of its scripts, so copy it with them.
 
 ## What is inside
 
@@ -40,8 +42,8 @@ You need Blender 5.0 or later and Python 3.11 or later. With other agents, copy 
 | [`model-monument`](skills/model-monument/SKILL.md) | a third skill, for statues, castles, towers and ruins, with three scripts: camera from the hills, sculpture by code and haze |
 | [`taste/`](skills/model-real-place/taste) | reusable taste: a core, and one file each for buildings, interiors, cities, land and props |
 | [`templates/`](skills/model-real-place/templates) | brief, progress, decisions with their other options, sources |
-| [`references/`](skills/model-real-place/references) | data, assets, details that look false, and the improvement loop |
-| [`scripts/`](skills/model-real-place/scripts) | get the data, make the base scene, search assets, measure the result |
+| [`references/`](skills/model-real-place/references) | data, assets, natural rock, details that look false, and the improvement loop |
+| [`scripts/`](skills/model-real-place/scripts) | get the data, find the camera of a photo, make the base scene or a rock from its outlines, search assets, measure the result |
 | [`agents/`](agents) | builder, art director, judge and a cheap background helper that looks for assets |
 
 Each project gets its own copy of the taste, because it changes with the place.
@@ -65,6 +67,8 @@ Each project gets its own copy of the taste, because it changes with the place.
   still knew the render from the photo, by its trees. All the numbers are in the
   [example](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/real-place-example.md).
 - LiDAR was tried with one real file, from Washington, D.C. Files of the Spanish IGN were not tried.
+- `model-natural-place` and `model-monument` were compared with written plans only. The rock method was tried with invented
+  shapes. Nobody has made a new real place with any of the three yet.
 - The loop with several agents at the same time was not measured against one agent alone.
 
 The code and texts are MIT. Data and assets that you download keep their own licence.

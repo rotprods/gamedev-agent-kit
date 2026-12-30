@@ -47,7 +47,7 @@ passed with an overlap of 0. Look at the pair.
   flat field became a 45° slope. Raise all the relief by the same factor. Ours: lens 2.4 with half axes of
   230 and 135 m, and relief 1.9.
 - **A cliff, cave or rock seen close** is a separate rigid piece at real size, stitched to the land. We built two that way
-  and have not put them in the reduced map yet.
+  and have not put them in the reduced map yet. The method is in `references/rock.md` of the skill `model-real-place`.
 - **No trees or big rocks on the ridge of a reduced hill.** At real size, a pine looks as tall as the hill.
 
 ```python

@@ -18,6 +18,9 @@
   three scripts: the camera of a photo from the hills behind it, stone cloth and old walls by code, and haze without a
   volume. Tried with written plans only: nobody has made a second monument with it yet.
 
+- Guide "Make it look real": three notes on materials, and how to test the judge of a blind test.
+- The checks also run when you push from a git worktree.
+
 ## 0.3.0 (2026-12-30)
 
 - Plugin `real-place-modeler`: LiDAR no longer writes the height of a roof on the mapped parts that lie under it. Whole
