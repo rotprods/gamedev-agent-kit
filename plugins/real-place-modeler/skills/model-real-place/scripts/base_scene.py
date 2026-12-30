@@ -132,8 +132,11 @@ def main() -> int:
         uv.data[loop.index].uv = ((x - x0) / size, (y - y0) / size)
 
     colours = {key: material(f"REF_{key.replace(' ', '_')}", rgb) for key, rgb in COLOURS.items()}
+    outlines = {b["osm_id"]: b["outline"] for b in place["buildings"]}
     for item in place["buildings"]:
-        base = min(height(x, y) for x, y in item["outline"])
+        # On a slope, all the parts of a building stand on the same level.
+        under = outlines.get(item.get("of"), item["outline"])
+        base = min(height(x, y) for x, y in under)
         high = base + (item["height"] or item["min_height"] + 6)
         low = base + item["min_height"]
         if item["part"]:  # parts share faces with their building: grow them 3 cm to see them

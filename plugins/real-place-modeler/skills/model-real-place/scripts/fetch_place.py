@@ -299,6 +299,7 @@ def read_osm(elements: list[dict], frame: Frame) -> dict:
                     "osm_id": f"{item['type']}/{item['id']}{suffix}",
                     "name": tags.get("name"),
                     "part": "building" not in tags,
+                    "of": None,  # for a part, the building that it belongs to
                     "outline": outline,
                     "holes": holes,
                     "height": height,
@@ -307,6 +308,11 @@ def read_osm(elements: list[dict], frame: Frame) -> dict:
                     "tags": tags,
                 }
             )
+    whole = [b for b in buildings if not b["part"]]
+    for item in buildings:
+        if item["part"]:
+            middle = centre(item["outline"])
+            item["of"] = next((b["osm_id"] for b in whole if inside(middle, b["outline"])), None)
     parts_of_others = [b for b in buildings if b["part"] and b["height"]]
     for item in buildings:  # a building without a height takes the one of its tallest part
         if item["height"] is None:
@@ -465,6 +471,16 @@ def lidar_heights(cloud, buildings: list) -> int:
         )
         item["height_source"] = "lidar"
         done += 1
+        parts = [
+            p for p in buildings if p.get("of") and p["of"] == item.get("osm_id") and p["height"]
+        ]
+        tallest = max(parts, key=lambda p: p["height"], default=None)
+        if tallest and abs(tallest["height"] - top) > 1:
+            print(
+                f"{tallest['osm_id']}: {tallest['height']} m on the map, and the LiDAR finds "
+                f"{top:.1f} m for the top of {item['osm_id']}. Check which one is right",
+                file=sys.stderr,
+            )
     return done
 
 

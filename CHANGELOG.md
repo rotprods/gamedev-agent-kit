@@ -5,6 +5,8 @@
 - Plugin `real-place-modeler`: LiDAR no longer writes the height of a roof on the mapped parts that lie under it. Whole
   buildings also get `top`, the height of the tower, dome or chimney. Tried with a real file, `.las` and `.laz`.
 - Plugin `real-place-modeler`: with `--laz`, the terrain comes from the ground points of the LiDAR.
+- Plugin `real-place-modeler`: on a slope, the parts of a building stand on one level. If the map and the LiDAR do not
+  agree on the top of a building, the script says so.
 
 ## 0.2.0 (2026-12-30)
 

@@ -104,6 +104,17 @@ def test_relation_in_pieces_with_a_courtyard():
     assert building["height"] is None
 
 
+def test_part_knows_its_building():
+    frame = fetch.Frame(40.0, -3.5)
+    ring = [frame.ll(x, y) for x, y in [*SQUARE, *[[v / 2 for v in p] for p in SQUARE]]]
+    nodes = [{"type": "node", "id": i, "lat": a, "lon": o} for i, (a, o) in enumerate(ring)]
+    whole = {"type": "way", "id": 1, "nodes": [0, 1, 2, 3, 0], "tags": {"building": "yes"}}
+    part = {"type": "way", "id": 2, "nodes": [4, 5, 6, 7, 4], "tags": {"building:part": "yes"}}
+    found = {b["osm_id"]: b for b in fetch.read_osm([*nodes, part, whole], frame)["buildings"]}
+    assert found["way/2"]["of"] == "way/1"
+    assert found["way/1"]["of"] is None
+
+
 def test_water_squares_and_walls():
     frame = fetch.Frame(40, -3)
     corners = {1: (0, 0), 2: (20, 0), 3: (20, 20), 4: (0, 20)}
@@ -191,6 +202,16 @@ def test_lidar_writes_the_top():
     assert item["height"] == pytest.approx(30, abs=0.1)
     assert item["top"] == pytest.approx(40, abs=0.1)
     assert item["height_source"] == "lidar"
+
+
+def test_lidar_warns_when_the_map_is_taller(capsys):
+    house = block(None, "unknown") | {"osm_id": "way/1"}
+    dome = block(50, "osm height", part=True) | {"osm_id": "way/2", "of": "way/1"}
+    fetch.lidar_heights(tower(), [house, dome])
+    assert "way/2" in capsys.readouterr().err
+    dome["height"] = 40.5
+    fetch.lidar_heights(tower(), [house, dome])
+    assert capsys.readouterr().err == ""
 
 
 def test_lidar_keeps_new_buildings():
@@ -299,6 +320,8 @@ volume = 0
 for f in ref.data.polygons:
     volume += f.center.dot(f.normal) * f.area / 3
 assert abs(volume - (200 - 4) * 7) < 0.01, volume      # closed, outward, with its courtyard
+loft = bpy.data.objects["REF_Loft_way/5"]
+assert abs(min((loft.matrix_world @ v.co).z for v in loft.data.vertices) - 3) < 0.001  # from the ground of the mill
 errors, _ = check_scene.check(tmp)
 assert any("nothing is modelled" in e for e in errors) and not any("guide" in e for e in errors)
 bpy.data.collections["REF_place"].hide_render = False
@@ -377,10 +400,13 @@ def test_scene_and_check_in_blender(tmp_path):
     pool = {"osm_id": "way/3", "kind": "water", "name": None, "holes": []}
     pool["outline"] = [[8, 8], [12, 8], [12, 10], [8, 10]]
     wall = {"osm_id": "way/4", "kind": "wall", "height": 1.2, "line": [[-9, -9], [-9, 9]]}
-    place |= {"buildings": [mill], "roads": [road], "trees": [tree]}
+    loft = mill | {"osm_id": "way/5", "name": "Loft", "part": True, "of": "way/1", "min_height": 3}
+    loft |= {"outline": [[1, 5], [4, 5], [4, 9], [1, 9]], "holes": []}
+    place |= {"buildings": [mill, loft], "roads": [road], "trees": [tree]}
     place |= {"areas": [pool], "barriers": [wall]}
     (tmp_path / "data/place.json").write_text(json.dumps(place))
-    ground = {"x0": -20, "y0": -20, "step": 10, "n": 5, "z": [[0] * 5] * 5}
+    ground = {"x0": -20, "y0": -20, "step": 10, "n": 5, "z": [[0] * 5 for _ in range(5)]}
+    ground["z"][3][3] = 4  # a slope under one corner of the mill
     (tmp_path / "data/terrain.json").write_text(json.dumps(ground))
     run = [sys.executable, "-c", BLENDER_TEST, str(tmp_path), str(SCRIPTS)]
     done = subprocess.run(run, capture_output=True, text=True)
