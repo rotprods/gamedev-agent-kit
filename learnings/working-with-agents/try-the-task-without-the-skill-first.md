@@ -10,10 +10,17 @@ status: active
 
 ## What happened
 
-We wanted to publish a skill to test games and another one to clean meshes from image-to-3D models. We hid known
-defects in a small game and in a mesh, and gave each one to three agents without the skill. All three found the three
-defects of the game. All three delivered a closed mesh with the right size and number of triangles. There was
-nothing left for the skills to improve, so we did not publish them.
+We wanted to publish three skills: one to test games, one to clean meshes from image-to-3D models and one to make slow
+scenes faster. We hid known defects in a small game, a mesh and a Three.js scene, and gave each one to three agents
+without the skill.
+
+- All three found the three defects of the game.
+- All three delivered a closed mesh with the right size and number of triangles.
+- All three named the cause of the slow scene, 4,300 draw calls, and went from 83 ms to 33 ms a frame with
+  the same picture.
+
+There was almost nothing left for the skills to improve, so we did not publish them. One rule of the mesh test, where the
+origin goes, was dropped after we saw the first results. That was a mistake of ours, even if both places are valid.
 
 ## Why
 
