@@ -39,6 +39,8 @@ For gaps between separate parts of an assembly, use another check: this one trea
 ## Status
 
 `--selftest` accepts a good plate and finds a missing hole, a floating piece, an open face, inverted faces and an
-error of 5 mm. Run in Blender 5.3.1 on macOS with `.glb`, and with `bpy` 5.0.1 on Linux with `.glb`, `.fbx`, `.obj` and
-`.blend` made by Blender. Files exported by other programs were not tried. In one trial, two agents
-judged the same bad bracket. Both refused it. The one with this skill also saw that a hole was only too shallow.
+error of 5 mm. Run with `bpy` 5.0.1 on Linux, with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender. An earlier
+version ran in Blender 5.3.1 on macOS with `.glb`. Files exported by other programs were not tried.
+
+In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
+was only too shallow.
