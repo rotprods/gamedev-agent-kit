@@ -33,8 +33,9 @@ blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.
 | `SELF_CROSS` | One connected piece goes through itself |
 | `NAN` | A vertex has no valid position |
 
-`SELF_CROSS` breaks unions, cuts and 3D printing. In a prop that is only looked at, it can be harmless: planks of a crate
-often go through each other. Then use `--crossing`, and say it in the delivery.
+`SELF_CROSS` and `PINCH` break unions, cuts and 3D printing. In a prop that is only looked at, they can be harmless. Then
+use `--crossing`, which allows both, and say it in the delivery. Separate pieces that go through each other, like the
+planks of a crate, do not need it: they give a note and pass.
 
 ## A union or a cut
 
@@ -65,15 +66,19 @@ only for the result, because the volume of a part that goes through itself is no
 - The diameter and the place of each hole are not checked. Measure them if the brief gives them.
 - Values that you leave out are printed, not checked. Open or badly joined edges always fail without `--open`.
 - Two faces that lie in the same plane, one over the other, are not found.
+- Things that only touch are not reported. Where an edge ends exactly on another surface, the script looks at up to 12 places
+  for each two pieces to tell touching from crossing, and only between closed pieces.
+- A very small part far from the origin (1 cm at 20 m) always ends in exit code 3. Move it to the origin to check it.
 - A piece inside out within the box of one with more volume is taken for a cavity.
 
 For gaps between separate parts of an assembly, use another check: this one treats each part as solid.
 
 ## Status
 
-`--selftest` has 36 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
-in Blender 5.3.1 on macOS, and there the tests with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender pass too. The
-version before this one also ran with `bpy` 5.0.1 on Linux; this one has not. Files exported by other programs were not tried.
+`--selftest` has 47 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
+with `bpy` 5.0.1 on Linux, and there the tests with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender pass too. The version
+before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. With boxes placed at random on a grid, it found the 91
+pairs that overlap and called none of the 175 that only touch a crossing. Files exported by other programs were not tried.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
 was only too shallow.

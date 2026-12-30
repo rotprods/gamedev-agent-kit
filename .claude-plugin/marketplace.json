@@ -6,7 +6,7 @@
     {
       "name": "real-place-modeler",
       "source": "./plugins/real-place-modeler",
-      "description": "Model a real place in Blender at 1:1, inside and out, from open data and photos"
+      "description": "Model real places in Blender at 1:1 from open data and photos: buildings, natural places and monuments"
     },
     {
       "name": "superpowers",

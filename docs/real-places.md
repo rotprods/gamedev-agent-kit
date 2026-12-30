@@ -4,6 +4,16 @@ The plugin **real-place-modeler** turns a request such as this one into a Blende
 
 > Model the Temple of Debod in Madrid 1:1 in Blender, inside and outside. No people, few easter eggs.
 
+It has three skills. This page is about the first one:
+
+- [model-real-place](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-real-place/SKILL.md): buildings, interiors and cities. Also
+  [natural rock](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-real-place/references/rock.md)
+  from the outlines of its photos.
+- [model-natural-place](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-natural-place/SKILL.md): beaches, wetlands, hills and
+  canyons, with their plants and animals.
+- [model-monument](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-monument/SKILL.md): statues, castles, towers and ruins, with their
+  surroundings.
+
 See [a monument from start to end](guides/real-place-example.md), with its measures and what failed.
 
 ## Install it
