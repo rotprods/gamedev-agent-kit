@@ -7,7 +7,7 @@ each one gets only what it needs.
 |---|---|---|---|
 | **Planner** | you, in the main conversation | everything | the next task: one stage or one defect |
 | **Builder** | you, or the agent `builder` | the task, the data, `TASTE.md`, its files | the changed files and a render |
-| **Art director** | the agent `art-director` | renders, photos, `TASTE.md` | five notes and the worst defect |
+| **Art director** | the agent `art-director` | renders, photos, `TASTE.md` | answers to ten questions and the worst defect |
 | **Judge** | the agent `judge` | renders, photos and `check_scene.py` only | pass or fail, with proof |
 | **Asset scout** | the agent `asset-scout`, in the background | a list of assets | candidates with licence |
 
@@ -20,11 +20,14 @@ the defects before you look at your code. Then say in the hand over that nobody 
 1. Planner: write the task in `PROGRESS.md`. One defect, how it will be seen, from which camera.
 2. Builder: change it and render the same cameras as before.
 3. Run `check_scene.py`. If it fails, back to 2 without spending a judge.
-4. Art director: a mark from 0 to 10 in the five looks below, the worst defect and what to do about it.
+4. Art director: yes, no or cannot tell to two questions for each of the five looks below, the worst defect and
+   what to do about it. The questions are in its own file. To know if the change helped, give it the old and
+   the new render of the same camera as A and B, without saying which is which, and then again in the other
+   order. If its choice changes, there is no visible difference.
 5. Judge: put the render next to the photo of the same view. Which one is the render, and what gave it
    away? That is the next defect. Without a photo of that view, judge it against the data and the taste
    file, and do not call it a likeness.
-6. Planner: write the marks, keep or undo the change, and add what was learnt to `TASTE.md`.
+6. Planner: write the numbers of the questions that got a "no", keep or undo the change, and add what was learnt to `TASTE.md`.
 
 ## The five looks (5D)
 
@@ -40,8 +43,8 @@ Set the limits before you start and write them in `BRIEF.md`. The user's limits 
 five rounds for
 each stage and three agents at the same time.
 
-- **Done:** `check_scene.py` passes, no look is under 8, and the judge has no serious defect. Marks need
-  photos: without them the end is the limit of rounds, and the result is a draft.
+- **Done:** `check_scene.py` passes, no question has a "no", and the judge has no serious defect. List each
+  "cannot tell" in the hand over. The questions need photos: without them the end is the limit of rounds, and the result is a draft.
 - **Change the method:** two rounds have not improved the same defect. Do not turn the same knobs again:
   use a scan, another asset, real geometry in place of a texture.
 - **Stop and tell:** the limit is reached. Hand over the best version with the defects that are left.

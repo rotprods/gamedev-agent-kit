@@ -8,9 +8,10 @@ Started {{date}}. The newest entry goes first. Write as if the session could end
 
 ## Rounds
 
-Marks, only if there are photos: shape / surface / light / wear / place, from 0 to 10.
+In "No", write the numbers of the art director's questions that got a "no", only if there are photos: 1-2 shape,
+3-4 surface, 5-6 light, 7-8 wear, 9-10 place.
 
-| Date | Stage | Defect | What changed | Check | Marks | Kept |
+| Date | Stage | Defect | What changed | Check | No | Kept |
 |---|---|---|---|---|---|---|
 
 ## How to rebuild it from zero
