@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Guide `natural-places.md`: rock, water, plants, animals, light and sound of a real place, step by step.
+- Plugin `real-place-modeler`: `photo_camera.py` finds where a photo was taken from and what each pixel shows,
+  `judge_outline.py` compares outlines of the photo with the model without a render, and `check_loop.py` checks that an
+  animation closes.
+- Nine new lessons, with a new topic, animation.
+
 ## 0.2.0 (2026-12-30)
 
 - New skill `check-prop-geometry`: measures an exported model and compares it with the numbers of the brief.

@@ -186,6 +186,148 @@ def test_find_assets_ranks_and_filters():
     assert names(["bench"], "material", None, False) == []
 
 
+camera = load("photo_camera")
+outline = load("judge_outline")
+loop = load("check_loop")
+TRUE = [1.6, 11.5, 13.8, 219.0, -16.4, 1.5, 51.1]  # x, y, z, azimuth, pitch, roll, hfov
+SEEN = [(-20, -9, 0), (-27, -7, 10), (-31, -19, 3), (-16, -14, 1), (-9, -3, 6), (-22, -20, 12)]
+SEEN += [(-12, -8, 0), (-30, -2, 11)]
+
+
+def photo_points(size=(4000, 3000)):
+    points = []
+    for i, world in enumerate(SEEN):
+        x, y = camera.project(TRUE, size, world)
+        points.append({"name": f"p{i}", "world": world, "pixel": [round(x), round(y)]})
+    return points
+
+
+def test_camera_of_a_photo_is_found_from_a_bad_guess():
+    found = camera.solve((4000, 3000), photo_points(), near=(6, 7, 11))
+    assert found["position"] == pytest.approx(TRUE[:3], abs=0.1)
+    angles = [found[k] for k in camera.KEYS]
+    assert angles == pytest.approx(TRUE[3:], abs=0.2)
+    # and back: the pixel of a place on the water leads to that place
+    start, way = camera.ray(found, *photo_points()[0]["pixel"])
+    far = -start[2] / way[2]
+    assert [s + far * w for s, w in zip(start, way)] == pytest.approx([-20, -9, 0], abs=0.1)
+
+
+def test_wrong_point_is_named_and_does_not_move_the_camera(tmp_path, capsys):
+    points = photo_points()
+    points[3]["pixel"][0] += 700
+    points[7]["check"] = True
+    (tmp_path / "points.json").write_text(json.dumps({"size": [4000, 3000], "points": points}))
+    args = ["solve", str(tmp_path / "points.json"), str(tmp_path / "cameras.json"), "CAM_1"]
+    assert camera.main([*args, "--near", "6", "7", "11"]) == 1
+    said = capsys.readouterr().out
+    assert [x for x in said.splitlines() if "look again" in x][0].endswith(
+        "p3  <- look again at this one"
+    )
+    assert said.count("look again") == 1 and "check" in said and "FAIL - 1 of 8" in said
+    assert "without '" in said and "the camera moves" in said
+    found = json.loads((tmp_path / "cameras.json").read_text())["CAM_1"]
+    assert found["position"] == pytest.approx(TRUE[:3], abs=0.5)
+    args = ["pixel", str(tmp_path / "cameras.json"), "CAM_1", "2000", "20", "--z", "500"]
+    assert camera.main(args) in (0, 1)
+    few = json.dumps({"size": [4000, 3000], "points": points[:5]})
+    (tmp_path / "points.json").write_text(few)
+    args = ["solve", str(tmp_path / "points.json"), str(tmp_path / "cameras.json"), "CAM_1"]
+    assert camera.main([*args, "--near", "6", "7", "11"]) == 1
+
+
+def test_outline_score():
+    left = [[0, 0], [50, 0], [50, 100], [0, 100]]
+    assert outline.inside(left, 25, 50) and not outline.inside(left, 75, 50)
+    assert outline.score([True, True, False], [True, True, False]) == (1, 0, 0)
+    assert outline.score([True, True, False], [False, True, True]) == (1 / 3, 0.5, 0.5)
+    assert outline.score([True], [False]) == (0, 1, 0)
+
+
+def test_loop_verdict():
+    assert loop.verdict(0.6, 5.0) == "closes"
+    assert loop.verdict(4.0, 5.0) == "jumps"
+    assert loop.verdict(0.0, 0.0) == "nothing moves"
+
+
+BLENDER_LOOK = """
+import json, math, sys
+from pathlib import Path
+import bpy
+tmp, scripts = Path(sys.argv[1]), sys.argv[2]
+sys.path.insert(0, scripts)
+import check_loop, judge_outline, photo_camera
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+def slab(name, size, at):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=at)
+    thing = bpy.context.object
+    thing.name, thing.scale = name, size
+    return thing
+
+water = slab("water_pool", (6, 6, 0.1), (0, 10, -0.05))
+wall = slab("wall", (20, 1, 6), (0, 20, 3))
+slab("ground", (400, 400, 0.1), (0, 100, -0.2))                    # without it, the sky is also below
+bpy.context.view_layer.update()
+shot = {"size": [800, 600], "position": [0, 0, 4], "azimuth": 0, "pitch": -10, "roll": 0, "hfov": 60}
+(tmp / "cameras.json").write_text(json.dumps({"CAM_1": shot}))
+assert photo_camera.main(["add", str(tmp / "cameras.json")]) == 0
+scene.view_layers[0].update()
+
+# Outlines drawn with the formula of photo_camera and seen by Blender: both must agree
+values = photo_camera.values_of(shot)
+at = lambda *p: photo_camera.project(values, shot["size"], p)
+pool = [at(-3, 7, 0), at(3, 7, 0), at(3, 13, 0), at(-3, 13, 0)]
+top = at(0, 19.5, 6)[1]
+left, right = at(-10, 19.5, 6)[0], at(10, 19.5, 6)[0]
+file = tmp / "outlines.json"
+file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "water": pool}}))
+assert judge_outline.main([str(file), "--limit", "0.95"]) == 0
+water.location.x = 2
+bpy.context.view_layer.update()
+assert judge_outline.main([str(file), "--limit", "0.95"]) == 1     # it can fail
+water.location.x = 0
+guide = slab("guide", (6, 6, 1), (0, 10, 1)); guide.hide_render = True
+bpy.context.view_layer.update()
+assert judge_outline.main([str(file), "--limit", "0.95"]) == 0     # what is not rendered is not seen
+bpy.data.objects.remove(guide)
+sky = [[0, 0], [800, 0], [800, top], [0, top]]
+file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "sky": sky}, "CAM_2": {"size": [8, 6]}}))
+assert judge_outline.main([str(file), "--limit", "0.9"]) == 1      # CAM_2 does not exist
+file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "sky": sky}}))
+wall.scale.x = 60
+bpy.context.view_layer.update()
+assert judge_outline.main([str(file), "--limit", "0.95"]) == 0
+
+x, y = at(1, 9, 0)
+assert photo_camera.main(["pixel", str(tmp / "cameras.json"), "CAM_1", str(x), str(y)]) == 0
+assert photo_camera.main(["pixel", str(tmp / "cameras.json"), "CAM_1", "400", "2"]) == 1
+
+scene.camera = bpy.data.objects["CAM_1"]
+scene.frame_start, scene.frame_end = 1, 24
+scene.render.resolution_x, scene.render.resolution_y = 80, 60
+lamp = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); lamp.data.energy = 3
+scene.collection.objects.link(lamp)
+quick = ["--width", "48", "--samples", "2"]
+assert check_loop.main(quick) == 1                                 # nothing moves
+drive = wall.driver_add("location", 2).driver
+drive.expression = "3 + 3 * sin(frame / 24 * 2 * pi)"
+assert check_loop.main(quick) == 0
+drive.expression = "frame / 4"
+assert check_loop.main(quick) == 1                                 # it jumps
+print("LOOK OK")
+"""
+
+
+def test_outlines_cameras_and_loop_in_blender(tmp_path):
+    if importlib.util.find_spec("bpy") is None:
+        pytest.skip("needs bpy")
+    run = [sys.executable, "-c", BLENDER_LOOK, str(tmp_path), str(SCRIPTS)]
+    done = subprocess.run(run, capture_output=True, text=True)
+    assert "LOOK OK" in done.stdout, done.stdout[-2000:] + done.stderr[-3000:]
+
+
 def test_plugin_is_wired():
     market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
     ours = next(p for p in market["plugins"] if p["name"] == "real-place-modeler")

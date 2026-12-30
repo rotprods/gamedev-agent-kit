@@ -55,6 +55,22 @@ bottom up. Ask of the top one: which ones hold it?
 They need real species of that place, with leaves as geometry near the camera. Groups and gaps, never
 equal distances. Old and young, some dry. Trunks go into the ground with roots or a rise of earth.
 
+## Rock and water
+
+**Rock like dough or cauliflower.** Rock breaks in blocks. Make flat faces, joints and ledges at unequal
+distances, and leave the noise for the end.
+
+**Water of one colour.** Its colour comes from the depth. If it is wrong, measure the bed before you touch
+the material. A river must have its bed below the water all the way.
+
+**A waterfall like a ribbon.** Falling water speeds up and opens. Lay the texture in seconds since the edge
+and not in metres, and use several sheets, drops and foam.
+
+## Things that move
+
+One gust moves leaves and water together. A group of animals in perfect order looks like an army. Check
+speeds in m/s against the real animal, and the join of the loop with `check_loop.py`.
+
 ## Light and colour
 
 - Get the light right before you touch the materials. It changes the picture most.

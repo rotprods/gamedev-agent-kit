@@ -42,9 +42,14 @@ python3 fetch_place.py --lat ... --lon ... --radius 150 --out my-place/data --la
 - Images from Google or other maps are for looking and measuring only. Never use them as textures.
 - Get sizes from things that have a known size: a door leaf (about 2.03 m), a step (16 to 19 cm), a
   brick with its joint, a car, a person. Use two different ones and write both results.
-- To copy a view, solve the camera: take six or more corners that you know in metres and their pixels,
-  and fit position, rotation and focal length. Write the error in pixels. A camera that fits by eye is
-  not proof of size.
+- To copy a view, solve the camera with `photo_camera.py`: six or more corners that you know in metres and
+  their pixels. Use well measured corners at different distances, and keep one out as a test. If the
+  camera moves a lot without one of them, they do not fix it. A camera that fits by eye is not proof of
+  size.
+- When a view does not look like its photo, doubt the camera before the model.
+- Then `photo_camera.py pixel` says which place of the model a pixel shows. Use it for plants, stones and
+  anything that only the photo has.
+- A 360 photo taken above water or a square gives a plan: put each pixel on the flat ground.
 - When a photo and the map do not agree, check with a third thing before you call one of them wrong.
   Write in `DECISIONS.md` which one you followed.
 - Keep one or two published figures out of the model. Compare at the end: that is an honest test.

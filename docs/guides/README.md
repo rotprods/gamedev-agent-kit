@@ -5,6 +5,7 @@ How to do one kind of work from start to end. A
 once. A guide says in which order to work.
 
 <!-- auto:guides-list -->
+- [A real natural place: rock, water, plants and life](natural-places.md)
 - [Hands, first person and characters](first-person-and-characters.md)
 - [Keep the rules of the game out of the engine](game-rules-in-cpp.md)
 - [Make it look real](make-it-look-real.md)
