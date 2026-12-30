@@ -3,6 +3,8 @@
 # Needs uv and the submodules (git submodule update --init).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# A push from a git worktree passes its own GIT_DIR on, and the tests that make a repository would use it
+unset $(git rev-parse --local-env-vars)
 
 step() {
   echo

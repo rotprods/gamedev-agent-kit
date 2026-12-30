@@ -2,8 +2,8 @@
 
 For natural rock that must be recognised next to its photos. For the land around it, use the skill `model-natural-place`. It comes from two real places at 1:1, a cave with a hole
 to the sky and a cliff with two mushroom rocks. Their numbers are a start and not a rule. The tool,
-`rock_from_photos.py`, was tested with invented shapes, not yet with a third real place: an agent that did not know the
-work used it to rebuild a hidden arch and a mushroom rock from four pictures in 8 minutes, and shared 0.89 and 0.83 of
+`rock_from_photos.py`, was tested with invented shapes, not yet with a third real place. An agent that did not know the
+work used an earlier version, in another language, to rebuild a hidden arch and a mushroom rock from four pictures in 8 minutes, and shared 0.89 and 0.83 of
 their volume. We then repaired what made it stumble.
 
 **The shape comes first, in grey, from the camera of each photo.** Colour and detail do not repair a wrong mass. We
@@ -18,7 +18,10 @@ Copy the script to your project and write one function that joins the pieces, an
 score and the mesh need the ground.
 
 `photo_camera.py` solves one photo from places that you know. `solve` here fits several photos together, and moves the
-points a little too. If you have six known points or more, start with `photo_camera.py` and use what it finds as the first guess.
+points a little too. If you have six known points or more, start with `photo_camera.py` and use what it finds as the first guess:
+`from_photo_camera(json.load(open("cameras.json"))["CAM_front"])`. At the end `to_photo_camera()` gives each camera back in that
+format, so that `photo_camera.py add` puts it in Blender and `judge_outline.py` can use it. All the angles of this script are in
+**radians**, also `heading`. A photo that was cut is refused.
 
 ## Order
 
@@ -45,7 +48,7 @@ points a little too. If you have six known points or more, start with `photo_cam
 
 - Two outlines crossed without rounding give prisms and caps that float.
 - The outline of an opening is what you see through it: sky, and the ground of the other side. Not the inner wall.
-- Always give `heading`, the direction of the thickness. Without it our test went from 0.84 to 0.71.
+- Always give `heading`, the direction of the thickness, in radians. Without it our test went from 0.84 to 0.71.
 - With a low camera, the foot of a rock is a bad measure: `triangulate` the same point in two photos.
 - On flat ground the horizon is drawn at the distance `far`. Choose the one that fits the photo before you score.
 - Outlines do not give the bumps of a face. Add them by hand where the shadows show them.

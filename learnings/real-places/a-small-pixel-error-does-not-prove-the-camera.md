@@ -11,7 +11,8 @@ status: active
 ## What happened
 
 We spoiled three simulated cameras and solved them again, six times for each case. The mean error in pixels was always
-about 0.2 % of the width. The worst camera was another thing:
+about 0.2 % of the width. The worst camera was another thing. The first guess of the focal was wrong by 0.05 image widths
+in the first two rows, and by 0.01, as from a phone, in the last two:
 
 | What we gave | Distance to its real place |
 |---|---|

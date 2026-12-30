@@ -1,0 +1,6 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "",
+	"Modules": [ { "Name": "RoomHost", "Type": "Runtime", "LoadingPhase": "Default" } ],
+	"Plugins": [ { "Name": "RoomKit", "Enabled": true } ]
+}

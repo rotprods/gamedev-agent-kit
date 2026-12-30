@@ -5,6 +5,7 @@ Needs numpy, scipy and scikit-image. No Blender.
 
 Camera: dict(q=(x, y, z, heading, pitch, roll, focal), w=width, h=height). Metres and radians;
 heading 0 is north and grows to the east; focal in image widths (about 0.7 for a phone).
+from_photo_camera and to_photo_camera change it from and to the JSON of photo_camera.py.
 Outline: a list of pixels [(u, v), ...] of that photo. A shape is a function f(X, Y, Z) ->
 distance in metres, negative inside the rock.
 
@@ -45,8 +46,46 @@ def project(c, X, Y, Z):
     )
 
 
+def _radians(c):
+    y, p, a = c["q"][3:6]
+    if abs(y) > 6.3 or abs(p) > 1.6 or abs(a) > 3.2:
+        raise ValueError(f"the angles of a camera go in radians, and these are {y}, {p}, {a}")
+
+
+def from_photo_camera(k):
+    """camera of this script from one of photo_camera.py. That one can have its centre moved,
+    in a photo that was cut, and this one cannot
+    """
+    w, h = k["size"]
+    u, v = k.get("centre", (w / 2, h / 2))
+    if np.hypot(u - w / 2, v - h / 2) > 0.01 * w:
+        raise ValueError(
+            "the photo was cut: use the whole photo, or solve it again without cutting"
+        )
+    a = np.radians([(k["azimuth"] + 180) % 360 - 180, k["pitch"], k["roll"]])
+    focal = 0.5 / np.tan(np.radians(k["hfov"]) / 2)
+    return dict(q=(*k["position"], *a.tolist(), float(focal)), w=w, h=h)
+
+
+def to_photo_camera(c):
+    """the way back: save {name: camera} as JSON, and "photo_camera.py add" puts it in Blender"""
+    _radians(c)
+    q = [float(v) for v in c["q"]]
+    y, p, a = np.degrees(q[3:6]).tolist()
+    return dict(
+        size=[c["w"], c["h"]],
+        position=q[:3],
+        azimuth=y % 360,
+        pitch=p,
+        roll=a,
+        hfov=float(2 * np.degrees(np.arctan(0.5 / q[6]))),
+        centre=[c["w"] / 2, c["h"] / 2],
+    )
+
+
 def rays(c, width=240):
     """origin and directions of a small picture of that photo"""
+    _radians(c)
     d, r, u = axes(c["q"])
     k = c["w"] / width
     n = round(c["h"] / k)
@@ -61,8 +100,13 @@ def solve(cameras, points, pixels, sigma_px=0.01, sigma_pos=5.0, sigma_focal=0.0
     {name: (u, v)}}. cameras = first guess; take the focal from the EXIF, with sigma_focal=.01,
     and add two far points: without focal and far points, with the same error in pixels, the
     simulated camera was 1.4 m from its place; with both, 0.3. Returns cameras, points and the
-    error of each pixel in % of the width (more than 2: a badly identified point)
+    error of each pixel in % of the width (more than 2: a badly identified point). A photo needs
+    four points or more, and six to have something to check with
     """
+    for k, c in cameras.items():
+        _radians(c)
+        if len(pixels.get(k, {})) < 4:
+            raise ValueError(f"{k} needs four points or more: with fewer, a wrong camera also fits")
     K, N = list(cameras), list(points)
     q0 = np.concatenate(
         [np.array(cameras[k]["q"], float) for k in K] + [np.array(points[n][:3], float) for n in N]
@@ -100,6 +144,7 @@ def solve(cameras, points, pixels, sigma_px=0.01, sigma_pos=5.0, sigma_focal=0.0
 
 
 def _line(c, u, v):
+    _radians(c)
     d, r, h = axes(c["q"])
     f = c["q"][6] * c["w"]
     w = d + (u - c["w"] / 2) / f * r - (v - c["h"] / 2) / f * h
@@ -111,13 +156,22 @@ def on_ground(c, u, v, z=0.0):
     foot moves it by metres: use triangulate
     """
     o, w = _line(c, u, v)
-    return o + w * (z - o[2]) / w[2]
+    t = (z - o[2]) / w[2] if w[2] else -1
+    if t <= 0:
+        raise ValueError(f"the line of the pixel {u:.0f}, {v:.0f} does not meet the height {z}")
+    return o + w * t
 
 
 def triangulate(views):
     """the same point in two photos or more: [(camera, (u, v)), ...]. Returns the point and how
-    far the lines are from it, in metres
+    far the lines are from it, in metres. That distance says nothing about the depth when the
+    photos are from almost the same place, so those are refused
     """
+    if len(views) < 2:
+        raise ValueError("triangulate needs the point in two photos or more")
+    ways = np.array([_line(c, *p)[1] for c, p in views])
+    if np.degrees(np.arccos(np.clip(ways @ ways.T, -1, 1))).max() < 2:
+        raise ValueError("the photos are from almost the same place: they do not give the depth")
     a, b, lines = np.zeros((3, 3)), np.zeros(3), []
     for c, (u, v) in views:
         o, w = _line(c, u, v)
@@ -178,6 +232,7 @@ def cone(c, P, X, Y, Z, smooth=0.0):
     in pixels, takes away the fan of lines that an outline with many points leaves (4 to 8 for a
     photo 1200 wide)
     """
+    _radians(c)
     u, v, t = project(c, X, Y, Z)
     a = np.maximum(t, 0.3) / (c["q"][6] * c["w"])
     if smooth:
@@ -193,6 +248,8 @@ def cone(c, P, X, Y, Z, smooth=0.0):
 
 def _towards(c, heading=None):
     a = c["q"][3] if heading is None else heading
+    if abs(a) > 6.3:
+        raise ValueError(f"heading goes in radians, and this is {a}")
     return np.array([np.sin(a), np.cos(a)])
 
 
@@ -217,7 +274,7 @@ def lathe(X, Y, Z, centre, views, flat=None, n=2.2, k=0.25, rows=80):
     """for a pillar or a mushroom rock: at each height, an oval between the left and the right
     edge. flat = depth / width: 0.8 with one photo; 1 with several, because the depth of one cuts
     the width of another. centre = (x, y), or [(z, x, y), ...] if it leans or the cap hangs to
-    one side
+    one side. An outline that is not closed is closed with a straight line: draw it to the ground
     """
     from scipy.ndimage import gaussian_filter1d
 
@@ -227,6 +284,7 @@ def lathe(X, Y, Z, centre, views, flat=None, n=2.2, k=0.25, rows=80):
         q = np.array(sorted(centre), float)
         centre = np.interp(Z, q[:, 0], q[:, 1]), np.interp(Z, q[:, 0], q[:, 2])
     for c, P in views:
+        _radians(c)
         P = np.array(P, float)
         A = np.r_[P, P[:1]]
         vs = np.linspace(P[:, 1].min() + 0.5, P[:, 1].max() - 0.5, rows)
@@ -371,9 +429,10 @@ def grey(f, camera, width=240, far=200.0, steps=500, careful=0.6, water=None):
 
 def likeness(sky, camera, areas):
     """areas = {name: [outlines of sky in the photo]}. Keep the hole of an arch apart: with much
-    sky around, a closed arch also passes. Returns 0 to 1 for each area, or None if the photo has
-    no sky there. An opening less than 15 pixels wide gives no useful score. In both cases use
-    the lines and your eyes
+    sky around, a closed arch also passes. Give all the sky of the photo: a piece of sky of the
+    model that is in no outline is rock that is missing, and it counts against every area.
+    Returns 0 to 1 for each area, or None if the photo has no sky there. An opening less than 15
+    pixels wide gives no useful score. In both cases use the lines and your eyes
     """
     h, w = sky.shape
     k = camera["w"] / w
@@ -382,18 +441,17 @@ def likeness(sky, camera, areas):
         n: np.any([polygon(U, V, P) < 0 for P in L], 0) if L else np.zeros((h, w), bool)
         for n, L in areas.items()
     }
-    sal = {}
-    for n, m in R.items():
-        other = np.any([q for o, q in R.items() if o != n] or [np.zeros((h, w), bool)], 0)
-        box = np.zeros((h, w), bool)
-        i, j = np.nonzero(m)
-        if not len(i):
-            sal[n] = None
-            continue
-        b = 4
-        box[max(i.min() - b, 0) : i.max() + b + 1, max(j.min() - b, 0) : j.max() + b + 1] = True
-        a = sky & box & ~other
-        sal[n] = round(float((a & m).sum() / (a | m).sum()), 3)
+    from scipy.ndimage import binary_opening, distance_transform_edt
+
+    sal = dict.fromkeys(R)
+    there = [n for n in R if R[n].any()]
+    if there:
+        # the opening leaves out the thin line between two outlines that almost agree
+        gone = binary_opening(sky & ~np.any(list(R.values()), 0), iterations=2)
+        nearest = np.argmin([distance_transform_edt(~R[n]) for n in there], 0)
+        for i, n in enumerate(there):
+            a = sky & (nearest == i) | gone
+            sal[n] = round(float((a & R[n]).sum() / (a | R[n]).sum()), 3)
     return sal
 
 
@@ -584,8 +642,7 @@ def self_test(out=None):
 
 
 if __name__ == "__main__":
-    sys.exit(
-        self_test(sys.argv[2] if len(sys.argv) > 2 else None)
-        if sys.argv[1:2] == ["test"]
-        else print(__doc__)
-    )
+    if sys.argv[1:2] == ["test"]:
+        sys.exit(self_test(sys.argv[2] if len(sys.argv) > 2 else None))
+    print(__doc__)
+    sys.exit(0 if sys.argv[1:] in ([], ["-h"], ["--help"]) else 2)
