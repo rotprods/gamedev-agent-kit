@@ -97,6 +97,9 @@ With a solved camera, compare the grey model with outlines drawn on the photo. I
 blender -b my-place/scene/place.blend -P "$SKILL/scripts/judge_outline.py" -- outlines.json
 ```
 
+For natural rock (a cave, an arch, a pillar, a cliff) read [references/rock.md](references/rock.md) before the grey model: it
+has a technique for each mass and `rock_from_photos.py`, which builds the shape from the outlines.
+
 If something moves, the end must meet the start:
 
 ```bash
