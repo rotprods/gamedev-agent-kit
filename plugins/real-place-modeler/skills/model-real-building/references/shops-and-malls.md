@@ -3,7 +3,7 @@
 **First the walk, then one perfect shop, then the rest, and the finish last and in one place.** Plans, cameras, the six
 tests and the delivery are in `SKILL.md`; the finish pass is in `finish.md`.
 
-It comes from one real shopping centre: 136 units, 41 of them open to walk in, all by code and without a GPU. Numbers
+It comes from one real shopping centre with more than a hundred units, a third of them open to walk in, all by code and without a GPU. Numbers
 are what worked there: a start, not a law.
 
 ## Order and gates

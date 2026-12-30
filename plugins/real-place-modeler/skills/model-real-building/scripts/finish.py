@@ -10,7 +10,8 @@ audit   changes nothing. Lists, by area: opaque materials that are one flat colo
 apply   writes a new file. Each flat opaque material gets a tinted grain (paint, plastic or metal:
         image textures, so they export to glTF) on a UV layer measured in metres. It does not touch
         glass, lights or materials that have an image. --bevel adds a small real chamfer to low-poly
-        meshes. Look at one image before and after: it is a start, not a finish.
+        meshes, but not to objects with a different scale on each axis: apply their scale first.
+        Look at one image before and after: it is a start, not a finish.
 Needs numpy, scipy, pillow and bpy (pip install bpy, or run inside Blender:
 blender -b -P finish.py -- audit ...). The grain is 0.8 m per repeat: the scene must be in metres.
 """
@@ -24,6 +25,7 @@ import numpy as np
 
 REPEAT = 0.8
 KINDS = ("paint", "plastic", "metal")
+GLOSS = {"orm.jpg": 0.5, "orm_matt.jpg": 0.9}  # file, and the roughness it has on average
 
 
 # ---------- textures
@@ -64,9 +66,11 @@ def make_textures(out, n=1024, seed=7):
             return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype("uint8"))
 
         im(np.repeat(value[..., None], 3, 2)).save(f"{out}/{name}_base.jpg", quality=92)
-        im(np.stack([np.ones((n, n)), rough, np.zeros((n, n))], -1)).save(
-            f"{out}/{name}_orm.jpg", quality=92
-        )
+        # one for each half of the range: glTF does not accept a factor over 1
+        for suffix, middle in GLOSS.items():
+            im(np.stack([np.ones((n, n)), rough * 2 * middle, np.zeros((n, n))], -1)).save(
+                f"{out}/{name}_{suffix}", quality=92
+            )
         im(np.stack([-gx * nz * 0.5 + 0.5, gy * nz * 0.5 + 0.5, nz * 0.5 + 0.5], -1)).save(
             f"{out}/{name}_normal.png"
         )
@@ -74,7 +78,7 @@ def make_textures(out, n=1024, seed=7):
     hands = noise(60) * 0.6 + noise(22) * 0.4
     dust = np.clip(noise(1.1) - 2.9, 0, 1)
     scr = scratches(46, 40, 260)
-    # roughness is centred on 0.5: the material multiplies it by twice its own value
+    # roughness is centred on 0.5 here, and on the values of GLOSS in the files
     save(
         "paint",
         0.955 + hands * 0.010 - dust * 0.10 + scr * 0.02,
@@ -206,20 +210,23 @@ def audit(bpy, top):
     return flat
 
 
-def metre_uv(me):
-    """Box projection in metres, in its own UV layer. Does not touch the layers that exist."""
+def metre_uv(me, scale):
+    """Box projection in metres, in its own UV layer. Does not touch the layers that exist.
+
+    Copies share the mesh, so they all get the scale of the first one.
+    """
     if "finish_m" in me.uv_layers:
         return
     active = me.uv_layers.active_index if me.uv_layers else None
     n = len(me.loops)
     co = np.empty(len(me.vertices) * 3)
     me.vertices.foreach_get("co", co)
-    co = co.reshape(-1, 3)
+    co = co.reshape(-1, 3) * scale
     vi = np.empty(n, int)
     me.loops.foreach_get("vertex_index", vi)
     no = np.empty(len(me.polygons) * 3)
     me.polygons.foreach_get("normal", no)
-    no = np.abs(no.reshape(-1, 3))
+    no = np.abs(no.reshape(-1, 3)) / scale
     ct = np.empty(len(me.polygons), int)
     me.polygons.foreach_get("loop_total", ct)
     axis = np.repeat(no.argmax(1), ct)
@@ -269,10 +276,11 @@ def grain(bpy, m, tex):
     mix.inputs[7].default_value = col
     nt.links.new(mix.outputs[2], inputs["Base Color"])
     sep = nt.nodes.new("ShaderNodeSeparateColor")
-    nt.links.new(image("orm.jpg", True).outputs[0], sep.inputs[0])
+    gloss = "orm.jpg" if rough <= GLOSS["orm.jpg"] else "orm_matt.jpg"
+    nt.links.new(image(gloss, True).outputs[0], sep.inputs[0])
     mul = nt.nodes.new("ShaderNodeMath")
     mul.operation = "MULTIPLY"
-    mul.inputs[1].default_value = 2 * rough
+    mul.inputs[1].default_value = min(rough / GLOSS[gloss], 1)
     nt.links.new(sep.outputs[1], mul.inputs[0])
     nt.links.new(mul.outputs[0], inputs["Roughness"])
     nm = nt.nodes.new("ShaderNodeNormalMap")
@@ -287,7 +295,7 @@ def apply(bpy, out, tex, bevel, only):
     missing = [
         f
         for k in KINDS
-        for f in (f"{k}_base.jpg", f"{k}_orm.jpg", f"{k}_normal.png")
+        for f in (f"{k}_{end}" for end in ("base.jpg", "normal.png", *GLOSS))
         if not os.path.exists(f"{tex}/{f}")
     ]
     if missing:
@@ -304,22 +312,26 @@ def apply(bpy, out, tex, bevel, only):
         if is_flat(m) and (not only or only in m.name):
             count[grain(bpy, m, tex)] += 1
             done.add(m)
-    meshes, chamfers = set(), 0
+    meshes, chamfers, uneven = set(), 0, 0
     for o in bpy.data.objects:
         if o.type != "MESH" or not any(s.material in done for s in o.material_slots):
             continue
+        scale = np.maximum(np.abs(o.matrix_world.to_scale()), 1e-9)
         if o.data.name not in meshes:
             meshes.add(o.data.name)
-            metre_uv(o.data)
+            metre_uv(o.data, scale)
         if (
             bevel
             and 6 <= len(o.data.polygons) <= 2000
             and min(o.dimensions) > bevel * 3
             and not any(q.type == "BEVEL" for q in o.modifiers)
         ):
+            if scale.max() > scale.min() * 1.01:  # the chamfer would be uneven too
+                uneven += 1
+                continue
             q = o.modifiers.new("finish_bevel", "BEVEL")
             q.width, q.segments, q.limit_method, q.angle_limit, q.use_clamp_overlap = (
-                bevel,
+                bevel / scale.max(),
                 1,
                 "ANGLE",
                 math.radians(40),
@@ -328,6 +340,8 @@ def apply(bpy, out, tex, bevel, only):
             chamfers += 1
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out))
     print(f"APPLIED: {count}, {len(meshes)} meshes, {chamfers} chamfers -> {out}")
+    if uneven:
+        print(f"{uneven} objects without chamfer: their scale is not the same on each axis")
 
 
 def main(argv):

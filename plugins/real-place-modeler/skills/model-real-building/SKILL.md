@@ -8,7 +8,7 @@ description: Use when modelling a real building in Blender that people can walk 
 **The plan is the law.** One data file holds rooms, doors and openings. A program checks it before any wall exists.
 Walls, furniture, signs and tests all read from it.
 
-It comes from two real buildings: an eight-floor leisure tower with 138 walkable rooms, and a shopping centre. All by
+It comes from two real buildings: a leisure tower with many floors, and a shopping centre. All by
 code, no GPU. Numbers are what worked there: a start, not a law. Data download, cameras and scene checks have scripts in
 `model-real-place`. The outside of a statue, castle or ruin is in `model-monument`.
 

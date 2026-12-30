@@ -31,7 +31,8 @@ materials: one change reaches every shop.
 
 If a sign or a wall looks cloudy, the grain is too strong: lower the change in gloss before the colour.
 
-The program is a start. It helps flat things. It does not repair shape, light or layout. Look at every view.
+The program is a start. It helps flat things. It gives no chamfer to an object with a different scale
+on each axis: apply the scale first. It does not repair shape, light or layout. Look at every view.
 
 **What it gave us:** a blind judge moved the pairs from 4.3 to 4.9 of 10 in the first round; in the second the new
 version won all three views. You recognise the place. It does not pass for a photo.
