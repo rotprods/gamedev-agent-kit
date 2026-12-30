@@ -85,6 +85,12 @@ broken "runs in the editor" "$CPP" 'WorldType == EWorldType::PIE' 'WorldType == 
 broken "wrong signature" "$HPP" 'virtual TStatId GetStatId() const override;' 'virtual TStatId GetStatId() override;'
 broken "engine macro check" "$M/Public/core/layout.hpp" 'findIssues(const' 'check(const'
 
+# Unreal joins the .cpp files of a module in one. Two names that are fine apart can clash there.
+for f in "$M"/Private/*.cpp; do echo "#include \"$f\""; done > "$OUT/joined.cpp"
+timeout 170 "$CXX" $AD -O1 -I "$M/Public" -I tests/ue_shim -include "$M/Private/RoomKitPCH.h" -c -o "$OUT/joined.o" "$OUT/joined.cpp" \
+  && say "adapter in one file" OK || say "adapter in one file" FAIL
+bash tests/unreal_script.sh "$OUT/script" && say "unreal.sh (false engine)" OK || say "unreal.sh (false engine)" FAIL
+
 # 5. Clang, which Unreal uses on Linux, Mac and consoles. FMA is allowed on purpose: the hash must not change.
 if [[ -n ${CLANG:-} ]] || CLANG=$(command -v clang++); then
   adapter "$CLANG" "$OUT/ac" -O2 $FMA && timeout 30 "$OUT/ac" && say "adapter with Clang and FMA" OK || say "adapter with Clang and FMA" FAIL
