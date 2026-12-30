@@ -7,7 +7,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [x] A stranger can clone it, run every check and install the plugin from the public address.
 - [x] Every tool, action, path and link in the documents exists.
 - [x] It holds no private data and no unused dependency.
-- [ ] It has a tag and a release.
+- [x] It has a tag and a release.
 
 ## Not tested yet
 
