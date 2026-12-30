@@ -15,7 +15,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->14<!-- /auto:skill-count -->, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->15<!-- /auto:skill-count -->, ready to use |
 | [Learnings](learnings/README.md) | <!-- auto:lesson-count -->59<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1 |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
@@ -76,9 +76,10 @@ content works without it.
 | [game-visual-qa](.claude/skills/game-visual-qa/SKILL.md) | checking that a scene looks right |
 | [check-prop-geometry](.claude/skills/check-prop-geometry/SKILL.md) | size, holes, loose pieces and open edges of an exported model |
 | [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | real places in Blender at 1:1. It is also a [plugin](plugins/real-place-modeler) |
+| [model-natural-place](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) | beaches, wetlands, hills, cliffs and canyons with their plants and animals. In the same plugin |
 
-On Windows, `.claude/skills/model-real-place` is a symlink that needs `git config core.symlinks true`.
-Without it, install the plugin or copy the folder that it points to.
+On Windows, `model-real-place` and `model-natural-place` in `.claude/skills` are symlinks that need
+`git config core.symlinks true`. Without it, install the plugin or copy the folders that they point to.
 
 ## Learn from what went wrong
 

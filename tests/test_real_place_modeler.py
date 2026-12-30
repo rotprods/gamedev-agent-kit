@@ -456,6 +456,9 @@ def test_plugin_is_wired():
     ours = next(p for p in market["plugins"] if p["name"] == "real-place-modeler")
     assert (ROOT / ours["source"]).resolve() == PLUGIN
     assert (ROOT / ".claude/skills/model-real-place").resolve() == SKILL
+    natural = PLUGIN / "skills" / "model-natural-place"
+    assert (natural / "SKILL.md").is_file()
+    assert (ROOT / ".claude/skills/model-natural-place").resolve() == natural
     text = (SKILL / "SKILL.md").read_text()
     loop = (SKILL / "references" / "loop.md").read_text()
     for path in [*(SKILL / "references").iterdir(), *SCRIPTS.glob("*.py")]:

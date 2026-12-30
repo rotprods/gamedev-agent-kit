@@ -5,7 +5,9 @@ code in Blender 5.3, on a laptop with 8 GB of memory. It took about four hours o
 buildings and streets see [Scenes and levels](scenes-and-levels.md).
 
 The plugin [real-place-modeler](https://github.com/rotprods/gamedev-agent-kit/tree/main/plugins/real-place-modeler)
-has the scripts named here.
+has the scripts named here. Its skill
+[model-natural-place](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-natural-place/SKILL.md)
+adds shores, still water, ground, scrub, animals and reduced maps, from three more places.
 
 ## The order
 
