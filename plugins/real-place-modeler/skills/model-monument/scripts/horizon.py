@@ -22,6 +22,7 @@ sea. The first ones win where they have data. The curve of the Earth and the ref
 """
 
 import argparse
+import re
 
 import numpy as np
 from scipy.ndimage import map_coordinates
@@ -31,16 +32,22 @@ def check(dems, e, n):
     """stop if the height maps cannot answer for this place"""
     import rasterio
 
-    systems = set()
+    systems, inside = set(), False
     for path in dems:
         with rasterio.open(path) as d:
             if d.crs is not None and not d.crs.is_projected:
                 raise ValueError(f"{path} is in degrees: convert it to metres")
-            systems.add(str(d.crs))
+            if d.crs is None:
+                print(f"WARNING: {path} does not say its system: it must be the one of E N")
+            else:  # only the part of the map, without the one of the heights
+                systems.add(re.search(r'PROJC(?:S|RS)\["([^"]+)"', d.crs.to_wkt()).group(1))
+            inside |= d.bounds.left <= e <= d.bounds.right and d.bounds.bottom <= n <= d.bounds.top
     if len(systems) > 1:
         raise ValueError(f"the height maps use different systems: {sorted(systems)}")
-    if np.isnan(ground(dems, np.array([[float(e)]]), np.array([[float(n)]]))).any():
+    if not inside:
         raise ValueError("there is no height at E N: is it E first, and in the system of the map?")
+    if np.isnan(ground(dems, np.array([[float(e)]]), np.array([[float(n)]]))).any():
+        print("WARNING: the map has no data at E N. That is normal in the sea")
 
 
 def ground(dems, x, y):
@@ -170,7 +177,8 @@ if __name__ == "__main__":
             print(f"{name:14s}{a:9.2f} +- {b:.2f} {unit}")
         for q, m, far in zip(k.hill, miss, d):
             print(f"hill at {q[2]:.1f} deg, {far / 1000:.1f} km: misses by {np.hypot(*m):.1f} px")
-        if np.hypot(*miss.T).max() > max(3, k.size[0] / 500):
+        # an azimuth read with one decimal is worth more pixels in a photo with zoom
+        if np.hypot(*miss.T).max() > max(3, k.size[0] / 500) + 0.1 * k.size[0] / x[2]:
             print("WARNING: the tops miss too much. Look at the place and the azimuths")
         if d.min() > 6000:
             print("WARNING: no near hill, the height is a guess")
