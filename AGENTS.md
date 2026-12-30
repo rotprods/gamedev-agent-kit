@@ -10,6 +10,7 @@ is a git submodule in `upstream/`.
 | Use Blender, Unity, Unreal, Houdini, Godot, Resolve or img2threejs | the skill in `.claude/skills` |
 | Model a real place at 1:1 | the skill `model-real-place`. Its files are in `plugins/real-place-modeler` |
 | Model a beach, wetland, hills, cliff or canyon that exists | the skill `model-natural-place`, in the same plugin |
+| Model a statue, castle, tower or ruin that exists | the skill `model-monument`, in the same plugin |
 | Does a tool exist, and where | `docs/TOOL_REGISTRY.md` or `docs/tool_registry.json` |
 | Move work between two programs | `lab/bridges/README.md`, then `docs/pipelines/` |
 | Start a project | `templates/` |
