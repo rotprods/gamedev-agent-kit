@@ -28,6 +28,7 @@ El plugin trae tres skills:
 | [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | edificios, interiores y ciudades, y roca natural a partir de fotos: cuevas, arcos, pilares y acantilados |
 | [model-natural-place](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) | playas, humedales, sierras y cañones, con sus plantas y animales |
 | [model-monument](plugins/real-place-modeler/skills/model-monument/SKILL.md) | estatuas, castillos, torres y ruinas, con lo que tienen alrededor |
+| [model-real-building](plugins/real-place-modeler/skills/model-real-building/SKILL.md) | edificios grandes en los que se entra, tiendas y centros comerciales, y el acabado de un interior |
 
 La primera se probó con dos lugares reales. Las otras dos y el método de la roca salen de trabajo real, pero nadie ha
 hecho todavía un segundo lugar con ellos.

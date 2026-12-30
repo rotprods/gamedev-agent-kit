@@ -1,6 +1,6 @@
 ---
 name: model-real-place
-description: Use when modelling a real place, city, street, building or its interior in Blender at real size (1:1) from photos, satellite images, OpenStreetMap, LiDAR or official maps, or when someone pastes images and asks for a photorealistic replica. For a statue, castle, tower or ruin use model-monument; for a beach, cliff, cave or canyon, model-natural-place. Also in Spanish - modelar un lugar, ciudad o edificio real en Blender, por dentro y por fuera.
+description: Use when modelling a real place, city, street, building or its interior in Blender at real size (1:1) from photos, satellite images, OpenStreetMap, LiDAR or official maps, or when someone pastes images and asks for a photorealistic replica. For a statue, castle, tower or ruin use model-monument; for a beach, cliff, cave or canyon, model-natural-place; for a large building with rooms, a shop or a shopping centre, model-real-building. Also in Spanish - modelar un lugar, ciudad o edificio real en Blender, por dentro y por fuera.
 ---
 
 # Model a real place at 1:1
