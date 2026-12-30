@@ -2,12 +2,12 @@
 
 What is missing, most useful first. Each line is done when somebody has run it and shown the result.
 
-## Version 0.1.0 is done when
+## Version 0.2.0 is done when
 
 - [x] A stranger can clone it, run every check and install the plugin from the public address.
 - [x] Every tool, action, path and link in the documents exists.
 - [x] It holds no private data and no unused dependency.
-- [x] It has a tag and a release.
+- [ ] It has a tag and a release.
 
 ## Not tested yet
 
@@ -20,6 +20,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 
 ## Next
 
+- [ ] Try `check-prop-geometry` with files exported by other programs.
 - [ ] Ask BlendKit if the asset list may be refreshed from their API. Their `robots.txt` says no to automatic programs.
 - [ ] Lessons about sound, animation and performance inside an engine. There are almost none.
 - [ ] More free materials in the asset catalogue. It has 9.

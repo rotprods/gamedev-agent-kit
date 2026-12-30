@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-30)
 
+- New skill `check-prop-geometry`: measures an exported model and compares it with the numbers of the brief.
 - Skill `img2threejs-pipeline`: how to start a new job, why to name the profile (without it, the job can take a route
   that costs money) and when to stop.
 - Skill `game-visual-qa`: before and after, movement, each light and when to stop.
