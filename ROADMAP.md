@@ -7,7 +7,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [x] The real place modeler has been tried with photos of a known monument, in three rounds, and the
   [result](docs/guides/real-place-example.md) is public with its failures.
 - [x] Three new skills were tried against agents without them. None was better, so none is here.
-- [ ] It has a tag and a release.
+- [x] It has a tag and a release.
 
 ## Version 0.2.0 is done when
 
