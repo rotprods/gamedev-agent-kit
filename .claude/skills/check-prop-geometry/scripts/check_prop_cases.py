@@ -108,6 +108,46 @@ def clamp(gap):
     return prism(ring, 0, 0.3)
 
 
+def bricks():
+    """A wall where each brick is a part and touches those around it."""
+    wall = []
+    for n in range(120):
+        row, column = divmod(n, 12)
+        at = Matrix.Translation(((column + row % 2 / 2) * 0.25, 0, row * 0.07))
+        wall.append(bmesh.new())
+        size = Matrix.Diagonal((0.25, 0.12, 0.07, 1))
+        bmesh.ops.create_cube(wall[-1], size=1, matrix=at @ size)
+    return wall
+
+
+def scattered(shape, seed):
+    """The same shape, turned and moved up to 30 m, where numbers have fewer decimals."""
+    chance = random.Random(seed)
+    at = Matrix.Translation([chance.uniform(-30, 30) for _ in range(3)])
+    shape.transform(at @ Euler([chance.uniform(0, 6) for _ in range(3)]).to_matrix().to_4x4())
+    return shape
+
+
+def stacked():
+    """Two bricks, one on the other, half a brick to the side."""
+    bm = bmesh.new()
+    for x, z in ((0, 0), (0.125, 0.07)):
+        at = Matrix.Translation((x, 0, z))
+        bmesh.ops.create_cube(bm, size=1, matrix=at @ Matrix.Diagonal((0.25, 0.12, 0.07, 1)))
+    return bm
+
+
+def lamp():
+    """A block, and a long thin cable that is inside out."""
+    bm = cube()
+    before = set(bm.faces)
+    at = Matrix.Translation((3, 0, 0))
+    size = {"segments": 12, "radius1": 0.002, "radius2": 0.002, "depth": 5}
+    bmesh.ops.create_cone(bm, cap_ends=True, matrix=at, **size)
+    bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f not in before])
+    return bm
+
+
 def leaves():
     """A trunk, and flat leaves with two sides that are split along different diagonals."""
     bm, chance = cube(), random.Random(2)
@@ -273,6 +313,16 @@ MESHES += [
         {"edges"},  # the corners fall in the same place and become one
     ),
     ("a tree with flat leaves", lambda: [leaves()], "--open", set()),
+    ("a wall of bricks that touch", bricks, "--parts 120", set()),
+    *(
+        (f"two bricks that touch, place {n}", lambda n=n: [scattered(stacked(), n)], "", set())
+        for n in range(6)
+    ),
+    *(
+        (f"tongue that touches, place {n}", lambda n=n: [scattered(clamp(0), n)], "", set())
+        for n in range(6)
+    ),
+    ("a thin cable inside out", lambda: [lamp()], "", {"INVERTED"}),
     ("one corner, allowed", lambda: [cube(cube(), at=(1, 1, 1))], "--crossing", set()),
     ("far away", lambda: [moved(pockets(0.6, 0.41), 100_000)], "", {"UNVERIFIED"}),
     ("small and not far", lambda: [moved(cube(size=0.05), 20)], "", set()),

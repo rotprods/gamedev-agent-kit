@@ -45,7 +45,7 @@ BOX = "cube(size=1, scale=(4, 2, 0.5))"
 def test_selftest():
     code, out = check("--selftest")
     assert code == 0, out
-    assert "47/47" in out
+    assert "61/61" in out
 
 
 @pytest.mark.parametrize("suffix", EXPORT)
