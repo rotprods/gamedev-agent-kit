@@ -1,11 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-30)
 
+- Plugin `real-place-modeler`: LiDAR no longer writes the height of a roof on the mapped parts that lie under it. Whole
+  buildings also get `top`, the height of the tower, dome or chimney. Tried with a real file, `.las` and `.laz`.
+- Plugin `real-place-modeler`: with `--laz`, the terrain comes from the ground points of the LiDAR.
+- Plugin `real-place-modeler`: on a slope, the parts of a building stand on one level. If the map and the LiDAR do not
+  agree on the top of a building, the script says so.
+- Plugin `real-place-modeler`: new script `photo_camera.py`. It finds where a photo was taken from without a first guess,
+  what each pixel shows and the height of things, with the uncertainty of each number. `views.py` then puts the photo
+  next to the render.
+- Plugin `real-place-modeler`: `views.py --sun` also takes two angles, and each camera can have its own sun.
+- Plugin `real-place-modeler`: a mapped part that belongs to no building still gets its height from the LiDAR, unless
+  another one shares its place.
+- Plugin `real-place-modeler`: `check_scene.py` no longer rejects a building with a tower or a dome of the right height.
+- Guide `real-place-example.md`: a known monument from start to end, with its measures and with what failed.
+- Three lessons: LiDAR heights and the parts of a building, LiDAR and maps that are shifted, and trying a task without a
+  skill before publishing it.
 - Guide `natural-places.md`: rock, water, plants, animals, light and sound of a real place, step by step.
-- Plugin `real-place-modeler`: `photo_camera.py` finds where a photo was taken from and what each pixel shows,
-  `judge_outline.py` compares outlines of the photo with the model without a render, and `check_loop.py` checks that an
-  animation closes.
+- Plugin `real-place-modeler`: `judge_outline.py` compares outlines of the photo with the model without a render, and
+  `check_loop.py` checks that an animation closes.
 - Nine new lessons, with a new topic, animation.
 
 ## 0.2.0 (2026-12-30)

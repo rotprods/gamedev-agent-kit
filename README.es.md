@@ -31,7 +31,7 @@ cp -r gamedev-agent-kit/.claude/skills/blender-mcp mi-juego/.claude/skills/
 
 ## Aprendizajes
 
-Hay <!-- auto:lesson-count -->56<!-- /auto:lesson-count --> lecciones de trabajo real, cada una con su prueba:
+Hay <!-- auto:lesson-count -->59<!-- /auto:lesson-count --> lecciones de trabajo real, cada una con su prueba:
 [qué falló y cómo evitarlo](learnings/README.md), en inglés.
 
 Las [guías](docs/guides/README.md) explican cómo hacer cada tipo de trabajo, y

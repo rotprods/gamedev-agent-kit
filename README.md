@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->14<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->56<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->59<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1 |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |

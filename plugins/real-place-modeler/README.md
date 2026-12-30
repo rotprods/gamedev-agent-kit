@@ -59,7 +59,10 @@ Each project gets its own copy of the taste, because it changes with the place.
 - An agent with no other help used the whole skill on a small temple in Madrid, outside and inside, with
   no photos and two rounds of improvement. The mapped buildings ended within 0.5 m. Reliefs, capitals and
   trees were still generic: without photos the result is a draft.
-- LiDAR reading was tested with made-up points, not with a real file.
+- A known monument with photos, in three rounds: the heights kept from the builder came out within 1 %, and a blind judge
+  still knew the render from the photo, by its trees. All the numbers are in the
+  [example](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/real-place-example.md).
+- LiDAR was tried with one real file, from Washington, D.C. Files of the Spanish IGN were not tried.
 - The loop with several agents at the same time was not measured against one agent alone.
 
 The code and texts are MIT. Data and assets that you download keep their own licence.

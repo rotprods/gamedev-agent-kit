@@ -6,6 +6,14 @@
 
 It makes renders/round-03_<camera>.png and renders/round-03_sheet.png. It does not save the scene.
 Without --cameras it takes all of them except CAM_overview.
+
+The sun is a date with its time zone, or two angles, such as 231.5,41.8: azimuth from north,
+clockwise, and height. A camera with the property "sun", a list with the two angles, uses its own:
+that is for a photo of another hour.
+
+A camera with the properties "width" and "height" keeps the shape of that photo. With "photo", a
+path from the folder of the project, it also makes round-03_<camera>_pair.png: the photo on the left
+and the render on the right. photo_camera.py writes the three of them.
 """
 
 from __future__ import annotations
@@ -43,12 +51,26 @@ def sun_position(lat: float, lon: float, when: datetime.datetime) -> tuple[float
     return math.degrees(math.atan2(east, north)) % 360, math.degrees(math.asin(up))
 
 
-def set_sun(scene, when: datetime.datetime) -> None:
-    azimuth, high = sun_position(scene["origin_lat"], scene["origin_lon"], when)
+def sun_from(text: str) -> datetime.datetime | tuple[float, float]:
+    """A date with its time zone, or "azimuth,height" in degrees."""
+    if "," in text:
+        azimuth, high = text.split(",")
+        return float(azimuth), float(high)
+    return datetime.datetime.fromisoformat(text)
+
+
+def suns(scene) -> list:
+    return [o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+
+
+def set_sun(scene, sun: datetime.datetime | tuple[float, float]) -> None:
+    if isinstance(sun, datetime.datetime):
+        sun = sun_position(scene["origin_lat"], scene["origin_lon"], sun)
+    azimuth, high = sun
     print(f"sun      azimuth {azimuth:.1f}, {high:.1f} degrees over the horizon")
     if high <= 0:
         print("warning  the sun is below the horizon at that time")
-    lamps = [o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+    lamps = suns(scene)
     if not lamps:
         lamps = [bpy.data.objects.new("SUN", bpy.data.lights.new("SUN", "SUN"))]
         scene.collection.objects.link(lamps[0])
@@ -58,27 +80,36 @@ def set_sun(scene, when: datetime.datetime) -> None:
     lamps[0].rotation_quaternion = to_sun.to_track_quat("Z", "Y")
 
 
-def sheet(files: list[Path], target: Path, columns: int = 2) -> None:
-    pictures = []
-    for file in files:
-        image = bpy.data.images.load(str(file.resolve()))
-        width, height = image.size
-        pixels = np.empty(width * height * 4, dtype=np.float32)
-        image.pixels.foreach_get(pixels)
-        pictures.append(pixels.reshape(height, width, 4))
-        bpy.data.images.remove(image)
-    rows = -(-len(files) // columns)
-    height, width = pictures[0].shape[:2]
+def read(file: Path, size: tuple[int, int] | None = None) -> np.ndarray:
+    image = bpy.data.images.load(str(file.resolve()))
+    if size:
+        image.scale(*size)
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    bpy.data.images.remove(image)
+    return pixels.reshape(height, width, 4)
+
+
+def sheet(pictures: list[np.ndarray], target: Path, columns: int = 2) -> None:
+    rows = -(-len(pictures) // columns)
+    height, width = (max(p.shape[i] for p in pictures) for i in (0, 1))
     whole = np.zeros((rows * height, columns * width, 4), dtype=np.float32)
     whole[..., 3] = 1
     for i, picture in enumerate(pictures):  # rows start at the bottom
         y, x = (rows - 1 - i // columns) * height, (i % columns) * width
-        whole[y : y + height, x : x + width] = picture
+        whole[y : y + picture.shape[0], x : x + picture.shape[1]] = picture
     image = bpy.data.images.new("sheet", columns * width, rows * height)
     image.pixels.foreach_set(whole.ravel())
     image.filepath_raw, image.file_format = str(target.resolve()), "PNG"
     image.save()
     bpy.data.images.remove(image)
+    print(f"made     {target}")
+
+
+def shoot(scene, camera, file: Path) -> None:
+    scene.camera, scene.render.filepath = camera, str(file.resolve())
+    bpy.ops.render.render(write_still=True)
 
 
 def main() -> int:
@@ -88,7 +119,7 @@ def main() -> int:
     parser.add_argument("tag", help="name of the round, such as round-03")
     parser.add_argument("--scene", type=Path, help="when it is not open in Blender already")
     parser.add_argument("--cameras", nargs="+")
-    parser.add_argument("--sun", type=datetime.datetime.fromisoformat, metavar="DATE")
+    parser.add_argument("--sun", type=sun_from, metavar="DATE or AZIMUTH,HEIGHT")
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--width", type=int, default=960)
     args = parser.parse_args(args)
@@ -100,25 +131,39 @@ def main() -> int:
     if missing or not (args.cameras or names):
         print(f"ERROR  no camera {sorted(missing) or 'to render'}. There are: {names}")
         return 1
-    if args.sun:
-        set_sun(scene, args.sun)
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising = args.samples, True
     scene.render.resolution_x = args.width
-    scene.render.resolution_y = round(args.width * 9 / 16)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     args.folder.mkdir(parents=True, exist_ok=True)
-    files = []
+    pictures = []
+    before = [(lamp, lamp.matrix_basis.copy()) for lamp in suns(scene)]
     for name in args.cameras or sorted(names):
         file = args.folder / f"{args.tag}_{name}.png"
-        scene.camera, scene.render.filepath = scene.objects[name], str(file.resolve())
-        bpy.ops.render.render(write_still=True)
-        files.append(file)
+        camera = scene.objects[name]
+        shape = camera.get("height", 9) / camera.get("width", 16)
+        scene.render.resolution_y = round(args.width * shape)
+        sun = camera.get("sun") or args.sun
+        if sun:
+            set_sun(scene, sun)
+        else:  # not the sun of the camera before it
+            for lamp in set(suns(scene)) - {lamp for lamp, _ in before}:
+                bpy.data.objects.remove(lamp)
+            for lamp, turn in before:
+                lamp.matrix_basis = turn
+        shoot(scene, camera, file)
+        pictures.append(read(file))
         print(f"made     {file}")
-    target = args.folder / f"{args.tag}_sheet.png"
-    sheet(files, target)
-    print(f"made     {target}")
+        if camera.get("photo"):
+            photo = args.folder.resolve().parent / camera["photo"]
+            if photo.is_file():
+                size = (args.width, scene.render.resolution_y)
+                pair = [read(photo, size), pictures[-1]]
+                sheet(pair, args.folder / f"{args.tag}_{name}_pair.png")
+            else:
+                print(f"warning  no photo {photo}")
+    sheet(pictures, args.folder / f"{args.tag}_sheet.png")
     return 0
 
 

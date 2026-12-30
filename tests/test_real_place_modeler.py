@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import math
 import struct
 import subprocess
 import sys
@@ -104,6 +105,17 @@ def test_relation_in_pieces_with_a_courtyard():
     assert building["height"] is None
 
 
+def test_part_knows_its_building():
+    frame = fetch.Frame(40.0, -3.5)
+    ring = [frame.ll(x, y) for x, y in [*SQUARE, *[[v / 2 for v in p] for p in SQUARE]]]
+    nodes = [{"type": "node", "id": i, "lat": a, "lon": o} for i, (a, o) in enumerate(ring)]
+    whole = {"type": "way", "id": 1, "nodes": [0, 1, 2, 3, 0], "tags": {"building": "yes"}}
+    part = {"type": "way", "id": 2, "nodes": [4, 5, 6, 7, 4], "tags": {"building:part": "yes"}}
+    found = {b["osm_id"]: b for b in fetch.read_osm([*nodes, part, whole], frame)["buildings"]}
+    assert found["way/2"]["of"] == "way/1"
+    assert found["way/1"]["of"] is None
+
+
 def test_water_squares_and_walls():
     frame = fetch.Frame(40, -3)
     corners = {1: (0, 0), 2: (20, 0), 3: (20, 20), 4: (0, 20)}
@@ -143,10 +155,118 @@ def test_lidar_height(tmp_path):
     cloud.write(tmp_path / "a.las")
     building = {"outline": SQUARE, "height": None}
     far = {"outline": [[p[0] + 500, p[1]] for p in SQUARE], "height": None}
-    assert fetch.lidar_heights([tmp_path / "a.las"], 25830, frame, [building, far]) == 1
+    points = fetch.read_lidar([tmp_path / "a.las"], 25830, frame, 600)
+    assert fetch.lidar_heights(points, [building, far]) == 1
     assert building["height"] == pytest.approx(7, abs=0.01)
     assert building["height_source"] == "lidar"
     assert far["height"] is None
+
+
+def tower():
+    """Ground at 0 m, a roof of 10 x 10 m at 30 m and on it a tower of 1 m2 at 40 m."""
+    np = pytest.importorskip("numpy")
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(-8, 8, 0.2), np.arange(-8, 8, 0.2)))
+    roof = (abs(x) < 5) & (abs(y) < 5)
+    z = np.where(roof, 30.0, 0.0)
+    z[(abs(x) < 0.5) & (abs(y) < 0.5)] = 40
+    return np.column_stack([x, y, z, np.where(roof, 6, 2)])
+
+
+def block(height, source, part=False, min_height=0, of=None):
+    ring = [[-5, -5], [5, -5], [5, 5], [-5, 5]]
+    return {
+        "outline": ring,
+        "part": part,
+        "of": of,
+        "height": height,
+        "height_source": source,
+        "min_height": min_height,
+    }
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        pytest.param(block(3.65, "osm height", part=True, of="way/1"), id="mapped part"),
+        pytest.param(
+            block(None, "unknown", part=True, of="way/1"), id="covered part without a height"
+        ),
+        pytest.param(block(38, "osm height", min_height=35), id="roof below the base"),
+    ],
+)
+def test_lidar_leaves_alone(item):
+    before = dict(item)
+    assert fetch.lidar_heights(tower(), [item]) == 0
+    assert item == before
+
+
+def test_lidar_writes_the_top():
+    item = block(None, "unknown")
+    assert fetch.lidar_heights(tower(), [item]) == 1
+    assert item["height"] == pytest.approx(30, abs=0.1)
+    assert item["top"] == pytest.approx(40, abs=0.1)
+    assert item["height_source"] == "lidar"
+
+
+def test_lidar_measures_a_part_without_a_building():
+    alone = block(5, "osm height", part=True)
+    assert fetch.lidar_heights(tower(), [alone]) == 1
+    assert alone["height"] == pytest.approx(30, abs=0.1)
+    # Two of them, one over the other: nobody can say which one the LiDAR sees
+    low, high = block(5, "osm height", part=True), block(9, "osm height", part=True)
+    assert fetch.lidar_heights(tower(), [low, high]) == 0
+    assert (low["height"], high["height"]) == (5, 9)
+
+
+def test_lidar_warns_when_the_map_is_taller(capsys):
+    house = block(None, "unknown") | {"osm_id": "way/1"}
+    dome = block(50, "osm height", part=True) | {"osm_id": "way/2", "of": "way/1"}
+    fetch.lidar_heights(tower(), [house, dome])
+    assert "way/2" in capsys.readouterr().err
+    dome["height"] = 40.5
+    fetch.lidar_heights(tower(), [house, dome])
+    assert capsys.readouterr().err == ""
+
+
+def test_lidar_keeps_new_buildings():
+    cloud = tower()
+    cloud[:, 3] = 2  # flown before the building was there
+    item = block(12, "osm height")
+    assert fetch.lidar_heights(cloud, [item]) == 0
+    assert item["height"] == 12
+    assert "top" not in item
+
+
+def slope(reach=50):
+    np = pytest.importorskip("numpy")
+    x, y = (v.ravel() for v in np.meshgrid(*[np.arange(-reach, reach, 0.5)] * 2))
+    keep = (abs(x) > 5) | (abs(y) > 5)
+    return np.column_stack([x, y, 100 + 0.1 * x, np.full(len(x), 2)])[keep]
+
+
+def test_lidar_terrain_follows_a_slope():
+    frame = fetch.Frame(40.0, -3.5)
+    raster = fetch.lidar_terrain(slope(), frame, 40)
+    for x in range(-40, 41, 4):
+        for y in (-40, -13, 0, 3, 40):
+            assert raster.at(*frame.ll(x, y)) == pytest.approx(100 + 0.1 * x, abs=0.15)
+
+
+def test_lidar_terrain_refuses_half_a_map():
+    cloud = slope()
+    quarter = cloud[(cloud[:, 0] < 0) & (cloud[:, 1] < 0)]
+    assert fetch.lidar_terrain(quarter, fetch.Frame(40.0, -3.5), 40) is None
+
+
+def test_laz_without_lazrs_says_what_to_install(tmp_path, monkeypatch):
+    laspy = pytest.importorskip("laspy")
+    pytest.importorskip("lazrs")
+    cloud = laspy.create(point_format=6, file_version="1.4")
+    cloud.x = cloud.y = cloud.z = [1.0, 2.0]
+    cloud.write(tmp_path / "a.laz")
+    monkeypatch.setattr(laspy.LazBackend, "detect_available", classmethod(lambda cls: ()))
+    with pytest.raises(SystemExit, match="pip install laspy lazrs"):
+        fetch.read_lidar([tmp_path / "a.laz"], 25830, fetch.Frame(40.0, -3.5), 50)
 
 
 def test_new_project_keeps_what_exists(tmp_path):
@@ -189,24 +309,25 @@ def test_find_assets_ranks_and_filters():
 camera = load("photo_camera")
 outline = load("judge_outline")
 loop = load("check_loop")
-TRUE = [1.6, 11.5, 13.8, 219.0, -16.4, 1.5, 51.1]  # x, y, z, azimuth, pitch, roll, hfov
+FOCAL = 2000 / math.tan(math.radians(51.1 / 2))
+TRUE = [1.6, 11.5, 13.8, 219.0, -16.4, 1.5, FOCAL, 2000, 1500]  # as project() wants them
 SEEN = [(-20, -9, 0), (-27, -7, 10), (-31, -19, 3), (-16, -14, 1), (-9, -3, 6), (-22, -20, 12)]
-SEEN += [(-12, -8, 0), (-30, -2, 11)]
+SEEN += [(-12, -8, 0), (-29, -5, 11)]
 
 
-def photo_points(size=(4000, 3000)):
+def photo_points():
     points = []
     for i, world in enumerate(SEEN):
-        x, y = camera.project(TRUE, size, world)
+        x, y = camera.project(TRUE, world)
         points.append({"name": f"p{i}", "world": world, "pixel": [round(x), round(y)]})
     return points
 
 
-def test_camera_of_a_photo_is_found_from_a_bad_guess():
-    found = camera.solve((4000, 3000), photo_points(), near=(6, 7, 11))
+def test_camera_of_a_photo_is_found():
+    found = camera.solve((4000, 3000), photo_points())
     assert found["position"] == pytest.approx(TRUE[:3], abs=0.1)
-    angles = [found[k] for k in camera.KEYS]
-    assert angles == pytest.approx(TRUE[3:], abs=0.2)
+    angles = [found[k] for k in ("azimuth", "pitch", "roll", "hfov")]
+    assert angles == pytest.approx([219.0, -16.4, 1.5, 51.1], abs=0.2)
     # and back: the pixel of a place on the water leads to that place
     start, way = camera.ray(found, *photo_points()[0]["pixel"])
     far = -start[2] / way[2]
@@ -219,7 +340,7 @@ def test_wrong_point_is_named_and_does_not_move_the_camera(tmp_path, capsys):
     points[7]["check"] = True
     (tmp_path / "points.json").write_text(json.dumps({"size": [4000, 3000], "points": points}))
     args = ["solve", str(tmp_path / "points.json"), str(tmp_path / "cameras.json"), "CAM_1"]
-    assert camera.main([*args, "--near", "6", "7", "11"]) == 1
+    assert camera.main(args) == 1
     said = capsys.readouterr().out
     assert [x for x in said.splitlines() if "look again" in x][0].endswith(
         "p3  <- look again at this one"
@@ -233,7 +354,7 @@ def test_wrong_point_is_named_and_does_not_move_the_camera(tmp_path, capsys):
     few = json.dumps({"size": [4000, 3000], "points": points[:5]})
     (tmp_path / "points.json").write_text(few)
     args = ["solve", str(tmp_path / "points.json"), str(tmp_path / "cameras.json"), "CAM_1"]
-    assert camera.main([*args, "--near", "6", "7", "11"]) == 1
+    assert camera.main(args) == 1
 
 
 def test_outline_score():
@@ -277,13 +398,15 @@ scene.view_layers[0].update()
 
 # Outlines drawn with the formula of photo_camera and seen by Blender: both must agree
 values = photo_camera.values_of(shot)
-at = lambda *p: photo_camera.project(values, shot["size"], p)
+at = lambda *p: photo_camera.project(values, p)
 pool = [at(-3, 7, 0), at(3, 7, 0), at(3, 13, 0), at(-3, 13, 0)]
 top = at(0, 19.5, 6)[1]
 left, right = at(-10, 19.5, 6)[0], at(10, 19.5, 6)[0]
 file = tmp / "outlines.json"
 file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "water": pool}}))
 assert judge_outline.main([str(file), "--limit", "0.95"]) == 0
+file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "Water": pool}}))
+assert judge_outline.main([str(file), "--limit", "0.95"]) == 0     # capitals do not matter
 water.location.x = 2
 bpy.context.view_layer.update()
 assert judge_outline.main([str(file), "--limit", "0.95"]) == 1     # it can fail
@@ -356,6 +479,8 @@ volume = 0
 for f in ref.data.polygons:
     volume += f.center.dot(f.normal) * f.area / 3
 assert abs(volume - (200 - 4) * 7) < 0.01, volume      # closed, outward, with its courtyard
+loft = bpy.data.objects["REF_Loft_way/5"]
+assert abs(min((loft.matrix_world @ v.co).z for v in loft.data.vertices) - 3) < 0.001  # from the ground of the mill
 errors, _ = check_scene.check(tmp)
 assert any("nothing is modelled" in e for e in errors) and not any("guide" in e for e in errors)
 bpy.data.collections["REF_place"].hide_render = False
@@ -402,6 +527,18 @@ def fails(word):
 lamp.location.z = 7.52; fails("2.0 cm away"); lamp.location.z = 7.5
 wall.scale.x = 11.4; fails("footprint within 0.70"); wall.scale.x = 10
 wall.scale.z = 9; fails("measured 7.00"); wall.scale.z = 7
+# A dome is taller than most of its roof: between "height" and "top" is right, over "top" is not
+file = tmp / "data/place.json"
+flat = file.read_text()
+place = json.loads(flat)
+next(b for b in place["buildings"] if b["osm_id"] == "way/1")["top"] = 12
+file.write_text(json.dumps(place))
+box("dome", (2, 2, 5), (0, 0, 9.5), osm_id="way/1", on="walls")
+bpy.context.view_layer.update()
+assert check_scene.check(tmp)[0] == [], check_scene.check(tmp)
+bpy.data.objects["dome"].scale.z = 9; fails("measured 7.00 to 12.00")
+bpy.data.objects.remove(bpy.data.objects["dome"])
+file.write_text(flat)
 lamp.name = "crowd_01"; fails("looks like a person"); lamp.name = "lamp"
 lamp["source"] = "nobody"; fails("not in SOURCES"); del lamp["source"]
 bpy.context.scene.unit_settings.scale_length = 0.01; fails("units"); bpy.context.scene.unit_settings.scale_length = 1
@@ -409,6 +546,41 @@ picture = bpy.data.images.new("t", 4, 4); picture.filepath_raw = str(tmp / "asse
 picture.source = "FILE"; picture.use_fake_user = True; fails("wood.png")
 (tmp / "SOURCES.md").write_text("| wood.png | CC0 |")
 assert check_scene.check(tmp)[0] == [], check_scene.check(tmp)
+
+# A camera of a photo keeps the shape of the photo, and gets a picture next to it
+(tmp / "refs").mkdir()
+photo = bpy.data.images.new("photo", 60, 80); photo.filepath_raw = str(tmp / "refs/tower.png"); photo.save()
+for name in ("CAM_wide", "CAM_tower"):
+    camera = bpy.data.objects.new(name, bpy.data.cameras.new(name))
+    camera.location = (0, -40, 5); camera.rotation_euler = (1.57, 0, 0)
+    bpy.context.scene.collection.objects.link(camera)
+camera["width"], camera["height"], camera["photo"] = 60, 80, "refs/tower.png"
+sys.argv = ["views.py", str(tmp / "renders"), "round-01", "--samples", "1", "--width", "64"]
+assert views.main() == 0
+size = lambda name: list(bpy.data.images.load(str(tmp / "renders" / name)).size)
+assert size("round-01_CAM_wide.png") == [64, 36]
+assert size("round-01_CAM_tower.png") == [64, 85]
+assert size("round-01_CAM_tower_pair.png") == [128, 85]
+assert size("round-01_sheet.png") == [128, 85]
+
+# The sun as two angles, and another one for the camera of a photo with its own shadows
+def light():
+    bpy.context.view_layer.update()
+    ray = bpy.data.objects["SUN"].matrix_world.to_quaternion() @ Vector((0, 0, 1))
+    return round(math.degrees(math.atan2(ray.x, ray.y)) % 360), round(math.degrees(math.asin(ray.z)))
+seen, real = {}, views.shoot
+views.shoot = lambda scene, camera, file: (seen.update({camera.name: light()}), real(scene, camera, file))
+bpy.data.objects["CAM_tower"]["sun"] = [231.5, 42.0]
+sys.argv = ["views.py", str(tmp / "renders"), "round-02", "--samples", "1", "--width", "64", "--sun", "167,56"]
+assert views.main() == 0
+assert seen == {"CAM_wide": (167, 56), "CAM_tower": (232, 42)} or seen == {"CAM_wide": (167, 56), "CAM_tower": (231, 42)}, seen
+# The sun of one photo does not stay for the cameras after it
+bpy.data.objects["CAM_tower"].name = "CAM_a_tower"
+views.set_sun(bpy.context.scene, (90, 30))
+sys.argv = ["views.py", str(tmp / "renders"), "round-03", "--samples", "1", "--width", "64"]
+seen.clear()
+assert views.main() == 0
+assert seen["CAM_a_tower"][1] == 42 and seen["CAM_wide"] == (90, 30), seen
 print("BLENDER OK")
 """
 
@@ -434,10 +606,13 @@ def test_scene_and_check_in_blender(tmp_path):
     pool = {"osm_id": "way/3", "kind": "water", "name": None, "holes": []}
     pool["outline"] = [[8, 8], [12, 8], [12, 10], [8, 10]]
     wall = {"osm_id": "way/4", "kind": "wall", "height": 1.2, "line": [[-9, -9], [-9, 9]]}
-    place |= {"buildings": [mill], "roads": [road], "trees": [tree]}
+    loft = mill | {"osm_id": "way/5", "name": "Loft", "part": True, "of": "way/1", "min_height": 3}
+    loft |= {"outline": [[1, 5], [4, 5], [4, 9], [1, 9]], "holes": []}
+    place |= {"buildings": [mill, loft], "roads": [road], "trees": [tree]}
     place |= {"areas": [pool], "barriers": [wall]}
     (tmp_path / "data/place.json").write_text(json.dumps(place))
-    ground = {"x0": -20, "y0": -20, "step": 10, "n": 5, "z": [[0] * 5] * 5}
+    ground = {"x0": -20, "y0": -20, "step": 10, "n": 5, "z": [[0] * 5 for _ in range(5)]}
+    ground["z"][3][3] = 4  # a slope under one corner of the mill
     (tmp_path / "data/terrain.json").write_text(json.dumps(ground))
     run = [sys.executable, "-c", BLENDER_TEST, str(tmp_path), str(SCRIPTS)]
     done = subprocess.run(run, capture_output=True, text=True)

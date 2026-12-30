@@ -4,6 +4,8 @@ The plugin **real-place-modeler** turns a request such as this one into a Blende
 
 > Model the Temple of Debod in Madrid 1:1 in Blender, inside and outside. No people, few easter eggs.
 
+See [a monument from start to end](guides/real-place-example.md), with its measures and what failed.
+
 ## Install it
 
 ```bash

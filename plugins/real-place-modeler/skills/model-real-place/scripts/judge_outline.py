@@ -99,7 +99,9 @@ def judge(outlines: dict, limit: float, columns: int) -> int:
             if word == "size":
                 continue
             wanted = [inside(outline, x, y) for x, y in spots]
-            found = [n is None if word == "sky" else word in (n or "").lower() for n in names]
+            found = [
+                n is None if word == "sky" else word.lower() in (n or "").lower() for n in names
+            ]
             shared, missing, extra = score(wanted, found)
             bad += shared < limit
             mark = "FAIL" if shared < limit else "PASS"

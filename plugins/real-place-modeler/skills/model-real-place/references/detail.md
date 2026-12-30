@@ -24,6 +24,17 @@ Walk through both ways: no gaps of light, no missing back.
 millimetres on metal and planed wood, one or two centimetres on worn stone. If a flat face looks
 swollen, fix the normals before you add more bevel.
 
+**Joints of cut stone.** Count the rows of stones in a photo, and draw the joints in the material with a UV map in
+metres. A joint of 7 mm cut in the mesh costs millions of faces and shows the same from 20 m. Cut only the steps and the
+edges that make a shadow.
+
+**Marble with even dirt.** Compare the sides: the one that gets the sun is often white, and the one in the shade grey.
+Dark crust goes on the ledges that take the rain, and stops below them. If no source gives the cause, write that it is
+your reading.
+
+**Classical orders.** Measure four heights in a solved photo: floor, top of the capital, cornice and ridge. Columns get
+thinner towards the top. The volutes of an Ionic capital look to the front, and turn at the corner.
+
 ## Ground
 
 **Flat paving.** Near the camera, separate stones with height, joints you can look into, and a base
@@ -54,6 +65,13 @@ bottom up. Ask of the top one: which ones hold it?
 
 They need real species of that place, with leaves as geometry near the camera. Groups and gaps, never
 equal distances. Old and young, some dry. Trunks go into the ground with roots or a rise of earth.
+
+**Trees give the scene away.** In our test with a monument, a judge knew the render by its pines in the three views,
+before the stone. Flat pads of leaves on bare branches look made by a rule. Use a scanned or a good library tree near the
+camera, or compare its outline with the photo as you do with a wall.
+
+**Where a tree stands.** The map often has none. Take the foot of the trunk with `photo_camera.py pixel` in two photos.
+With one photo only, the distance can be wrong by metres: write it.
 
 ## Rock and water
 

@@ -7,7 +7,8 @@ You build one part of a scene that copies a real place. Before you start read `T
 the file `references/detail.md` of the skill model-real-place, only the sections about your part.
 
 - Do the task you were given and touch only your files. If another file must change, say so.
-- Sizes come from `BRIEF.md` and `data/place.json`. If one is missing, ask or mark it as inferred.
+- Sizes come from `BRIEF.md` and `data/place.json`. If one is missing and you cannot ask, take it from a
+  solved photo and write its `+-`, or mark it as inferred.
 - Write Python that rebuilds your part from zero. Fixed random seeds. Names that say what the thing is.
 - Set `osm_id`, `on` and `source` on the objects, as the skill says.
 - Add a row to `DECISIONS.md` for each choice that was not in the task, with the options you left.
