@@ -1,0 +1,36 @@
+# Guides
+
+How to do one kind of work from start to end. A
+[lesson](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/README.md) says what went wrong
+once. A guide says in which order to work.
+
+<!-- auto:guides-list -->
+- [Hands, first person and characters](first-person-and-characters.md)
+- [Keep the rules of the game out of the engine](game-rules-in-cpp.md)
+- [Make it look real](make-it-look-real.md)
+- [Model an asset with code](model-an-asset.md)
+- [Scenes and levels](scenes-and-levels.md)
+- [Split the work between agents](work-with-agents.md)
+- [Unreal Engine with agents](unreal-with-agents.md)
+- [When something goes wrong](troubleshooting.md)
+<!-- /auto:guides-list -->
+
+To model a real place, start with [Model a real place](../real-places.md) and its plugin.
+
+## How far to trust them
+
+- **Measured** means that we have a number of our own, from the game assets and scenes that we made.
+- The rest is advice that worked for us, or for the people named below. We have not measured it.
+- Nothing here has been checked inside the real Unreal Engine by us, unless the page says so.
+
+## Where the ideas come from
+
+The texts are our own. These sources gave us part of the method:
+
+| Source | What we took from it | Licence |
+|---|---|---|
+| [Claude + Blender: The Full 3D Guide](https://x.com/ditherxyz/status/2135843391292510690), by ditherxyz on X | measures in a file, stages, looking for gaps with code, one task for each prompt | not stated, so nothing is copied |
+| [gary-hometown-3d](https://github.com/garycaogan/gary-hometown-3d), by Gary Cao | light before textures, the blind test, exporting to an engine | MIT for the code |
+| [palm-heat](https://github.com/david-higgsfield/palm-heat) | rules in C++ apart from Unreal, fixed step | none, so only the ideas |
+| [Talk by Epic about agents in Unreal 5.8](https://www.youtube.com/watch?v=k0tgmrBuIJc) | connecting an agent to the editor | video |
+| [How a 3D character is made](https://www.youtube.com/watch?v=sKaz2bQzMCQ) | the order of the steps for a character | video, promotional |

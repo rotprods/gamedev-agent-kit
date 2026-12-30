@@ -8,19 +8,22 @@ Houdini, Godot, DaVinci Resolve and img2threejs.
 [En español](README.es.md)
 
 An agent that works with a game engine often calls tools that do not exist, or misses the ones that
-do. This repository pins eight open-source projects, reads the names of their 290 tools and scripts
-from the source, and fails its own tests if a document names one that is not there.
+do. This repository pins eight open-source projects, reads the names of their <!-- auto:tool-count -->290<!-- /auto:tool-count -->
+tools and scripts from the source, and fails its own tests if a document names one that is not there.
 
 ## What you get
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | 13, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->13<!-- /auto:skill-count -->, ready to use |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->47<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1 |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
+| [Guides](docs/guides/README.md) | how to model an asset, make it look real, build a level or split work between agents |
 | [Pipelines](docs/pipelines/README.md) | 10 written guides that say which steps are manual |
 | [Bridges](lab/bridges/README.md) | one works, two convert some data, the rest are plans or notes |
+| [Room kit](lab/room-kit/README.md) | a small game core in C++ with its tests. Its Unreal plugin has never been compiled with the engine |
 | [Graph](lab/graph/README.md) and [planner](lab/planner/README.md) | experimental |
 
 The eight projects are submodules in `upstream/`. Everything experimental is in [`lab/`](lab/README.md).
@@ -75,6 +78,23 @@ content works without it.
 
 On Windows, `.claude/skills/model-real-place` is a symlink that needs `git config core.symlinks true`.
 Without it, install the plugin or copy the folder that it points to.
+
+## Learn from what went wrong
+
+The last lessons. [All of them, by topic and by program](learnings/README.md).
+<!-- auto:latest-lessons -->
+- [Tested on Linux does not mean tested](learnings/checking/run-the-checks-on-each-system.md)
+- [When a tool hangs, try it with an empty program](learnings/checking/try-the-tool-with-an-empty-program.md)
+- [Compare colours area by area, not in the whole picture](learnings/light-and-materials/compare-colour-area-by-area.md)
+- [Count the pieces in a texture before you set its size](learnings/light-and-materials/count-the-pieces-in-a-texture.md)
+- [Rock needs steps and blocks, not more noise](learnings/modelling/rock-needs-steps-and-blocks.md)
+<!-- /auto:latest-lessons -->
+
+## Find a free asset
+
+[gamedev-assetgraph](docs/asset-graph.md) is another repository of ours: 114 free assets with their licence,
+size and use, in a graph that you can [open in the browser](https://rotprods.github.io/gamedev-assetgraph/)
+or ask from your agent.
 
 ## Connect a server
 

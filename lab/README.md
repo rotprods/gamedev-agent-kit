@@ -6,4 +6,5 @@ Experiments. Nothing in the skills or the plugin needs them, except one script: 
 |---|---|
 | [`bridges`](bridges/README.md) | one works, two convert some data, the rest are plans or notes |
 | [`graph`](graph/README.md) | which project leads to which, as JSON. Checked against the registry |
+| [`room-kit`](room-kit/README.md) | a small game core in C++ and its Unreal plugin. The core is tested. The plugin was never compiled with the real engine |
 | [`planner`](planner/README.md) | turns a sentence into a list of tasks by looking for key words |

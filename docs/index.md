@@ -5,14 +5,27 @@ Houdini, Godot, DaVinci Resolve and img2threejs.
 
 - [Connect your first program](getting-started.md).
 - [Model a real place](real-places.md) in Blender.
+- [Free assets for games, as a graph](asset-graph.md).
 - [Pipelines](pipelines/README.md): work that goes through more than one program.
 - [Notes on each project](upstream/README.md).
 - [Tool registry](TOOL_REGISTRY.md): every tool, with file and line in the pinned source.
 - [Set up a development copy](dev/setup.md).
 - [How names are checked](dev/accuracy.md).
 
+Guides, one for each kind of work. [How far to trust them, and where they come from](guides/README.md):
+<!-- auto:guides -->
+- [Hands, first person and characters](guides/first-person-and-characters.md)
+- [Keep the rules of the game out of the engine](guides/game-rules-in-cpp.md)
+- [Make it look real](guides/make-it-look-real.md)
+- [Model an asset with code](guides/model-an-asset.md)
+- [Scenes and levels](guides/scenes-and-levels.md)
+- [Split the work between agents](guides/work-with-agents.md)
+- [Unreal Engine with agents](guides/unreal-with-agents.md)
+- [When something goes wrong](guides/troubleshooting.md)
+<!-- /auto:guides -->
 On GitHub:
 
+- [Learnings](https://github.com/rotprods/gamedev-agent-kit/tree/main/learnings): <!-- auto:lesson-count -->47<!-- /auto:lesson-count --> lessons from real work
 - [Skills](https://github.com/rotprods/gamedev-agent-kit/tree/main/.claude/skills)
 - [Templates](https://github.com/rotprods/gamedev-agent-kit/tree/main/templates)
 - [Bridges and their real status](https://github.com/rotprods/gamedev-agent-kit/tree/main/lab/bridges)

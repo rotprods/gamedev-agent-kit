@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail when a tracked file holds something that should not be published.
 
-Looks for home folders, private keys, common token formats, .env files, symlinks that leave the
-repository and large files outside Git LFS. To look for your own words as well (client names,
+Looks for home folders, private keys, common token formats, links to files that open without a
+password, .env files, symlinks that leave the repository and large files outside Git LFS. To look for your own words as well (client names,
 project names), put one per line in .private-words, which git ignores.
 """
 
@@ -23,6 +23,8 @@ PATTERNS = {
     "private key": rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "token": rb"\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{32,}"
     rb"|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{20,}|AIza[A-Za-z0-9_-]{35})\b",
+    # Generated files of web services: anybody with the link can download them.
+    "open file link": rb"https?://[a-z0-9]+\.cloudfront\.net/|[?&]X-Amz-Signature=|\buser_[A-Za-z0-9]{24,}\b",
 }
 
 
