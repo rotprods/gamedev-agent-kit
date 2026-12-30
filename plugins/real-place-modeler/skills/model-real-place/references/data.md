@@ -45,6 +45,9 @@ python3 fetch_place.py --lat ... --lon ... --radius 150 --out my-place/data --la
 
 ## Photos and satellite images from the user
 
+- Free photos of known places: Wikimedia Commons. Write the author and the licence of each one in `SOURCES.md`. Ask for
+  the 1920 px thumbnail and not for the original, one at a time, and when it answers 429 wait as long as its
+  `Retry-After` header says.
 - Images from Google or other maps are for looking and measuring only. Never use them as textures.
 - Get sizes from things that have a known size: a door leaf (about 2.03 m), a step (16 to 19 cm), a
   brick with its joint, a car, a person. Use two different ones and write both results.
