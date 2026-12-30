@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
+  their plants and animals. Tried with written plans only: nobody has modelled a place with it yet.
+
 ## 0.3.0 (2026-12-30)
 
 - Plugin `real-place-modeler`: LiDAR no longer writes the height of a roof on the mapped parts that lie under it. Whole

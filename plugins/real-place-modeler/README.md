@@ -36,6 +36,7 @@ You need Blender 5.0 or later and Python 3.11 or later. With other agents, copy 
 | Part | What it does |
 |---|---|
 | [`SKILL.md`](skills/model-real-place/SKILL.md) | the master skill: six steps from the request to the hand over |
+| [`model-natural-place`](skills/model-natural-place/SKILL.md) | a second skill, for land, water, plants and animals: recipes with numbers and a gate for each step |
 | [`taste/`](skills/model-real-place/taste) | reusable taste: a core, and one file each for buildings, interiors, cities, land and props |
 | [`templates/`](skills/model-real-place/templates) | brief, progress, decisions with their other options, sources |
 | [`references/`](skills/model-real-place/references) | data, assets, details that look false, and the improvement loop |
