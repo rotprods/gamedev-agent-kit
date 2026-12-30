@@ -17,6 +17,9 @@
 - New skill `model-monument`, in the same plugin: statues, castles, towers and ruins with all that is around them. It has
   three scripts: the camera of a photo from the hills behind it, stone cloth and old walls by code, and haze without a
   volume. Tried with written plans only: nobody has made a second monument with it yet.
+- New skill `model-real-building`, in the same plugin: large buildings with rooms, shops and shopping centres, and the
+  finish pass of any interior, with `finish.py`. The shop guide was tried by modelling one shop: its first version lost a
+  blind test, the corrected one won by a little. Nobody has made a whole new building with it yet.
 
 - Guide "Make it look real": three notes on materials, and how to test the judge of a blind test.
 - The checks also run when you push from a git worktree.

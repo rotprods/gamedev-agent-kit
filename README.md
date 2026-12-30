@@ -15,7 +15,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->16<!-- /auto:skill-count -->, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->17<!-- /auto:skill-count -->, ready to use |
 | [Learnings](learnings/README.md) | <!-- auto:lesson-count -->65<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin with three skills that model real places in Blender at 1:1: buildings and cities, natural places, and monuments |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
@@ -46,8 +46,9 @@ claude plugin install real-place-modeler@gamedev-agent-kit
 Then ask: *Model the Temple of Debod in Madrid 1:1 in Blender, inside and outside.* The picture is a first
 draft, without photos. There is also an [example with photos and its measures](docs/guides/real-place-example.md).
 
-The plugin has two more skills, for [natural places](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) and for
-[monuments](plugins/real-place-modeler/skills/model-monument/SKILL.md). They were written from real work, and nobody has made a
+The plugin has three more skills, for [natural places](plugins/real-place-modeler/skills/model-natural-place/SKILL.md),
+[monuments](plugins/real-place-modeler/skills/model-monument/SKILL.md) and
+[buildings that you walk into](plugins/real-place-modeler/skills/model-real-building/SKILL.md). They were written from real work, and nobody has made a
 second place with them yet. [How it works and how to get more from it](docs/real-places.md).
 
 ## Use the skills
@@ -82,8 +83,9 @@ content works without it.
 | [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | buildings, interiors and cities in Blender at 1:1, and natural rock from photos. It is also a [plugin](plugins/real-place-modeler) |
 | [model-natural-place](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) | beaches, wetlands, hills, cliffs and canyons with their plants and animals. In the same plugin |
 | [model-monument](plugins/real-place-modeler/skills/model-monument/SKILL.md) | statues, castles, towers and ruins with their surroundings. In the same plugin |
+| [model-real-building](plugins/real-place-modeler/skills/model-real-building/SKILL.md) | large buildings with rooms, shops and shopping centres, and the finish pass of an interior. In the same plugin |
 
-On Windows, `model-real-place`, `model-natural-place` and `model-monument` in `.claude/skills` are symlinks
+On Windows, `model-real-place`, `model-natural-place`, `model-monument` and `model-real-building` in `.claude/skills` are symlinks
 that need `git config core.symlinks true`. Without it, install the plugin or copy the folders that they point to.
 
 ## Learn from what went wrong

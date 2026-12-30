@@ -13,6 +13,8 @@ It has three skills. This page is about the first one:
   canyons, with their plants and animals.
 - [model-monument](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-monument/SKILL.md): statues, castles, towers and ruins, with their
   surroundings.
+- [model-real-building](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-real-building/SKILL.md): large buildings that you walk into, shops and
+  shopping centres, and the finish pass of an interior.
 
 See [a monument from start to end](guides/real-place-example.md), with its measures and what failed.
 
