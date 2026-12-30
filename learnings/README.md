@@ -2,7 +2,7 @@
 
 What went wrong while making games and 3D scenes with AI agents, and how not to repeat it.
 
-There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each one is a short file about one thing that happened.
+There are <!-- auto:lesson-count -->58<!-- /auto:lesson-count --> lessons. Each one is a short file about one thing that happened.
 
 | Evidence | What it means |
 |---|---|
@@ -12,6 +12,14 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 
 ## By topic
 <!-- auto:lessons -->
+### Animation
+
+| Lesson | Programs | Evidence |
+|---|---|---|
+| [Let falling water speed up](animation/let-falling-water-speed-up.md) | Blender 5.3 | measured |
+| [Measure how aligned a group of animals is](animation/measure-how-aligned-a-group-is.md) | Python, Blender 5.3 | measured |
+| [Send time around a circle to close a loop](animation/send-time-around-a-circle.md) | Blender 5.3 | measured |
+
 ### Characters
 
 | Lesson | Programs | Evidence |
@@ -24,6 +32,7 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 | Lesson | Programs | Evidence |
 |---|---|---|
 | [Check every combination of swappable parts](checking/check-every-combination-of-swappable-parts.md) | Blender 4.5 | measured |
+| [Do not save a mesh with bad numbers](checking/do-not-save-a-mesh-with-bad-numbers.md) | Python, NumPy, Blender 5.3 | measured |
 | [Follow the contacts of each part down to the floor](checking/follow-contacts-down-to-the-floor.md) | Blender 4.5 | measured |
 | [Look at what the failures have in common before you change a number](checking/look-at-what-the-failures-have-in-common.md) | Blender 5.3, Python | measured |
 | [Look at the scene even when every test passes](checking/look-even-when-every-test-passes.md) | Blender 5.3 | observed |
@@ -52,6 +61,7 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 
 | Lesson | Programs | Evidence |
 |---|---|---|
+| [Check the shape when the colour looks wrong](light-and-materials/check-the-shape-when-the-colour-is-wrong.md) | Blender 5.3 | measured |
 | [Compare colours area by area, not in the whole picture](light-and-materials/compare-colour-area-by-area.md) | Blender 5.3, Python | measured |
 | [Count the pieces in a texture before you set its size](light-and-materials/count-the-pieces-in-a-texture.md) | Blender 5.3 | measured |
 | [Find the sun of a photo with several conditions at once](light-and-materials/find-the-sun-with-several-conditions.md) | Blender 5.3 | measured |
@@ -64,6 +74,7 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 | [Judge the shape before you make the mesh](modelling/judge-the-shape-before-you-mesh.md) | Blender 5.3, Python | measured |
 | [Rest objects on the final mesh, not on the formula that made it](modelling/rest-objects-on-the-final-mesh.md) | Blender 5.3 | measured |
 | [Rock needs steps and blocks, not more noise](modelling/rock-needs-steps-and-blocks.md) | Blender 5.3 | observed |
+| [Set the inputs of Geometry Nodes the new way in Blender 5.3](modelling/set-geometry-nodes-inputs-in-blender-5-3.md) | Blender 5.3 | measured |
 | [The right size is not the right look](modelling/the-right-size-is-not-the-right-look.md) | Blender 4.5 | measured |
 
 ### Performance
@@ -82,10 +93,12 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 | [Decide where things go, do not scatter them](real-places/decide-where-things-go.md) | Python | observed |
 | [Drive a road network before you trust it](real-places/drive-a-road-network-before-you-trust-it.md) | OpenStreetMap, JavaScript | measured |
 | [Fill the empty background before you add detail](real-places/fill-the-background-before-the-detail.md) | Blender 5.3 | observed |
+| [Get a plan from a 360 photo](real-places/get-a-plan-from-a-360-photo.md) | Python | observed |
 | [Get the width of a street from the plots on both sides](real-places/get-street-width-from-the-plots.md) | OpenStreetMap | observed |
 | [Give LiDAR heights to whole buildings, not to their parts](real-places/lidar-sees-only-the-highest-surface.md) | Blender 5.0, laspy | measured |
 | [Measure the curves before you shrink a real map](real-places/measure-the-curves-before-you-shrink-a-map.md) | OpenStreetMap | measured |
 | [Get the size of a town from its houses, not the other way round](real-places/size-a-town-from-its-houses.md) | Python | observed |
+| [Solve the camera of every photo before you model](real-places/solve-the-camera-of-every-photo.md) | Blender 5.3, Python | measured |
 | [Take ideas from a sketch and positions from the map](real-places/start-from-the-map-not-from-the-sketch.md) | OpenStreetMap | measured |
 | [Try a map scale with the towns inside it](real-places/try-a-scale-with-the-towns-inside.md) | OpenStreetMap | observed |
 | [Write the unit and the coordinate system next to each number](real-places/write-the-unit-next-to-each-number.md) | OpenStreetMap, Python | measured |
@@ -94,6 +107,7 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 
 | Lesson | Programs | Evidence |
 |---|---|---|
+| [Ask one reviewer to look and another to read](working-with-agents/ask-one-reviewer-to-look-and-another-to-read.md) | Blender 5.3 | measured |
 | [Check a handover by looking for concrete facts in it](working-with-agents/check-a-handover-with-concrete-facts.md) | Claude Code | measured |
 | [Check the syntax right after you insert code in a shared file](working-with-agents/check-the-syntax-after-each-insertion.md) | JavaScript, Python | observed |
 | [Do not build if the edit before it failed](working-with-agents/do-not-build-after-a-failed-edit.md) | Blender 5.3, Python | observed |
@@ -110,7 +124,7 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 ## By program
 
 <!-- auto:programs -->
-- **Blender:** [look-in-the-middle-of-each-animation](characters/look-in-the-middle-of-each-animation.md), [measure-hand-overlap-in-two-ways](characters/measure-hand-overlap-in-two-ways.md), [check-every-combination-of-swappable-parts](checking/check-every-combination-of-swappable-parts.md), [follow-contacts-down-to-the-floor](checking/follow-contacts-down-to-the-floor.md), [look-at-what-the-failures-have-in-common](checking/look-at-what-the-failures-have-in-common.md), [look-even-when-every-test-passes](checking/look-even-when-every-test-passes.md), [measure-a-complaint-before-you-fix-it](checking/measure-a-complaint-before-you-fix-it.md), [tell-blender-that-a-property-changed](checking/tell-blender-that-a-property-changed.md), [compare-colour-area-by-area](light-and-materials/compare-colour-area-by-area.md), [count-the-pieces-in-a-texture](light-and-materials/count-the-pieces-in-a-texture.md), [find-the-sun-with-several-conditions](light-and-materials/find-the-sun-with-several-conditions.md), [keep-wear-small](light-and-materials/keep-wear-small.md), [judge-the-shape-before-you-mesh](modelling/judge-the-shape-before-you-mesh.md), [rest-objects-on-the-final-mesh](modelling/rest-objects-on-the-final-mesh.md), [rock-needs-steps-and-blocks](modelling/rock-needs-steps-and-blocks.md), [the-right-size-is-not-the-right-look](modelling/the-right-size-is-not-the-right-look.md), [bake-4k-textures-in-quarters](performance/bake-4k-textures-in-quarters.md), [render-one-view-per-process-in-8-gb](performance/render-one-view-per-process-in-8-gb.md), [check-landmarks-against-the-aerial-photo](real-places/check-landmarks-against-the-aerial-photo.md), [fill-the-background-before-the-detail](real-places/fill-the-background-before-the-detail.md), [lidar-sees-only-the-highest-surface](real-places/lidar-sees-only-the-highest-surface.md), [do-not-build-after-a-failed-edit](working-with-agents/do-not-build-after-a-failed-edit.md), [show-a-picture-early](working-with-agents/show-a-picture-early.md)
+- **Blender:** [let-falling-water-speed-up](animation/let-falling-water-speed-up.md), [measure-how-aligned-a-group-is](animation/measure-how-aligned-a-group-is.md), [send-time-around-a-circle](animation/send-time-around-a-circle.md), [look-in-the-middle-of-each-animation](characters/look-in-the-middle-of-each-animation.md), [measure-hand-overlap-in-two-ways](characters/measure-hand-overlap-in-two-ways.md), [check-every-combination-of-swappable-parts](checking/check-every-combination-of-swappable-parts.md), [do-not-save-a-mesh-with-bad-numbers](checking/do-not-save-a-mesh-with-bad-numbers.md), [follow-contacts-down-to-the-floor](checking/follow-contacts-down-to-the-floor.md), [look-at-what-the-failures-have-in-common](checking/look-at-what-the-failures-have-in-common.md), [look-even-when-every-test-passes](checking/look-even-when-every-test-passes.md), [measure-a-complaint-before-you-fix-it](checking/measure-a-complaint-before-you-fix-it.md), [tell-blender-that-a-property-changed](checking/tell-blender-that-a-property-changed.md), [check-the-shape-when-the-colour-is-wrong](light-and-materials/check-the-shape-when-the-colour-is-wrong.md), [compare-colour-area-by-area](light-and-materials/compare-colour-area-by-area.md), [count-the-pieces-in-a-texture](light-and-materials/count-the-pieces-in-a-texture.md), [find-the-sun-with-several-conditions](light-and-materials/find-the-sun-with-several-conditions.md), [keep-wear-small](light-and-materials/keep-wear-small.md), [judge-the-shape-before-you-mesh](modelling/judge-the-shape-before-you-mesh.md), [rest-objects-on-the-final-mesh](modelling/rest-objects-on-the-final-mesh.md), [rock-needs-steps-and-blocks](modelling/rock-needs-steps-and-blocks.md), [set-geometry-nodes-inputs-in-blender-5-3](modelling/set-geometry-nodes-inputs-in-blender-5-3.md), [the-right-size-is-not-the-right-look](modelling/the-right-size-is-not-the-right-look.md), [bake-4k-textures-in-quarters](performance/bake-4k-textures-in-quarters.md), [render-one-view-per-process-in-8-gb](performance/render-one-view-per-process-in-8-gb.md), [check-landmarks-against-the-aerial-photo](real-places/check-landmarks-against-the-aerial-photo.md), [fill-the-background-before-the-detail](real-places/fill-the-background-before-the-detail.md), [lidar-sees-only-the-highest-surface](real-places/lidar-sees-only-the-highest-surface.md), [solve-the-camera-of-every-photo](real-places/solve-the-camera-of-every-photo.md), [ask-one-reviewer-to-look-and-another-to-read](working-with-agents/ask-one-reviewer-to-look-and-another-to-read.md), [do-not-build-after-a-failed-edit](working-with-agents/do-not-build-after-a-failed-edit.md), [show-a-picture-early](working-with-agents/show-a-picture-early.md)
 - **C++:** [see-each-check-fail-once](checking/see-each-check-fail-once.md), [an-imitation-of-the-engine-is-not-the-engine](engines/an-imitation-of-the-engine-is-not-the-engine.md), [keep-engine-macro-names-out-of-shared-code](engines/keep-engine-macro-names-out-of-shared-code.md), [fix-floating-point-options](game-code/fix-floating-point-options.md)
 - **Clang:** [try-the-tool-with-an-empty-program](checking/try-the-tool-with-an-empty-program.md), [try-the-tool-with-an-empty-program](checking/try-the-tool-with-an-empty-program.md), [fix-floating-point-options](game-code/fix-floating-point-options.md)
 - **Claude Code:** [check-a-handover-with-concrete-facts](working-with-agents/check-a-handover-with-concrete-facts.md), [give-each-agent-a-limit](working-with-agents/give-each-agent-a-limit.md), [try-the-task-without-the-skill-first](working-with-agents/try-the-task-without-the-skill-first.md), [work-so-that-a-stop-loses-nothing](working-with-agents/work-so-that-a-stop-loses-nothing.md), [write-the-other-options-when-you-decide](working-with-agents/write-the-other-options-when-you-decide.md)
@@ -120,8 +134,9 @@ There are <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons. Each 
 - **laspy:** [lidar-sees-only-the-highest-surface](real-places/lidar-sees-only-the-highest-surface.md)
 - **Linux:** [run-the-checks-on-each-system](checking/run-the-checks-on-each-system.md), [fix-floating-point-options](game-code/fix-floating-point-options.md)
 - **macOS:** [run-the-checks-on-each-system](checking/run-the-checks-on-each-system.md), [try-the-tool-with-an-empty-program](checking/try-the-tool-with-an-empty-program.md), [fix-floating-point-options](game-code/fix-floating-point-options.md), [render-one-view-per-process-in-8-gb](performance/render-one-view-per-process-in-8-gb.md)
+- **NumPy:** [do-not-save-a-mesh-with-bad-numbers](checking/do-not-save-a-mesh-with-bad-numbers.md)
 - **OpenStreetMap:** [check-landmarks-against-the-aerial-photo](real-places/check-landmarks-against-the-aerial-photo.md), [drive-a-road-network-before-you-trust-it](real-places/drive-a-road-network-before-you-trust-it.md), [get-street-width-from-the-plots](real-places/get-street-width-from-the-plots.md), [measure-the-curves-before-you-shrink-a-map](real-places/measure-the-curves-before-you-shrink-a-map.md), [start-from-the-map-not-from-the-sketch](real-places/start-from-the-map-not-from-the-sketch.md), [try-a-scale-with-the-towns-inside](real-places/try-a-scale-with-the-towns-inside.md), [write-the-unit-next-to-each-number](real-places/write-the-unit-next-to-each-number.md)
-- **Python:** [look-at-what-the-failures-have-in-common](checking/look-at-what-the-failures-have-in-common.md), [say-what-you-are-counting](checking/say-what-you-are-counting.md), [see-each-check-fail-once](checking/see-each-check-fail-once.md), [compare-colour-area-by-area](light-and-materials/compare-colour-area-by-area.md), [judge-the-shape-before-you-mesh](modelling/judge-the-shape-before-you-mesh.md), [count-what-somebody-has-to-model](real-places/count-what-somebody-has-to-model.md), [decide-where-things-go](real-places/decide-where-things-go.md), [size-a-town-from-its-houses](real-places/size-a-town-from-its-houses.md), [write-the-unit-next-to-each-number](real-places/write-the-unit-next-to-each-number.md), [check-the-syntax-after-each-insertion](working-with-agents/check-the-syntax-after-each-insertion.md), [do-not-build-after-a-failed-edit](working-with-agents/do-not-build-after-a-failed-edit.md), [rebuild-from-a-backup](working-with-agents/rebuild-from-a-backup.md)
+- **Python:** [measure-how-aligned-a-group-is](animation/measure-how-aligned-a-group-is.md), [do-not-save-a-mesh-with-bad-numbers](checking/do-not-save-a-mesh-with-bad-numbers.md), [look-at-what-the-failures-have-in-common](checking/look-at-what-the-failures-have-in-common.md), [say-what-you-are-counting](checking/say-what-you-are-counting.md), [see-each-check-fail-once](checking/see-each-check-fail-once.md), [compare-colour-area-by-area](light-and-materials/compare-colour-area-by-area.md), [judge-the-shape-before-you-mesh](modelling/judge-the-shape-before-you-mesh.md), [count-what-somebody-has-to-model](real-places/count-what-somebody-has-to-model.md), [decide-where-things-go](real-places/decide-where-things-go.md), [get-a-plan-from-a-360-photo](real-places/get-a-plan-from-a-360-photo.md), [size-a-town-from-its-houses](real-places/size-a-town-from-its-houses.md), [solve-the-camera-of-every-photo](real-places/solve-the-camera-of-every-photo.md), [write-the-unit-next-to-each-number](real-places/write-the-unit-next-to-each-number.md), [check-the-syntax-after-each-insertion](working-with-agents/check-the-syntax-after-each-insertion.md), [do-not-build-after-a-failed-edit](working-with-agents/do-not-build-after-a-failed-edit.md), [rebuild-from-a-backup](working-with-agents/rebuild-from-a-backup.md)
 - **Unreal Engine:** [an-imitation-of-the-engine-is-not-the-engine](engines/an-imitation-of-the-engine-is-not-the-engine.md), [keep-engine-macro-names-out-of-shared-code](engines/keep-engine-macro-names-out-of-shared-code.md), [turn-on-only-the-tools-that-you-need](engines/turn-on-only-the-tools-that-you-need.md)
 <!-- /auto:programs -->
 

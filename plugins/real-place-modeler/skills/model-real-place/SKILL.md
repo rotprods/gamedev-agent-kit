@@ -49,8 +49,15 @@ plans, a published figure, a photo with something of known size) and write where
 the map does not have, such as pools, steps or trees, is read from the aerial photo. Other countries, LiDAR and photo measuring:
 [references/data.md](references/data.md).
 
-With photos, solve their cameras now, with `solve_camera.py`: it gives the heights that the map does not have and
-the views to compare with. How: "The camera of a photo" in the same file.
+With photos, solve where each one was taken from **before you model**. It gives the heights that the map does not have.
+Then a pixel of the photo is a place in metres, and a camera of the scene shows the same view:
+
+```bash
+python3 "$SKILL/scripts/photo_camera.py" solve my-place/data/front.json my-place/data/cameras.json CAM_front
+blender -b my-place/scene/place.blend -P "$SKILL/scripts/photo_camera.py" -- add my-place/data/cameras.json
+```
+
+How to choose the points and read the result: "The camera of a photo" in `data.md`.
 
 Then make a table in `BRIEF.md`: each photo, what it proves, and which sides no photo shows. If there
 are no photos, ask for them once and go on: the outside from above can be exact, and the facades and
@@ -84,7 +91,19 @@ blender -b my-place/scene/place.blend -P "$SKILL/scripts/views.py" -- my-place/r
 4. **Light.** The sun of that latitude, date and hour: `--sun` puts it there.
 5. **Detail, wear and surroundings.** Then the easter eggs.
 
-What makes each part look real or false: [references/detail.md](references/detail.md). Mark the
+With a solved camera, compare the grey model with outlines drawn on the photo. It takes seconds and no render:
+
+```bash
+blender -b my-place/scene/place.blend -P "$SKILL/scripts/judge_outline.py" -- outlines.json
+```
+
+If something moves, the end must meet the start:
+
+```bash
+blender -b my-place/scene/place.blend -P "$SKILL/scripts/check_loop.py" -- --cameras CAM_photo1
+```
+
+Each script explains its files at the top. What makes each part look real or false: [references/detail.md](references/detail.md). Mark the
 objects so that they can be measured: `osm_id` on the walls of a building, `on` with the name of the
 object that holds it, `source` on what others made.
 

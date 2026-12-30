@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->14<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->58<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1 |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
@@ -84,11 +84,11 @@ Without it, install the plugin or copy the folder that it points to.
 
 The last lessons. [All of them, by topic and by program](learnings/README.md).
 <!-- auto:latest-lessons -->
+- [Let falling water speed up](learnings/animation/let-falling-water-speed-up.md)
+- [Measure how aligned a group of animals is](learnings/animation/measure-how-aligned-a-group-is.md)
+- [Send time around a circle to close a loop](learnings/animation/send-time-around-a-circle.md)
+- [Do not save a mesh with bad numbers](learnings/checking/do-not-save-a-mesh-with-bad-numbers.md)
 - [Tested on Linux does not mean tested](learnings/checking/run-the-checks-on-each-system.md)
-- [When a tool hangs, try it with an empty program](learnings/checking/try-the-tool-with-an-empty-program.md)
-- [Compare colours area by area, not in the whole picture](learnings/light-and-materials/compare-colour-area-by-area.md)
-- [Count the pieces in a texture before you set its size](learnings/light-and-materials/count-the-pieces-in-a-texture.md)
-- [Rock needs steps and blocks, not more noise](learnings/modelling/rock-needs-steps-and-blocks.md)
 <!-- /auto:latest-lessons -->
 
 ## Find a free asset

@@ -9,7 +9,7 @@ Without --cameras it takes all of them except CAM_overview.
 
 A camera with the properties "width" and "height" keeps the shape of that photo. With "photo", a
 path from the folder of the project, it also makes round-03_<camera>_pair.png: the photo on the left
-and the render on the right. solve_camera.py writes the three of them.
+and the render on the right. photo_camera.py writes the three of them.
 """
 
 from __future__ import annotations
