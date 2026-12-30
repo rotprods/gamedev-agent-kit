@@ -66,6 +66,10 @@ bottom up. Ask of the top one: which ones hold it?
 They need real species of that place, with leaves as geometry near the camera. Groups and gaps, never
 equal distances. Old and young, some dry. Trunks go into the ground with roots or a rise of earth.
 
+**Trees give the scene away.** In our test with a monument, a judge knew the render by its pines in the three views,
+before the stone. Flat pads of leaves on bare branches look made by a rule. Use a scanned or a good library tree near the
+camera, or compare its outline with the photo as you do with a wall.
+
 **Where a tree stands.** The map often has none. Take the foot of the trunk with `photo_camera.py pixel` in two photos.
 With one photo only, the distance can be wrong by metres: write it.
 

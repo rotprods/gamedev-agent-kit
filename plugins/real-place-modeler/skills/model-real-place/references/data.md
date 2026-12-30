@@ -40,6 +40,8 @@ python3 fetch_place.py --lat ... --lon ... --radius 150 --out my-place/data --la
   tower, a dome or a chimney: look at the photos.
 - The parts of a building (`"part": true`) keep the height of the map, because LiDAR sees only the highest surface.
   When a part has no height, take it from the photos and compare the tallest one with `top`.
+- The LiDAR and the map can be about 1 m apart, because each uses its own system of coordinates. The heights are good in
+  the middle of the roofs and bad at the edges. Compare the edge of a big roof on all its sides before you blame the model.
 - The terrain also comes from the ground points, if they cover half of the area. Under a building there are none, and
   the ground there is filled in from around it.
 
