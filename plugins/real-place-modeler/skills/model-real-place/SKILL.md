@@ -49,6 +49,9 @@ plans, a published figure, a photo with something of known size) and write where
 the map does not have, such as pools, steps or trees, is read from the aerial photo. Other countries, LiDAR and photo measuring:
 [references/data.md](references/data.md).
 
+With photos, solve their cameras now, with `solve_camera.py`: it gives the heights that the map does not have and
+the views to compare with. How: "The camera of a photo" in the same file.
+
 Then make a table in `BRIEF.md`: each photo, what it proves, and which sides no photo shows. If there
 are no photos, ask for them once and go on: the outside from above can be exact, and the facades and
 the inside are *inferred* until a photo comes. Say so in the hand over.

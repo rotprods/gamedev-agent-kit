@@ -14,8 +14,8 @@
 
 ## Measures
 
-| What | Metres | From where | Measured, seen, inferred or invented |
-|---|---|---|---|
+| What | Metres | +- | From where | Measured, seen, inferred or invented |
+|---|---|---|---|---|
 
 ## Kept out of the model, to test it at the end
 

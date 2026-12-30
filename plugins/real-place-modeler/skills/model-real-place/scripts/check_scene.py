@@ -123,9 +123,11 @@ def check(project: Path) -> tuple[list[str], list[str]]:
         (errors if off > FOOTPRINT else notes).append(line)
         if known[key]["height_source"] in ("lidar", "osm height"):
             tall = max(p.z for p in points) - min(p.z for p in points)
-            wanted = known[key]["height"] - known[key]["min_height"]
-            line = f"{label}: {tall:.2f} m tall, measured {wanted:.2f} m"
-            (errors if abs(tall - wanted) > HEIGHT else notes).append(line)
+            low = known[key]["height"] - known[key]["min_height"]
+            high = max(low, (known[key].get("top") or 0) - known[key]["min_height"])
+            wanted = f"{low:.2f}" + (f" to {high:.2f}" if high > low else "")
+            line = f"{label}: {tall:.2f} m tall, measured {wanted} m"
+            (notes if low - HEIGHT <= tall <= high + HEIGHT else errors).append(line)
         else:
             why = "only guessed from its levels" if known[key]["height"] else "not known"
             notes.append(f"{label}: height {why}. Measure it or say so")

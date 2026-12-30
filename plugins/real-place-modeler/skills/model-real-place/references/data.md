@@ -51,12 +51,31 @@ python3 fetch_place.py --lat ... --lon ... --radius 150 --out my-place/data --la
 - Images from Google or other maps are for looking and measuring only. Never use them as textures.
 - Get sizes from things that have a known size: a door leaf (about 2.03 m), a step (16 to 19 cm), a
   brick with its joint, a car, a person. Use two different ones and write both results.
-- To copy a view, solve the camera: take six or more corners that you know in metres and their pixels,
-  and fit position, rotation and focal length. Write the error in pixels. A camera that fits by eye is
-  not proof of size.
+- Count what repeats, such as columns, windows and steps, in a photo from the front. The map can be wrong by one.
+- Do not take the level of a floor from the terrain: under a building it is filled in. Take it from a photo.
 - When a photo and the map do not agree, check with a third thing before you call one of them wrong.
   Write in `DECISIONS.md` which one you followed.
 - Keep one or two published figures out of the model. Compare at the end: that is an honest test.
+
+## The camera of a photo
+
+A solved camera gives you two things: heights that no map has, and a render that you can put next to the photo. A
+camera that fits by eye is not proof of size.
+
+1. Choose six or more corners that you know in metres (outline from the map, height from the LiDAR or a figure).
+   They must not lie in one plane, and some must be low in the picture and some high. Write them and their pixels in a
+   file, as the first lines of the script show. On round things use the left and right edges, with `null` for the row.
+2. Run `python3 "$SKILL/scripts/solve_camera.py" my-place/data/front.json`. An error of 1 or 2 pixels is good. If it
+   names a point, look at that point again. If the photo was cut, use `--cropped`.
+3. Read the `+-`. In a photo from far away the distance is uncertain and the heights are still good.
+4. Put things with a known place in `heights` to get their height. Do it from two photos: if they differ by more than
+   their `+-`, one of the plans is wrong.
+5. In the build script, use `add_to_blender("CAM_front", values)` of the same file with the part `blender` of
+   `front_solved.json`. `views.py` then renders with the shape of the photo and makes the pair.
+
+**The hour of the sun.** Find the corner of something and the point where its shadow falls, both in metres. The
+direction from the shadow to the corner is the sun: `azimuth = atan2(x, y)`, `height = atan2(z, hypot(x, y))`. Do it
+with two shadows, and then look for the date and the hour that give it: `views.py --sun` prints the sun of any date.
 
 ## Interiors
 

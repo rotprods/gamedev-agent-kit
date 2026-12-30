@@ -368,6 +368,18 @@ def fails(word):
 lamp.location.z = 7.52; fails("2.0 cm away"); lamp.location.z = 7.5
 wall.scale.x = 11.4; fails("footprint within 0.70"); wall.scale.x = 10
 wall.scale.z = 9; fails("measured 7.00"); wall.scale.z = 7
+# A dome is taller than most of its roof: between "height" and "top" is right, over "top" is not
+file = tmp / "data/place.json"
+flat = file.read_text()
+place = json.loads(flat)
+next(b for b in place["buildings"] if b["osm_id"] == "way/1")["top"] = 12
+file.write_text(json.dumps(place))
+box("dome", (2, 2, 5), (0, 0, 9.5), osm_id="way/1", on="walls")
+bpy.context.view_layer.update()
+assert check_scene.check(tmp)[0] == [], check_scene.check(tmp)
+bpy.data.objects["dome"].scale.z = 9; fails("measured 7.00 to 12.00")
+bpy.data.objects.remove(bpy.data.objects["dome"])
+file.write_text(flat)
 lamp.name = "crowd_01"; fails("looks like a person"); lamp.name = "lamp"
 lamp["source"] = "nobody"; fails("not in SOURCES"); del lamp["source"]
 bpy.context.scene.unit_settings.scale_length = 0.01; fails("units"); bpy.context.scene.unit_settings.scale_length = 1
@@ -375,6 +387,22 @@ picture = bpy.data.images.new("t", 4, 4); picture.filepath_raw = str(tmp / "asse
 picture.source = "FILE"; picture.use_fake_user = True; fails("wood.png")
 (tmp / "SOURCES.md").write_text("| wood.png | CC0 |")
 assert check_scene.check(tmp)[0] == [], check_scene.check(tmp)
+
+# A camera of a photo keeps the shape of the photo, and gets a picture next to it
+(tmp / "refs").mkdir()
+photo = bpy.data.images.new("photo", 60, 80); photo.filepath_raw = str(tmp / "refs/tower.png"); photo.save()
+for name in ("CAM_wide", "CAM_tower"):
+    camera = bpy.data.objects.new(name, bpy.data.cameras.new(name))
+    camera.location = (0, -40, 5); camera.rotation_euler = (1.57, 0, 0)
+    bpy.context.scene.collection.objects.link(camera)
+camera["width"], camera["height"], camera["photo"] = 60, 80, "refs/tower.png"
+sys.argv = ["views.py", str(tmp / "renders"), "round-01", "--samples", "1", "--width", "64"]
+assert views.main() == 0
+size = lambda name: list(bpy.data.images.load(str(tmp / "renders" / name)).size)
+assert size("round-01_CAM_wide.png") == [64, 36]
+assert size("round-01_CAM_tower.png") == [64, 85]
+assert size("round-01_CAM_tower_pair.png") == [128, 85]
+assert size("round-01_sheet.png") == [128, 85]
 print("BLENDER OK")
 """
 

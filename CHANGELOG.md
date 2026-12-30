@@ -7,6 +7,9 @@
 - Plugin `real-place-modeler`: with `--laz`, the terrain comes from the ground points of the LiDAR.
 - Plugin `real-place-modeler`: on a slope, the parts of a building stand on one level. If the map and the LiDAR do not
   agree on the top of a building, the script says so.
+- Plugin `real-place-modeler`: new script `solve_camera.py`. It finds where a photo was taken from and the height of
+  what it shows, with the uncertainty of each number. `views.py` then puts the photo next to the render.
+- Plugin `real-place-modeler`: `check_scene.py` no longer rejects a building with a tower or a dome of the right height.
 - Two lessons: LiDAR heights and the parts of a building, and trying a task without a skill before publishing it.
 
 ## 0.2.0 (2026-12-30)

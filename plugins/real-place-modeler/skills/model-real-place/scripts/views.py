@@ -6,6 +6,10 @@
 
 It makes renders/round-03_<camera>.png and renders/round-03_sheet.png. It does not save the scene.
 Without --cameras it takes all of them except CAM_overview.
+
+A camera with the properties "width" and "height" keeps the shape of that photo. With "photo", a
+path from the folder of the project, it also makes round-03_<camera>_pair.png: the photo on the left
+and the render on the right. solve_camera.py writes the three of them.
 """
 
 from __future__ import annotations
@@ -58,27 +62,31 @@ def set_sun(scene, when: datetime.datetime) -> None:
     lamps[0].rotation_quaternion = to_sun.to_track_quat("Z", "Y")
 
 
-def sheet(files: list[Path], target: Path, columns: int = 2) -> None:
-    pictures = []
-    for file in files:
-        image = bpy.data.images.load(str(file.resolve()))
-        width, height = image.size
-        pixels = np.empty(width * height * 4, dtype=np.float32)
-        image.pixels.foreach_get(pixels)
-        pictures.append(pixels.reshape(height, width, 4))
-        bpy.data.images.remove(image)
-    rows = -(-len(files) // columns)
-    height, width = pictures[0].shape[:2]
+def read(file: Path, size: tuple[int, int] | None = None) -> np.ndarray:
+    image = bpy.data.images.load(str(file.resolve()))
+    if size:
+        image.scale(*size)
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    bpy.data.images.remove(image)
+    return pixels.reshape(height, width, 4)
+
+
+def sheet(pictures: list[np.ndarray], target: Path, columns: int = 2) -> None:
+    rows = -(-len(pictures) // columns)
+    height, width = (max(p.shape[i] for p in pictures) for i in (0, 1))
     whole = np.zeros((rows * height, columns * width, 4), dtype=np.float32)
     whole[..., 3] = 1
     for i, picture in enumerate(pictures):  # rows start at the bottom
         y, x = (rows - 1 - i // columns) * height, (i % columns) * width
-        whole[y : y + height, x : x + width] = picture
+        whole[y : y + picture.shape[0], x : x + picture.shape[1]] = picture
     image = bpy.data.images.new("sheet", columns * width, rows * height)
     image.pixels.foreach_set(whole.ravel())
     image.filepath_raw, image.file_format = str(target.resolve()), "PNG"
     image.save()
     bpy.data.images.remove(image)
+    print(f"made     {target}")
 
 
 def main() -> int:
@@ -105,20 +113,28 @@ def main() -> int:
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising = args.samples, True
     scene.render.resolution_x = args.width
-    scene.render.resolution_y = round(args.width * 9 / 16)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     args.folder.mkdir(parents=True, exist_ok=True)
-    files = []
+    pictures = []
     for name in args.cameras or sorted(names):
         file = args.folder / f"{args.tag}_{name}.png"
-        scene.camera, scene.render.filepath = scene.objects[name], str(file.resolve())
+        camera = scene.objects[name]
+        shape = camera.get("height", 9) / camera.get("width", 16)
+        scene.render.resolution_y = round(args.width * shape)
+        scene.camera, scene.render.filepath = camera, str(file.resolve())
         bpy.ops.render.render(write_still=True)
-        files.append(file)
+        pictures.append(read(file))
         print(f"made     {file}")
-    target = args.folder / f"{args.tag}_sheet.png"
-    sheet(files, target)
-    print(f"made     {target}")
+        if camera.get("photo"):
+            photo = args.folder.resolve().parent / camera["photo"]
+            if photo.is_file():
+                size = (args.width, scene.render.resolution_y)
+                pair = [read(photo, size), pictures[-1]]
+                sheet(pair, args.folder / f"{args.tag}_{name}_pair.png")
+            else:
+                print(f"warning  no photo {photo}")
+    sheet(pictures, args.folder / f"{args.tag}_sheet.png")
     return 0
 
 
