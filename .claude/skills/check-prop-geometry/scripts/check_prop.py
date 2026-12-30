@@ -26,6 +26,8 @@ from mathutils.bvhtree import BVHTree
 
 MAX_TRIS = 200_000
 PLACES = 12  # where two pieces touch, how many places are looked at
+TURN = np.linalg.qr(np.array([[0.36, 0.48, -0.8], [-0.71, 0.61, 0.13], [0.55, 0.52, 0.65]]))[0]
+TURN = TURN * np.linalg.det(TURN)
 # Directions with no zero and no equal numbers, so that they do not run along the faces.
 AROUND = [
     (x * a, y * b, z * c)
@@ -71,16 +73,41 @@ def triangles(bm, pieces, broken):
     return co, np.array(tris), piece_of, closed
 
 
-def windings(corners, points):
-    """How many times a closed piece goes round each point: 1 inside, 0 outside, 2 if it folds."""
-    out = []
-    for some in np.array_split(points, math.ceil(len(points) * len(corners) / 200_000)):
-        a, b, c = (corners[None, :, k] - some[:, None] for k in range(3))
-        la, lb, lc = (np.linalg.norm(v, axis=2) for v in (a, b, c))
-        top = (a * np.cross(b, c)).sum(2)
-        low = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
-        out.append(np.arctan2(top, low).sum(1) / (2 * math.pi))
-    return np.concatenate(out)
+class Solid:
+    """A closed piece that can say how many times it goes round a point."""
+
+    def __init__(self, corners):
+        self.origin, self.tree = corners[0, 0], None
+        self.corners = corners - self.origin
+        # Turned, so that the line that goes up from a point does not run along the faces.
+        self.turned = self.corners @ TURN.T
+        self.low, self.high = self.turned[..., :2].min(1), self.turned[..., :2].max(1)
+
+    def rounds(self, points):
+        """1 inside, 0 outside, 2 if it folds: the faces above each point, by where they look."""
+        points = (points - self.origin) @ TURN.T
+        near = (self.low <= points[:, :2].max(0)).all(1) & (self.high >= points[:, :2].min(0)).all(
+            1
+        )
+        a, b, c = (self.turned[near, n] for n in range(3))
+        flat = points[:, None, :2]
+        side = []
+        for u, v in ((b, c), (c, a), (a, b)):
+            way, to = (v - u)[None, :, :2], flat - u[None, :, :2]
+            side.append(way[..., 0] * to[..., 1] - way[..., 1] * to[..., 0])
+        side = np.array(side)
+        over = (side > 0).all(0).astype(int) - (side < 0).all(0)
+        total = side.sum(0)
+        up = (side[0] * a[:, 2] + side[1] * b[:, 2] + side[2] * c[:, 2]) / np.where(total, total, 1)
+        return np.where(up > points[:, 2:], over, 0).sum(1)
+
+    def deeper(self, points, tol):
+        """Which points are further than tol from the surface."""
+        if self.tree is None:
+            faces = np.arange(len(self.corners) * 3).reshape(-1, 3)
+            self.tree = BVHTree.FromPolygons(self.corners.reshape(-1, 3).tolist(), faces.tolist())
+        nearest = [self.tree.find_nearest(p)[3] for p in (points - self.origin).tolist()]
+        return np.array(nearest) > tol
 
 
 def shared_line(one, two, normal_one, normal_two, tol):
@@ -110,20 +137,20 @@ def shared_line(one, two, normal_one, normal_two, tol):
     return base + ((low + high) / 2 - base_t)[:, None] * along, high - low
 
 
-def goes_in(one, two, normals, at, length):
+def goes_in(one, two, normals, at, length, tol):
     """Whether two closed surfaces that meet on a line share volume there, or only touch.
 
     With the same piece twice, whether it folds over itself.
     """
-    ways = [np.array(way, float) for way in AROUND]
-    ways.append(-normals.sum(0))
-    ways = np.array([way / max(np.linalg.norm(way), 1e-300) for way in ways])
-    points = np.concatenate([at + ways * length * step for step in (0.05, 0.002)])
-    first = windings(one, points)
-    if two is None:
-        return bool(((first > 1.5) | (first < -0.5)).any())
-    inside = points[first > 0.5]
-    return len(inside) > 0 and bool((windings(two, inside) > 0.5).any())
+    ways = np.array([*AROUND, -normals.sum(0)])
+    ways /= np.maximum(np.linalg.norm(ways, axis=1), 1e-300)[:, None]
+    points = np.concatenate([at + ways * max(length * step, 10 * tol) for step in (0.05, 0.002)])
+    rounds = one.rounds(points)
+    if one is two:
+        points = points[(rounds > 1) | (rounds < 0)]
+    else:
+        points = points[(rounds > 0) & (two.rounds(points) > 0)]
+    return len(points) > 0 and bool((one.deeper(points, tol) & two.deeper(points, tol)).any())
 
 
 def crossings(meshes):
@@ -162,7 +189,9 @@ def crossings(meshes):
         through = (np.minimum(dp, dq) < -tol) & (np.maximum(dp, dq) > tol) & (size > 0)
         x = p + (q - p) * (dp / np.where(through, dp - dq, 1))[:, None]
         for u, v in ((a, b), (b, c), (c, a)):
-            through &= (np.cross(v - u, x - u) * normal).sum(1) > 1e-6 * size
+            through &= (np.cross(v - u, x - u) * normal).sum(1) > np.maximum(
+                tol * np.linalg.norm(v - u, axis=1), 1e-6 * size
+            )
         new = through & ~hit
         hit |= new
         where[new] = x[new]
@@ -171,7 +200,7 @@ def crossings(meshes):
     doubt = ~hit & closed[ours] & closed[theirs] & (pairs[:, 0] < pairs[:, 1])
     known = set(zip(ours[hit].tolist(), theirs[hit].tolist(), strict=True))
     rows = np.flatnonzero(doubt)
-    corners_of = {}
+    solid = {}
     if len(rows):
         one, two = co[first[rows]], co[second[rows]]
         normals = [np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) for t in (one, two)]
@@ -184,13 +213,12 @@ def crossings(meshes):
             if (i, j) in known or (j, i) in known:
                 continue
             for n in (i, j):
-                if n not in corners_of:
-                    corners_of[n] = co[tris[piece_of[tris[:, 0]] == n]]
+                if n not in solid:
+                    solid[n] = Solid(co[tris[piece_of[tris[:, 0]] == n]])
             few = np.unique(np.linspace(0, len(places) - 1, PLACES).round().astype(int))
             for k in (places[n] for n in few):
                 around = np.array([normals[0][k], normals[1][k]])
-                other = None if i == j else corners_of[j]
-                if goes_in(corners_of[i], other, around, at[k], length[k]):
+                if goes_in(solid[i], solid[j], around, at[k], length[k], tol[rows[k]]):
                     hit[rows[k]], where[rows[k]] = True, at[k]
                     known.add((i, j))
                     break
@@ -212,17 +240,22 @@ def precision(co):
 
 
 def solids(name, pieces, broken):
-    """Name, volume and box of each closed piece. Leaves out those that touch a broken edge."""
+    """Name, volume, box and least volume that means something, of each closed piece.
+
+    Leaves out those that touch a broken edge.
+    """
     out = []
     for n, piece in enumerate(pieces, 1):
         if not broken.isdisjoint(piece):
             continue
-        origin, volume = piece[0].co, 0.0
+        origin, volume, area = piece[0].co, 0.0, 0.0
         for face in {f for v in piece for f in v.link_faces}:
             c = [v.co - origin for v in face.verts]
+            area += face.calc_area()
             volume += sum(c[0].dot(c[k].cross(c[k + 1])) for k in range(1, len(c) - 1)) / 6
         low, high = ([f(v.co[i] for v in piece) for i in range(3)] for f in (min, max))
-        out.append((f"{name}: piece {n} of {len(pieces)}", volume, low, high))
+        least = area * max(precision(np.array([low, high])))  # a flat leaf with two sides has less
+        out.append((f"{name}: piece {n} of {len(pieces)}", volume, low, high, least))
     return out
 
 
@@ -230,11 +263,11 @@ def inside_out(pieces):
     """Faults of the pieces whose faces point inwards. A cavity in a larger piece is legal."""
     return [
         f"INVERTED {name} has its faces pointing inwards, near {place(low)}"
-        for name, volume, low, high in pieces
-        if volume < -1e-6 * math.dist(low, high) ** 3  # a flat leaf with two sides has none
+        for name, volume, low, high, least in pieces
+        if volume < -least
         and not any(
             v > -volume and all(a[i] <= low[i] and high[i] <= b[i] for i in range(3))
-            for _, v, a, b in pieces
+            for _, v, a, b, _ in pieces
         )
     ]
 
