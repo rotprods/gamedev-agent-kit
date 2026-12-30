@@ -52,6 +52,19 @@ def test_invented_action_fails():
     assert module.bad_action("manage_scene", "teleport")
 
 
+def test_links_to_this_repository_must_exist(tmp_path, monkeypatch):
+    module = load("scripts/validate_all.py")
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    (tmp_path / "real.md").write_text("x")
+    page = tmp_path / "README.md"
+    page.write_text(
+        f"[a]({module.PUBLIC}/blob/main/real.md#part) [b](https://example.com/blob/main/no)"
+    )
+    assert module.check_paths() == []
+    page.write_text(f"[a]({module.PUBLIC}/blob/main/gone.md)")
+    assert module.check_paths() == ["README.md: link to 'gone.md' on GitHub is broken"]
+
+
 def test_check_public_finds_private_things(tmp_path, monkeypatch, capsys):
     module = load("scripts/check_public.py")
     key = "ghp_" + "a" * 36
@@ -60,6 +73,7 @@ def test_check_public_finds_private_things(tmp_path, monkeypatch, capsys):
         "token.txt": key,
         ".env": "A=1",
         "words.md": "the Secret Client",
+        "share.md": "https://" + "d1abc2.cloudfront.net/game.zip",
         "fine.md": "see /Users/<you>/project and /home/user/x",
         ".private-words": "secret client\n",
     }
@@ -71,7 +85,7 @@ def test_check_public_finds_private_things(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(module, "tracked", lambda: names)
     assert module.main() == 1
     out = capsys.readouterr().out
-    assert "5 problems" in out
+    assert "6 problems" in out
     assert "fine.md" not in out
     assert key not in out
 

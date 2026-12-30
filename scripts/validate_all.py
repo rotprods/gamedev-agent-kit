@@ -19,6 +19,7 @@ from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = "https://github.com/rotprods/gamedev-agent-kit"
 
 GRAPH_TO_DIR = {
     "unity-coplaydev": "mcp-unity",
@@ -44,7 +45,9 @@ DOC_GLOBS = (
     "lab/bridges/**/*.md",
     "lab/graph/*.md",
     "lab/planner/*.md",
+    "lab/room-kit/*.md",
     "docs/**/*.md",
+    "learnings/**/*.md",
     ".claude/skills/**/*.md",
     "templates/**/*.md",
 )
@@ -214,7 +217,7 @@ def check_paths() -> list[str]:
     """Paths in backticks and relative links must exist."""
     problems = []
     roots = ("lab/bridges/", "scripts/", "lab/graph/", "docs/", "templates/",
-             "policies/", ".claude/", "lab/planner/", "upstream/", "plugins/")  # fmt: skip
+             "policies/", ".claude/", "lab/planner/", "lab/room-kit/", "upstream/", "plugins/", "learnings/")  # fmt: skip
     for path in sorted({p for g in DOC_GLOBS for p in ROOT.glob(g)}):
         name, text = path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
         for ref in re.findall(r"`([^`\s]+/[^`\s]*)`", text):
@@ -229,6 +232,10 @@ def check_paths() -> list[str]:
         for ref in re.findall(r"\]\((?!https?:|#|mailto:)([^)#\s]+)", text):
             if not (path.parent / ref).exists():
                 problems.append(f"{name}: link '{ref}' is broken")
+        # Pages in docs/ link to the rest of the repository with its public address.
+        for ref in re.findall(rf"{re.escape(PUBLIC)}/(?:blob|tree)/main/([^)#\s]+)", text):
+            if not (ROOT / ref).exists():
+                problems.append(f"{name}: link to '{ref}' on GitHub is broken")
     return problems
 
 

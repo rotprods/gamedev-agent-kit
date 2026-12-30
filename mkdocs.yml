@@ -20,6 +20,19 @@ nav:
   - Home: index.md
   - Connect your first program: getting-started.md
   - Model a real place: real-places.md
+  - Free assets as a graph: asset-graph.md
+  - Guides:
+      - Overview: guides/README.md
+      # <!-- auto:guides-menu -->
+      - "Hands, first person and characters": guides/first-person-and-characters.md
+      - "Keep the rules of the game out of the engine": guides/game-rules-in-cpp.md
+      - "Make it look real": guides/make-it-look-real.md
+      - "Model an asset with code": guides/model-an-asset.md
+      - "Scenes and levels": guides/scenes-and-levels.md
+      - "Split the work between agents": guides/work-with-agents.md
+      - "Unreal Engine with agents": guides/unreal-with-agents.md
+      - "When something goes wrong": guides/troubleshooting.md
+      # <!-- /auto:guides-menu -->
   - Pipelines:
       - Overview: pipelines/README.md
       - "3D reconstruction pipeline: image to model": pipelines/3d-reconstruction-pipeline/README.md
@@ -46,6 +59,7 @@ nav:
   - Development:
       - Setup: dev/setup.md
       - How names are checked: dev/accuracy.md
+      - What to update after a change: dev/sync.md
 
 markdown_extensions:
   - pymdownx.highlight

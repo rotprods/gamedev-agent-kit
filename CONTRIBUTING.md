@@ -25,6 +25,27 @@ bash scripts/install_local_ci_hook.sh
 3. Try it: give an agent a task with the skill and without it, and write in the pull request what changed.
 4. Say which parts you ran in the real program, and which version it was.
 
+## Add a lesson
+
+1. Look for it in `learnings/README.md`. If it is there, improve its evidence instead of adding another one.
+2. Copy `learnings/TEMPLATE.md` to `learnings/<topic>/<name>.md`. Use a topic that exists if one fits.
+3. Write one thing that happened to you, with the number that you measured. If you only read about it, the
+   evidence is `cited` and needs a link. An idea that nobody has tried is not a lesson.
+4. Take out names of clients, projects and people, photos that are not yours, and links to private files.
+5. Run `python3 scripts/sync_docs.py` and add a line to `CHANGELOG.md`.
+
+An agent may prepare lessons from its own sessions. A person reads each one before the push: this repository
+is public, so a pushed branch is already published.
+
+## Add a guide
+
+A guide says in which order to do one kind of work. Put it in `docs/guides/<name>.md`, with one heading of
+the first level, and run `python3 scripts/sync_docs.py`: it adds the page to the menu. Say what you
+measured, what is only advice, and what you have not run. Name your sources in `docs/guides/README.md`, and
+write it in your own words.
+
+Pages in `docs/` become a website, so link from them to other folders with the full GitHub address.
+
 ## Update a submodule
 
 1. Read the changes upstream, and check that the licence is still the same.
@@ -32,8 +53,8 @@ bash scripts/install_local_ci_hook.sh
 2. Update it:
 
 ```bash
-git -C mcp-godot fetch origin
-git -C mcp-godot checkout <commit>
+git -C upstream/mcp-godot fetch origin
+git -C upstream/mcp-godot checkout <commit>
 python3 scripts/extract_tools.py
 python3 scripts/validate_all.py --strict
 ```

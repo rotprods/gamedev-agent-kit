@@ -1,0 +1,10 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "RoomKit",
+	"Description": "Thin adapter between the engine-free C++ core and Unreal.",
+	"Category": "Gameplay",
+	"CanContainContent": false,
+	"Modules": [ { "Name": "RoomKit", "Type": "Runtime", "LoadingPhase": "Default" } ]
+}
