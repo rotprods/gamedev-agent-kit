@@ -7,6 +7,8 @@ once. A guide says in which order to work.
 <!-- auto:guides-list -->
 - [A real natural place: rock, water, plants and life](natural-places.md)
 - [A real place, from start to end: the Jefferson Memorial](real-place-example.md)
+- [Car paint and sun shadows](car-paint-and-sun-shadows.md)
+- [Find wrong geometry before you render it](geometry-checks.md)
 - [Hands, first person and characters](first-person-and-characters.md)
 - [Keep the rules of the game out of the engine](game-rules-in-cpp.md)
 - [Make it look real](make-it-look-real.md)
@@ -14,6 +16,7 @@ once. A guide says in which order to work.
 - [Scenes and levels](scenes-and-levels.md)
 - [Split the work between agents](work-with-agents.md)
 - [Unreal Engine with agents](unreal-with-agents.md)
+- [Water that the camera can cross](water.md)
 - [When something goes wrong](troubleshooting.md)
 <!-- /auto:guides-list -->
 
@@ -34,5 +37,7 @@ The texts are our own. These sources gave us part of the method:
 | [Claude + Blender: The Full 3D Guide](https://x.com/ditherxyz/status/2135843391292510690), by ditherxyz on X | measures in a file, stages, looking for gaps with code, one task for each prompt | not stated, so nothing is copied |
 | [gary-hometown-3d](https://github.com/garycaogan/gary-hometown-3d), by Gary Cao | light before textures, the blind test, exporting to an engine | MIT for the code |
 | [palm-heat](https://github.com/david-higgsfield/palm-heat) | rules in C++ apart from Unreal, fixed step | none, so only the ideas |
+| [Earth Online](https://github.com/duolahypercho/earthonline) and [Crest](https://github.com/wave-harmonic/crest) | how water loses light, and the waterline | Apache-2.0 in part, and MIT. Only the ideas |
+| [Sculta](https://github.com/wrong-nebula/sculta) and [Bob](https://github.com/Bndrwe/bob) | checks after each operation, and messages with a place | MIT. Only the ideas |
 | [Talk by Epic about agents in Unreal 5.8](https://www.youtube.com/watch?v=k0tgmrBuIJc) | connecting an agent to the editor | video |
 | [How a 3D character is made](https://www.youtube.com/watch?v=sKaz2bQzMCQ) | the order of the steps for a character | video, promotional |

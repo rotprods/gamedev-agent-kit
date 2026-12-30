@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New skill `waterline-camera`: a camera that crosses the surface of the water. Built once in Three.js. Nobody has compared the
+  same job with and without it.
+- Three guides: water that the camera can cross, car paint and sun shadows, and finding wrong geometry before you render it.
+  Each one says what we measured, what we only read and what nobody has tried.
+
 ## 0.4.0 (2026-12-30)
 
 - New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
