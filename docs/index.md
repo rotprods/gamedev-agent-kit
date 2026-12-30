@@ -25,7 +25,7 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 <!-- /auto:guides -->
 On GitHub:
 
-- [Learnings](https://github.com/rotprods/gamedev-agent-kit/tree/main/learnings): <!-- auto:lesson-count -->47<!-- /auto:lesson-count --> lessons from real work
+- [Learnings](https://github.com/rotprods/gamedev-agent-kit/tree/main/learnings): <!-- auto:lesson-count -->49<!-- /auto:lesson-count --> lessons from real work
 - [Skills](https://github.com/rotprods/gamedev-agent-kit/tree/main/.claude/skills)
 - [Templates](https://github.com/rotprods/gamedev-agent-kit/tree/main/templates)
 - [Bridges and their real status](https://github.com/rotprods/gamedev-agent-kit/tree/main/lab/bridges)
