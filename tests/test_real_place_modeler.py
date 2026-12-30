@@ -547,6 +547,18 @@ assert size("round-01_CAM_wide.png") == [64, 36]
 assert size("round-01_CAM_tower.png") == [64, 85]
 assert size("round-01_CAM_tower_pair.png") == [128, 85]
 assert size("round-01_sheet.png") == [128, 85]
+
+# The sun as two angles, and another one for the camera of a photo with its own shadows
+def light():
+    bpy.context.view_layer.update()
+    ray = bpy.data.objects["SUN"].matrix_world.to_quaternion() @ Vector((0, 0, 1))
+    return round(math.degrees(math.atan2(ray.x, ray.y)) % 360), round(math.degrees(math.asin(ray.z)))
+seen, real = {}, views.shoot
+views.shoot = lambda scene, camera, file: (seen.update({camera.name: light()}), real(scene, camera, file))
+bpy.data.objects["CAM_tower"]["sun"] = [231.5, 42.0]
+sys.argv = ["views.py", str(tmp / "renders"), "round-02", "--samples", "1", "--width", "64", "--sun", "167,56"]
+assert views.main() == 0
+assert seen == {"CAM_wide": (167, 56), "CAM_tower": (232, 42)} or seen == {"CAM_wide": (167, 56), "CAM_tower": (231, 42)}, seen
 print("BLENDER OK")
 """
 

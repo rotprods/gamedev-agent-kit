@@ -7,6 +7,10 @@
 It makes renders/round-03_<camera>.png and renders/round-03_sheet.png. It does not save the scene.
 Without --cameras it takes all of them except CAM_overview.
 
+The sun is a date with its time zone, or two angles, such as 231.5,41.8: azimuth from north,
+clockwise, and height. A camera with the property "sun", a list with the two angles, uses its own:
+that is for a photo of another hour.
+
 A camera with the properties "width" and "height" keeps the shape of that photo. With "photo", a
 path from the folder of the project, it also makes round-03_<camera>_pair.png: the photo on the left
 and the render on the right. photo_camera.py writes the three of them.
@@ -47,8 +51,18 @@ def sun_position(lat: float, lon: float, when: datetime.datetime) -> tuple[float
     return math.degrees(math.atan2(east, north)) % 360, math.degrees(math.asin(up))
 
 
-def set_sun(scene, when: datetime.datetime) -> None:
-    azimuth, high = sun_position(scene["origin_lat"], scene["origin_lon"], when)
+def sun_from(text: str) -> datetime.datetime | tuple[float, float]:
+    """A date with its time zone, or "azimuth,height" in degrees."""
+    if "," in text:
+        azimuth, high = text.split(",")
+        return float(azimuth), float(high)
+    return datetime.datetime.fromisoformat(text)
+
+
+def set_sun(scene, sun: datetime.datetime | tuple[float, float]) -> None:
+    if isinstance(sun, datetime.datetime):
+        sun = sun_position(scene["origin_lat"], scene["origin_lon"], sun)
+    azimuth, high = sun
     print(f"sun      azimuth {azimuth:.1f}, {high:.1f} degrees over the horizon")
     if high <= 0:
         print("warning  the sun is below the horizon at that time")
@@ -89,6 +103,11 @@ def sheet(pictures: list[np.ndarray], target: Path, columns: int = 2) -> None:
     print(f"made     {target}")
 
 
+def shoot(scene, camera, file: Path) -> None:
+    scene.camera, scene.render.filepath = camera, str(file.resolve())
+    bpy.ops.render.render(write_still=True)
+
+
 def main() -> int:
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -96,7 +115,7 @@ def main() -> int:
     parser.add_argument("tag", help="name of the round, such as round-03")
     parser.add_argument("--scene", type=Path, help="when it is not open in Blender already")
     parser.add_argument("--cameras", nargs="+")
-    parser.add_argument("--sun", type=datetime.datetime.fromisoformat, metavar="DATE")
+    parser.add_argument("--sun", type=sun_from, metavar="DATE or AZIMUTH,HEIGHT")
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--width", type=int, default=960)
     args = parser.parse_args(args)
@@ -108,8 +127,6 @@ def main() -> int:
     if missing or not (args.cameras or names):
         print(f"ERROR  no camera {sorted(missing) or 'to render'}. There are: {names}")
         return 1
-    if args.sun:
-        set_sun(scene, args.sun)
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising = args.samples, True
     scene.render.resolution_x = args.width
@@ -122,8 +139,10 @@ def main() -> int:
         camera = scene.objects[name]
         shape = camera.get("height", 9) / camera.get("width", 16)
         scene.render.resolution_y = round(args.width * shape)
-        scene.camera, scene.render.filepath = camera, str(file.resolve())
-        bpy.ops.render.render(write_still=True)
+        sun = camera.get("sun") or args.sun
+        if sun:
+            set_sun(scene, sun)
+        shoot(scene, camera, file)
         pictures.append(read(file))
         print(f"made     {file}")
         if camera.get("photo"):

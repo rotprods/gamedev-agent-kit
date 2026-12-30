@@ -78,9 +78,11 @@ camera that fits by eye is not proof of size.
 
 When a view does not look like its photo, doubt the camera before the model.
 
-**The hour of the sun.** Find the corner of something and the point where its shadow falls, both in metres. The
-direction from the shadow to the corner is the sun: `azimuth = atan2(x, y)`, `height = atan2(z, hypot(x, y))`. Do it
-with two shadows, and then look for the date and the hour that give it: `views.py --sun` prints the sun of any date.
+**The sun of a photo.** Find the corner of something and the point where its shadow falls, both in metres
+(`photo_camera.py pixel` gives the second one). From the shadow to the corner is the sun: `azimuth = atan2(x, y)` and
+`height = atan2(z, hypot(x, y))`. Do it with several shadows and write how much they differ. Give the two angles to
+`views.py --sun`, or put them in the property `sun` of the camera when each photo has another hour. A date of the photo is
+a test of the result, not the start: a camera clock is often wrong.
 
 ## Interiors
 

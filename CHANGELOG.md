@@ -10,6 +10,7 @@
 - Plugin `real-place-modeler`: new script `photo_camera.py`. It finds where a photo was taken from without a first guess,
   what each pixel shows and the height of things, with the uncertainty of each number. `views.py` then puts the photo
   next to the render.
+- Plugin `real-place-modeler`: `views.py --sun` also takes two angles, and each camera can have its own sun.
 - Plugin `real-place-modeler`: `check_scene.py` no longer rejects a building with a tower or a dome of the right height.
 - Two lessons: LiDAR heights and the parts of a building, and trying a task without a skill before publishing it.
 - Guide `natural-places.md`: rock, water, plants, animals, light and sound of a real place, step by step.
