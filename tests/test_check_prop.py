@@ -45,7 +45,7 @@ BOX = "cube(size=1, scale=(4, 2, 0.5))"
 def test_selftest():
     code, out = check("--selftest")
     assert code == 0, out
-    assert "6/6" in out
+    assert "29/29" in out
 
 
 @pytest.mark.parametrize("suffix", EXPORT)
@@ -73,3 +73,29 @@ def test_wrong_file_is_not_a_pass(tmp_path):
     assert check(tmp_path / "nothing.glb")[0] == 2
     (tmp_path / "a.txt").write_text("x")
     assert check(tmp_path / "a.txt")[0] == 2
+
+
+def test_a_loose_piece_inside_out_is_found(tmp_path):
+    turn = "bpy.ops.object.mode_set(mode='EDIT')\nbpy.ops.mesh.flip_normals()"
+    build = f"cube(size=1)\ncube(size=0.1, location=(2, 0, 0))\n{turn}\n"
+    build += "bpy.ops.object.mode_set(mode='OBJECT')"
+    code, out = check(make(tmp_path / "loose.glb", build))
+    assert code == 1, out
+    assert "FAIL INVERTED" in out
+
+
+def test_a_mesh_too_large_to_test_is_not_a_pass(tmp_path):
+    prop = make(tmp_path / "box.glb", BOX)
+    code, out = check(prop, "--max-tris", 10)
+    assert code == 3, out
+    assert "PASS" not in out
+    assert check(prop, "--max-tris", 10, "--size", 1, 1, 1)[0] == 1
+
+
+def test_a_cut_is_compared_with_its_inputs(tmp_path):
+    part, tool = make(tmp_path / "part.glb", BOX), make(tmp_path / "tool.glb", "cube(size=1)")
+    code, out = check(part, "--op", "cut", "--inputs", part, tool)
+    assert code == 1, out
+    assert "CUT_NOOP" in out
+    assert check(part, "--op", "cut")[0] == 2
+    assert check(part, "--op", "cut", "--inputs", part, tmp_path / "nothing.glb")[0] == 2
