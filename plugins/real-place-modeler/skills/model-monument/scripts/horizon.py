@@ -13,7 +13,8 @@ the photo. In the photo of a level camera it is atan((horizon_row - hill_row) / 
 "solve" gives direction, tilt, width of view and height of the camera from hill tops: column, row
 and azimuth of each one. Take the azimuths from "draw". Give four or more, with at least one near
 (1 to 6 km) and one far: with far hills only, 20 m of height move them 0.08 degrees and the height
-is a guess. Do not use it on a photo that was cut.
+is a guess. Do not use it on a photo that was cut. The margin counts the reading of the pixels, and
+not an error in E N: look at how much each top misses.
 
 The height maps are GeoTIFF in metres, in the same projected system as E N, with heights above the
 sea. The first ones win where they have data. The curve of the Earth and the refraction of the air
@@ -24,6 +25,22 @@ import argparse
 
 import numpy as np
 from scipy.ndimage import map_coordinates
+
+
+def check(dems, e, n):
+    """stop if the height maps cannot answer for this place"""
+    import rasterio
+
+    systems = set()
+    for path in dems:
+        with rasterio.open(path) as d:
+            if d.crs is not None and not d.crs.is_projected:
+                raise ValueError(f"{path} is in degrees: convert it to metres")
+            systems.add(str(d.crs))
+    if len(systems) > 1:
+        raise ValueError(f"the height maps use different systems: {sorted(systems)}")
+    if np.isnan(ground(dems, np.array([[float(e)]]), np.array([[float(n)]]))).any():
+        raise ValueError("there is no height at E N: is it E first, and in the system of the map?")
 
 
 def ground(dems, x, y):
@@ -77,8 +94,13 @@ def solve(dems, e, n, height, size, hills):
     from scipy.optimize import least_squares
 
     c, r, az = np.array(hills, float).T
+    az = az[0] + (az - az[0] + 180) % 360 - 180  # 346 and 12 are 26 degrees apart
+    if len(set(np.round(az, 1))) < 3:
+        raise ValueError("solve needs three or more different tops")
     w, h = size
     top = [skyline(dems, e, n, a + np.arange(-0.3, 0.31, 0.1), height)[1] for a in az]
+    if min(t.max() for t in top) <= -90:
+        raise ValueError("the height maps have no data towards one of the hills")
     dist = []
     for t in top:
         dist.append(np.unravel_index(t.argmax(), t.shape)[1])
@@ -86,26 +108,30 @@ def solve(dems, e, n, height, size, hills):
     up = np.radians([t.max() for t in top])
     z = height + np.tan(up) * d  # apparent height of each top; its distance stays fixed
 
-    def pixels(k):
+    def pixels(k, only_depth=False):
         yaw, tilt, fov, cam = np.radians(k[0]), np.radians(k[1]), np.radians(k[2]), k[3]
         el, da = np.arctan2(z - cam, d), np.radians(az) - yaw
         x, y, q = np.cos(el) * np.sin(da), np.cos(el) * np.cos(da), np.sin(el)
         f = w / 2 / np.tan(fov / 2)
         depth = y * np.cos(tilt) + q * np.sin(tilt)
+        if only_depth:
+            return depth
         v = q * np.cos(tilt) - y * np.sin(tilt)
         return np.r_[w / 2 + f * x / depth - c, h / 2 - f * v / depth - r]
 
     mid = np.interp(w / 2, np.sort(c), az[np.argsort(c)])
-    s = min(
-        (
-            least_squares(pixels, [mid, 0, fov, height], x_scale=[1, 1, 5, 20])
-            for fov in (10, 30, 60, 85)
-        ),
-        key=lambda q: q.cost,
-    )
+    tries = [
+        least_squares(pixels, [mid, 0, fov, height], x_scale=[1, 1, 5, 20])
+        for fov in (10, 30, 60, 85)
+    ]
+    ahead = [q for q in tries if (pixels(q.x, only_depth=True) > 0).all()]
+    if not ahead:
+        raise ValueError("no camera sees all those tops: check the columns, rows and azimuths")
+    s = min(ahead, key=lambda q: q.cost)
     free = max(1, 2 * len(az) - 4)
     err = np.sqrt(np.diag(np.linalg.pinv(s.jac.T @ s.jac)) * max(2 * s.cost / free, 0.25))
-    return s.x, err, pixels(s.x).reshape(2, -1).T, d
+    found = np.r_[s.x[0] % 360, s.x[1:]]
+    return found, err, pixels(s.x).reshape(2, -1).T, d
 
 
 if __name__ == "__main__":
@@ -125,18 +151,27 @@ if __name__ == "__main__":
         "--hill", nargs=3, type=float, action="append", metavar=("COLUMN", "ROW", "AZIMUTH")
     )
     k = p.parse_args()
+    try:
+        check(k.dem, *k.at)
+    except ValueError as error:
+        p.error(str(error))
     if k.what == "draw":
         draw(k.dem, *k.at, k.height[0], k.out)
     elif k.what == "solve":
         if not k.size or len(k.hill or []) < 3:
             p.error("solve needs --size and three or more --hill")
-        x, err, miss, d = solve(k.dem, *k.at, k.height[0], k.size, k.hill)
+        try:
+            x, err, miss, d = solve(k.dem, *k.at, k.height[0], k.size, k.hill)
+        except ValueError as error:
+            p.error(str(error))
         for name, a, b, unit in zip(
             ("direction", "tilt", "width of view", "height"), x, err, ("deg", "deg", "deg", "m")
         ):
             print(f"{name:14s}{a:9.2f} +- {b:.2f} {unit}")
         for q, m, far in zip(k.hill, miss, d):
             print(f"hill at {q[2]:.1f} deg, {far / 1000:.1f} km: misses by {np.hypot(*m):.1f} px")
+        if np.hypot(*miss.T).max() > max(3, k.size[0] / 500):
+            print("WARNING: the tops miss too much. Look at the place and the azimuths")
         if d.min() > 6000:
             print("WARNING: no near hill, the height is a guess")
         if len(k.hill) == 3:

@@ -8,7 +8,7 @@ description: Use when modelling a monument, statue, castle, tower, chapel, ruin 
 Almost everything is measured or read from a picture. What is not, is marked *inferred*. Shapes are written as functions,
 so any step can be repeated.
 
-It comes from one piece: a statue of 14 m on a pedestal, with a ruined castle, a hill, a town and mountains. Numbers are
+It comes from one real piece: a large statue on a pedestal, with old walls and its surroundings. Numbers are
 what worked there: a start, not a law. Data download, photo cameras from corners and scene checks are in
 `model-real-place`; natural places are in `model-natural-place`. `$SKILL` is the folder of this file.
 
@@ -52,8 +52,9 @@ python3 "$SKILL/scripts/horizon.py" draw --dem near.tif far.tif --at E N --heigh
 
 1. `draw` shows the hills all around. Find the outline of the photo by eye and read the azimuth of each top.
 2. `solve`, with the column, row and azimuth of four tops or more, gives direction, tilt, width of view and height, each with
-   its margin, and how much each top misses. It works with a tilted camera and an unknown lens. Tested with five simulated
-   photos, not with a real one.
+   its margin, and how much each top misses. It works with a tilted camera and an unknown lens, and not with a photo that was
+   cut. The margin does not count an error in the place of the camera: with the place 100 m off, one test gave 49 +- 11 m
+   for a true 150, and the tops missed by 6 pixels. More than 3 pixels: look again. Tested with simulated photos only.
 3. **You need one near top, from 1 to 6 km.** At 15 km, 20 m of height are 0.08°: far hills give the direction and not the
    height. If the margin is 20 m, the height is not known.
 4. Read the place of the camera on the aerial photo (road, viewpoint, hill). Between several, the one that misses least.
@@ -73,7 +74,7 @@ mountains). The `terrain.json` of `fetch_place.py` is local and too small for th
 
 ## Statue
 
-`$SKILL/scripts/sculpt.py` works without Blender. `python3 "$SKILL/scripts/sculpt.py" demo out/` makes a figure, two towers and
+`$SKILL/scripts/sculpt.py` works without Blender, near 0, 0: move the finished mesh to its place. `python3 "$SKILL/scripts/sculpt.py" demo out/` makes a figure, two towers and
 a wall in 20 seconds. Order: outline, clothes, hands, head.
 
 **What changes with the size.** Scale with the statue: the cell (height / 640, and half in the head), the thickness of cloth (1 to
@@ -90,7 +91,7 @@ a wall in 20 seconds. Order: outline, clothes, hands, head.
 - **Hair and beard:** the mass first, then locks in layers from the parting, each with three or more strands that twist and
   get thin (`Field.tube`). Order: long hair, front locks, forehead, jaw, moustache, eyebrows. Take off the ears it covers.
 - **Model what is broken:** a missing finger, the iron in sight. People know it by that. A crack is noise, not a line.
-- **Thin metal** (crown, rays): separate sheets, close to the head and visible from the main camera.
+- **Thin metal** (crown, sword): separate sheets, close to the head and visible from the main camera.
 
 ## Old walls, rock and pedestal
 
@@ -169,7 +170,7 @@ Ours took 2.2 h of work, 1.4 h of machine and three final batches. With these ga
 
 ## Easter eggs
 
-Two to four, from the history of the place, out of the first look. Each one has its own close camera, **and you look again
+Three to six, from the history of the place, out of the first look. Each one has its own close camera, **and you look again
 after every change** of plants or shape: two of ours ended up covered.
 
 ## Before you say that it is done
@@ -185,6 +186,6 @@ after every change** of plants or shape: two of ours ended up covered.
 ## What we do not know
 
 - Nobody has made a second monument with this. It was tested with written plans only.
-- The second judge gave 6.7 out of 10. The worst: soft tunic, castle without LiDAR and houses seen close.
+- The second judge gave 6.7 out of 10. The worst: soft tunic, old walls without LiDAR and houses seen close.
 - No recipe of our own for marble, cut stone, stained glass, bronze or interiors.
 - The light GLB (164,000 triangles) has no textures and no levels of detail.

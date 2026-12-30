@@ -70,6 +70,10 @@ def volume(v, f):
 
 class Field:
     def __init__(self, lo, hi, cell):
+        if np.abs([lo, hi]).max() > 10000:
+            raise ValueError(
+                "work near 0, 0 and move the finished mesh: big coordinates lose detail"
+            )
         self.lo, self.cell = np.array(lo, float), float(cell)
         self.d = np.full(np.ceil((np.array(hi) - self.lo) / cell).astype(int) + 1, 9.0, np.float32)
 

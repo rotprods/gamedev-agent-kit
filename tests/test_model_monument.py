@@ -91,7 +91,7 @@ def test_hills_give_the_camera_back(hills, view):
     horizon, tops = hills
     points = picture(horizon, tops, *view, (1600, 1000))
     found, error, _, _ = horizon.solve([], 0, 0, view[3] + 20, (1600, 1000), points)
-    assert found[:3] == pytest.approx(view[:3], abs=0.15)
+    assert found[:3] == pytest.approx((view[0] % 360, *view[1:3]), abs=0.15)
     assert found[3] == pytest.approx(view[3], abs=8)
 
 
@@ -102,6 +102,50 @@ def test_far_hills_alone_leave_the_height_uncertain(hills):
     far = [t for t in tops if t[1] > 10000]
     only = horizon.solve([], 0, 0, 150, (1600, 1000), picture(horizon, far, *view, (1600, 1000)))
     assert only[1][3] > 2 * near[1][3]
+
+
+def test_a_photo_to_the_north_is_not_turned_round(hills):
+    """ "draw" writes 0 to 360, so the tops of one photo can be 346 and 12"""
+    horizon, tops = hills
+    points = picture(horizon, tops, -4, 2, 60, 150, (1600, 1000))
+    points = [(c, r, a % 360) for c, r, a in points]
+    found, _, miss, _ = horizon.solve([], 0, 0, 150, (1600, 1000), points)
+    assert found[:3] == pytest.approx((356, 2, 60), abs=0.15)
+    assert abs(miss).max() < 1
+
+
+def test_one_top_given_many_times_is_not_a_measure(hills):
+    horizon, tops = hills
+    points = picture(horizon, tops, 0, 0, 60, 150, (1600, 1000))
+    with pytest.raises(ValueError, match="different tops"):
+        horizon.solve([], 0, 0, 150, (1600, 1000), [points[0]] * 4)
+
+
+def test_height_maps_that_do_not_hold_the_place_are_an_error(tmp_path):
+    pytest.importorskip("scipy")
+    rasterio = pytest.importorskip("rasterio")
+    import numpy as np
+
+    horizon = load("horizon")
+    file = str(tmp_path / "near.tif")
+    shape = {"driver": "GTiff", "height": 50, "width": 50, "count": 1, "dtype": "float32"}
+    land = np.ones((1, 50, 50), "float32")
+    for crs, corner, cell in (("EPSG:25830", (600000, 4200000), 5), ("EPSG:4326", (-3, 40), 0.001)):
+        place = rasterio.transform.from_origin(*corner, cell, cell)
+        with rasterio.open(file, "w", crs=crs, transform=place, **shape) as out:
+            out.write(land)
+        if cell == 5:
+            horizon.check([file], 600100, 4199900)
+            with pytest.raises(ValueError, match="no height"):
+                horizon.check([file], 4199900, 600100)  # E and N changed over
+        else:
+            with pytest.raises(ValueError, match="degrees"):
+                horizon.check([file], -2.99, 39.99)
+
+
+def test_a_sculpture_far_from_the_origin_is_refused(sculpt):
+    with pytest.raises(ValueError, match="near 0, 0"):
+        sculpt.Field((664000, 4210000, 0), (664002, 4210002, 2), 0.5)
 
 
 def test_haze_goes_on_each_material_once():
