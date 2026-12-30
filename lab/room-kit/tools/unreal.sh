@@ -6,10 +6,12 @@
 #   tools/unreal.sh project <new folder>     makes an empty C++ project, RoomHost, with the plugin inside
 #   tools/unreal.sh test <Project.uproject>  compiles the project and runs RoomKit.GoldenReplay in the editor
 set -eu
+unset CDPATH # with it, cd also prints the folder
 K=$(cd "$(dirname "$0")/.." && pwd)
 case $(uname -s) in Darwin) HOST=Mac ;; Linux) HOST=Linux ;; *) HOST=Win64 ;; esac
 stop() { echo "$*" >&2; exit 1; }
 stage() {
+  if [[ "$1/RoomKit" -ef "$K/adapters/unreal/RoomKit" ]]; then stop "$1 holds the original plugin. Give another folder"; fi
   mkdir -p "$1"; rm -rf "$1/RoomKit"; cp -r "$K/adapters/unreal/RoomKit" "$1/"
   mkdir -p "$1/RoomKit/Source/RoomKit/Public/core"; cp "$K"/core/*.hpp "$1/RoomKit/Source/RoomKit/Public/core/"
 }
@@ -44,7 +46,7 @@ case ${1:-} in
     # With missing modules the editor asks whether to compile them, and nobody can answer.
     "$UBT" "$(basename "$J" .uproject)Editor" "$HOST" Development "-Project=$(native "$J")" -WaitMutex || stop "The project does not compile"
     code=0
-    timeout "${UE_TEST_SECONDS:-900}" "$E" "$(native "$J")" -ExecCmds="Automation RunTest RoomKit;Quit" "-ReportExportPath=$(native "$R/report")" \
+    timeout -k 10 "${UE_TEST_SECONDS:-900}" "$E" "$(native "$J")" -ExecCmds="Automation RunTest RoomKit;Quit" "-ReportExportPath=$(native "$R/report")" \
       -unattended -nullrhi -nosplash -nosound -stdout > "$L" 2>&1 || code=$?
     # The report and not the log: the log writes the result in the language of the computer.
     python3 "$K/tools/unreal_report.py" "$R/report/index.json" RoomKit.GoldenReplay || stop "Exit code of the editor: $code. Log: $L" ;;

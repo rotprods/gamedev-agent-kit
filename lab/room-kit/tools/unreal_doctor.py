@@ -31,7 +31,9 @@ def run(*command):
 
 
 def numbers(text):
-    return tuple(int(x) for x in re.findall(r"\d+", text)[:3])
+    """Always three numbers, so that 26.0 and 26.0.0 are the same."""
+    found = [int(x) for x in re.findall(r"\d+", text)[:3]]
+    return tuple(found + [0] * (3 - len(found)))
 
 
 def read_json(path):

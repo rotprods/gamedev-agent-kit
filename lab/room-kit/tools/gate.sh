@@ -89,7 +89,8 @@ broken "engine macro check" "$M/Public/core/layout.hpp" 'findIssues(const' 'chec
 for f in "$M"/Private/*.cpp; do echo "#include \"$f\""; done > "$OUT/joined.cpp"
 timeout 170 "$CXX" $AD -O1 -I "$M/Public" -I tests/ue_shim -include "$M/Private/RoomKitPCH.h" -c -o "$OUT/joined.o" "$OUT/joined.cpp" \
   && say "adapter in one file" OK || say "adapter in one file" FAIL
-bash tests/unreal_script.sh "$OUT/script" && say "unreal.sh (false engine)" OK || say "unreal.sh (false engine)" FAIL
+code=0; bash tests/unreal_script.sh "$OUT/script" || code=$?
+case $code in 0) say "unreal.sh (false engine)" OK ;; 3) echo "unreal.sh (false engine): NOT RUN on this system" ;; *) say "unreal.sh (false engine)" FAIL ;; esac
 
 # 5. Clang, which Unreal uses on Linux, Mac and consoles. FMA is allowed on purpose: the hash must not change.
 if [[ -n ${CLANG:-} ]] || CLANG=$(command -v clang++); then
