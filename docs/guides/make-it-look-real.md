@@ -20,7 +20,8 @@ What to look at, and in which order. Start with the light: it changes more than 
 - **Wear is small.** It is on edges and where things rub. Large and dark, it looks like a mistake.
 - **Few strong colours.** Keep them for a few small things.
 - **Not everything has the same roughness.** If it does, all of it looks like plastic.
-- **Car paint:** put the metal flakes in the base layer, never in the clear coat.
+- **Car paint:** put the metal flakes in the base layer, never in the clear coat. More in
+  [Car paint and sun shadows](car-paint-and-sun-shadows.md).
 - **Small worn objects:** fine damage looks better than large stains. In one test with a crate, four of four AI judges
   chose the fine damage. They were not people.
 - **Far away, replace a mark with its mean colour and roughness.** Look at the result: with bare metal in it, the simple mean

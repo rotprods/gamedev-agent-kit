@@ -16,6 +16,8 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 <!-- auto:guides -->
 - [A real natural place: rock, water, plants and life](guides/natural-places.md)
 - [A real place, from start to end: the Jefferson Memorial](guides/real-place-example.md)
+- [Car paint and sun shadows](guides/car-paint-and-sun-shadows.md)
+- [Find wrong geometry before you render it](guides/geometry-checks.md)
 - [Hands, first person and characters](guides/first-person-and-characters.md)
 - [Keep the rules of the game out of the engine](guides/game-rules-in-cpp.md)
 - [Make it look real](guides/make-it-look-real.md)
@@ -23,6 +25,7 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 - [Scenes and levels](guides/scenes-and-levels.md)
 - [Split the work between agents](guides/work-with-agents.md)
 - [Unreal Engine with agents](guides/unreal-with-agents.md)
+- [Water that the camera can cross](guides/water.md)
 - [When something goes wrong](guides/troubleshooting.md)
 <!-- /auto:guides -->
 On GitHub:

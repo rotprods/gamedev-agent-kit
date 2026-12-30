@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New skill `waterline-camera`: a camera that crosses the surface of the water. Built once in Three.js. Nobody has compared the
+  same job with and without it.
+- Three guides: water that the camera can cross, car paint and sun shadows, and finding wrong geometry before you render it.
+  Each one says what we measured, what we only read and what nobody has tried.
 - New skill `model-real-building`, in the plugin `real-place-modeler`: large buildings with rooms, shops and shopping centres, and the
   finish pass of any interior, with `finish.py`. The shop guide was tried by modelling one shop: its first version lost a
   blind test, the corrected one won by a little. Nobody has made a whole new building with it yet.

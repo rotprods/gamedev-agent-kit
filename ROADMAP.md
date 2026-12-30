@@ -28,6 +28,8 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The real place modeler with library trees. In the monument, the trees gave the render away.
 - [ ] The skill `model-natural-place`, with a whole place modelled from start to end. Only plans were compared.
 - [ ] The skill `model-monument`, with a second monument from start to end, and its `horizon.py solve` with a real photo.
+- [ ] The skill `waterline-camera`, against an agent without it, and with steep waves or another engine.
+- [ ] The checks between parts and of UVs in the guide [geometry checks](docs/guides/geometry-checks.md). They are ideas: no code runs them.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.
 - [ ] The rock method and `rock_from_photos.py`, with a new real place.
 - [ ] The Unreal plugin of [`lab/room-kit`](lab/room-kit/README.md), compiled and run with the real engine.
