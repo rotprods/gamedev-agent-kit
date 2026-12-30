@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->16<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->59<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->65<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1 |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
@@ -90,7 +90,7 @@ The last lessons. [All of them, by topic and by program](learnings/README.md).
 - [Measure how aligned a group of animals is](learnings/animation/measure-how-aligned-a-group-is.md)
 - [Send time around a circle to close a loop](learnings/animation/send-time-around-a-circle.md)
 - [Do not save a mesh with bad numbers](learnings/checking/do-not-save-a-mesh-with-bad-numbers.md)
-- [Tested on Linux does not mean tested](learnings/checking/run-the-checks-on-each-system.md)
+- [Give each small detail its own camera](learnings/checking/give-each-small-detail-its-own-camera.md)
 <!-- /auto:latest-lessons -->
 
 ## Find a free asset

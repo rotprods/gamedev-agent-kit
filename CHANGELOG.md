@@ -8,6 +8,10 @@
 - Skill `check-prop-geometry`: a prop that passed before can fail now. The default tolerance is 0.1 % of the diagonal for
   props of less than 1 m, and `--crossing` allows a surface that goes through itself. Exit code 3 is new: the test of
   crossings did not finish.
+- Plugin `real-place-modeler`: new script `rock_from_photos.py` and reference `rock.md`, for caves, arches, pillars and
+  cliffs from the outlines of the photos. Tested with invented shapes, not yet with a new real place.
+- Six lessons: the mouth of a cave, dividing a mesh, the error of a camera, scoring openings, measures and guesses, and
+  small details.
 - New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
   their plants and animals. Tried with written plans only: nobody has modelled a place with it yet.
 - New skill `model-monument`, in the same plugin: statues, castles, towers and ruins with all that is around them. It has
