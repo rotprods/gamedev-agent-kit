@@ -75,10 +75,11 @@ For gaps between separate parts of an assembly, use another check: this one trea
 
 ## Status
 
-`--selftest` has 47 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
+`--selftest` has 61 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
 with `bpy` 5.0.1 on Linux, and there the tests with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender pass too. The version
-before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. With boxes placed at random on a grid, it found the 91
-pairs that overlap and called none of the 175 that only touch a crossing. Files exported by other programs were not tried.
+before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. In tests with
+pairs of boxes, on a grid or turned and up to 100 m from the origin, it found the 291 that overlap and gave no false alarm in
+the 575 that only touch. Files exported by other programs were not tried.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
 was only too shallow.

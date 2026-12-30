@@ -139,6 +139,8 @@ def solve(cameras, points, pixels, sigma_px=0.01, sigma_pos=5.0, sigma_focal=0.0
     s = least_squares(
         res, q0, loss="soft_l1", x_scale=np.concatenate([np.tile(sq, len(K)), np.repeat(e, 3)])
     ).x
+    for i in range(len(K)):
+        s[7 * i + 3] = (s[7 * i + 3] + np.pi) % (2 * np.pi) - np.pi
     C, P = split(s)
     return C, P, {(k, n): round(100 * float(np.hypot(*d)), 2) for k, n, d in pix(s)}
 
@@ -170,8 +172,13 @@ def triangulate(views):
     if len(views) < 2:
         raise ValueError("triangulate needs the point in two photos or more")
     ways = np.array([_line(c, *p)[1] for c, p in views])
-    if np.degrees(np.arccos(np.clip(ways @ ways.T, -1, 1))).max() < 2:
+    between = np.degrees(np.arccos(np.clip(ways @ ways.T, -1, 1)))
+    if between.max() < 2:
         raise ValueError("the photos are from almost the same place: they do not give the depth")
+    if not ((between > 2) & (between < 178)).any():
+        raise ValueError(
+            "the photos and the point are on the same line: they do not give the depth"
+        )
     a, b, lines = np.zeros((3, 3)), np.zeros(3), []
     for c, (u, v) in views:
         o, w = _line(c, u, v)

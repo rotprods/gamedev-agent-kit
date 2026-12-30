@@ -28,7 +28,8 @@ claude plugin marketplace add rotprods/gamedev-agent-kit
 claude plugin install real-place-modeler@gamedev-agent-kit
 ```
 
-You need Blender 5.0 or later. The network must reach OpenStreetMap and, in Spain, `servicios.idee.es` and
+You need Blender 5.0 or later. For rock and monuments, also
+`pip install numpy scipy scikit-image opencv-python-headless rasterio`. The network must reach OpenStreetMap and, in Spain, `servicios.idee.es` and
 `www.ign.es`.
 
 ## What happens

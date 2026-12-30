@@ -1,6 +1,6 @@
 [project]
 name = "gamedev-agent-kit"
-version = "0.3.0"
+version = "0.4.0"
 description = "Skills, checked tool lists and starter projects for AI agents in game development"
 requires-python = ">=3.11"
 dependencies = []
