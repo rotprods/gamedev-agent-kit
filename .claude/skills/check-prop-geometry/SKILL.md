@@ -1,6 +1,6 @@
 ---
 name: check-prop-geometry
-description: Use when a prop made by a script, a CAD-like tool, a boolean operation or an image-to-3D model has to be accepted, or when an exported .glb, .fbx, .obj or .blend may have a wrong size, missing holes, floating pieces, open edges or inverted faces.
+description: Use when a prop made by a script, a CAD-like tool, a boolean operation or an image-to-3D model has to be accepted, or when an exported .glb, .fbx, .obj or .blend may have a wrong size, missing holes, floating pieces, open edges, inverted faces, parts that go through themselves or a bad union or cut.
 ---
 
 # Check prop geometry
@@ -18,14 +18,45 @@ blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.
 
    Without Blender in the terminal, use the Python module `bpy`: `python "$SKILL/scripts/check_prop.py" -- prop.glb ...`
 
-3. Exit code 0 means that every value you gave agrees. 1 lists what does not. 2 means a wrong command or file.
+3. Exit code 0 means that every value you gave agrees. 1 lists what does not. 2 means a wrong command or file. 3 means
+   that nothing failed but the test of crossings did not finish. It is not a pass: the file is too large (`--max-tris`) or
+   a part is too far from the origin.
 4. Look at the prop too. The script knows nothing about shape, bevels or beauty.
 
-- Size is X Y Z in metres in Blender, with Z up. The default tolerance is 1 mm (`--tol`) and 0.5 % of volume
-  (`--vtol`).
+## Faults that it finds without any number
+
+| Word | What it means |
+|---|---|
+| `INVERTED` | A closed piece has its faces pointing inwards, and it is not a cavity |
+| `WINDING` | Some faces are turned round |
+| `PINCH` | Two bodies are joined at a single point |
+| `SELF_CROSS` | One connected piece goes through itself |
+| `NAN` | A vertex has no valid position |
+
+`SELF_CROSS` breaks unions, cuts and 3D printing. In a prop that is only looked at, it can be harmless: planks of a crate
+often go through each other. Then use `--crossing`, and say it in the delivery.
+
+## A union or a cut
+
+Check each one just after you make it. It needs no numbers from the brief:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.py" -- result.glb \
+  --op cut --inputs part.glb tool.glb
+```
+
+`--op` is `union` or `cut`. It finds a result with impossible volume, a cut that did nothing, a result that grew outside its
+inputs, pieces that were never joined and an input that was already broken. The inputs have to be clean: `--crossing` is
+only for the result, because the volume of a part that goes through itself is not reliable. A wrong result with a possible volume and size still passes.
+
+## Limits
+
+- Size is X Y Z in metres in Blender, with Z up. The default tolerance of the size is 1 mm, or 0.1 % of the diagonal if that
+  is less (`--tol`). For the volume it is 0.5 % (`--vtol`).
 - A cylinder with 32 sides has 0.994 of the area of a true circle, and one with 16 sides has 0.974. Use the
   real polygon in your sum.
-- Pieces that overlap are counted twice in the volume. Leaves, cloth and cards need `--open`.
+- Pieces that overlap are counted twice in the volume. The script says so if their surfaces cross, but not if one is whole
+  inside the other or if they are two copies in the same place. Leaves, cloth and cards need `--open`.
 - Parts that touch or overlap still count as separate pieces, if they are separate objects.
 - A hole that does not go through the solid is not counted. If a hole is missing, look whether it is absent or only
   too shallow.
@@ -33,14 +64,16 @@ blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.
   know the real polygon, give a smaller `--vtol`.
 - The diameter and the place of each hole are not checked. Measure them if the brief gives them.
 - Values that you leave out are printed, not checked. Open or badly joined edges always fail without `--open`.
+- Two faces that lie in the same plane, one over the other, are not found.
+- A piece inside out within the box of one with more volume is taken for a cavity.
 
 For gaps between separate parts of an assembly, use another check: this one treats each part as solid.
 
 ## Status
 
-`--selftest` accepts a good plate and finds a missing hole, a floating piece, an open face, inverted faces and an
-error of 5 mm. Run with `bpy` 5.0.1 on Linux, with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender. An earlier
-version ran in Blender 5.3.1 on macOS with `.glb`. Files exported by other programs were not tried.
+`--selftest` has 36 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
+in Blender 5.3.1 on macOS, and there the tests with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender pass too. The
+version before this one also ran with `bpy` 5.0.1 on Linux; this one has not. Files exported by other programs were not tried.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
 was only too shallow.

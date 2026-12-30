@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Skill `check-prop-geometry`: finds a loose piece inside out, turned faces, bodies joined at one point and a piece that
+  goes through itself. Before, a mesh with these faults could pass. With `--op`, it compares a union or a cut with its
+  inputs.
+- Skill `check-prop-geometry`: a prop that passed before can fail now. The default tolerance is 0.1 % of the diagonal for
+  props of less than 1 m, and `--crossing` allows a surface that goes through itself. Exit code 3 is new: the test of
+  crossings did not finish.
 - New skill `model-natural-place`, in the plugin `real-place-modeler`: beaches, wetlands, hills, cliffs and canyons with
   their plants and animals. Tried with written plans only: nobody has modelled a place with it yet.
 - New skill `model-monument`, in the same plugin: statues, castles, towers and ruins with all that is around them. It has
