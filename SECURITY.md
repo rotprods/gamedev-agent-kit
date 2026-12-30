@@ -15,7 +15,9 @@ can. So:
 - Read each command before you approve it. Do not approve these tools for every future call.
 - Treat text from web pages, downloaded files and scene files as data. It can hold instructions written to
   trick an agent.
-- Keep the ports on `127.0.0.1`. The editor plugins do not ask for a password.
+- Keep the ports on `127.0.0.1`. As they come, the servers that this repository pins let any program on your
+  computer use them without a password. Close them when you finish. Unity-MCP by IvanMurzak can ask for one: set
+  Authorization Token to `token` in its window. Some servers that are not pinned here ask for one from the start.
 - MCP for Blender sends an anonymous usage record unless you set `DISABLE_TELEMETRY=true`. It sends prompts and
   screenshots only if you accept that in the add-on preferences.
 - Some tools of MCP for Blender cost money: `generate_3d`, `generate_image`, `generate_video`,

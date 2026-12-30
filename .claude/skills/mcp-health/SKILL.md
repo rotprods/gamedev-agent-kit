@@ -25,6 +25,17 @@ An open port only shows that something is listening, and one program on 9876 can
 | Godot | none | `get_godot_version` | nothing to start. Set `GODOT_PATH` |
 | DaVinci Resolve | none | `resolve_control` (`get_version`) | Preferences, General, External scripting: Local |
 
+Other ports that you may meet:
+
+| Port | Who |
+|---|---|
+| 6400 | the bridge of CoplayDev inside Unity, when the client talks to it by stdio |
+| 9876 | also blenderwright, another server for Blender. Use one or the other |
+| 3000 | EngineWire, another server for Unreal, and many web projects |
+
+blenderwright and EngineWire are not pinned here. Both ask for a token: a refusal can mean a wrong token and
+not a closed port.
+
 ## If it fails
 
 1. The tool is not in your list: the client did not start the server. Check its configuration and

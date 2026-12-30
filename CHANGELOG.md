@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Skill `img2threejs-pipeline`: how to start a new job, why to name the profile (without it, the job can take a route
+  that costs money) and when to stop.
+- Skill `game-visual-qa`: before and after, movement, each light and when to stop.
+- Skill `third-party-game-assets`: web games and AI training.
+- Skill `mcp-health`: more ports. `SECURITY.md`: which servers can ask for a password.
+- Plugin `real-place-modeler`: the art director answers ten questions in place of giving marks, and compares two renders
+  without knowing which is new.
+- Material pipeline: how to bake a material made of nodes.
 - `learnings/`: lessons from real work, one file each, with an index by topic and by program.
 - `docs/guides/`: eight guides, from modelling an asset to splitting the work between agents.
 - `docs/asset-graph.md`: what the catalogue of free assets has, its licences and how to ask it from an agent.

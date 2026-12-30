@@ -10,11 +10,27 @@ before you start. This page covers starting, and getting the result into an engi
 
 ## Start
 
-Work inside `mcp-img2threejs`. This prints the next step and the exact command, at any time:
+Work inside `upstream/mcp-img2threejs`. A new job has no spec file yet, so do not start with `next.py`. Run these
+one by one:
 
 ```bash
-python3 forge/next.py path/to/spec.json
+python3 forge/preflight.py
 ```
+
+```bash
+python3 forge/state.py init --state .img2threejs/state.json --reference ref.png --profile procedural-generic --spec object-sculpt-spec.json
+```
+
+```bash
+python3 forge/next.py --state .img2threejs/state.json
+```
+
+- **Always name the profile.** Without `--profile`, a configured generator server selects the textured route, which
+  spends paid credits. `procedural-generic` builds the model from code. Use `textured` only if the user agreed to pay.
+- `preflight.py` ends with code 1 when optional plugins are missing. Tell the user which rows are blocked. For
+  `procedural-generic` they do not stop the job. For another profile, stop.
+- `next.py` prints the next step and the exact command, at any time. **Code 3, or `status=stopped`, means stop and
+  ask the user.** Do not start a new state to get more rounds.
 
 Go one step at a time and compare a render with the reference after each one.
 

@@ -29,6 +29,25 @@ Open the image and answer each question in words, with what you see:
 If you cannot tell, take another picture from another angle. If you could not take one, tell the user
 that the look has not been checked.
 
+## Before and after
+
+To say that a change is better, take both pictures with the same camera, exposure, size and frame. Name the one
+defect that you want to remove, change one thing, and keep or undo it. Then compare them without knowing which is
+new, and again in the other order. If the choice changes, there is no visible difference.
+
+## What one picture hides
+
+- **Movement:** record a short clip that turns around the subject or walks past it. Look for shimmer, objects that
+  appear at once, texture that swims and shadows that jump. If a picture is better and the clip is worse, undo the change.
+- **Each light:** turn the lights off one at a time. A light that changes nothing can go. If a lamp seems to light the
+  ground, turn bloom off: the ground must still be lit.
+
+## When to stop
+
+Stop when each defect that you named is gone and what is left is taste. If two changes did not remove the same
+defect, the cause is another one: look at it with a grey material, with the lights off or from another angle before
+you change anything else.
+
 For outdoor renders there is a quick automatic filter:
 
 ```bash

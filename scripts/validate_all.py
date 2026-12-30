@@ -57,7 +57,7 @@ DOC_GLOBS = (
 NOT_TOOLS = {
     # parameters
     "animation_type", "clip_ids", "dry_run", "render_path", "source_path", "output_folder",
-    "target_size", "max_size", "scene_path", "input_index", "run_over", "job_id",
+    "target_size", "max_size", "scene_path", "input_index", "run_over", "job_id", "ai_training",
     # connector methods and commands of this repository
     "convert_material", "translate_script", "forge_to_blender", "unity_capture_to_resolve",
     "resolve_render_to_unity", "build_trailer_pipeline", "route_tool_call", "translate_concept", "osm_id",
