@@ -6,7 +6,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 
 - [x] Each part that came in has been reviewed by an agent that did not write it, and what it found is corrected with tests.
 - [x] Each new skill says what nobody has tried with it yet.
-- [ ] It has a tag and a release.
+- [x] It has a tag and a release.
 
 ## Version 0.3.0 is done when
 
