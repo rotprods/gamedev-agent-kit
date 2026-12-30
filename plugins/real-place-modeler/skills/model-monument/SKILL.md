@@ -54,7 +54,7 @@ python3 "$SKILL/scripts/horizon.py" draw --dem near.tif far.tif --at E N --heigh
 2. `solve`, with the column, row and azimuth of four tops or more, gives direction, tilt, width of view and height, each with
    its margin, and how much each top misses. It works with a tilted camera and an unknown lens, and not with a photo that was
    cut. The margin does not count an error in the place of the camera: with the place 100 m off, one test gave 49 +- 11 m
-   for a true 150, and the tops missed by 6 pixels. More than 3 pixels: look again. Tested with simulated photos only.
+   for a true 150, and the tops missed by 6 pixels. If it says that they miss too much, look again. Tested with simulated photos only.
 3. **You need one near top, from 1 to 6 km.** At 15 km, 20 m of height are 0.08°: far hills give the direction and not the
    height. If the margin is 20 m, the height is not known.
 4. Read the place of the camera on the aerial photo (road, viewpoint, hill). Between several, the one that misses least.

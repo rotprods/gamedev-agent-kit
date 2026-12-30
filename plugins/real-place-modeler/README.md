@@ -29,7 +29,8 @@ It is in the same catalogue as a link to its own repository. Skip this if you al
 claude plugin install superpowers@gamedev-agent-kit
 ```
 
-You need Blender 5.0 or later and Python 3.11 or later. With other agents, copy the folder
+You need Blender 5.0 or later and Python 3.11 or later. The scripts for rock and for monuments also need
+`pip install numpy scipy scikit-image opencv-python-headless rasterio`. With other agents, copy the folder
 `skills/model-real-place` to where they keep their skills: it does not need the rest of the plugin. The other two skills use
 some of its scripts, so copy it with them.
 

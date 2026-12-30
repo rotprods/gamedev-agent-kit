@@ -92,6 +92,24 @@ def test_solve_refuses_too_few_points():
         rock.solve({"front": FRONT}, places, {"front": seen})
 
 
+def test_triangulate_refuses_photos_that_face_each_other():
+    place = (0.0, 0.0, 2.0)
+    south, north = camera(0, -20, 2, 0, 0, 0, 0.9), camera(0, 20, 2, np.pi, 0, 0, 0.9)
+    with pytest.raises(ValueError, match="same line"):
+        rock.triangulate([(v, pixel(v, place)) for v in (south, north)])
+
+
+def test_solve_gives_a_heading_that_the_rest_accepts():
+    true = camera(0.0, -20.0, 1.7, 0.05, 0.1, 0.0, 0.9)
+    chance = np.random.default_rng(3)
+    places = {f"p{i}": (*chance.uniform((-6, -2, 0), (6, 6, 8)), 0.05) for i in range(8)}
+    seen = {n: pixel(true, p[:3]) for n, p in places.items()}
+    guess = camera(0.0, -20.0, 1.7, 6.25, 0.1, 0.0, 0.9)
+    found = rock.solve({"front": guess}, places, {"front": seen})[0]["front"]
+    assert found["q"][3] == pytest.approx(0.05, abs=0.01)
+    rock.to_photo_camera(found)
+
+
 def test_a_pixel_of_the_sky_is_not_on_the_ground():
     assert rock.on_ground(FRONT, *pixel(FRONT, (2, -3, 0)))[:2] == pytest.approx((2, -3))
     with pytest.raises(ValueError, match="does not meet"):

@@ -143,6 +143,41 @@ def test_height_maps_that_do_not_hold_the_place_are_an_error(tmp_path):
                 horizon.check([file], -2.99, 39.99)
 
 
+@pytest.fixture
+def sheet(tmp_path):
+    """writes a small height map"""
+    pytest.importorskip("scipy")
+    rasterio = pytest.importorskip("rasterio")
+    import numpy as np
+
+    def write(name, crs, land=None):
+        land = np.ones((50, 50), "float32") if land is None else land
+        file = str(tmp_path / name)
+        shape = {"driver": "GTiff", "height": 50, "width": 50, "count": 1, "dtype": "float32"}
+        place = rasterio.transform.from_origin(600000, 4200000, 5, 5)
+        with rasterio.open(file, "w", crs=crs, transform=place, nodata=-9999, **shape) as out:
+            out.write(land, 1)
+        return file
+
+    return write
+
+
+def test_a_photo_from_a_boat_is_allowed(sheet, capsys):
+    import numpy as np
+
+    land = np.ones((50, 50), "float32")
+    land[10:30, 10:30] = -9999  # the sea has no height
+    load("horizon").check([sheet("sea.tif", "EPSG:25830", land)], 600100, 4199900)
+    assert "WARNING" in capsys.readouterr().out
+
+
+def test_a_system_with_heights_is_the_same_system(sheet):
+    maps = [sheet("a.tif", "EPSG:25830"), sheet("b.tif", "EPSG:25830+5782")]
+    load("horizon").check(maps, 600100, 4199900)
+    with pytest.raises(ValueError, match="different systems"):
+        load("horizon").check([maps[0], sheet("c.tif", "EPSG:25829")], 600100, 4199900)
+
+
 def test_a_sculpture_far_from_the_origin_is_refused(sculpt):
     with pytest.raises(ValueError, match="near 0, 0"):
         sculpt.Field((664000, 4210000, 0), (664002, 4210002, 2), 0.5)
