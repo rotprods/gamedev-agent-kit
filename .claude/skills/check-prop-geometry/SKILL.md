@@ -19,7 +19,8 @@ blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.
    Without Blender in the terminal, use the Python module `bpy`: `python "$SKILL/scripts/check_prop.py" -- prop.glb ...`
 
 3. Exit code 0 means that every value you gave agrees. 1 lists what does not. 2 means a wrong command or file. 3 means
-   that nothing failed but a part was too large for one check (`--max-tris`): it is not a pass.
+   that nothing failed but the test of crossings did not finish. It is not a pass: the file is too large (`--max-tris`) or
+   a part is too far from the origin.
 4. Look at the prop too. The script knows nothing about shape, bevels or beauty.
 
 ## Faults that it finds without any number
@@ -45,7 +46,8 @@ blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.
 ```
 
 `--op` is `union` or `cut`. It finds a result with impossible volume, a cut that did nothing, a result that grew outside its
-inputs and an input that was already broken. A wrong result with a possible volume and size still passes.
+inputs, pieces that were never joined and an input that was already broken. The inputs have to be clean: `--crossing` is
+only for the result, because the volume of a part that goes through itself is not reliable. A wrong result with a possible volume and size still passes.
 
 ## Limits
 
@@ -53,7 +55,8 @@ inputs and an input that was already broken. A wrong result with a possible volu
   is less (`--tol`). For the volume it is 0.5 % (`--vtol`).
 - A cylinder with 32 sides has 0.994 of the area of a true circle, and one with 16 sides has 0.974. Use the
   real polygon in your sum.
-- Pieces that overlap are counted twice in the volume, and the script says so. Leaves, cloth and cards need `--open`.
+- Pieces that overlap are counted twice in the volume. The script says so if their surfaces cross, but not if one is whole
+  inside the other or if they are two copies in the same place. Leaves, cloth and cards need `--open`.
 - Parts that touch or overlap still count as separate pieces, if they are separate objects.
 - A hole that does not go through the solid is not counted. If a hole is missing, look whether it is absent or only
   too shallow.
@@ -62,13 +65,13 @@ inputs and an input that was already broken. A wrong result with a possible volu
 - The diameter and the place of each hole are not checked. Measure them if the brief gives them.
 - Values that you leave out are printed, not checked. Open or badly joined edges always fail without `--open`.
 - Two faces that lie in the same plane, one over the other, are not found.
-- A small piece inside out within the box of a larger one is taken for a cavity.
+- A piece inside out within the box of one with more volume is taken for a cavity.
 
 For gaps between separate parts of an assembly, use another check: this one treats each part as solid.
 
 ## Status
 
-`--selftest` has 29 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
+`--selftest` has 36 cases: good meshes that must pass and meshes with one mistake that must fail for that mistake. All agree
 in Blender 5.3.1 on macOS, and there the tests with `.glb`, `.fbx`, `.obj` and `.blend` made by Blender pass too. The
 version before this one also ran with `bpy` 5.0.1 on Linux; this one has not. Files exported by other programs were not tried.
 

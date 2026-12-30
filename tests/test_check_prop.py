@@ -45,7 +45,7 @@ BOX = "cube(size=1, scale=(4, 2, 0.5))"
 def test_selftest():
     code, out = check("--selftest")
     assert code == 0, out
-    assert "29/29" in out
+    assert "36/36" in out
 
 
 @pytest.mark.parametrize("suffix", EXPORT)
@@ -73,6 +73,8 @@ def test_wrong_file_is_not_a_pass(tmp_path):
     assert check(tmp_path / "nothing.glb")[0] == 2
     (tmp_path / "a.txt").write_text("x")
     assert check(tmp_path / "a.txt")[0] == 2
+    (tmp_path / "broken.glb").write_text("x")
+    assert check(tmp_path / "broken.glb")[0] == 2
 
 
 def test_a_loose_piece_inside_out_is_found(tmp_path):

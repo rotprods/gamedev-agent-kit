@@ -50,32 +50,40 @@ def split_pieces(bm):
     return pieces
 
 
-def crossings(bm, piece_of, max_tris):
+def triangles(bm, pieces):
+    """Corners, triangles and the piece of each corner, as arrays."""
+    bm.verts.index_update()
+    piece_of = np.zeros(len(bm.verts), int)
+    for n, piece in enumerate(pieces):
+        piece_of[[v.index for v in piece]] = n
+    co = np.array([v.co[:] for v in bm.verts], float)
+    tris = [[corner.vert.index for corner in tri] for tri in bm.calc_loop_triangles()]
+    return co, np.array(tris), piece_of
+
+
+def crossings(meshes):
     """Pairs of triangles where an edge of one goes through the other.
 
-    Returns two (count, first place), inside one piece and between pieces, or None if the mesh is
-    too large. Faces that only touch, or that lie in the same plane, are not reported.
+    Takes the arrays of each part. Returns (part, first place, pairs) for the pairs inside one
+    piece, and the same for the pairs between pieces. Faces that only touch, or that lie in the
+    same plane, are not reported.
     """
-    mesh = bm.copy()
-    try:
-        bmesh.ops.triangulate(mesh, faces=mesh.faces[:])
-        if len(mesh.faces) > max_tris:
-            return None
-        mesh.verts.index_update()
-        mesh.faces.ensure_lookup_table()
-        co = np.array([v.co[:] for v in mesh.verts], float)
-        tris = np.array([[v.index for v in f.verts] for f in mesh.faces])
-        tree = BVHTree.FromBMesh(mesh)
-        pairs = np.array(tree.overlap(tree), dtype=np.int64).reshape(-1, 2)
-    finally:
-        mesh.free()
+    corners = np.cumsum([0] + [len(m[0]) for m in meshes])
+    counts = np.cumsum([0] + [m[2].max() + 1 for m in meshes])
+    co = np.concatenate([m[0] for m in meshes])
+    tris = np.concatenate([m[1] + n for m, n in zip(meshes, corners[:-1], strict=True)])
+    piece_of = np.concatenate([m[2] + n for m, n in zip(meshes, counts[:-1], strict=True)])
+    part_of = np.repeat(np.arange(len(meshes)), [len(m[1]) for m in meshes])
+    slack = np.array([max(*precision(m[0])) for m in meshes])[part_of]
+    tree = BVHTree.FromPolygons(co.tolist(), tris.tolist(), all_triangles=True)
+    pairs = np.array(tree.overlap(tree), dtype=np.int64).reshape(-1, 2)
     # Both orders stay: the edges of a against b, and then those of b against a.
     pairs = pairs[pairs[:, 0] != pairs[:, 1]]
     first, second = tris[pairs[:, 0]], tris[pairs[:, 1]]
     # Two triangles with a common edge cannot cross.
     apart = (first[:, :, None] == second[:, None, :]).sum((1, 2)) < 2
     pairs, first, second = pairs[apart], first[apart], second[apart]
-    tol = 1e-6 * max(np.linalg.norm(co.max(0) - co.min(0)), np.abs(co).max())
+    tol = slack[pairs].max(1)
     a, b, c = (co[second[:, k]] for k in range(3))
     normal = np.cross(b - a, c - a)
     size = np.linalg.norm(normal, axis=1)
@@ -94,38 +102,86 @@ def crossings(bm, piece_of, max_tris):
     same = piece_of[first[:, 0]] == piece_of[second[:, 0]]
 
     def found(mask):
-        return len({(min(x), max(x)) for x in pairs[mask].tolist()}), where[mask][:1].tolist()
+        out = []
+        for part in np.unique(part_of[pairs[mask, 0]]).tolist():
+            here = mask & (part_of[pairs[:, 0]] == part)
+            unique = {(min(x), max(x)) for x in pairs[here].tolist()}
+            out.append((part, where[here][0].tolist(), unique))
+        return out
 
     return found(hit & same), found(hit & ~same)
 
 
-def inside_out(pieces):
-    """The pieces whose faces point inwards. A cavity, inside the box of another, is legal."""
-    solids = []
-    for piece in pieces:
+def precision(co):
+    """Smallest depth that can be seen, for the size of the part and for its place."""
+    return 1e-6 * np.linalg.norm(np.ptp(co, axis=0)), 1e-6 * np.abs(co).max()
+
+
+def solids(name, pieces, broken):
+    """Name, volume and box of each closed piece. Leaves out those that touch a broken edge."""
+    out = []
+    for n, piece in enumerate(pieces, 1):
+        if not broken.isdisjoint(piece):
+            continue
         origin, volume = piece[0].co, 0.0
         for face in {f for v in piece for f in v.link_faces}:
             c = [v.co - origin for v in face.verts]
             volume += sum(c[0].dot(c[k].cross(c[k + 1])) for k in range(1, len(c) - 1)) / 6
         low, high = ([f(v.co[i] for v in piece) for i in range(3)] for f in (min, max))
-        solids.append((volume, low, high))
+        out.append((f"{name}: piece {n} of {len(pieces)}", volume, low, high))
+    return out
+
+
+def inside_out(pieces):
+    """Faults of the pieces whose faces point inwards. A cavity in a larger piece is legal."""
     return [
-        (n, low)
-        for n, (volume, low, high) in enumerate(solids, 1)
+        f"INVERTED {name} has its faces pointing inwards, near {place(low)}"
+        for name, volume, low, high in pieces
         if volume < 0
         and not any(
-            v > 0 and all(a[i] <= low[i] and high[i] <= b[i] for i in range(3))
-            for v, a, b in solids
+            v > -volume and all(a[i] <= low[i] and high[i] <= b[i] for i in range(3))
+            for _, v, a, b in pieces
         )
     ]
 
 
-def measure_part(bm, name, max_tris=MAX_TRIS):
+def cross_faults(parts, max_tris):
+    """Faults, notes and unfinished checks about surfaces that cross, for the whole file."""
+    faults, notes, unsure = [], [], []
+    parts = [(p["name"], p["mesh"]) for p in parts if p["mesh"]]
+    for name, (co, _, _) in parts:
+        size, far = precision(co)
+        if far > 1000 * size:
+            unsure.append(
+                f"UNVERIFIED {name}: too far from the origin to see crossings of less than "
+                f"{far:.2g} m"
+            )
+    groups = [parts] if parts else []
+    if sum(len(mesh[1]) for _, mesh in parts) > max_tris:
+        groups = [[p] for p in parts if len(p[1][1]) <= max_tris]
+        unsure.append(f"UNVERIFIED: more than {max_tris} triangles, crossings not tested in full")
+    for group in groups:
+        own, between = crossings([mesh for _, mesh in group])
+        for part, at, pairs in own:
+            faults.append(
+                f"SELF_CROSS {group[part][0]}: {len(pairs)} pairs of triangles cross, "
+                f"first at {place(at)}"
+            )
+        if between:
+            count = len(set().union(*(pairs for _, _, pairs in between)))
+            notes.append(
+                f"note OVERLAP {group[between[0][0]][0]}: {count} pairs of triangles cross between "
+                f"pieces, first at {place(between[0][1])}: the common volume counts twice"
+            )
+    return faults, notes, unsure
+
+
+def measure_part(bm, name):
     """Numbers and faults of one mesh."""
     # glTF splits vertices at hard edges and UV seams: join them again before counting. Only
     # inside one part, because two parts that touch are still two.
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
-    faults, notes, unsure = [], [], []
+    faults = []
     nan = sum(not all(math.isfinite(c) for c in v.co) for v in bm.verts)
     if nan:
         faults.append(f"NAN {name}: {nan} vertices have a position that is not a number")
@@ -148,35 +204,7 @@ def measure_part(bm, name, max_tris=MAX_TRIS):
             f"first at {place(pinch[0].co)}"
         )
     pieces = split_pieces(bm)
-    if not (bad or turned or nan):
-        for n, low in inside_out(pieces):
-            faults.append(
-                f"INVERTED {name}: piece {n} of {len(pieces)} has its faces pointing inwards, "
-                f"near {place(low)}"
-            )
-    if bm.faces and not nan:
-        bm.verts.index_update()
-        piece_of = np.zeros(len(bm.verts), int)
-        for n, piece in enumerate(pieces):
-            piece_of[[v.index for v in piece]] = n
-        found = crossings(bm, piece_of, max_tris)
-        if found is None:
-            unsure.append(
-                f"UNVERIFIED {name}: more than {max_tris} triangles, "
-                "not tested for a surface that crosses itself"
-            )
-        else:
-            (own, own_at), (between, between_at) = found
-            if own:
-                faults.append(
-                    f"SELF_CROSS {name}: {own} pairs of triangles cross, "
-                    f"first at {place(own_at[0])}"
-                )
-            if between:
-                notes.append(
-                    f"note OVERLAP {name}: {between} pairs of triangles cross between pieces, "
-                    f"first at {place(between_at[0])}: the common volume counts twice"
-                )
+    broken = {v for e in bad + turned for v in e.verts}
     euler = len(bm.verts) - len(bm.edges) + len(bm.faces)
     return {
         "corners": [v.co.copy() for v in bm.verts],
@@ -186,8 +214,9 @@ def measure_part(bm, name, max_tris=MAX_TRIS):
         "bad_edges": len(bad),
         "first_bad": [middle(bad[0])] if bad else [],
         "faults": faults,
-        "notes": notes,
-        "unsure": unsure,
+        "name": name,
+        "solids": [] if nan else solids(name, pieces, broken),
+        "mesh": triangles(bm, pieces) if bm.faces and not nan else None,
     }
 
 
@@ -202,11 +231,14 @@ def measure(objects, max_tris=MAX_TRIS):
         bm.transform(ob.matrix_world)
         if ob.matrix_world.determinant() < 0:
             bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
-        parts.append(measure_part(bm, ob.name, max_tris))
+        parts.append(measure_part(bm, ob.name))
         bm.free()
     out = {key: sum(p[key] for p in parts) for key in ("volume", "pieces", "holes", "bad_edges")}
-    for key in ("corners", "first_bad", "faults", "notes", "unsure"):
+    for key in ("corners", "first_bad", "faults", "solids"):
         out[key] = [x for p in parts for x in p[key]]
+    out["faults"] += inside_out(out.pop("solids"))
+    crossed, out["notes"], out["unsure"] = cross_faults(parts, max_tris)
+    out["faults"] += crossed
     out["parts"] = len(objects)
     if out["bad_edges"]:
         out["holes"] = None  # the sum is only true for closed pieces
@@ -253,6 +285,8 @@ def compare_op(op, got, a, b):
         return bad
     if got["bad_edges"]:
         return [f"OPEN_RESULT: {got['bad_edges']} bad edges, first at {got['first_bad'][0]}"]
+    if got["notes"]:
+        return [f"OVERLAP_RESULT: pieces of the result cross, so this is not a finished {op}"]
     va, vb, volume = a["volume"], b["volume"], got["volume"]
     tol = 1e-4 * (va + vb)
     low, high = a["low"], a["high"]
@@ -286,16 +320,20 @@ def load(path):
     if not path.is_file() or kind not in (".blend", ".glb", ".gltf", ".fbx", ".obj"):
         print(f"cannot read {path}: it must be a .glb, .gltf, .fbx, .obj or .blend that exists")
         sys.exit(2)
-    if kind == ".blend":
-        bpy.ops.wm.open_mainfile(filepath=str(path), use_scripts=False)
-    else:
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        if kind == ".fbx":
-            bpy.ops.import_scene.fbx(filepath=str(path))
-        elif kind == ".obj":
-            bpy.ops.wm.obj_import(filepath=str(path))
+    try:
+        if kind == ".blend":
+            bpy.ops.wm.open_mainfile(filepath=str(path), use_scripts=False)
         else:
-            bpy.ops.import_scene.gltf(filepath=str(path))
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            if kind == ".fbx":
+                bpy.ops.import_scene.fbx(filepath=str(path))
+            elif kind == ".obj":
+                bpy.ops.wm.obj_import(filepath=str(path))
+            else:
+                bpy.ops.import_scene.gltf(filepath=str(path))
+    except RuntimeError as error:
+        print(f"cannot read {path}: {error}")
+        sys.exit(2)
     bpy.context.view_layer.update()
     return [ob for ob in bpy.context.scene.objects if ob.type == "MESH"]
 

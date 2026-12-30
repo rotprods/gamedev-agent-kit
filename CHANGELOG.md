@@ -6,8 +6,8 @@
   goes through itself. Before, a mesh with these faults could pass. With `--op`, it compares a union or a cut with its
   inputs.
 - Skill `check-prop-geometry`: a prop that passed before can fail now. The default tolerance is 0.1 % of the diagonal for
-  props of less than 1 m, and `--crossing` allows a surface that goes through itself. Exit code 3 is new: a part was too
-  large for one check.
+  props of less than 1 m, and `--crossing` allows a surface that goes through itself. Exit code 3 is new: the test of
+  crossings did not finish.
 
 ## 0.3.0 (2026-12-30)
 

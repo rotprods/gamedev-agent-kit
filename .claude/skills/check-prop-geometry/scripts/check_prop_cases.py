@@ -66,6 +66,18 @@ def cube(bm=None, size=1.0, at=(0, 0, 0), flip=False):
     return bm
 
 
+def with_card(bm):
+    """Adds a loose square with open edges to the same mesh."""
+    at = Matrix.Translation((3, 0, 0))
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5, matrix=at)
+    return bm
+
+
+def moved(bm, x):
+    bmesh.ops.translate(bm, verts=bm.verts[:], vec=(x, 0, 0))
+    return bm
+
+
 def one_face_turned():
     bm = cube()
     bmesh.ops.reverse_faces(bm, faces=[max(bm.faces, key=lambda f: f.calc_center_median().z)])
@@ -129,6 +141,16 @@ def boolean(a, b, how):
     return result
 
 
+def in_a_thin_frame():
+    """A box inside out that fits in the box of a thin piece, but not in the piece."""
+    ring = [(-1, -1), (1, -1), (1, 1), (0.99, 1), (0.99, -0.99), (-1, -0.99)]
+    bm = prism(ring, -1, -0.99)
+    for vert in bm.verts:
+        if vert.co.z > -0.995 and vert.co.x > 0.98 and vert.co.y > 0.98:
+            vert.co.z = 1
+    return cube(cube(bm, 1.5, (-0.1, 0.1, 0), True), 3, (10, 0, 0))
+
+
 # A box with a round bore. Its lid is right, or was pushed out to the circle around the corners.
 RING = [(55, -60), (60, -55), (60, 55), (55, 60), (-55, 60), (-60, 55), (-60, -55), (-55, -60)]
 RING = [(x / 1000, y / 1000) for x, y in RING]
@@ -181,6 +203,19 @@ MESHES = [
     ("1 mm between pockets", lambda: [pockets(0.6, 0.399)], UNIT + "0.78616", set()),
     ("pieces that overlap", lambda: [cube(cube(), at=(0.5, 0.3, 0.2))], "--volume 2", {"note"}),
 ]
+MESHES += [
+    ("inside out, with a card", lambda: [with_card(cube(flip=True))], "--open", {"INVERTED"}),
+    ("inside out, in a thin frame", lambda: [in_a_thin_frame()], "", {"INVERTED"}),
+    (
+        "cavity as a part",
+        lambda: [cube(), cube(size=0.5, flip=True)],
+        "--volume 0.875",
+        set(),
+    ),
+    ("parts that overlap", lambda: [cube(), cube(at=(0.5, 0.3, 0.2))], "--volume 2", {"note"}),
+    ("far away", lambda: [moved(pockets(0.6, 0.41), 100_000)], "", {"UNVERIFIED"}),
+    ("small and not far", lambda: [moved(cube(size=0.05), 20)], "", set()),
+]
 # Name, operation, result, input a, input b, and the faults that must appear
 BOOLEANS = [
     ("union", "union", lambda: boolean(cube(), rod(0.5), "UNION"), cube, lambda: rod(0.5), set()),
@@ -212,6 +247,14 @@ BOOLEANS = [
         rod,
         {"CUT_LOST"},
     ),
+    (
+        "union that was not made",
+        "union",
+        lambda: cube(cube(), at=(0.5, 0.3, 0.2)),
+        cube,
+        lambda: cube(at=(0.5, 0.3, 0.2)),
+        {"OVERLAP_RESULT"},
+    ),
     ("input already broken", "union", cube, cube, one_face_turned, {"INPUT"}),
 ]
 
@@ -238,7 +281,8 @@ def selftest():
             case(name, compare(plate(path, **change), want), expected)
         for name, build, args, expected in MESHES:
             got = exported(path, build)
-            case(name, compare(got, parser().parse_args(args.split())) + got["notes"], expected)
+            bad = compare(got, parser().parse_args(args.split()))
+            case(name, bad + got["notes"] + got["unsure"], expected)
         for name, op, *builds, expected in BOOLEANS:
             parts = [exported(path, lambda build=build: [build()]) for build in builds]
             bad = compare(parts[0], parser().parse_args([])) + compare_op(op, *parts)
