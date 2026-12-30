@@ -71,9 +71,10 @@ camera that fits by eye is not proof of size.
    `photo_camera.py` show, and keep one out as a test with `"check": true`.
 2. Run `photo_camera.py solve`. An error of 1 or 2 pixels is good. If it names a point, look at that point again. If the
    photo was cut, use `--cropped`. If the camera moves a lot without one point, find better points.
-3. Read the `+-`. In a photo from far away the distance is uncertain and the heights are still good.
+3. Read the `+-`. It is one standard deviation: the true number is often outside it, and seldom outside its double. In a
+   photo from far away the distance is uncertain and the heights are still good.
 4. Put things with a known place in `heights` to get their height. Do it from two photos: if they differ by more than
-   their `+-`, one of the plans is wrong.
+   twice their `+-`, one of the plans is wrong.
 5. Put the cameras in the scene with `photo_camera.py add`, or with its `add_to_blender()` in your build script.
    `views.py` then renders with the shape of the photo and makes the pair.
 6. `photo_camera.py pixel` says which place a pixel shows. Use it for plants, stones and anything that only the photo has.

@@ -19,9 +19,11 @@ Use null for the number that you cannot read, as on the edge of a round thing. A
 does not help to find the camera: it is an honest test of the result. "heights" gives the height of
 a thing when you know what it stands over.
 
-"solve" needs no first guess. It says how far each number can be wrong, and leaves out a point that
-spoils the others. The +- takes one pixel as the least error of a reading. It does not count errors
-in the metres that you give, nor the distortion of a wide lens. If the photo was cut, use --cropped.
+"solve" needs no first guess. It leaves out a point that spoils the others, and does not save a
+camera that does not fit. The +- is one standard deviation: the true number is often outside it, and
+seldom outside its double. It takes one pixel as the least error of a reading, and does not count
+errors in the metres that you give, nor the distortion of a wide lens. If the photo was cut, use
+--cropped.
 "pixel" gives the place on a flat height with --z, or on the first thing it hits inside Blender.
 "add" puts the cameras into the scene and saves it. A build script can call add_to_blender().
 """
@@ -156,7 +158,7 @@ def in_one_plane(places) -> bool:
 
 
 def solve(size, points: list[dict], cropped: bool = False, trust: bool = False) -> dict:
-    """The camera that puts each point on its pixel, and how far it can be wrong.
+    """The camera that puts each point on its pixel, and how sure each number is.
 
     With `trust` it does not leave out any point.
     """
@@ -167,6 +169,9 @@ def solve(size, points: list[dict], cropped: bool = False, trust: bool = False) 
     read = [r for r in read if r[2] is not None]
     if len(points) < least or len(read) < free + 3:
         raise ValueError(f"needs at least {least} points, and {free + 3} numbers in pixels")
+    out = [points[i]["name"] for i, k, v in read if not -1 <= v <= size[k] + 1]
+    if out:
+        raise ValueError(f"'{out[0]}' is outside the photo: check its pixel, and the order of size")
     if in_one_plane(places):
         raise ValueError("all the points are in one plane: add some in front of it or behind it")
 
@@ -231,7 +236,13 @@ def solve(size, points: list[dict], cropped: bool = False, trust: bool = False) 
     lines = slopes(function, values, free)
     square = [[dot(a, b) for b in lines] for a in lines]
     noise = max(1.0, cost / max(count - free, 1))
-    spread = [equations(square, [noise * (i == k) for k in range(free)]) for i in range(free)]
+    lost = "the points do not fix one camera: check their pixels, their order and their signs"
+    try:
+        spread = [equations(square, [noise * (i == k) for k in range(free)]) for i in range(free)]
+    except ZeroDivisionError:
+        raise ValueError(lost) from None
+    if min(spread[i][i] for i in range(3)) < 0:
+        raise ValueError(lost)
     zoom = values[6]
     view = 2 * math.degrees(math.atan(width / 2 / zoom))
     found = {
@@ -299,14 +310,15 @@ def run_solve(args) -> int:
     try:
         camera = solve(data["size"], used, args.cropped)
     except ValueError as error:
-        print(f"ERROR  {error}")
+        print(f"ERROR  {error}. {args.name} was not saved")
         return 1
-    width, bad = data["size"][0], 0
+    width, bad, fits = data["size"][0], 0, True
     for p in data["points"]:
         seen = project(values_of(camera), p["world"])
         off = math.hypot(*(a - b for a, b in zip(seen, p["pixel"], strict=True) if b is not None))
         wrong = off > LIMIT * width or p["name"] == camera["left_out"]
         bad += wrong
+        fits &= not wrong or bool(p.get("check")) or p["name"] == camera["left_out"]
         kind = "check" if p.get("check") else "point"
         mark = "  <- look again at this one" if wrong else ""
         print(f"{kind}  {off:7.1f} px  {100 * off / width:5.2f} %  {p['name']}{mark}")
@@ -328,8 +340,11 @@ def run_solve(args) -> int:
         )
     del camera["spread"]
     camera["photo"] = data.get("photo", "")
-    cameras = json.loads(args.cameras.read_text()) if args.cameras.is_file() else {}
-    args.cameras.write_text(json.dumps(cameras | {args.name: camera}, indent=1) + "\n")
+    if fits:
+        cameras = json.loads(args.cameras.read_text()) if args.cameras.is_file() else {}
+        args.cameras.write_text(json.dumps(cameras | {args.name: camera}, indent=1) + "\n")
+    else:
+        print(f"{args.name} was not saved: the points do not agree on one camera")
     print("FAIL" if bad else "PASS", f"- {bad} of {len(data['points'])} do not fit")
     return 1 if bad else 0
 

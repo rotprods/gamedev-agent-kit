@@ -14,10 +14,10 @@ model from the same place. People are left out on purpose.*
 
 | Test | Result |
 |---|---|
-| Two heights that the builder did not know, from the LiDAR | ridge of the front 21.89 m against 21.74 (+0.7 %), dome 28.32 m against 28.42 (-0.4 %) |
+| Two heights that the builder did not know, from the LiDAR | ridge of the front 21.89 m against 21.74 (+0.7 %), dome, 10.5 m from its centre, 28.32 m against 28.42 (-0.4 %) |
 | The roof at 7,300 LiDAR points, with the map moved 1.1 m | half of the points within 0.07 m, 83 % within 0.5 m |
 | Cameras of five photos | typical error 0.6 to 1.8 pixels, in photos 1920 pixels wide |
-| `check_scene.py` | pass, no errors |
+| `check_scene.py` | pass, no errors. It compares sizes only for the six small side buildings. The two rows above are the test of the monument |
 | Art director, after round 2 | the shape is right in the three views. The front needed its sculpture |
 | Blind judge, at the end | **fail**: it found the render in the three pairs, and it was 93 to 97 % sure |
 
@@ -27,6 +27,12 @@ The pines have flat pads of needles on bare branches, and the real ones do not.
 ![The model from the side](../images/real-place-example-side.jpg)
 
 ![The model from the back](../images/real-place-example-rear.jpg)
+
+## What came from the plugin
+
+The order of work, the data, the roles, the check and the views. The builder wrote its own code for the monument, for the
+sun and for the cameras, which it solved from five photos together. The script `photo_camera.py` was made later,
+from what we learnt here. We tried it on two of the photos: it gave 21.86 and 21.88 m for the ridge of the front.
 
 ## What each round did
 

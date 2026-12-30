@@ -32,7 +32,7 @@ def shot(position, azimuth, pitch, roll, focal, centre=(960, 640)):
 
 FAR = shot([35, -190, 2], 350, 3, 0.5, 4600)  # a long lens
 NEAR = shot([-22, -30, 1.6], 38, 12, -1, 1500)
-CUT = shot([-22, -30, 1.6], 38, 12, -1, 1500, (700, 900))
+CUT = shot([-22, -30, 1.6], 38, 12, -1, 1500, (700, 800))
 
 
 def picture(camera, noise=0.0, seed=1):
@@ -85,7 +85,7 @@ def test_cropped_photo():
     straight = photo_camera.solve(SIZE, picture(CUT))
     cropped = photo_camera.solve(SIZE, picture(CUT), cropped=True)
     assert cropped["error"] < 0.01 < straight["error"]
-    assert off(cropped, CUT) < 0.05 and cropped["centre"] == pytest.approx([700, 900], abs=1)
+    assert off(cropped, CUT) < 0.05 and cropped["centre"] == pytest.approx([700, 800], abs=1)
 
 
 def test_height_over_a_known_place():
@@ -102,6 +102,28 @@ def test_refuses_what_it_cannot_solve():
     flat = [p for p in picture(NEAR) if p["world"][1] == -5]
     with pytest.raises(ValueError, match="one plane"):
         photo_camera.solve(SIZE, flat)
+
+
+def test_a_pixel_out_of_the_photo_is_an_error():
+    with pytest.raises(ValueError, match="outside the photo"):
+        photo_camera.solve((1280, 1920), picture(NEAR))  # width and height changed over
+
+
+@pytest.mark.parametrize("fault", ["rows counted from the bottom", "two wrong points"])
+def test_a_camera_that_does_not_fit_is_not_saved(tmp_path, capsys, fault):
+    points = picture(NEAR)
+    for i, point in enumerate(points):
+        if fault != "two wrong points":
+            point["pixel"][1] = SIZE[1] - point["pixel"][1]
+        elif i in (2, 5):
+            point["pixel"][0] += 300
+    file, cameras = tmp_path / "front.json", tmp_path / "cameras.json"
+    file.write_text(json.dumps({"size": SIZE, "points": points}))
+    cameras.write_text(json.dumps({"CAM_other": {}}))
+    assert photo_camera.main(["solve", str(file), str(cameras), "CAM_front"]) == 1
+    said = capsys.readouterr().out
+    assert "not saved" in said and "math" not in said
+    assert list(json.loads(cameras.read_text())) == ["CAM_other"]
 
 
 def test_command(tmp_path, capsys):

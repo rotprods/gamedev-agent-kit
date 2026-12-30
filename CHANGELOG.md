@@ -11,6 +11,8 @@
   what each pixel shows and the height of things, with the uncertainty of each number. `views.py` then puts the photo
   next to the render.
 - Plugin `real-place-modeler`: `views.py --sun` also takes two angles, and each camera can have its own sun.
+- Plugin `real-place-modeler`: a mapped part that belongs to no building still gets its height from the LiDAR, unless
+  another one shares its place.
 - Plugin `real-place-modeler`: `check_scene.py` no longer rejects a building with a tower or a dome of the right height.
 - Guide `real-place-example.md`: a known monument from start to end, with its measures and with what failed.
 - Three lessons: LiDAR heights and the parts of a building, LiDAR and maps that are shifted, and trying a task without a

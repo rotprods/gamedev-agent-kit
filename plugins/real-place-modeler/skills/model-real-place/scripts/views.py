@@ -59,6 +59,10 @@ def sun_from(text: str) -> datetime.datetime | tuple[float, float]:
     return datetime.datetime.fromisoformat(text)
 
 
+def suns(scene) -> list:
+    return [o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+
+
 def set_sun(scene, sun: datetime.datetime | tuple[float, float]) -> None:
     if isinstance(sun, datetime.datetime):
         sun = sun_position(scene["origin_lat"], scene["origin_lon"], sun)
@@ -66,7 +70,7 @@ def set_sun(scene, sun: datetime.datetime | tuple[float, float]) -> None:
     print(f"sun      azimuth {azimuth:.1f}, {high:.1f} degrees over the horizon")
     if high <= 0:
         print("warning  the sun is below the horizon at that time")
-    lamps = [o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+    lamps = suns(scene)
     if not lamps:
         lamps = [bpy.data.objects.new("SUN", bpy.data.lights.new("SUN", "SUN"))]
         scene.collection.objects.link(lamps[0])
@@ -134,6 +138,7 @@ def main() -> int:
     scene.render.image_settings.file_format = "PNG"
     args.folder.mkdir(parents=True, exist_ok=True)
     pictures = []
+    before = [(lamp, lamp.matrix_basis.copy()) for lamp in suns(scene)]
     for name in args.cameras or sorted(names):
         file = args.folder / f"{args.tag}_{name}.png"
         camera = scene.objects[name]
@@ -142,6 +147,11 @@ def main() -> int:
         sun = camera.get("sun") or args.sun
         if sun:
             set_sun(scene, sun)
+        else:  # not the sun of the camera before it
+            for lamp in set(suns(scene)) - {lamp for lamp, _ in before}:
+                bpy.data.objects.remove(lamp)
+            for lamp, turn in before:
+                lamp.matrix_basis = turn
         shoot(scene, camera, file)
         pictures.append(read(file))
         print(f"made     {file}")

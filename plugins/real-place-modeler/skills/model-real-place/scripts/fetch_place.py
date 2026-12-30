@@ -440,14 +440,26 @@ def lidar_terrain(cloud, frame: Frame, r: float, step: float = 2.0) -> Raster | 
 def lidar_heights(cloud, buildings: list) -> int:
     """Roof (P90 of class 6) minus ground (P10 of class 2 within 3 m of the walls), and the top.
 
-    Only for whole buildings. LiDAR sees the highest surface, so a mapped part that lies under
-    another one would get the height of the roof above it.
+    Not for the parts of a building. LiDAR sees the highest surface, so a mapped part that lies
+    under another one would get the height of the roof above it. A part that belongs to no building
+    counts as one, if it does not share its place with another of them.
     """
     import numpy as np
 
+    def middle(item):
+        return [sum(p[i] for p in item["outline"]) / len(item["outline"]) for i in (0, 1)]
+
     done = 0
+    alone = [b for b in buildings if b.get("part") and not b.get("of")]
     for item in buildings:
-        if item.get("part"):
+        if item.get("part") and (
+            item.get("of")
+            or any(
+                inside(middle(b), item["outline"]) or inside(middle(item), b["outline"])
+                for b in alone
+                if b is not item
+            )
+        ):
             continue
         ring = np.array(item["outline"])
         low, high = ring.min(0) - 3, ring.max(0) + 3
@@ -579,7 +591,7 @@ def main() -> int:
 
     if args.laz:
         done = lidar_heights(cloud, place["buildings"])
-        whole = sum(not b["part"] for b in place["buildings"])
+        whole = sum(not (b["part"] and b["of"]) for b in place["buildings"])
         print(f"LiDAR gave a height to {done} of {whole} buildings. Mapped parts keep their own")
         source("building heights", "LiDAR files from the user", "check it", "check it")
 

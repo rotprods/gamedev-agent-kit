@@ -172,11 +172,12 @@ def tower():
     return np.column_stack([x, y, z, np.where(roof, 6, 2)])
 
 
-def block(height, source, part=False, min_height=0):
+def block(height, source, part=False, min_height=0, of=None):
     ring = [[-5, -5], [5, -5], [5, 5], [-5, 5]]
     return {
         "outline": ring,
         "part": part,
+        "of": of,
         "height": height,
         "height_source": source,
         "min_height": min_height,
@@ -186,8 +187,10 @@ def block(height, source, part=False, min_height=0):
 @pytest.mark.parametrize(
     "item",
     [
-        pytest.param(block(3.65, "osm height", part=True), id="mapped part"),
-        pytest.param(block(None, "unknown", part=True), id="covered part without a height"),
+        pytest.param(block(3.65, "osm height", part=True, of="way/1"), id="mapped part"),
+        pytest.param(
+            block(None, "unknown", part=True, of="way/1"), id="covered part without a height"
+        ),
         pytest.param(block(38, "osm height", min_height=35), id="roof below the base"),
     ],
 )
@@ -203,6 +206,16 @@ def test_lidar_writes_the_top():
     assert item["height"] == pytest.approx(30, abs=0.1)
     assert item["top"] == pytest.approx(40, abs=0.1)
     assert item["height_source"] == "lidar"
+
+
+def test_lidar_measures_a_part_without_a_building():
+    alone = block(5, "osm height", part=True)
+    assert fetch.lidar_heights(tower(), [alone]) == 1
+    assert alone["height"] == pytest.approx(30, abs=0.1)
+    # Two of them, one over the other: nobody can say which one the LiDAR sees
+    low, high = block(5, "osm height", part=True), block(9, "osm height", part=True)
+    assert fetch.lidar_heights(tower(), [low, high]) == 0
+    assert (low["height"], high["height"]) == (5, 9)
 
 
 def test_lidar_warns_when_the_map_is_taller(capsys):
@@ -299,7 +312,7 @@ loop = load("check_loop")
 FOCAL = 2000 / math.tan(math.radians(51.1 / 2))
 TRUE = [1.6, 11.5, 13.8, 219.0, -16.4, 1.5, FOCAL, 2000, 1500]  # as project() wants them
 SEEN = [(-20, -9, 0), (-27, -7, 10), (-31, -19, 3), (-16, -14, 1), (-9, -3, 6), (-22, -20, 12)]
-SEEN += [(-12, -8, 0), (-30, -2, 11)]
+SEEN += [(-12, -8, 0), (-29, -5, 11)]
 
 
 def photo_points():
@@ -392,6 +405,8 @@ left, right = at(-10, 19.5, 6)[0], at(10, 19.5, 6)[0]
 file = tmp / "outlines.json"
 file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "water": pool}}))
 assert judge_outline.main([str(file), "--limit", "0.95"]) == 0
+file.write_text(json.dumps({"CAM_1": {"size": [800, 600], "Water": pool}}))
+assert judge_outline.main([str(file), "--limit", "0.95"]) == 0     # capitals do not matter
 water.location.x = 2
 bpy.context.view_layer.update()
 assert judge_outline.main([str(file), "--limit", "0.95"]) == 1     # it can fail
@@ -559,6 +574,13 @@ bpy.data.objects["CAM_tower"]["sun"] = [231.5, 42.0]
 sys.argv = ["views.py", str(tmp / "renders"), "round-02", "--samples", "1", "--width", "64", "--sun", "167,56"]
 assert views.main() == 0
 assert seen == {"CAM_wide": (167, 56), "CAM_tower": (232, 42)} or seen == {"CAM_wide": (167, 56), "CAM_tower": (231, 42)}, seen
+# The sun of one photo does not stay for the cameras after it
+bpy.data.objects["CAM_tower"].name = "CAM_a_tower"
+views.set_sun(bpy.context.scene, (90, 30))
+sys.argv = ["views.py", str(tmp / "renders"), "round-03", "--samples", "1", "--width", "64"]
+seen.clear()
+assert views.main() == 0
+assert seen["CAM_a_tower"][1] == 42 and seen["CAM_wide"] == (90, 30), seen
 print("BLENDER OK")
 """
 
