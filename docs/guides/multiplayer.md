@@ -63,8 +63,8 @@ Its author reports: with a 40 ms tile cook, 1157 of 2400 steps were over a missi
 
 1. The client steps its own player at once and keeps the inputs not yet acknowledged.
 2. With its newest input it sends the position it got, in millimetres.
-3. If the server differs by more than 2 mm on an axis, or while driving, the server sends the whole player state after
-   input `k`, floats bit for bit. Only one correction is open at a time.
+3. If the server differs by more than 2 mm on an axis, or the two disagree on whether the player drives, the server sends the
+   whole player state after input `k`, floats bit for bit. Only one correction is open at a time.
 4. The client restores that state and replays the inputs after `k`.
 5. Hide the jump in the drawing only:
 
@@ -88,7 +88,7 @@ A snapshot is the server's picture of the world for one client.
 
 1. Keep what each client holds after each of its last 32 snapshots (our sum: 1.6 s at 20 Hz).
 2. Send only what changed since the newest **acknowledged** one. A lost packet needs no resend. When no kept one is
-   acknowledged, send the full state (idea).
+   acknowledged, send every entity as new, under the same budget.
 3. Over budget, a skipped record adds its weight to a counter and waits. Far things update less often; packets do not grow.
 4. Removals and players always go.
 
@@ -100,7 +100,8 @@ player 600 m. For an entity the client already holds, add 15 m, so it does not f
 
 ```text
 weight = (1 + min(speed, 20) / 4) / (1 + d / 25) + 0.05
-speed: m/s of the entity. d: metres from the client. Players, and player cars within 60 m: about 1000 (must go).
+speed: m/s without its sign. d: metres from the client on the ground plane.
+Players, and player cars within 60 m: about 1000 (must go).
 ```
 
 **Check:** drop every 4th snapshot: both sides hold the same set. With 1200 bytes and 400 moving entities, the source's
@@ -111,7 +112,7 @@ test allows no entity more than 12 snapshots old. Move one across a radius and c
 ```text
 sample = server_tick + rtt / 2 - local_tick         all in ticks; rtt = round trip time
 error  = sample - offset                            offset: your estimate of server_tick - local_tick
-offset = offset + (error > 0 ? 0.1 : 0.02) * error  if |error| > 30: offset = sample
+offset = offset + (error > 0 ? 0.1 : 0.02) * error  if |error| > 30: offset = sample, and leave jitter as it is
 jitter = 0.95 * jitter + 0.05 * |error|
 delay  = clamp(2 * snapshot_interval + 2.5 * jitter + 1, 3, 30)     snapshot_interval in ticks
 draw the others at time: local_tick + offset - delay
@@ -119,10 +120,11 @@ draw the others at time: local_tick + offset - delay
 
 Our sum: at 60 ticks and 20 snapshots, with no jitter, the delay is 7 ticks (117 ms). It bridges one lost snapshot.
 
-- Between snapshots, use a Hermite curve (a curve that keeps the speed continuous) on the horizontal axes, with tangents
-  from the snapshots on both sides. Keep height linear, so a kerb does not overshoot. Straight lines make feet tick.
+- Between snapshots, for other players use a Hermite curve (a curve that keeps the speed continuous) on the horizontal axes,
+  with tangents from the snapshots on both sides. Keep height linear, so a kerb does not overshoot. Straight lines make feet
+  tick.
 
-**Check:** at 80 ms round trip and 20 ms jitter, count frames that had to guess forward. A walker's speed has no steps.
+**Check:** at 80 ms round trip and 20 ms jitter, count frames that had to guess forward. A walking player's speed has no steps.
 
 ## 7. Joining, leaving, coming back
 
@@ -150,8 +152,8 @@ The source's login is for development only.
 
 - Cut the world into 512 m cells. A cell runs while a player is near. It closes 5 s after none is within 320 m.
 - Scale spawn density by the share of each player's circle that lies in the cell.
-- An agent 2 m inside another cell moves there with its id and route. Record the largest pose change at hand-over: it must
-  be 0. Each cell takes ids from its own block of 65536.
+- An agent 2 m inside another running cell moves there with its id and route. Record the largest pose change at hand-over: it
+  must be 0. Each cell takes ids from its own block of 65536.
 
 **Check:** a server report shows cells opened and closed and the hand-over distance.
 Streaming: [Large worlds](large-worlds.md).

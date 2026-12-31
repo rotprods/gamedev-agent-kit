@@ -124,12 +124,12 @@ roughness and height -0.65. A dark fleck is rougher and lower. Scans at 2 to 16 
 scans had 5 to 17 at one texel and 3 to 5 at 30 texels. Multiply each finer band by a strength field built from larger ones:
 
 ```
-e        = a larger-band noise, remapped by rank to an exponential with mean 1
-strength = (1 - a + a * e) / sqrt(1 + a^2)          a = 1.0 finest, down to 0.25 coarse
+g        = a larger-band noise, normal with std 1
+strength = (1 + s * g / 8)^8, divided by its rms      about exp(s * g): s is the spread of its logarithm
 ```
 
-Computed: kurtosis 18 at `a = 1`, 7.8 at 0.5, 4.1 at 0.25, with std unchanged. Reading the source's
-"spread" as `a` is ours. Run the gains of step 4 again afterwards.
+`s` = u times 1.0 (three finest bands), then 0.9, 0.7, 0.5, 0.35, 0.25; u is 0.2 to 0.6 by material, 0.5 by default.
+Computed: kurtosis about 4.7 at s = 0.35, 7 at 0.5, 9.6 at 0.6, with std unchanged. Run the gains of step 4 again afterwards.
 
 Do not blur calm places. The calmest tenth of a real part keeps 0.3 to 0.9 of the usual 1 to 2 texel grain. Marks of 4 to 32
 texels should vary across the part: coefficient of variation (std over mean, in 32 × 32 blocks) at least 0.3, or 0.6 of the
@@ -141,8 +141,9 @@ Equal random noise on a\* and b\* gives pink and green camouflage. Move lightnes
 
 ```
 C    = sqrt(a^2 + b^2)
-u    = (a, b) / C, turned up to 15 degrees toward red     no colour step when C = 0 (idea)
+u    = (a, b) turned up to 15 degrees toward red, plus (0.85, 1.81), scaled to length 1    a grey drifts warm yellow
 step = dC * min(1, 0.15 + C / 18)                         greys move little
+if step < 0:  step = M * (exp(step / M) - 1),  M = 0.6 * C + 0.3      paler, never past grey
 (L, a, b) = (L + dL, a + step * u_a, b + step * u_b)
 ```
 
@@ -182,7 +183,7 @@ Windows are shares of the object's size.
 For roughness the thresholds are 0.08 and 0.06 (our reading: fleck, then cloud). Compare the share of area for each kind, per
 part.
 
-| Level | Shares differ by more than | and result/reference (each at least 0.4 %) is outside |
+| Level | Shares differ by more than | and (result + 0.4 %) / (reference + 0.4 %) is outside |
 |---|---|---|
 | Critical | 1 point | 0.5 to 2.0 |
 | Medium | 0.5 point | 0.67 to 1.5 |
@@ -204,8 +205,10 @@ Ignore correlation for even grain. Skip places when the reference view cannot fi
 
 | Fault | Test (2K texels) | Fails when |
 |---|---|---|
-| Drawn hard edges | a one-texel step of 6 L\* or 0.12 roughness, no half step near it in the reference | over 1 % of an island |
+| Drawn hard edges | a one-texel step of 6 L\* or 0.12 roughness, no half step near it in the reference | over 1 %, or long |
 | Cut scratches | normal x, y minus box mean (radius 6); cross-line slope averaged over 17 texels, best of 12 angles | see below |
+
+The 1 % is of an island's texels. "Long": edge texels in lines (7 or more in 7 x 7) number over 0.5 x sqrt(island area).
 
 A groove reads above 0.03, or 3 times the part's usual, away from bevels. Fail over 1 % of a part: good builds had 0.0 to
 0.5 %, cut-in scratches 1.4 to 30 %. Test edges 3 texels inside islands of 2000 texels or more.

@@ -135,8 +135,9 @@ For rule 3 the author fitted a model to ten delivered scenes (reported, not a co
 ten elements is refused every second time; with 2, one time in eight.
 
 A revision is compared blind with the shot as delivered, on two questions: where is the request done, and which fits the film
-better. It is rejected if the request is not found done, a held value changed or a check that passed now fails.
-**Check:** submit the unchanged shot. It must be rejected.
+better. It is rejected if the request is not found done, the judges find that it fits the film less, a held value changed, a
+check that passed now fails or, in one setting, over 10 % of the visible pieces are gone. **Check:** submit the unchanged shot.
+It must be rejected.
 
 ## 8. The cut and the master of a film
 
@@ -152,8 +153,8 @@ W = d * 36 / lens      width in the frame at the subject, metres; d = camera to 
 | Crosses the axis | cameras on opposite sides of the line of action, both 15 degrees or more off it |
 | Still risk | 6 s or more, at most one move, sweep under 3 degrees, not marked as a hold |
 
-Our notes do not say which W the first rule divides by. Take the larger one (idea). **Check:** two nearly equal cameras and
-a mirrored pair must both be flagged.
+The first rule divides the distance between the subjects by the smaller of the two W; the ratio is larger over smaller (read).
+**Check:** two nearly equal cameras and a mirrored pair must both be flagged.
 
 ### Freeze the sources, then edit
 

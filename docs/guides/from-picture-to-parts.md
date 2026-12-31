@@ -79,13 +79,13 @@ Change one part and one cause in each round.
 - Render at the exact pixel size of the picture.
 - Use lens data if the file has it. If not, a first guess for the vertical field of view is 35° for landscape or
   square and 38° for a tall portrait (**read**: img2threejs, which calls it a guess).
-- To solve it, give 6 or more point pairs, spread out and not all on one plane (**read**: the same project).
+- To solve it, give a first camera and 6 or more point pairs, spread out and not all on one plane (**read**: the same project).
 - Or search: each 10° of azimuth and 5 elevations, with scale and offset, then halve the steps (**read**:
   image-to-sculpt).
 - A symmetric object has the same outline from two sides. Use a mark inside the outline to choose.
 - Save position, rotation, lens and crop. **A round that changes them to gain score does not count.**
-- Test it: points that you did not use should be within 1.5 % of the image diagonal at the median and 3 % at worst
-  (**read**: a target in an img2threejs design note, not a finished gate).
+- Test it on points that you did not use. For scale: an img2threejs design note asks a finished model for landmark error
+  within 1.5 % of the image diagonal at the median and 3 % at the worst critical point (**read**). It is no camera gate.
 
 **"Converged" is not "fits".** The solver of img2threejs says `converged` when the RMS error is under 1e-6 px **or** when an
 accepted step is tiny, and then gives confidence 0.95 whatever the error. It rejects only points on one line, so points on one
@@ -193,7 +193,8 @@ without the part and keep the pixels that differ (shadows differ too: **idea**).
 ### What can fool the score
 
 - **A fit for each view** hides a wrong length. Fix one shift and one uniform scale from the input view for all views.
-  img2threejs reports that a cylinder 30 % too long, tilted 18° to hide it, then scored an IoU of 0.64, against 1.00 when right.
+  img2threejs reports that a cylinder 30 % too long, tilted 18° to hide it, then scored an IoU of 0.64 on the 90° side view,
+  against 1.00 when right.
 - **Crops to each image's own box** remove size, place and stretch. Check placement and height apart.
 - **The model's own lights or exposure** can raise its score. Import only geometry and materials into the scorer's scene.
 

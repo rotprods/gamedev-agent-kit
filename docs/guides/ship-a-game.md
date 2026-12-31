@@ -81,7 +81,7 @@ The last row: `str_to_var`, `get_var` with objects, a `ConfigFile` with objects,
 
 ```
 m = sqrt(x*x + y*y)                       x, y = stick axes, -1 to 1
-if m <= d:  out = (0, 0)                  d = dead zone, start at 0.2
+if m <= d:  out = (0, 0)                  d = dead zone, 0 to under 1, start at 0.2
 else:       s = min((m - d) / (1 - d), 1) ^ e
             out = (x / m * s, y / m * s)  e = response curve exponent, 1 = linear
 ```
@@ -138,8 +138,9 @@ stale, timeout then late answer, pending, restore, restart between payment and g
 
 **Godot 4**
 
-- In a release export, a method call on a null or freed typed variable closes the game with nothing in the log. Other null
-  errors give null and run on. `assert()` is gone (**reported**, 4.8 on Linux). Give testers `--export-debug` builds.
+- In a release export, an engine method (`sprite.hide()`) called on a null or freed typed variable closes the game with nothing
+  in the log. Other null errors, calls of your own script's methods included, give null and run on. `assert()` is gone
+  (**reported**, 4.8 on Linux). Give testers `--export-debug` builds.
 - `print()` is written in blocks, so a crash loses the end of the log. Set `run/flush_stdout_on_print`. Print the version at
   start and one line per event.
 - A `.csv` imports as a translation: reading the raw file fails only in the build.
