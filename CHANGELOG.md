@@ -9,6 +9,9 @@
   nodes. All are corrected, each with a test.
 - `game-studio`: the three skills that nobody had used were used once each, to make a small game, a film of 20 seconds and a wheelbarrow from a
   museum photo. What each agent had to guess is now written in the skill.
+- `build-city-block` and `make-game-plants` were compared with agents that did not have them, three runs each, judged blind: 9.2 against 8.8 points of
+  12, no real difference. What every agent knew alone was taken out, and so was a step that made them export a ground of 120 m. The figures are in the lesson
+  [try the task without the skill](learnings/working-with-agents/try-the-task-without-the-skill-first.md).
 - `drive_game.cjs` reports a first key that does nothing by itself. `check_gaps.py` compares the size and the place of each part with the list, and
   `check_parts.py` accepts capital letters in names.
 - `scripts/ci_local.sh` runs its checks at the same time, in about a minute instead of more than two. `--one-by-one` keeps the old way.

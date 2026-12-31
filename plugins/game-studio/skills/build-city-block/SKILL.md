@@ -9,6 +9,9 @@ Finish one street of 150 to 250 m before you add a second. To copy a real place 
 
 ## 1. Decide
 
+A short street with nobody in it needs only the three programs below: agents without this skill made one as good. Use the rest for a district,
+life, or a city that streams.
+
 Real or inspired; the cameras (walk, drive, quick turn, high view, night); hour and weather; frame time in milliseconds; and
 the furthest point from the start. Past 2 to 4 km in first person, plan an origin that moves. If the engine streams a world, use that.
 
@@ -19,22 +22,21 @@ the furthest point from the start. Past 2 to 4 km in first person, plan an origi
 | 1. Grey | Ground, kerbs, volumes, doors at pavement height | A 1.8 m figure fits every door and step. Nothing floats, by the two programs below |
 | 2. Tiles | Near, middle and far versions of each building. Fix the cameras and measure the frame time from here on | Drive over ten borders and turn 180° fast: no hole and no pop |
 | 3. Light | Sun, sky and shade against a photo of that hour. No photo: sun to sky about 4 to 1 at noon, 9 to 1 late in the day | Sun and shade differ as in the photo, or a grey card measures that ratio |
-| 4. Facades | A different ground floor, recessed windows, cornices, things on the roof | In clay it reads as a street |
-| 5. Windows | Rooms behind the glass | You can see a room, not a black pane, and by day it is darker than the street |
-| 6. Ground | Layers in the order they happen | Remove a cause and its mark goes too |
-| 7. Life | People and cars as boxes, seen from above | No overlap, and each stop has a reason |
-| 8. Art | Trees, cars, characters | Nobody appears in view |
-| 9. Last cost check | All cameras, day and night | The slowest frames fit |
+| 4. Facades | Fronts that do not repeat, and rooms behind the glass | From the whole street no two neighbours share their surrounds |
+| 5. Wear | Dirt where something causes it | In the near picture you can point at each mark and at its cause. **Clean walls are what agents forget most** |
+| 6. Life | People and cars as boxes, seen from above | No overlap, and each stop has a reason |
+| 7. Art | Trees, cars, characters | Nobody appears in view |
+| 8. Last cost check | All cameras, day and night | The slowest frames fit |
 
-**Two programs for step 1**, both for Blender:
+**Three programs**, for Blender. The third is the one that found what nobody saw:
 
 - [`check_streets.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/real-place-modeler/skills/model-real-place/scripts/check_streets.py) measures roads, seams and buildings against a ground that must reach under the houses.
-- [`check_blend.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/blender-mcp/scripts/check_blend.py) finds hidden faults of the file. Hide that ground in the viewport and in the render.
+- [`check_blend.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/blender-mcp/scripts/check_blend.py) finds hidden faults of the file.
+- [`check_planes.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/check-prop-geometry/scripts/check_planes.py) finds two faces in one plane:
+  a sill level with the pavement, a frame level with the wall, window bars that cross. Move one of each pair by a few millimetres.
 
-The first looks for doubled surfaces only among roads and walks, the second not at all. A door sill level with the pavement draws as a black
-slot or flickers, and both pass it. So do window bars that cross. Run
-[`check_planes.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/check-prop-geometry/scripts/check_planes.py) on the
-scene, and move one face of each pair by a few millimetres.
+**Export only the piece.** That ground is for the first program: hide it from the render, and leave it and the scenery out of the `.glb`. Then run
+[`check_glb.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/game-asset-conventions/scripts/check_glb.py) on every file that you deliver.
 
 ## 3. Rules that change most
 
@@ -46,8 +48,6 @@ scene, and move one face of each pair by a few millimetres.
   building.
 - **Road, from the bottom up:** old asphalt, patches with sharp edges, cracks, polished wheel paths, chipped markings, oil and dust, and water
   last, in the low places.
-- **Old stone paving has other layers:** bed, stones with joints that follow the kerb, repairs that replace whole stones, dirt in the joints
-  and at the foot of the kerb, and a fall of about 2 % to the gutter. No markings.
 - **Life:** gather people at stops, crossings and shop doors, and change the number with the hour. That does more than adding people.
 - **Same seed, same city:** two runs must agree.
 
@@ -67,5 +67,6 @@ its licence. If you ship something made from it, you may also have to offer that
 ## Status
 
 Most values come from the code of Earth Online, a city game made by others, whose own last verdict was still "reject". We read them and did
-not run them. One agent built a 40 m street with this skill in Blender: steps 1, 3, 4 and part of 6. What it had to guess is now written
-above. Tiles, rooms, life and cost are still untried.
+not run them. We compared six agents of one model on a 20 m street with a tree, three with this skill and `make-game-plants` and three without.
+On twelve points written before, they got 9.2 and 8.8: no real difference, and the skills cost 30 % more tokens. What did change: 1, 1 and 8 pairs
+of faces in one plane instead of 16, 28 and 32. What everybody did well alone was taken out of here. Tiles, life and cost are still untried.
