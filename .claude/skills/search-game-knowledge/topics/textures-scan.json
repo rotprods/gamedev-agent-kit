@@ -197,7 +197,7 @@
    "id": "technique:hue-direction-colour-variation",
    "type": "technique",
    "label": "Vary colour along its own hue",
-   "summary": "Move lightness and saturation along the colour direction, turned up to 15 degrees to red, with a step scaled by min(1, 0.15 + C/18), so greys move little. A plot of a*, b* is a thin streak, not a disc.",
+   "summary": "Move lightness and saturation along the colour direction, turned up to 15 degrees to red, with a step scaled by min(1, 0.15 + C/18), so greys move little and drift warm yellow. A plot of a*, b* is a thin streak, not a disc.",
    "tags": [
     "textures",
     "colour"
@@ -242,7 +242,7 @@
    "id": "technique:gathered-grain-strength",
    "type": "technique",
    "label": "Let grain gather in places",
-   "summary": "Multiply each finer band by a strength field from larger noise remapped to an exponential; a=1 finest gave kurtosis 18, 0.5 gave 7.8, 0.25 gave 4.1, with the same spread.",
+   "summary": "Multiply each finer band by about exp(s*g), g larger-band noise, over its rms; s 0.35 gives kurtosis about 4.7, 0.5 gives 7, 0.6 gives 9.6, with the same spread.",
    "tags": [
     "textures",
     "noise"
@@ -349,7 +349,7 @@
    "id": "metric:edge-and-groove-test",
    "type": "metric",
    "label": "Hard edge and groove test",
-   "summary": "Count one-texel steps of 6 L* or 0.12 roughness with no half step in the reference (fail over 1 % of an island) and cross-line slope in the normal over 17 texels and 12 angles (over 0.03 is a groove).",
+   "summary": "Count one-texel steps of 6 L* or 0.12 roughness with no half step in the reference (fail over 1 % of an island, or long lines of them) and cross-line slope in the normal over 17 texels and 12 angles (over 0.03 is a groove).",
    "tags": [
     "textures",
     "metric"

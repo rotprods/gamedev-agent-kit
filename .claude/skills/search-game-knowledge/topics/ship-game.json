@@ -138,7 +138,7 @@
    "id": "technique:radial-dead-zone",
    "type": "technique",
    "label": "Radial dead zone, rescaled",
-   "summary": "If stick magnitude m <= d (start 0.2) output zero, else scale by min((m-d)/(1-d),1)^e so the rim still gives 1. Time input buffers with game time, not a wall clock.",
+   "summary": "If stick magnitude m <= d (start 0.2, under 1) output zero, else scale by min((m-d)/(1-d),1)^e so the rim still gives 1. Time input buffers with game time, not a wall clock.",
    "tags": [
     "controls",
     "input"
@@ -222,7 +222,7 @@
    "id": "risk:godot-release-silent",
    "type": "risk",
    "label": "Godot release export fails silently",
-   "summary": "A method call on a null or freed typed variable closes the game with nothing in the log, other null errors run on, assert() is gone, and print is buffered. Give testers --export-debug builds (reported, 4.8 Linux).",
+   "summary": "An engine method call on a null or freed typed variable closes the game with nothing in the log, other null errors run on, assert() is gone, and print is buffered. Give testers --export-debug builds (reported, 4.8 Linux).",
    "tags": [
     "godot",
     "release"
