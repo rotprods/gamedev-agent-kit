@@ -44,6 +44,7 @@ Expect low rungs: that project had 345 of 351 steps at the lowest (reported).
 
 - Check the camera without rendering. Name what it must see, project those points, and fail if the eye is under ground or inside
   a wall, or a subject is out of frame. Check again with the camera that the engine really used.
+  For cameras that move, see [game cameras](game-cameras.md).
 - Wait until the program has finished building. Shaders still compiling, low texture levels or skipped draws give a false picture
   and no error. Print an "assets ready" line in the log and require it
   ([Unreal MCP](https://github.com/ChiR24/Unreal_mcp), Earth Online).
@@ -73,6 +74,9 @@ those checks do not run. Earth Online's plan records that its own checker accept
 **A check never seen red is not a check**
 ([lesson](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/checking/see-each-check-fail-once.md)).
 Plant each fault in a copy of a good set. Every copy must fail and the good set must pass.
+
+- Hash every view: one file filed under several angles is one view. A score that crops each picture to its own box cannot see
+  size or place ([from a picture to parts](from-picture-to-parts.md)).
 
 ## 3. Measure the noise before you claim a change
 

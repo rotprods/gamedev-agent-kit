@@ -228,6 +228,7 @@ foam born where J < 1 - 0.95 * sigma * q      q: a standard normal value exceeds
 ### 8. Floating objects and wakes: read, not built
 
 **Ask the height in the right place.** With sideways waves, search for the point that moved there, as in step 1 (Crest: 4 times).
+Use one function for speed, chop and depth damping in CPU and shader, or [boats leave the water](rivers-roads-and-boats.md).
 
 - Drop waves much shorter than the hull: for a smallest length `L`, use a level with cells of `L / 4`. Never read the coarsest
   level, which only fades waves in and out.

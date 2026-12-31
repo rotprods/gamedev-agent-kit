@@ -17,10 +17,17 @@
 - Fourteen guides from what the sources teach: surf and shore, streets on real terrain, large worlds, sky and weather, likeness and
   soft parts, clothes and rigs, walking and crowds, vehicles and traffic, rooms and interface, buildings by script, textures from
   formulas, proof of visual work, playing a game with an agent, and editors that say success. Most of it was read, not run: each one says so.
+- Fifteen guides from the second readings: effects by formula, game cameras, steady and cheap pictures, rain and old paving, rivers,
+  roads and boats, several players, many agents in one scene, a person up close, stairs and shop fronts, light meshes from heavy ones,
+  bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not
+  run, except the sums and the small tests that each one names.
+  Extended with them: foliage, clothes and rigs, from a picture to parts, and editors that say success.
 - Extended guides: water, foliage, digital people, AI meshes, game audio and geometry checks. Corrected in them: what ACE-Step does
   with a repainted join, the `--rmbg` flag of PartCrafter and the bone names of UniRig.
-- `search-game-knowledge`: about 300 new pieces and 200 relations, from water to the replies of an editor that hide a failure.
+- `search-game-knowledge`: about 550 new pieces and 430 relations, from water to the replies of an editor that hide a failure.
 - `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
+- Three lessons: try a new check on files known to be good, follow the ground between the points of a road, and test the colour of a video
+  with colours instead of grey.
 - `model-real-place`: `check_streets.py` measures streets on real ground: road off the ground, cracks, steps, doubled surfaces, slopes.
 - Five checking programs and one that makes textures, each announced in its skill: `check_glb.py` (an exported model), `make_texture.py`
   (tiling maps from a seed), `check_motion.py` (sliding feet, bad loops, machine-like shake), `check_clothes.py` (skin through cloth),

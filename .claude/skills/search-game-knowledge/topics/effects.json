@@ -1,0 +1,461 @@
+{
+ "topic": "effects",
+ "guide": "effects.md",
+ "nodes": [
+  {
+   "id": "technique:effect-action-clock",
+   "type": "technique",
+   "label": "Effect as a function of action time",
+   "summary": "Draw every effect from cues and one action time, with random values hashed from seed and index and closed-form particles, so seek, replay and capture give the same frame.",
+   "tags": [
+    "effects",
+    "determinism"
+   ],
+   "aliases": [
+    "reloj del efecto",
+    "efecto repetible al rebobinar",
+    "efecto como funcion del tiempo",
+    "efecto como función del tiempo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:effect-replay-differs",
+   "type": "symptom",
+   "label": "Effect looks different on seek or replay",
+   "summary": "Seeking, replaying or a second instance draws another picture: a generator or simulation that advances each frame instead of a function of time.",
+   "tags": [
+    "effects",
+    "determinism"
+   ],
+   "aliases": [
+    "el efecto sale distinto cada vez",
+    "la repeticion no coincide",
+    "la repetición no coincide",
+    "efecto no determinista"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hit-stop-time-map",
+   "type": "technique",
+   "label": "Hit-stop as a flat piece of the clock",
+   "summary": "Freeze action time at contact instead of changing dt. Source holds run 0.032 to 0.12 s, cap 0.25 s; contact sounds are not delayed.",
+   "tags": [
+    "effects",
+    "combat",
+    "timing"
+   ],
+   "aliases": [
+    "congelar el golpe",
+    "pausa de impacto",
+    "parada en el impacto",
+    "hitstop"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hit-beat-plan",
+   "type": "technique",
+   "label": "Hit planned in five beats",
+   "summary": "Anticipation, commitment, contact, consequence, aftermath, each at least 1/30 s; the windup has a visible cue and the layers after contact do not all start in one 30 Hz frame.",
+   "tags": [
+    "effects",
+    "timing"
+   ],
+   "aliases": [
+    "tiempos de un golpe",
+    "anticipacion y contacto",
+    "anticipación y contacto",
+    "planear el impacto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:hit-has-no-weight",
+   "type": "symptom",
+   "label": "Hit feels weak or all at once",
+   "summary": "No windup cue, no hold at contact, or everything fired on one frame. Short of time: one windup cue, then flash, burst, dust, sound and a short hit-stop.",
+   "tags": [
+    "effects",
+    "combat"
+   ],
+   "aliases": [
+    "el golpe no tiene peso",
+    "el impacto se siente flojo",
+    "todo explota en el mismo fotograma"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:effect-budget-priority",
+   "type": "technique",
+   "label": "Effect layers by priority and tier",
+   "summary": "Admit whole layers in order of meaning and drop any that passes the cap: phone 2000 particles, 2 lights, 30 debris; desktop 15000, 4, 150; cinematic 50000, 8, 500.",
+   "tags": [
+    "effects",
+    "performance"
+   ],
+   "aliases": [
+    "presupuesto de particulas",
+    "presupuesto de partículas",
+    "limite de efectos en movil",
+    "límite de efectos en móvil"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:effect-tier-drop",
+   "type": "technique",
+   "label": "Drop a tier from frame times",
+   "summary": "Count +1 for a frame of 25 ms or more, -2 for 19 ms or less, -0.25 between, never below 0; at 4 build the lower tier and do not go back up during the action.",
+   "tags": [
+    "effects",
+    "performance"
+   ],
+   "aliases": [
+    "bajar calidad de efectos en caliente",
+    "los efectos tiran los fps",
+    "reducir efectos si va lento"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:noise-slice-fire",
+   "type": "technique",
+   "label": "Fire and bursts from noise slices",
+   "summary": "4, 7 or 11 camera-turned quads sample one warped 3D noise, alpha gain 4.7 / slices capped near 0.9, coloured by a three-step heat ramp in linear light.",
+   "tags": [
+    "effects",
+    "fire"
+   ],
+   "aliases": [
+    "fuego sin texturas",
+    "explosion con ruido",
+    "explosión con ruido",
+    "llamas procedurales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:fire-looks-like-paint",
+   "type": "symptom",
+   "label": "Fire looks like orange paint",
+   "summary": "A plain orange-to-yellow lerp reads as paint. Use a black-body style ramp from near black through red and orange to near white, soot below heat 0.3.",
+   "tags": [
+    "effects",
+    "fire"
+   ],
+   "aliases": [
+    "el fuego parece pintura",
+    "llamas planas naranjas",
+    "fuego falso"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:lit-sprite-smoke",
+   "type": "technique",
+   "label": "Smoke quads lit as spheres",
+   "summary": "Each quad is a sphere eroded by two noises, with one more noise sample toward the lamp for self shadow; 38, 96 or 168 puffs, fading near the floor.",
+   "tags": [
+    "effects",
+    "smoke"
+   ],
+   "aliases": [
+    "humo con volumen",
+    "humo iluminado",
+    "nubes de humo en sprites"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:smoke-black-or-missing",
+   "type": "symptom",
+   "label": "Soft particles turn black or vanish",
+   "summary": "Smoke renders black or does not show at all with soft particles on; test that the layer changes pixels by hiding it.",
+   "tags": [
+    "effects",
+    "webgl"
+   ],
+   "aliases": [
+    "el humo sale negro",
+    "no se ve el humo",
+    "las particulas suaves desaparecen",
+    "las partículas suaves desaparecen"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:torn-shockwave",
+   "type": "technique",
+   "label": "Torn, fast-starting shockwave ring",
+   "summary": "A perfect ring looks like a UI ripple: tear the radius with two noises, cover half of it by t = 0.17, add a soft wake and keep dust inside the front.",
+   "tags": [
+    "effects",
+    "shockwave"
+   ],
+   "aliases": [
+    "onda expansiva",
+    "anillo de choque",
+    "onda de choque que parece interfaz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bounded-midpoint-lightning",
+   "type": "technique",
+   "label": "Lightning with clamped slopes",
+   "summary": "Random-length segments split recursively with sideways slopes, soft clamped and turn limited to 0.80, so a bolt never folds back; strikes are timed with re-strikes, not faded.",
+   "tags": [
+    "effects",
+    "lightning"
+   ],
+   "aliases": [
+    "rayos procedurales",
+    "relampago",
+    "relámpago",
+    "el rayo hace bucles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:voronoi-ground-fracture",
+   "type": "technique",
+   "label": "Broken floor and analytic debris",
+   "summary": "Voronoi cells share every seam; rocks follow closed bounce and drag formulas (g 24, restitution 0.28) and rest on their lowest hull point, so no physics engine is needed.",
+   "tags": [
+    "effects",
+    "debris"
+   ],
+   "aliases": [
+    "suelo roto",
+    "escombros sin fisicas",
+    "escombros sin físicas",
+    "rocas que rebotan"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:depth-read-while-drawing",
+   "type": "risk",
+   "label": "Sampling the depth being drawn",
+   "summary": "Soft particles that sample the depth of the pass they draw into give black or missing smoke; they need the depth of an earlier opaque pass.",
+   "tags": [
+    "effects",
+    "webgl"
+   ],
+   "aliases": [
+    "leer profundidad mientras se dibuja",
+    "feedback loop de depth",
+    "particulas suaves sin pasada previa",
+    "partículas suaves sin pasada previa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:debris-floats",
+   "type": "symptom",
+   "label": "Small rocks float after landing",
+   "summary": "Resting height taken from a bounding sphere. Rotate the hull points each frame and lift the rock by the lowest one; check by seeking to the end.",
+   "tags": [
+    "effects",
+    "debris"
+   ],
+   "aliases": [
+    "las piedras flotan",
+    "escombros en el aire",
+    "las rocas no tocan el suelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:camera-kick-removed",
+   "type": "technique",
+   "label": "Camera kick taken off after drawing",
+   "summary": "Apply the kick, render, then remove it before controls or raycasts read the camera, or it drifts. Reduced motion drops rotation and zoom.",
+   "tags": [
+    "effects",
+    "camera"
+   ],
+   "aliases": [
+    "golpe de camara",
+    "golpe de cámara",
+    "la camara se va desviando tras el impacto",
+    "sacudida de impacto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:effect-contribution-diff",
+   "type": "technique",
+   "label": "Hide each layer and compare pixels",
+   "summary": "Render, hide one layer, render: over 0.4 % of pixels must change. A state test passes with a broken shader.",
+   "tags": [
+    "effects",
+    "testing"
+   ],
+   "aliases": [
+    "capa de efecto que no se dibuja",
+    "probar que el efecto se ve",
+    "comprobar capas del efecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:effect-pop-and-leak",
+   "type": "metric",
+   "label": "Popping, leak and hitch checks",
+   "summary": "At 60 Hz no piece vanishes at alpha over 0.2 or jumps 1.2 times in size; the end frame equals the empty scene; shader program count does not grow on first play.",
+   "tags": [
+    "effects",
+    "testing"
+   ],
+   "aliases": [
+    "particulas que aparecen de golpe",
+    "partículas que desaparecen de golpe",
+    "fuga de memoria de efectos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:strike-flash-trips-meter",
+   "type": "risk",
+   "label": "Re-strikes can flash too much",
+   "summary": "Three re-strikes inside a 0.5 s cue make 8 up and down changes and trip the flash meter if they light much of the screen. Keep two. Not a medical clearance.",
+   "tags": [
+    "effects",
+    "safety"
+   ],
+   "aliases": [
+    "destellos del rayo",
+    "parpadeo peligroso del relampago",
+    "epilepsia por efectos"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:first-frame-transparent-sort",
+   "type": "risk",
+   "label": "Transparent effect sorts or culls wrong",
+   "summary": "Three.js sorts a code-placed transparent mesh by a sphere measured on its first frame. Set a fixed sphere with infinite radius and frustumCulled false.",
+   "tags": [
+    "effects",
+    "threejs"
+   ],
+   "aliases": [
+    "el efecto desaparece al girar en threejs",
+    "orden de transparencias cambia al rebobinar",
+    "frustumculled en efectos"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:effect-action-clock",
+   "rel": "fixes",
+   "to": "symptom:effect-replay-differs"
+  },
+  {
+   "from": "technique:hit-stop-time-map",
+   "rel": "part_of",
+   "to": "technique:effect-action-clock"
+  },
+  {
+   "from": "technique:hit-stop-time-map",
+   "rel": "fixes",
+   "to": "symptom:hit-has-no-weight"
+  },
+  {
+   "from": "technique:hit-beat-plan",
+   "rel": "fixes",
+   "to": "symptom:hit-has-no-weight"
+  },
+  {
+   "from": "technique:hit-beat-plan",
+   "rel": "precedes",
+   "to": "technique:effect-budget-priority"
+  },
+  {
+   "from": "technique:effect-tier-drop",
+   "rel": "requires",
+   "to": "technique:effect-budget-priority"
+  },
+  {
+   "from": "technique:noise-slice-fire",
+   "rel": "fixes",
+   "to": "symptom:fire-looks-like-paint"
+  },
+  {
+   "from": "technique:noise-slice-fire",
+   "rel": "part_of",
+   "to": "technique:effect-budget-priority"
+  },
+  {
+   "from": "technique:lit-sprite-smoke",
+   "rel": "part_of",
+   "to": "technique:effect-budget-priority"
+  },
+  {
+   "from": "risk:depth-read-while-drawing",
+   "rel": "causes",
+   "to": "symptom:smoke-black-or-missing"
+  },
+  {
+   "from": "risk:depth-read-while-drawing",
+   "rel": "conflicts_with",
+   "to": "technique:lit-sprite-smoke"
+  },
+  {
+   "from": "technique:torn-shockwave",
+   "rel": "part_of",
+   "to": "technique:hit-beat-plan"
+  },
+  {
+   "from": "technique:bounded-midpoint-lightning",
+   "rel": "causes",
+   "to": "risk:strike-flash-trips-meter"
+  },
+  {
+   "from": "technique:voronoi-ground-fracture",
+   "rel": "fixes",
+   "to": "symptom:debris-floats"
+  },
+  {
+   "from": "technique:voronoi-ground-fracture",
+   "rel": "part_of",
+   "to": "technique:effect-action-clock"
+  },
+  {
+   "from": "technique:camera-kick-removed",
+   "rel": "part_of",
+   "to": "technique:hit-beat-plan"
+  },
+  {
+   "from": "technique:effect-contribution-diff",
+   "rel": "improves",
+   "to": "technique:effect-budget-priority"
+  },
+  {
+   "from": "technique:effect-action-clock",
+   "rel": "measured_by",
+   "to": "metric:effect-pop-and-leak"
+  },
+  {
+   "from": "technique:effect-budget-priority",
+   "rel": "measured_by",
+   "to": "metric:effect-pop-and-leak"
+  },
+  {
+   "from": "risk:first-frame-transparent-sort",
+   "rel": "causes",
+   "to": "symptom:effect-replay-differs"
+  },
+  {
+   "from": "symptom:smoke-black-or-missing",
+   "rel": "measured_by",
+   "to": "technique:effect-contribution-diff"
+  }
+ ]
+}

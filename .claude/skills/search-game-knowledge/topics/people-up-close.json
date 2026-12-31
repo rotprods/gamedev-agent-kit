@@ -1,0 +1,435 @@
+{
+ "topic": "people-up-close",
+ "guide": "people-up-close.md",
+ "nodes": [
+  {
+   "id": "symptom:pores-look-like-sand",
+   "type": "symptom",
+   "label": "Pores look like sand or reptile scales",
+   "summary": "Bumps of one size and strength fail blind tests, and Voronoi edges of equal strength read as reptile scales.",
+   "tags": [
+    "characters",
+    "skin"
+   ],
+   "aliases": [
+    "los poros parecen arena",
+    "piel con escamas de reptil",
+    "piel granulada falsa"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:directional-pore-placement",
+   "type": "technique",
+   "label": "Varied, directional pore placement",
+   "summary": "Blue noise stretched along tension lines, log-normal diameter clamped to 0.085-0.66 mm, edges of strength 0.08 + 0.92 r2; strength and size vary by patch.",
+   "tags": [
+    "characters",
+    "skin"
+   ],
+   "aliases": [
+    "colocar poros",
+    "poros procedurales en blender",
+    "detalle de piel en primer plano"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:skin-waxy-at-portrait-distance",
+   "type": "symptom",
+   "label": "Skin turns waxy as pores leave the mipmaps",
+   "summary": "Fine slope vanishes in the mipmaps at portrait distance.",
+   "tags": [
+    "characters",
+    "lod"
+   ],
+   "aliases": [
+    "la piel se ve de cera a distancia",
+    "los poros desaparecen en retrato",
+    "piel lisa de lejos en mipmaps"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:distance-scaled-pore-slope",
+   "type": "technique",
+   "label": "Scale fine slope with pixel size",
+   "summary": "Scale fine slope from 1 to 2.8 as a pixel grows from 0.12 to 0.34 mm of skin and fade pore tiles from 0.9 to 1.5 mm; turn off when baking maps.",
+   "tags": [
+    "characters",
+    "lod"
+   ],
+   "aliases": [
+    "reforzar poros a distancia",
+    "escalar normal de poros",
+    "fundir los tiles de poros"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:groove-profile-compositing",
+   "type": "technique",
+   "label": "Grooves multiplied, long furrows broken",
+   "summary": "Combine grooves as a product so crossings do not double pit, break furrows into 25-53 mm pieces and keep fine phasor lines uneven.",
+   "tags": [
+    "characters",
+    "aging"
+   ],
+   "aliases": [
+    "hacer arrugas",
+    "arrugas de la frente y del cuello",
+    "arrugas dobles en los cruces"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:regional-age-onset",
+   "type": "technique",
+   "label": "Age lines arrive by region",
+   "summary": "Start lines per region (brows 26, crow feet 29, forehead 31, cheek 46), spread 8 years, never below 16; paint each age and mix only the two nearest.",
+   "tags": [
+    "characters",
+    "aging"
+   ],
+   "aliases": [
+    "envejecer un personaje",
+    "arrugas segun la edad",
+    "arrugas según la edad"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:hair-outline-match",
+   "type": "technique",
+   "label": "Match hair by growing and comparing",
+   "summary": "Grow thin copies (5-16 % of hairs) of each style, score soft coverage against the photo mask from its camera, tune the best 3 one slider at a time.",
+   "tags": [
+    "characters",
+    "hair"
+   ],
+   "aliases": [
+    "pelo igual que en la foto",
+    "copiar un peinado de una foto",
+    "ajustar el pelo a la foto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:melanin-hair-colour-search",
+   "type": "technique",
+   "label": "Search hair colour in your own shader",
+   "summary": "Do not pick colour from the photo: search melanin and redness through your formula on the 42nd-86th brightness percentile and correct bias with renders of known values.",
+   "tags": [
+    "characters",
+    "hair"
+   ],
+   "aliases": [
+    "color de pelo desde una foto",
+    "melanina del pelo",
+    "absorcion del cabello"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:grey-hair-turns-ginger",
+   "type": "symptom",
+   "label": "Grey hair turns ginger",
+   "summary": "Standing one strand for several by thinning its pigment shifts the colour to orange. Mix the visible colours and convert back to absorption.",
+   "tags": [
+    "characters",
+    "hair"
+   ],
+   "aliases": [
+    "las canas salen pelirrojas",
+    "el pelo gris se ve naranja",
+    "canas anaranjadas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:beard-density-from-coverage",
+   "type": "technique",
+   "label": "Beard density from hidden skin",
+   "summary": "hairs per cm2 = -ln(1 - 0.97 c^1.25) * 0.59 / (width * 1.35 * length); compare both cheeks so side light does not paint a beard.",
+   "tags": [
+    "characters",
+    "hair"
+   ],
+   "aliases": [
+    "densidad de barba",
+    "cuantos pelos tiene la barba",
+    "barba desde una foto"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:flat-drawn-sweat-beads",
+   "type": "technique",
+   "label": "Draw sweat beads flatter",
+   "summary": "Keep the simulated volume but draw 17 to 35 degree caps (65 for big standing drops), with refraction at 1.334, a crescent, rim and soft shadow.",
+   "tags": [
+    "characters",
+    "water"
+   ],
+   "aliases": [
+    "gotas de sudor",
+    "gotas en la piel realistas",
+    "sudor en primer plano"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:small-drops-black-dots",
+   "type": "symptom",
+   "label": "Small drops read as black dots",
+   "summary": "Drops of 1 to 2 pixels radius: blend their normal to the skin from 2 to 6 px and keep any ring no darker than 0.63 of the skin.",
+   "tags": [
+    "characters",
+    "water"
+   ],
+   "aliases": [
+    "las gotas parecen puntos negros",
+    "gotas pequeñas negras",
+    "puntos oscuros en la cara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:breath-saturation-fog",
+   "type": "technique",
+   "label": "Breath fog from saturation",
+   "summary": "Fog is the water above saturation in the breath-air mix; puffs every 72 ms live 1.4 s at 1.35 m/s. Nothing drawn above 11 C.",
+   "tags": [
+    "characters",
+    "weather"
+   ],
+   "aliases": [
+    "vaho al respirar",
+    "aliento en el frio",
+    "aliento en el frío",
+    "vapor de la boca"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:hand-anatomy-limits",
+   "type": "metric",
+   "label": "Hand anatomy ranges that reject",
+   "summary": "Middle finger 0.46 of hand length, thumb free part 0.80 of index, thumb nail 0.80-0.95 of middle joint width. Numbers refuse, only a look accepts.",
+   "tags": [
+    "characters",
+    "hands"
+   ],
+   "aliases": [
+    "proporciones de la mano",
+    "la mano se ve rara",
+    "validar una mano"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:contact-grip-solve",
+   "type": "technique",
+   "label": "Fit a grip and read back the error",
+   "summary": "Choose the wrist, close each finger until first contact, then accept under 0.3 mm error with 30 mm2 pads; re-solve each frame, above 1 mm shows.",
+   "tags": [
+    "characters",
+    "hands"
+   ],
+   "aliases": [
+    "agarrar objetos con la mano",
+    "dedos que atraviesan el objeto",
+    "pose de agarre"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:object-floats-in-grip",
+   "type": "symptom",
+   "label": "Fingers miss or sink into the held object",
+   "summary": "The grip was posed by eye and contacts drift in the animation.",
+   "tags": [
+    "characters",
+    "hands"
+   ],
+   "aliases": [
+    "la mano no toca el objeto",
+    "los dedos atraviesan la taza",
+    "el objeto flota en la mano"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:hand-dents-when-bent",
+   "type": "symptom",
+   "label": "Dents in a bent hand after export",
+   "summary": "8-bit skin weights leave dents: write 16-bit, hand each finger bone to the next within 1 cm and make a fist after import.",
+   "tags": [
+    "characters",
+    "export"
+   ],
+   "aliases": [
+    "abolladuras en la mano al doblar",
+    "la mano se deforma al exportar",
+    "pesos de 8 bits"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:sixteen-bit-hand-weights",
+   "type": "technique",
+   "label": "Export hand weights at 16 bits",
+   "summary": "Write 16-bit skin weights, let each finger bone hand over to the next within 1 cm, and make a fist after import to check.",
+   "tags": [
+    "characters",
+    "export"
+   ],
+   "aliases": [
+    "exportar pesos a 16 bits",
+    "pesos de la mano",
+    "suavizar pesos entre huesos del dedo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:performance-layers",
+   "type": "technique",
+   "label": "Small motion layered on a copy",
+   "summary": "Add weight shift (10 % of hand travel), anticipation 12 %, spring follow-through, breathing at 14 a minute and hand corrections; keep contacts under 1 mm.",
+   "tags": [
+    "characters",
+    "animation"
+   ],
+   "aliases": [
+    "animacion se ve muerta",
+    "animación sin vida",
+    "respiracion y cambio de peso"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:keyed-motion-looks-dead",
+   "type": "symptom",
+   "label": "Keyed motion is correct but dead",
+   "summary": "Only the keyed action moves: no weight shift, breathing, anticipation or follow-through.",
+   "tags": [
+    "characters",
+    "animation"
+   ],
+   "aliases": [
+    "la animacion se siente robotica",
+    "el personaje parece un maniqui",
+    "el personaje parece un maniquí"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:closest-shot-crop-first",
+   "type": "workflow",
+   "label": "Render the closest shot crop first",
+   "summary": "Render one crop at the nearest shot size to decide which steps are needed; if short of time do skin variation, hand checks, breathing and weight shift.",
+   "tags": [
+    "characters",
+    "planning"
+   ],
+   "aliases": [
+    "que detalle necesito para un primer plano",
+    "recorte a tamaño real",
+    "planear un primer plano de personaje"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:directional-pore-placement",
+   "rel": "fixes",
+   "to": "symptom:pores-look-like-sand"
+  },
+  {
+   "from": "technique:distance-scaled-pore-slope",
+   "rel": "fixes",
+   "to": "symptom:skin-waxy-at-portrait-distance"
+  },
+  {
+   "from": "technique:distance-scaled-pore-slope",
+   "rel": "requires",
+   "to": "technique:directional-pore-placement"
+  },
+  {
+   "from": "technique:regional-age-onset",
+   "rel": "requires",
+   "to": "technique:groove-profile-compositing"
+  },
+  {
+   "from": "technique:hair-outline-match",
+   "rel": "precedes",
+   "to": "technique:melanin-hair-colour-search"
+  },
+  {
+   "from": "technique:melanin-hair-colour-search",
+   "rel": "fixes",
+   "to": "symptom:grey-hair-turns-ginger"
+  },
+  {
+   "from": "technique:beard-density-from-coverage",
+   "rel": "improves",
+   "to": "technique:hair-outline-match"
+  },
+  {
+   "from": "technique:flat-drawn-sweat-beads",
+   "rel": "fixes",
+   "to": "symptom:small-drops-black-dots"
+  },
+  {
+   "from": "technique:breath-saturation-fog",
+   "rel": "improves",
+   "to": "technique:performance-layers"
+  },
+  {
+   "from": "technique:contact-grip-solve",
+   "rel": "fixes",
+   "to": "symptom:object-floats-in-grip"
+  },
+  {
+   "from": "metric:hand-anatomy-limits",
+   "rel": "precedes",
+   "to": "technique:contact-grip-solve"
+  },
+  {
+   "from": "technique:contact-grip-solve",
+   "rel": "requires",
+   "to": "metric:hand-anatomy-limits"
+  },
+  {
+   "from": "technique:sixteen-bit-hand-weights",
+   "rel": "fixes",
+   "to": "symptom:hand-dents-when-bent"
+  },
+  {
+   "from": "technique:sixteen-bit-hand-weights",
+   "rel": "precedes",
+   "to": "technique:contact-grip-solve"
+  },
+  {
+   "from": "technique:performance-layers",
+   "rel": "fixes",
+   "to": "symptom:keyed-motion-looks-dead"
+  },
+  {
+   "from": "technique:performance-layers",
+   "rel": "requires",
+   "to": "technique:contact-grip-solve"
+  },
+  {
+   "from": "workflow:closest-shot-crop-first",
+   "rel": "precedes",
+   "to": "technique:directional-pore-placement"
+  },
+  {
+   "from": "workflow:closest-shot-crop-first",
+   "rel": "precedes",
+   "to": "technique:performance-layers"
+  }
+ ]
+}

@@ -72,7 +72,8 @@ and the shadow direction agree. Turn the sun light off: what is left is the sky.
 5. Add short **contact shadows** for feet, kerbs and sills. **Read:** earthonline marches 0.85 m toward the sun, bias
    of at least 0.022 m (it grows with distance), assumed thickness 0.5 m, strength 0.72, faded out from 45 to 80 m, in half-resolution depth.
 
-A city game (**read**, earthonline): 3 cascades, 3072 px, 160 m, boxes snapped to whole texels.
+A city game (**read**, earthonline): 3 cascades, 3072 px, 160 m, boxes snapped to whole texels. Where to end the near ones,
+bias from texel size and far shadows that are rarely redrawn: [steady and cheap pictures](steady-and-cheap-pictures.md).
 
 **Cost:** each cascade draws its casters again. **Idea:** start with 2 or 3, and let only objects that matter cast.
 
@@ -131,7 +132,7 @@ Each mark needs a cause. Without one it reads as dirt on the lens.
 | Cause | Where | Colour | Roughness |
 |---|---|---|---|
 | Rubbing | handles, step noses, corners | base shows | lower |
-| Dust | flat tops, inner corners | grey-brown | higher |
+| Dust | flat tops, inner corners | grey-brown | higher (idea; a source's scanned props did not have rougher tops) |
 | Rain runs | under sills and edges | darker streaks | changes |
 | Splash | lowest 0.5 m of walls | darker | lower while wet |
 
@@ -193,6 +194,8 @@ Use it where a beam says something. For plain distance, use height fog.
 
 ## 10. Particles
 
+Fire, smoke, lightning and blasts by formula: [effects](effects.md).
+
 - Born at the exact contact point and frame. Direction follows the force, colour follows the surface.
 - **Read:** Three.js `softParticles` (nodes; `distance` 1, `contrast` 2) fades a sprite where it meets geometry.
 - **Read,** Godot: `Preprocess` starts a system already full. Low `Fixed FPS` with `Interpolate` saves work. Set the
@@ -214,6 +217,7 @@ mapping. A 180 degree shutter means a streak of **half** the movement of one fra
   streak of **2 frames**. For 180 degrees pass `velocity.mul(vec2(0.25, -0.25))`. **Not run.** The official example
   passes it raw, times a slider.
 - A game (**read**, earthonline) uses 9 or 13 depth-aware samples, at most 20 px at 1080p, off on camera cuts.
+  A later reading found up to 14 taps a side ([steady pictures](steady-and-cheap-pictures.md)).
 - **Cost:** samples x pixels.
 - **Check:** pan so a point moves 100 px in a frame: its streak is 50 px. A still scene is sharp. Try a diagonal move.
 

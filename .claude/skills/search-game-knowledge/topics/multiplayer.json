@@ -1,0 +1,472 @@
+{
+ "topic": "multiplayer",
+ "guide": "multiplayer.md",
+ "nodes": [
+  {
+   "id": "symptom:corrections-never-stop",
+   "type": "symptom",
+   "label": "Player is corrected again and again",
+   "summary": "Predicted and server positions keep drifting apart. Round stick and yaw into the wire form, step the local player with the decoded value, and make colliders arrive the same way on both sides.",
+   "tags": [
+    "netcode",
+    "multiplayer"
+   ],
+   "aliases": [
+    "el jugador se teletransporta",
+    "rubber banding en multijugador",
+    "correcciones que no paran",
+    "predicción desincronizada",
+    "prediccion desincronizada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:quantised-input-prediction",
+   "type": "technique",
+   "label": "Predict with the rounded input",
+   "summary": "Turn input into its wire form (axes in 8 bits, yaw in steps of 2π/65536), decode it and step the client with that value. Check: after 12 s of walking on a lossy link each acknowledged position equals the server's.",
+   "tags": [
+    "netcode",
+    "prediction"
+   ],
+   "aliases": [
+    "predicción del cliente",
+    "prediccion del cliente",
+    "redondear la entrada antes de predecir",
+    "client prediction"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:redundant-input-packets",
+   "type": "technique",
+   "label": "Resend unacknowledged inputs",
+   "summary": "Each packet carries all inputs not yet acknowledged, up to 30 (0.5 s at 60 Hz), so loss needs no reliable channel. The server waits 0.25 s for a gap, then repeats the last input without one-shot buttons.",
+   "tags": [
+    "netcode",
+    "input"
+   ],
+   "aliases": [
+    "se pierden pulsaciones por la red",
+    "pérdida de paquetes de entrada",
+    "perdida de paquetes de entrada",
+    "enviar entradas sin canal fiable"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:server-correction-replay",
+   "type": "technique",
+   "label": "Correct, rewind and replay",
+   "summary": "Past 2 mm of difference the server sends the whole player state after input k; the client restores it and replays later inputs. Draw the jump away with offset*exp(-dt/0.1); above 30 m snap.",
+   "tags": [
+    "netcode",
+    "prediction"
+   ],
+   "aliases": [
+    "reconciliación con el servidor",
+    "reconciliacion con el servidor",
+    "suavizar la corrección",
+    "server reconciliation"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:replay-differs-from-server",
+   "type": "risk",
+   "label": "Replay is not the same as the server",
+   "summary": "Tiles cooked late, another collider insert order, sleeping car bodies or missing contact history make a replayed body differ. Make nearby tiles resident first and insert in one order; a car in contact can differ by centimetres.",
+   "tags": [
+    "netcode",
+    "physics"
+   ],
+   "aliases": [
+    "el coche se atraviesa el suelo al repetir",
+    "física no determinista en red",
+    "fisica no determinista en red",
+    "colisiones que llegan tarde"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:delta-snapshots-budget",
+   "type": "technique",
+   "label": "Delta snapshots under a byte budget",
+   "summary": "Keep what each client holds for its last 32 snapshots and send only changes since the newest acknowledged one. Over budget, a skipped record gains weight and waits. Default 96 kB/s per client; removals and players always go.",
+   "tags": [
+    "netcode",
+    "bandwidth"
+   ],
+   "aliases": [
+    "demasiado ancho de banda por jugador",
+    "comprimir el estado del mundo",
+    "enviar solo los cambios",
+    "delta snapshots"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:interest-radius-cells",
+   "type": "technique",
+   "label": "Tell each client only what is near",
+   "summary": "Entities in 64 m cells; radius walker 150 m, traffic car 250 m, player car 400 m, player 600 m, plus 15 m for ones already held so they do not flicker. Nearer and faster ones weigh more.",
+   "tags": [
+    "netcode",
+    "bandwidth"
+   ],
+   "aliases": [
+    "gestión de interés",
+    "gestion de interes",
+    "enviar solo lo cercano",
+    "entidades que parpadean al borde del radio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:past-time-interpolation",
+   "type": "technique",
+   "label": "Draw others slightly in the past",
+   "summary": "Delay = 2 snapshot intervals + 2.5 jitter + 1 tick, kept between 3 and 30 ticks; 117 ms at 60 ticks and 20 snapshots without jitter. Hermite curve across horizontal axes, linear height.",
+   "tags": [
+    "netcode",
+    "animation"
+   ],
+   "aliases": [
+    "interpolación de otros jugadores",
+    "interpolacion de otros jugadores",
+    "los demás jugadores se mueven a saltos",
+    "los demas jugadores se mueven a saltos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:remote-players-jitter",
+   "type": "symptom",
+   "label": "Other players stutter or tick",
+   "summary": "Remote avatars jump or their feet tick because they are drawn at the newest packet or along straight segments between snapshots.",
+   "tags": [
+    "netcode",
+    "animation"
+   ],
+   "aliases": [
+    "los otros jugadores tiemblan",
+    "jugadores remotos a tirones",
+    "lag visual de otros jugadores"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:client-clock-runs-fast",
+   "type": "risk",
+   "label": "Client runs faster than the server",
+   "summary": "A client that sends more inputs than real time moves faster. One token per server tick, at most 30 kept, at most 12 inputs in one tick. Check: 120 inputs a second against 60 Hz gives normal speed.",
+   "tags": [
+    "netcode",
+    "cheating"
+   ],
+   "aliases": [
+    "speedhack",
+    "el tramposo va más rápido",
+    "el tramposo va mas rapido",
+    "limitar entradas por tick"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:hidden-state-on-wire",
+   "type": "risk",
+   "label": "Secrets sent and only hidden on screen",
+   "summary": "Hidden cards, fog of war or private stock must be removed before the message is built; hiding in the renderer is not hiding. Check: search one client's received bytes for a hidden value.",
+   "tags": [
+    "netcode",
+    "cheating"
+   ],
+   "aliases": [
+    "trampas viendo cartas ocultas",
+    "niebla de guerra hackeable",
+    "el cliente recibe datos secretos",
+    "wallhack"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:replayed-request-double-grant",
+   "type": "risk",
+   "label": "A repeated request pays twice",
+   "summary": "A lost reply or a second join can repeat a reward, a save or a match result. Key by player and request id, return the stored result, and write receipt, grant and balance in one transaction with server time.",
+   "tags": [
+    "netcode",
+    "economy"
+   ],
+   "aliases": [
+    "premio duplicado al reintentar",
+    "recompensa doble por reconexión",
+    "recompensa doble por reconexion",
+    "idempotencia en el servidor"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:versioned-hello-resume",
+   "type": "technique",
+   "label": "Versioned hello and resume key",
+   "summary": "Hello sends protocol version, map scale and collision switches and refuses a mismatch by name. A lost link keeps the body 30 s; return needs player id and resume key, then full state.",
+   "tags": [
+    "netcode",
+    "session"
+   ],
+   "aliases": [
+    "reconectar tras perder la conexión",
+    "reconectar tras perder la conexion",
+    "versión incompatible cliente servidor",
+    "cuerpo fantasma al volver"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:near-player-cells",
+   "type": "technique",
+   "label": "Simulate only near players",
+   "summary": "512 m cells run while a player is near and close 5 s after none is within 320 m. Spawn density follows each player's share of the cell; an agent 2 m inside another cell moves there with id and route.",
+   "tags": [
+    "netcode",
+    "world"
+   ],
+   "aliases": [
+    "mundo grande multijugador",
+    "el servidor no aguanta un mapa grande",
+    "regiones activas cerca de jugadores"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:godot-sync-authority",
+   "type": "risk",
+   "label": "Godot authority takes the synchronizers too",
+   "summary": "set_multiplayer_authority on a player also hands over child MultiplayerSynchronizers, so server health and score never reach clients and nothing is printed. Use two, and set the server one back to peer 1 after.",
+   "tags": [
+    "godot",
+    "netcode"
+   ],
+   "aliases": [
+    "la vida no se sincroniza en godot",
+    "multiplayersynchronizer no actualiza",
+    "autoridad multijugador godot"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:server-values-never-arrive",
+   "type": "symptom",
+   "label": "Server value never reaches the client",
+   "summary": "Health or score changes on the server but the client keeps the old value, with no error in any log. Change a server-owned value on each side and read the client's log.",
+   "tags": [
+    "netcode",
+    "godot"
+   ],
+   "aliases": [
+    "el cliente no ve la puntuación",
+    "el cliente no ve la puntuacion",
+    "la salud no llega al cliente",
+    "valor del servidor no se actualiza"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:roblox-yield-double-apply",
+   "type": "risk",
+   "label": "A waiting handler approves two requests",
+   "summary": "In Roblox a handler that waits lets the next message from the same player start. Claim the cooldown and spend money before the first wait; never save in a session whose load failed.",
+   "tags": [
+    "roblox",
+    "netcode"
+   ],
+   "aliases": [
+    "duplicar objetos en roblox",
+    "doble compra por esperar",
+    "remote event dos veces",
+    "datos borrados al fallar la carga en roblox"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:seeded-bad-link",
+   "type": "technique",
+   "label": "Build the bad link first",
+   "summary": "Wrap the socket in your own seeded delay, jitter, loss, duplicates and blackout, then run real server and clients on localhost. Fair: 40 ms each way, 2 % loss; bad: 80 ms, 5 %. Assert that snapshots were lost.",
+   "tags": [
+    "netcode",
+    "testing"
+   ],
+   "aliases": [
+    "simular mala conexión",
+    "simular mala conexion",
+    "probar lag sin red real",
+    "pérdida de paquetes simulada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:two-instance-net-test",
+   "type": "technique",
+   "label": "Two headless instances and their logs",
+   "summary": "Start the server with timeout 20, wait 2 s, start the client with timeout 15, search both logs for errors and both handshake lines, then change a server-owned value. Report static, handshake and synced play apart.",
+   "tags": [
+    "netcode",
+    "testing"
+   ],
+   "aliases": [
+    "probar multijugador yo solo",
+    "dos instancias sin pantalla",
+    "test de red automático",
+    "test de red automatico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:scripted-client-load",
+   "type": "metric",
+   "label": "Load with many scripted clients",
+   "summary": "Run 1, 16, 64 and 256 scripted clients in another process and log tick time, late ticks, memory, kB/s per client and corrections; run twice and compare. 64 clients at 96 kB/s are about 49 Mbit/s out.",
+   "tags": [
+    "netcode",
+    "performance"
+   ],
+   "aliases": [
+    "cuántos jugadores aguanta el servidor",
+    "cuantos jugadores aguanta el servidor",
+    "prueba de carga multijugador",
+    "bots de carga"
+   ],
+   "evidence": "computed"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:quantised-input-prediction",
+   "to": "symptom:corrections-never-stop",
+   "rel": "fixes",
+   "why": "both sides step the same number"
+  },
+  {
+   "from": "risk:replay-differs-from-server",
+   "to": "symptom:corrections-never-stop",
+   "rel": "causes",
+   "why": "each replay ends elsewhere"
+  },
+  {
+   "from": "technique:redundant-input-packets",
+   "to": "technique:quantised-input-prediction",
+   "rel": "improves",
+   "why": "lost packets leave no gap"
+  },
+  {
+   "from": "technique:server-correction-replay",
+   "to": "technique:quantised-input-prediction",
+   "rel": "requires",
+   "why": "replay needs the same inputs"
+  },
+  {
+   "from": "risk:replay-differs-from-server",
+   "to": "technique:server-correction-replay",
+   "rel": "conflicts_with",
+   "why": "equal bits cannot be demanded for a car in contact"
+  },
+  {
+   "from": "technique:past-time-interpolation",
+   "to": "symptom:remote-players-jitter",
+   "rel": "fixes",
+   "why": "a delay bridges one lost snapshot"
+  },
+  {
+   "from": "technique:past-time-interpolation",
+   "to": "technique:delta-snapshots-budget",
+   "rel": "requires",
+   "why": "it draws between snapshots"
+  },
+  {
+   "from": "technique:interest-radius-cells",
+   "to": "technique:delta-snapshots-budget",
+   "rel": "improves",
+   "why": "fewer records compete for the budget"
+  },
+  {
+   "from": "technique:near-player-cells",
+   "to": "technique:interest-radius-cells",
+   "rel": "improves",
+   "why": "a large world needs both"
+  },
+  {
+   "from": "risk:godot-sync-authority",
+   "to": "symptom:server-values-never-arrive",
+   "rel": "causes",
+   "why": "the player owns the server's data"
+  },
+  {
+   "from": "technique:two-instance-net-test",
+   "to": "symptom:server-values-never-arrive",
+   "rel": "fixes",
+   "why": "a wrong authority shows in the client log"
+  },
+  {
+   "from": "technique:seeded-bad-link",
+   "to": "technique:two-instance-net-test",
+   "rel": "improves",
+   "why": "a clean link hides every latency fault"
+  },
+  {
+   "from": "technique:seeded-bad-link",
+   "to": "technique:quantised-input-prediction",
+   "rel": "precedes",
+   "why": "build it before prediction"
+  },
+  {
+   "from": "technique:versioned-hello-resume",
+   "to": "technique:delta-snapshots-budget",
+   "rel": "requires",
+   "why": "a return clears history and sends full state"
+  },
+  {
+   "from": "technique:seeded-bad-link",
+   "to": "technique:versioned-hello-resume",
+   "rel": "improves",
+   "why": "the blackout switch tests resume"
+  },
+  {
+   "from": "risk:roblox-yield-double-apply",
+   "to": "risk:replayed-request-double-grant",
+   "rel": "causes",
+   "why": "two requests both pass the check"
+  },
+  {
+   "from": "technique:redundant-input-packets",
+   "to": "risk:client-clock-runs-fast",
+   "rel": "conflicts_with",
+   "why": "catch-up needs a cap so it cannot speed up"
+  },
+  {
+   "from": "technique:delta-snapshots-budget",
+   "to": "metric:scripted-client-load",
+   "rel": "measured_by",
+   "why": "kB/s per client and late ticks"
+  },
+  {
+   "from": "technique:seeded-bad-link",
+   "to": "technique:redundant-input-packets",
+   "rel": "improves",
+   "why": "10 % loss should give no stand-in inputs"
+  },
+  {
+   "from": "risk:hidden-state-on-wire",
+   "to": "technique:delta-snapshots-budget",
+   "rel": "conflicts_with",
+   "why": "filter before the message is built"
+  },
+  {
+   "from": "risk:replayed-request-double-grant",
+   "to": "technique:versioned-hello-resume",
+   "rel": "conflicts_with",
+   "why": "a retry after reconnect must return the stored result"
+  }
+ ]
+}

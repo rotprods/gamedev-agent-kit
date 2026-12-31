@@ -1,0 +1,444 @@
+{
+ "topic": "many-agents",
+ "guide": "many-agents-one-scene.md",
+ "nodes": [
+  {
+   "id": "symptom:agents-overwrite-each-other",
+   "type": "symptom",
+   "label": "Agents destroy each other's work",
+   "summary": "Parallel builders change shared objects, the base file or the same names, so one agent's edit breaks another's. Give each file, group and name one owner and collect only owned files.",
+   "tags": [
+    "agents",
+    "collaboration"
+   ],
+   "aliases": [
+    "los agentes se pisan el trabajo",
+    "un agente borra lo de otro",
+    "varios agentes en la misma escena"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:one-owner-per-group",
+   "type": "technique",
+   "label": "One owner per file, group and name",
+   "summary": "Each builder writes one module; its objects live in a group with its id and start with that prefix. Only owned files are collected, so edits to the base are dropped. A script lists names that do not match.",
+   "tags": [
+    "agents",
+    "scene"
+   ],
+   "aliases": [
+    "un dueño por archivo",
+    "un dueno por archivo",
+    "prefijos por agente",
+    "dividir la escena entre agentes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shared-bible-and-module",
+   "type": "technique",
+   "label": "Short bible and shared module",
+   "summary": "Give every builder the same hour, sun angles, wetness, five to eight sRGB colours, lamp kelvin and recurring sizes, one function per recurring thing, and shared positions as read-only constants.",
+   "tags": [
+    "agents",
+    "consistency"
+   ],
+   "aliases": [
+    "guía de estilo común para agentes",
+    "guia de estilo comun para agentes",
+    "biblia de la escena",
+    "cada agente usa colores distintos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:contacts-and-clocks-table",
+   "type": "technique",
+   "label": "Declare contacts and one-way readings",
+   "summary": "List part pairs with touch, clear or slide and gap in mm, readings that only go one way, and 3 to 8 moments the edit keeps. Tolerances come from the request; an unmeasurable pair is unobserved, not a pass.",
+   "tags": [
+    "agents",
+    "checks"
+   ],
+   "aliases": [
+    "piezas que se atraviesan entre agentes",
+    "reloj que retrocede entre planos",
+    "tolerancias de contacto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:named-greybox-shot-list",
+   "type": "technique",
+   "label": "Render the shot list in grey boxes first",
+   "summary": "Before anybody builds, render named grey boxes and let a reader who never saw the brief retell the film. Each mismatch with what you meant is a picture that must say more.",
+   "tags": [
+    "agents",
+    "previs"
+   ],
+   "aliases": [
+    "previsualización con cajas grises",
+    "previsualizacion con cajas grises",
+    "storyboard antes de construir",
+    "greybox de planos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:rollback-failed-package",
+   "type": "technique",
+   "label": "Stand-in boxes and rollback",
+   "summary": "Record object names, run one module; on success delete its grey stand-in, on error delete every new object and keep the stand-in. New materials and images stay. A module that adds nothing also failed.",
+   "tags": [
+    "agents",
+    "integration"
+   ],
+   "aliases": [
+    "un módulo falla y rompe la escena",
+    "un modulo falla y rompe la escena",
+    "deshacer la parte de un agente",
+    "objetos huérfanos tras un error"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:integrator-never-tidies",
+   "type": "principle",
+   "label": "The integrator makes it load, not tidy",
+   "summary": "A session that built nothing edits modules only so that they load and cuts a failing part. It moves a thing only if it intersects, floats or blocks a camera; disorder is often deliberate.",
+   "tags": [
+    "agents",
+    "integration"
+   ],
+   "aliases": [
+    "el agente integrador cambia cosas",
+    "no ordenar lo que es intencional",
+    "unir las partes sin reescribirlas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:protected-values-readback",
+   "type": "technique",
+   "label": "Read back protected values each frame",
+   "summary": "List camera position, lens, sensor, blur, aperture and focus; after a later step saves, evaluate each on every frame of source and new file. One difference rejects. Test with a driver on the lens.",
+   "tags": [
+    "agents",
+    "checks"
+   ],
+   "aliases": [
+    "la cámara cambió sin permiso",
+    "la camara cambio sin permiso",
+    "bloquear valores que no se tocan",
+    "el enfoque se movió solo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:agent-empties-scene",
+   "type": "symptom",
+   "label": "Improvements hide or delete things",
+   "summary": "After an agent improves a part, fewer pieces show or it covers less of the frame: calm by removal. Refuse a second round when pieces and share both fall below 0.8 of before.",
+   "tags": [
+    "agents",
+    "quality"
+   ],
+   "aliases": [
+    "el agente borra objetos para mejorar",
+    "la escena queda vacía tras revisar",
+    "la escena queda vacia tras revisar",
+    "menos detalle después de cada pasada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:visible-piece-count",
+   "type": "metric",
+   "label": "Count visible pieces per package",
+   "summary": "Render an ID pass and count, per package, pieces of 64 pixels or more and share of the picture. Fix sessions fail if middle-frame pieces drop over 10 %. A wanted cut is declared in the notes file.",
+   "tags": [
+    "agents",
+    "metrics"
+   ],
+   "aliases": [
+    "contar piezas visibles",
+    "pasada de ids por agente",
+    "medir si desaparecen objetos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:findings-ledger",
+   "type": "technique",
+   "label": "Every finding ends in a state",
+   "summary": "One locked findings file with add and settle; states open, note, repair, dismissed, explained, left. None stays open at the end, and a check that could not run is unverified, never a pass.",
+   "tags": [
+    "agents",
+    "checks"
+   ],
+   "aliases": [
+    "lista de fallos pendientes",
+    "seguimiento de hallazgos de revisión",
+    "seguimiento de hallazgos de revision",
+    "fallo que vuelve en la siguiente versión"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:explain-events-from-plan",
+   "type": "technique",
+   "label": "Explain flashes and holds from the plan",
+   "summary": "The plan lists sudden events by kind: switch, flash, flicker, impact, cut, hold, silence, dark. A finding is explained only if a fitting event is within 2 frames; missing frames never are.",
+   "tags": [
+    "agents",
+    "checks"
+   ],
+   "aliases": [
+    "falso positivo por destello previsto",
+    "parpadeo planificado marcado como fallo",
+    "justificar cortes y flashes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:judge-ties-and-twins",
+   "type": "technique",
+   "label": "Ties and hidden twins for judges",
+   "summary": "Skip judges when mean difference is under 0.10 and largest at most 2 of 255. Put one picture twice in 1 of 20 pairs to measure invented differences; judges get all pictures in one message and no tools.",
+   "tags": [
+    "agents",
+    "judging"
+   ],
+   "aliases": [
+    "jueces que inventan diferencias",
+    "el juez ve mejora donde no la hay",
+    "imágenes idénticas al juez"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:worse-needs-two-judges",
+   "type": "principle",
+   "label": "Worse than before needs two judges",
+   "summary": "Reject only if at least 2 fewer judges pass it and at least 2 more reject it; a silent one counts as neither. With margin 1 an unchanged 10-element shot fails every second time, with 2 one in eight.",
+   "tags": [
+    "agents",
+    "judging"
+   ],
+   "aliases": [
+    "cuándo rechazar una revisión",
+    "cuando rechazar una revision",
+    "voto de jueces para revertir",
+    "la revisión empeora y nadie lo nota"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "metric:cut-lint-camera-numbers",
+   "type": "metric",
+   "label": "Lint cuts from camera numbers",
+   "summary": "W = d*36/lens. Flag subjects under 1.0 W apart with W ratio under 1.4 and angle under 30 degrees, axis crossing 15 degrees or more on both sides, and still shots of 6 s or more.",
+   "tags": [
+    "film",
+    "editing"
+   ],
+   "aliases": [
+    "salto de eje",
+    "planos demasiado parecidos",
+    "corte que parece salto",
+    "jump cut detectar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hashed-frame-edit",
+   "type": "technique",
+   "label": "Freeze frame sources, then edit",
+   "summary": "Fix the frame count per shot, save each source with a hash per frame, and keep an old edit only if the same shots come in order and every used frame matches. Changing an unused frame must not invalidate it.",
+   "tags": [
+    "film",
+    "editing"
+   ],
+   "aliases": [
+    "el montaje usa fotogramas viejos",
+    "hash por fotograma",
+    "renders cambiados después de montar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:master-readback",
+   "type": "technique",
+   "label": "Decode the finished film and check",
+   "summary": "Decode the encoded file and fail unless picture count, sound stream and length, size, range, matrix and transfer tags and a first picture at time 0 hold. Decode peaks as float; 16-bit hides over 0 dBFS.",
+   "tags": [
+    "film",
+    "audio"
+   ],
+   "aliases": [
+    "comprobar el vídeo final",
+    "comprobar el video final",
+    "audio que satura tras codificar",
+    "colores apagados al exportar el vídeo"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:ffmpeg-dark-yuv-read",
+   "type": "risk",
+   "label": "ffmpeg reads YUV one code dark",
+   "summary": "Default YUV to RGB reads about one 8-bit code dark: we got -0.9, -1.5, -1.0 in R, G, B, under 0.1 with flags=area+accurate_rnd+full_chroma_int. A flat grey shows nothing, so test with colours.",
+   "tags": [
+    "film",
+    "colour"
+   ],
+   "aliases": [
+    "ffmpeg oscurece la imagen",
+    "fotogramas un poco más oscuros",
+    "fotogramas un poco mas oscuros",
+    "yuv a rgb mal"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:human-gate-tied-to-hashes",
+   "type": "technique",
+   "label": "Stop for a person before the costly step",
+   "summary": "Show a low resolution reel, frame count and hours, and tie the yes to hashes so a changed shot asks again. Give waiting its own exit code. After 6 task deaths in 10 minutes hold that kind and probe.",
+   "tags": [
+    "agents",
+    "approval"
+   ],
+   "aliases": [
+    "aprobación antes del render caro",
+    "aprobacion antes del render caro",
+    "pedir permiso antes de gastar",
+    "render costoso sin revisar"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:one-owner-per-group",
+   "to": "symptom:agents-overwrite-each-other",
+   "rel": "fixes",
+   "why": "edits outside the owned files are dropped"
+  },
+  {
+   "from": "technique:rollback-failed-package",
+   "to": "symptom:agents-overwrite-each-other",
+   "rel": "fixes",
+   "why": "a broken module leaves nothing behind"
+  },
+  {
+   "from": "technique:shared-bible-and-module",
+   "to": "technique:one-owner-per-group",
+   "rel": "precedes",
+   "why": "fix what must match before splitting"
+  },
+  {
+   "from": "technique:named-greybox-shot-list",
+   "to": "technique:shared-bible-and-module",
+   "rel": "precedes",
+   "why": "check the story before anyone builds"
+  },
+  {
+   "from": "technique:contacts-and-clocks-table",
+   "to": "technique:shared-bible-and-module",
+   "rel": "improves",
+   "why": "numbers for what joins the parts"
+  },
+  {
+   "from": "technique:one-owner-per-group",
+   "to": "principle:integrator-never-tidies",
+   "rel": "precedes",
+   "why": "the integrator collects the owned files"
+  },
+  {
+   "from": "technique:rollback-failed-package",
+   "to": "principle:integrator-never-tidies",
+   "rel": "part_of",
+   "why": "it cuts a failing part, it does not rewrite"
+  },
+  {
+   "from": "technique:protected-values-readback",
+   "to": "principle:integrator-never-tidies",
+   "rel": "improves",
+   "why": "shows that a later step moved nothing held"
+  },
+  {
+   "from": "metric:visible-piece-count",
+   "to": "symptom:agent-empties-scene",
+   "rel": "fixes",
+   "why": "refuses a version that lost pieces"
+  },
+  {
+   "from": "technique:protected-values-readback",
+   "to": "metric:visible-piece-count",
+   "rel": "improves",
+   "why": "a held camera makes counts comparable"
+  },
+  {
+   "from": "technique:findings-ledger",
+   "to": "technique:contacts-and-clocks-table",
+   "rel": "requires",
+   "why": "checks need declared tolerances"
+  },
+  {
+   "from": "technique:explain-events-from-plan",
+   "to": "technique:findings-ledger",
+   "rel": "part_of",
+   "why": "sets the state explained"
+  },
+  {
+   "from": "technique:judge-ties-and-twins",
+   "to": "principle:worse-needs-two-judges",
+   "rel": "improves",
+   "why": "ties and twins measure judge noise"
+  },
+  {
+   "from": "principle:worse-needs-two-judges",
+   "to": "symptom:agent-empties-scene",
+   "rel": "fixes",
+   "why": "a worse version is rejected by people who built nothing"
+  },
+  {
+   "from": "principle:worse-needs-two-judges",
+   "to": "technique:findings-ledger",
+   "rel": "part_of",
+   "why": "a rejected revision is recorded"
+  },
+  {
+   "from": "metric:cut-lint-camera-numbers",
+   "to": "technique:hashed-frame-edit",
+   "rel": "precedes",
+   "why": "lint the cut before editing"
+  },
+  {
+   "from": "technique:hashed-frame-edit",
+   "to": "technique:master-readback",
+   "rel": "precedes",
+   "why": "then decode the encoded file"
+  },
+  {
+   "from": "risk:ffmpeg-dark-yuv-read",
+   "to": "technique:master-readback",
+   "rel": "conflicts_with",
+   "why": "a read-back without the flags reports dark colours"
+  },
+  {
+   "from": "technique:human-gate-tied-to-hashes",
+   "to": "technique:hashed-frame-edit",
+   "rel": "requires",
+   "why": "the yes is tied to hashes"
+  },
+  {
+   "from": "technique:named-greybox-shot-list",
+   "to": "technique:human-gate-tied-to-hashes",
+   "rel": "precedes",
+   "why": "cheap proof before the costly one"
+  }
+ ]
+}

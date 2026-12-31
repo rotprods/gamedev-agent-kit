@@ -1,7 +1,8 @@
 # From one picture to named parts that move
 
 For an agent that has one picture of an object and must deliver a clean model with named parts, pivots and hinges.
-Asset basics are in [model an asset](model-an-asset.md) and mesh faults in [geometry checks](geometry-checks.md).
+Asset basics are in [model an asset](model-an-asset.md), mesh faults in [geometry checks](geometry-checks.md), generated meshes
+in [AI meshes](ai-meshes.md) and capture evidence in [prove visual work](prove-visual-work.md).
 To run img2threejs, use the skill
 [img2threejs-pipeline](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/img2threejs-pipeline/SKILL.md).
 
@@ -16,6 +17,8 @@ Nobody has run this workflow from end to end. The part list checker ran on writt
 | **reported** | its authors say so |
 | **idea** | a rule or a starting value that nobody has tested |
 
+Some img2threejs rules are design text only.
+
 ## Decide first
 
 | Question | If yes | If no |
@@ -27,6 +30,8 @@ Nobody has run this workflow from end to end. The part list checker ran on writt
 | A licensed mesh or scan that fits? | use it, then cut it into parts | build |
 | Send the picture to a hosted service? | ask first: an upload, often paid | build from code |
 
+**Short of time:** admit the picture, freeze the camera, list the parts, check critical ones in the ID pass, label guesses.
+
 ### Rights of the picture (idea, not legal advice)
 
 Write down who made the picture, its licence, what is in it, the use, and whether it may leave your computer.
@@ -36,12 +41,28 @@ Write down who made the picture, its licence, what is in it, the use, and whethe
 - Do not copy a game, film or book character. Make your own.
 - Crop out people, number plates and addresses before any upload. For assets of others, see
   [third-party-game-assets](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/third-party-game-assets/SKILL.md).
+- Private picture, measuring allowed but not viewing? Agree it before the first read; the result is then a draft at most.
+
+## Admit the picture first
+
+img2threejs rejects a picture, and says why, if it cannot be decoded, its
+short side is under 64 px, the object covers under 0.05 or over 0.97 of the frame, the largest blob holds under 0.60 of the
+object pixels (96-cell grid), or its perceptual hash is 6 or less from a picture already admitted (**read**). Check: a blank, a
+cluttered and a duplicate picture must each be refused.
+
+It also refuses a whole scene, a hidden, blurred or transparent main shape, a demand for exact dimensions, and smoke, liquid
+or lace.
+
+**The object mask.** A brightness threshold eats dark parts on a dark backdrop. Flood fill the background from the image corners
+with a colour test, so enclosed dark parts stay. For black horns on navy, one rule called background `b - r >= 13`
+and `max(r, g, b) < 78` (0 to 255) and saturation over 0.32 (**read**). Overlay the mask on the picture. A cast shadow taken as
+feet moved a figure from 3.2 to 3.7 heads tall (**reported**).
 
 ## Order of work
 
 | Step | Do | Done when |
 |---|---|---|
-| 0 Freeze | copy the picture, make and check the object mask, list 3 to 5 features that must be right | saved |
+| 0 Freeze | admit and copy the picture, check the object mask, list 3 to 5 features that must be right | saved |
 | 1 Camera | match it on a rough block | the test below passes |
 | 2 List | write `parts.json` | the checker has no fault |
 | 3 Outline | grey shapes, no bevels | proportions pass |
@@ -66,11 +87,21 @@ Change one part and one cause in each round.
 - Test it: points that you did not use should be within 1.5 % of the image diagonal at the median and 3 % at worst
   (**read**: a target in an img2threejs design note, not a finished gate).
 
+**"Converged" is not "fits".** The solver of img2threejs says `converged` when the RMS error is under 1e-6 px **or** when an
+accepted step is tiny, and then gives confidence 0.95 whatever the error. It rejects only points on one line, so points on one
+plane pass (**read**). Gate on the final reprojection error in pixels, never on status or confidence, and reject a flat point set
+yourself.
+
+**Small features.** Moving the camera closer changes the projection. Render a rectangle of the same projection into a larger
+target instead (Three.js: `PerspectiveCamera.setViewOffset`). A feature that is 1 to 2 px in the source is beyond the
+reference: say so (**read**: img2threejs design).
+
 ## The part list
 
 `parts.json` is the only place with measures. It is the longer form of the one in
 [model an asset](model-an-asset.md): a list, with `parent` in place of `on`, plus motion and doubt. The skill
-`check-prop-geometry` has the checker, `check_parts.py`. Positions are in one object frame at rest. This example passes `check_parts.py`:
+`check-prop-geometry` has the checker, `check_parts.py`. Positions are in one object frame at rest. This example
+passes it:
 
 ```json
 {
@@ -118,6 +149,7 @@ depth at 0.8 and 1.25. If no measure changes more than its noise, the picture sa
 | Drawer, slider | any point of the guide | direction of the guide |
 | Lever, handle, limb | centre of the joint | the pin |
 
+- On a skinned character, sort parts by whether they cross a joint: see [clothes and rigs](clothes-and-rigs.md), step 6.
 - Put the origin of the part's mesh on the pivot. At rest, rotation is zero and scale is one.
 - A hidden hinge goes where the motion does not cut the body. Mark it `inferred`.
 - Test each moving part at both limits, rest and two angles between: a fold can be clear at the ends and cut in the
@@ -145,10 +177,27 @@ Render an **ID pass** from the matched camera: each part a flat colour, no light
 
 None of these proves depth, and outline measures see nothing inside the outline.
 
+**Measure a part only where the camera sees it.** A render of the part alone shows surfaces that the photo cannot contain.
+In img2threejs, wings read a dark share of 0.436 that way against 0.224 in the reference, and their spars were thinned to 0.72.
+The visible pixels read 0.189: never too thick (**reported**). Take the mask from the ID pass, or render the frame with and
+without the part and keep the pixels that differ (shadows differ too: **idea**).
+
 - A total IoU hides small parts: losing one with 14 % of the area still scores 0.86 if all else is perfect.
 - A 4 px strip moved 1 px has an IoU of 0.60. Judge thin parts by centre, length and width.
 - Measure outline distance both ways. Render to reference only, as image-to-sculpt does (**read**), misses a lost antenna.
 - One photo does not give true colour. Compare under the matched light, then look under a second one.
+- **Dark material or shade?** Histogram `min(r, g, b)` of the reference there. A dark material clusters near black (32.9 % of a
+  wing); cavity shade spreads into mid grey (an ear: 14 %, peak 60 to 79) (**reported**). Do not paint a shaded hollow to match.
+- Do not sample colours from a box-blur "de-light": it brightens dark hair and cloth too (**read**: img2threejs).
+
+### What can fool the score
+
+- **A fit for each view** hides a wrong length. Fix one shift and one uniform scale from the input view for all views.
+  img2threejs reports that a cylinder 30 % too long, tilted 18° to hide it, then scored an IoU of 0.64, against 1.00 when right.
+- **Crops to each image's own box** remove size, place and stretch. Check placement and height apart.
+- **The model's own lights or exposure** can raise its score. Import only geometry and materials into the scorer's scene.
+
+Check: the tilted part must fail; a bright light added to the model must change nothing.
 
 ## The held-out view
 
@@ -159,6 +208,12 @@ A view that you never fit to tells you if you learned the object or only the pic
   by default (**read**), and views asked at +45°, +90° and −90° fitted at +19°, −123° and +35° (**reported**).
 - With no second photo, keep two landmarks out of the camera solve and write "no held-out view".
 - If the fitted view improves and the held-out one gets worse, stop and return to the best held-out round.
+
+## Turntable views: copied or false
+
+A turntable gate of img2threejs passes **one PNG filed under four azimuth labels** (**read**). Hash every capture. Reject a
+repeat unless each copy has its own recorded camera transform (a symmetric part can give equal pixels). A round that changes
+exposure, light or framing to save a candidate does not count. Check: feed the gate the same file four times; it must fail.
 
 ## The critic: the reference, not its memory
 
@@ -221,12 +276,15 @@ again" is a sentence in a skill, not code.
 | Score rises, picture does not | camera or light moved, or anchored critic | freeze both; new critic |
 | All landmarks off the same way | the camera | solve it again before touching shapes |
 | Lid turns around its middle | origin at the centre | move the mesh so the origin is on the crease |
+| Camera "converged", bad fit | flat point set or tiny step | read the pixel error; add points off the plane |
 | Outline passes, a part is gone | one total score | ID pass, part by part |
 | Two fixes undo each other | camera or proportions | go back a step |
 
 ## How to check it
 
+- [ ] The picture passed intake and the camera error is stated in pixels
 - [ ] `check_parts.py parts.json` ends with code 0
+- [ ] No two views are the same file without a reason of record
 - [ ] Each critical part passes in the ID pass; each hinge renders well at five angles
 - [ ] The exported file, loaded in an empty scene, has the same names, parents, pivots and sizes
 - [ ] A new critic compared the final renders with the reference
@@ -240,6 +298,8 @@ and Godot, hosted model terms and prices were not checked.
 ## Sources
 
 Read on 2026-12-30. Licence as found in the licence file of each repository.
+Intake, mask, camera fit and scoring points come from a later reading
+with no commit recorded.
 
 | Project | Commit | Licence |
 |---|---|---|
@@ -248,3 +308,5 @@ Read on 2026-12-30. Licence as found in the licence file of each repository.
 | [dream-loop](https://github.com/achimala/dream-loop) | `9bddb90` | MIT |
 | [blender-agent-skills](https://github.com/digitalkeed/blender-agent-skills) | `98ce7f7` | MIT |
 | [blender-cinematic-loops](https://github.com/amirmushichge/blender-cinematic-loops) | `917a4d7` | no licence file found: copy nothing |
+
+[Sources, one by one](../sources/README.md)

@@ -1,7 +1,8 @@
 # Streets on real terrain
 
 From latitude and longitude to kerbs, junctions and ground at real size. For streaming and traffic see
-[An open world city](cities-and-streets.md). One building or square starts at [Model a real place](../real-places.md).
+[An open world city](cities-and-streets.md), for a new road over open ground
+[rivers, roads and boats](rivers-roads-and-boats.md). One building or square starts at [Model a real place](../real-places.md).
 
 **How far to trust it.** We built and ran none of this. It was all **read** in one project,
 [Earth Online](https://github.com/duolahypercho/earthonline), which mixes Apache-2.0 code with parts under the Unreal Engine

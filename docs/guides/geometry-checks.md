@@ -19,6 +19,8 @@ arithmetic.
 
 Short of time: do 1, 4 and 6, and run the script on the exported file.
 
+Bevels, unwraps and print files have their own page: [bevels, unwraps and prints](bevels-unwraps-and-prints.md).
+
 ## One part
 
 | Fault | How to find it | State |
@@ -229,4 +231,4 @@ An agent repairs what the message names. Give it:
 both MIT, read in part. [img2threejs](https://github.com/img2threejs/img2threejs) (Apache-2.0) and
 [Earth Online](https://github.com/duolahypercho/earthonline) (own code Apache-2.0, some parts under Unreal terms; ideas and
 numbers only), read in part. The text and the script are our own.
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

@@ -1,0 +1,418 @@
+{
+ "topic": "rules-balance",
+ "guide": "rules-balance-and-levels.md",
+ "nodes": [
+  {
+   "id": "technique:one-page-rules-sheet",
+   "type": "technique",
+   "label": "One-page sheet of the game",
+   "summary": "One line each for main action, first minute, win, loss, first reward, numbers with targets and proof; each default with what, why and when to break it. Point at each line in the running game or mark it missed.",
+   "tags": [
+    "design",
+    "rules"
+   ],
+   "aliases": [
+    "hoja de diseño de una página",
+    "hoja de diseno de una pagina",
+    "documento de reglas del juego",
+    "valores por defecto del género"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:level-cannot-be-cleared",
+   "type": "symptom",
+   "label": "A level cannot be finished",
+   "summary": "A gap too wide, a blocked goal or a generated board with no solution. Keep a proof of clearing per level and replay it on every change.",
+   "tags": [
+    "levels",
+    "balance"
+   ],
+   "aliases": [
+    "nivel imposible",
+    "no se puede pasar el nivel",
+    "nivel generado sin solución",
+    "nivel generado sin solucion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:recorded-clear-replay",
+   "type": "technique",
+   "label": "Keep a recorded clear per level",
+   "summary": "Fixed step and seeded chance; record input per simulation step and replay every clear on each change, with a hash of level and rules files. Wait for physics rest before the verdict.",
+   "tags": [
+    "levels",
+    "testing"
+   ],
+   "aliases": [
+    "grabar partida que supera el nivel",
+    "repetición del nivel completado",
+    "repeticion del nivel completado",
+    "probar que el nivel se puede superar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:solver-or-passability-test",
+   "type": "technique",
+   "label": "Solver or passability test for levels",
+   "summary": "Logic puzzles: a solver clears from the first move with no guess. Generated pieces: test each at lowest and highest speed; a failed seed fails the build. Hand levels are finished only after their maker reaches the goal.",
+   "tags": [
+    "levels",
+    "testing"
+   ],
+   "aliases": [
+    "solucionador de puzles",
+    "comprobar semillas de generación",
+    "comprobar semillas de generacion",
+    "primer clic seguro"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:win-and-lose-bots",
+   "type": "technique",
+   "label": "One bot must win and one must lose",
+   "summary": "Each step a bot gets a frozen copy of the state and returns keys. Winning bot reaches the win screen, losing bot the loss screen; runs stop at 600 s. A missing bot is not assessed, never a pass.",
+   "tags": [
+    "testing",
+    "bots"
+   ],
+   "aliases": [
+    "bot que juega solo para probar",
+    "probar si se puede ganar y perder",
+    "bot ganador y bot perdedor"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:game-loop-stalls-or-traps",
+   "type": "symptom",
+   "label": "Loop stalls, or an end screen traps",
+   "summary": "No second action after the first reward, a loss with no playable run after it, an end screen that cannot be left or a setback that never clears. Plant each fault to see its row fail.",
+   "tags": [
+    "testing",
+    "flow"
+   ],
+   "aliases": [
+    "no puedo salir de la pantalla de resultados",
+    "tras perder no se reinicia",
+    "el bucle de juego se queda parado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:pressure-margin",
+   "type": "metric",
+   "label": "Pressure margin from safe to lost",
+   "summary": "The game keeps margin from 1 safe to 0 lost; report lowest, mean and share of play at 0.25 or less for an idle and an active bot. It shows never tense or always losing, not right difficulty.",
+   "tags": [
+    "balance",
+    "metrics"
+   ],
+   "aliases": [
+    "medir la tensión de la partida",
+    "medir la tension de la partida",
+    "medir la dificultad con bots",
+    "margen de vida"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:formula-corner-test",
+   "type": "technique",
+   "label": "State each formula's range and test ends",
+   "summary": "Write expression, variables with unit and range, clamp, lowest and highest results and an example; evaluate every corner, or a grid if not monotonic. Armour 20 on damage 12 turns 4 s to kill into 49.5 s.",
+   "tags": [
+    "balance",
+    "formulas"
+   ],
+   "aliases": [
+    "fórmula de daño",
+    "formula de dano",
+    "enemigo que tarda demasiado en morir",
+    "armadura rompe el equilibrio"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "principle:judge-only-against-targets",
+   "type": "principle",
+   "label": "Judge balance only against targets",
+   "summary": "Compare each value with a written list or range; with no target say not assessed, never healthy, and never infer a range from the data. The person changes ranges, not the agent that must pass them.",
+   "tags": [
+    "balance",
+    "design"
+   ],
+   "aliases": [
+    "el agente dice que está equilibrado",
+    "el agente dice que esta equilibrado",
+    "sin objetivo no hay veredicto",
+    "criterio de equilibrio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:too-easy-or-samey",
+   "type": "symptom",
+   "label": "Too easy or all the same",
+   "summary": "More health and damage only makes the same play longer. First add or change a rule that raises pressure or gives a new choice, such as a growing threat or a chase; then move numbers.",
+   "tags": [
+    "balance",
+    "design"
+   ],
+   "aliases": [
+    "el juego es muy fácil",
+    "el juego es muy facil",
+    "todo se siente igual",
+    "subir vida de enemigos no ayuda"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:rule-before-numbers",
+   "type": "principle",
+   "label": "Change a rule before the numbers",
+   "summary": "For too easy or repetitive play, add a growing threat, a chase or a new hazard or tool before raising health and damage.",
+   "tags": [
+    "balance",
+    "design"
+   ],
+   "aliases": [
+    "cambiar reglas antes que números",
+    "cambiar reglas antes que numeros",
+    "cómo hacer el juego más interesante",
+    "como hacer el juego mas interesante"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:pity-real-rate",
+   "type": "metric",
+   "label": "Real drop rate with a pity timer",
+   "summary": "Real rate = p/(1-(1-p)^N). Written 12 % with N=10 gives 16.6 %; 3 % with N=30 gives 5.0 %. A written 12 % needs a base near 4.1 %. Several tiers interact: simulate 100,000 draws or more.",
+   "tags": [
+    "chance",
+    "economy"
+   ],
+   "aliases": [
+    "probabilidad real con pity",
+    "sistema de piedad de gacha",
+    "probabilidad de botín",
+    "probabilidad de botin"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:pity-raises-written-rate",
+   "type": "risk",
+   "label": "The shown odds are not the real odds",
+   "summary": "A pity timer lifts the real rate above the written one, and softened misses change the next roll. Show the chance of the next roll or call it the base chance; count it in the game's own draw code.",
+   "tags": [
+    "chance",
+    "ethics"
+   ],
+   "aliases": [
+    "las probabilidades mostradas no son reales",
+    "la tasa de drop está mal",
+    "la tasa de drop esta mal",
+    "odds engañosas"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:faucets-and-sinks-sheet",
+   "type": "technique",
+   "label": "List faucets and sinks per currency",
+   "summary": "For each currency list what creates and destroys it, how much each sink can take and the surplus over time. sink ratio = spent/earned; the source's 0.7 to 0.9 and Gini under 0.4 are placeholders with no data.",
+   "tags": [
+    "economy",
+    "balance"
+   ],
+   "aliases": [
+    "economía del juego",
+    "economia del juego",
+    "fuentes y sumideros de oro",
+    "curva de precios"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:money-piles-up",
+   "type": "symptom",
+   "label": "Currency piles up and loses meaning",
+   "summary": "Once every sink is bought out, inflation starts; a loop with no sink is a critical fault. Simulate casual, steady and greedy players with the game's rule code and name the session where each sink runs out.",
+   "tags": [
+    "economy"
+   ],
+   "aliases": [
+    "sobra el dinero en el juego",
+    "inflación de monedas",
+    "inflacion de monedas",
+    "la tienda se agota"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:tuning-panel-to-file",
+   "type": "technique",
+   "label": "Tuning panel that writes back to config",
+   "summary": "All tuning in one file with value, min, max, step. A browser change saved as {value, was} applies only while the file holds was; a script writes only the number and reports stale, out of range or unknown lines.",
+   "tags": [
+    "tuning",
+    "config"
+   ],
+   "aliases": [
+    "panel para ajustar números en vivo",
+    "panel para ajustar numeros en vivo",
+    "los sliders no se guardan en el código",
+    "ajustar valores del juego"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:stale-saved-override",
+   "type": "risk",
+   "label": "An old saved value overrides a newer file",
+   "summary": "A value kept in the browser silently hides a later edit of the config. Apply it only while the file still holds the old value. Check: save a slider, edit the same key, reload: the file wins.",
+   "tags": [
+    "tuning",
+    "config"
+   ],
+   "aliases": [
+    "cambio el config y no se aplica",
+    "valor guardado en localstorage pisa el archivo",
+    "ajuste antiguo que vuelve"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:fun-needs-a-person",
+   "type": "principle",
+   "label": "Fun is judged by a person",
+   "summary": "Bots, rates and margins show that rules can be reached and what they give, not that anybody wants them. Give a person the build and panel, ask for words not numbers, and report fun as not judged until then.",
+   "tags": [
+    "design",
+    "playtest"
+   ],
+   "aliases": [
+    "saber si el juego es divertido",
+    "probar con una persona",
+    "la diversión no se mide con bots",
+    "la diversion no se mide con bots"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:recorded-clear-replay",
+   "to": "symptom:level-cannot-be-cleared",
+   "rel": "fixes",
+   "why": "a replay fails when a change blocks the goal"
+  },
+  {
+   "from": "technique:solver-or-passability-test",
+   "to": "symptom:level-cannot-be-cleared",
+   "rel": "fixes",
+   "why": "a failed seed fails the build"
+  },
+  {
+   "from": "technique:one-page-rules-sheet",
+   "to": "technique:win-and-lose-bots",
+   "rel": "precedes",
+   "why": "the bots follow from how it is won and lost"
+  },
+  {
+   "from": "technique:win-and-lose-bots",
+   "to": "symptom:game-loop-stalls-or-traps",
+   "rel": "fixes",
+   "why": "the run rows name the fault"
+  },
+  {
+   "from": "metric:pressure-margin",
+   "to": "technique:win-and-lose-bots",
+   "rel": "part_of",
+   "why": "reported from idle and active runs"
+  },
+  {
+   "from": "technique:one-page-rules-sheet",
+   "to": "principle:judge-only-against-targets",
+   "rel": "precedes",
+   "why": "the sheet gives the targets"
+  },
+  {
+   "from": "technique:formula-corner-test",
+   "to": "principle:judge-only-against-targets",
+   "rel": "improves",
+   "why": "shows the extremes to judge"
+  },
+  {
+   "from": "principle:rule-before-numbers",
+   "to": "symptom:too-easy-or-samey",
+   "rel": "fixes",
+   "why": "more health only lengthens the same play"
+  },
+  {
+   "from": "metric:pressure-margin",
+   "to": "principle:rule-before-numbers",
+   "rel": "improves",
+   "why": "shows a game that is never tense"
+  },
+  {
+   "from": "risk:pity-raises-written-rate",
+   "to": "metric:pity-real-rate",
+   "rel": "measured_by",
+   "why": "the formula gives the true rate"
+  },
+  {
+   "from": "technique:faucets-and-sinks-sheet",
+   "to": "symptom:money-piles-up",
+   "rel": "fixes",
+   "why": "shows the session where sinks end"
+  },
+  {
+   "from": "metric:pity-real-rate",
+   "to": "technique:faucets-and-sinks-sheet",
+   "rel": "improves",
+   "why": "drops are a source of goods"
+  },
+  {
+   "from": "technique:tuning-panel-to-file",
+   "to": "principle:judge-only-against-targets",
+   "rel": "requires",
+   "why": "the person owns min and max"
+  },
+  {
+   "from": "risk:stale-saved-override",
+   "to": "technique:tuning-panel-to-file",
+   "rel": "conflicts_with",
+   "why": "apply a saved value only while the file holds the old one"
+  },
+  {
+   "from": "technique:tuning-panel-to-file",
+   "to": "principle:fun-needs-a-person",
+   "rel": "precedes",
+   "why": "give the person the build and the panel"
+  },
+  {
+   "from": "technique:win-and-lose-bots",
+   "to": "principle:fun-needs-a-person",
+   "rel": "precedes",
+   "why": "bots first, then a person"
+  },
+  {
+   "from": "technique:formula-corner-test",
+   "to": "technique:tuning-panel-to-file",
+   "rel": "precedes",
+   "why": "ranges come from the formulas"
+  },
+  {
+   "from": "technique:recorded-clear-replay",
+   "to": "technique:solver-or-passability-test",
+   "rel": "alternative_to",
+   "why": "physics levels cannot be searched by a solver"
+  }
+ ]
+}

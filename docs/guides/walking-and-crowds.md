@@ -200,7 +200,8 @@ player turn it off (idea).
 Its author reports 0.2 to 0.8, 0.45 to 0.83 and 0.14 for hand written sums of sines, and trusts the test from about 40 frames.
 Our own version of test and recipe (no bumps, 100 seeds) **disagrees**: at 2 s only about half of the noise paths passed, at
 5 s over 90 % (computed). Use 5 s or more. 12 frames is half a second at 24 fps; at 60 fps it did not catch a sine, so resample
-to 24 fps first (computed).
+to 24 fps first (computed). The kit's `check_motion.py` has looser limits and catches only the plain machine kinds. Framing,
+routes and jitter: [game cameras](game-cameras.md).
 
 ## Not done
 
