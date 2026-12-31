@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Corrected: `check_parts.py` allowed a gap of 1 in any unit, so a list in metres passed with a part 93 cm away. Now it is 1 mm.
+
 ## 0.5.0 (2026-12-31)
 
 Most of what is new comes from reading the source code and the documents of other projects. Each guide says what we measured, what we
