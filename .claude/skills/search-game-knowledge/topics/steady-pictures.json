@@ -1,0 +1,493 @@
+{
+ "topic": "steady-pictures",
+ "guide": "steady-and-cheap-pictures.md",
+ "nodes": [
+  {
+   "id": "symptom:soft-when-still",
+   "type": "symptom",
+   "label": "Image soft even when nothing moves",
+   "summary": "TAA history read through the jittered previous matrix lands about half a pixel off, at a new offset each frame.",
+   "tags": [
+    "taa",
+    "rendering"
+   ],
+   "aliases": [
+    "imagen borrosa aunque no se mueva nada",
+    "taa borroso con la camara quieta",
+    "imagen blanda con taa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:unjittered-reprojection",
+   "type": "technique",
+   "label": "Reproject with unjittered matrices",
+   "summary": "prev_uv = pixel_uv + project(VP_prev, P) - project(VP_now, P), both without jitter, plus object motion. A still view is then as sharp as a supersampled one.",
+   "tags": [
+    "taa",
+    "rendering"
+   ],
+   "aliases": [
+    "reproyeccion sin jitter",
+    "reproyección del historial",
+    "nitidez de taa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:variance-history-clip",
+   "type": "technique",
+   "label": "Clip TAA history by motion",
+   "summary": "Clip history to mean plus or minus k deviations in YCoCg: k 1.85 to 2.0 with 6 % new frame when still, 0.95 moving, 0.72 when uncovered; a per-pixel lock protects wires.",
+   "tags": [
+    "taa",
+    "rendering"
+   ],
+   "aliases": [
+    "recorte de varianza",
+    "historial de taa en cables y hojas",
+    "variance clipping"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:thin-wires-crawl",
+   "type": "symptom",
+   "label": "Wires and leaf tips step or crawl",
+   "summary": "The history clip box is too tight on still pixels; a box of 1.25 clips thin wires to whichever side the sample fell.",
+   "tags": [
+    "taa",
+    "aliasing"
+   ],
+   "aliases": [
+    "los cables tiemblan",
+    "bordes finos que se arrastran",
+    "las hojas parpadean con taa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:ghost-behind-mover",
+   "type": "symptom",
+   "label": "Prints trail behind feet and doors",
+   "summary": "Depth and motion of the uncovered ground are correct, so old colour stays about a second. Mark mover pixels and drop history where the mark has no mover in its 3x3.",
+   "tags": [
+    "taa",
+    "ghosting"
+   ],
+   "aliases": [
+    "estela detras de los pies",
+    "estela detrás de las puertas",
+    "fantasmas con taa",
+    "ghosting"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:water-smears",
+   "type": "symptom",
+   "label": "Waves and glints smear",
+   "summary": "Camera reprojection does not move waves. Mark water and keep less history: 0.64 at grazing view, 0.28 from above, against 0.85 elsewhere.",
+   "tags": [
+    "taa",
+    "water"
+   ],
+   "aliases": [
+    "el agua se emborrona",
+    "brillos del agua que se arrastran",
+    "estela en el agua"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:mover-mark-rejection",
+   "type": "technique",
+   "label": "Drop history where a mover left",
+   "summary": "Mark pixels a mover wrote; where the mark is found with no mover in the 3x3, drop the history.",
+   "tags": [
+    "taa",
+    "ghosting"
+   ],
+   "aliases": [
+    "marcar pixeles de objetos en movimiento",
+    "rechazar historial",
+    "zapato que deja estela"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:water-history-weight",
+   "type": "technique",
+   "label": "Give water less history",
+   "summary": "Mark water pixels: keep 0.64 of history at grazing view and 0.28 from above; damp extra current weight with smoothstep(1.5, 2.05, z) against rain sparkles.",
+   "tags": [
+    "taa",
+    "water"
+   ],
+   "aliases": [
+    "menos historial en el agua",
+    "marcar el agua para taa",
+    "brillos con lluvia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:nearest-motion-for-blur",
+   "type": "technique",
+   "label": "Blur with the nearest motion",
+   "summary": "Take the motion of the nearest pixel in the 3x3; under a chase camera mark own speed, so a followed car (under 0.5 px) takes nothing from the ground streaming past.",
+   "tags": [
+    "motion-blur",
+    "vehicles"
+   ],
+   "aliases": [
+    "velocidad del pixel mas cercano",
+    "motion blur en siluetas",
+    "coche seguido por la camara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:panes-wrong-order",
+   "type": "symptom",
+   "label": "Windows blend in the wrong order",
+   "summary": "Panes sorted by their centre are drawn in the wrong order, above all long ones.",
+   "tags": [
+    "glass",
+    "rendering"
+   ],
+   "aliases": [
+    "las ventanas se mezclan mal",
+    "cristales en orden equivocado",
+    "escaparate mal ordenado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:mirror-reprojection",
+   "type": "technique",
+   "label": "Reproject a window reflection at its mirror point",
+   "summary": "Look up history at eye + ray * (t_pane + t_hit), not at the pane; keep surface and mirror candidates, take the closer colour and drop both if too different.",
+   "tags": [
+    "taa",
+    "glass"
+   ],
+   "aliases": [
+    "el reflejo de la ventana deja estela",
+    "reflejo en cristal que se arrastra",
+    "reproyectar reflejos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:reflection-trails",
+   "type": "symptom",
+   "label": "A window reflection trails",
+   "summary": "The reflection is reprojected as if painted on the pane, though it moves like the mirror image.",
+   "tags": [
+    "taa",
+    "glass"
+   ],
+   "aliases": [
+    "el reflejo se arrastra al caminar",
+    "reflejos borrosos en cristales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:glass-sort-by-plane",
+   "type": "technique",
+   "label": "Order glass by nearest point and plane",
+   "summary": "Sort panes farthest first by nearest glass point with id tie break, then add plane-side order rules for wide panes within 40 m and sort them topologically.",
+   "tags": [
+    "glass",
+    "rendering"
+   ],
+   "aliases": [
+    "ordenar cristales transparentes",
+    "ordenar paneles por plano",
+    "transparencias mal ordenadas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:car-edge-breaks",
+   "type": "symptom",
+   "label": "Car edge breaks up in motion blur",
+   "summary": "A silhouette pixel takes the road speed. Use the motion of the nearest pixel in the 3x3 and give a followed car nothing from the ground, steps near 1.5 px.",
+   "tags": [
+    "motion-blur",
+    "vehicles"
+   ],
+   "aliases": [
+    "el coche se rompe con el motion blur",
+    "bordes del coche desgarrados",
+    "desenfoque de movimiento en persecucion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:blocky-character-shadow",
+   "type": "symptom",
+   "label": "Blocky shadow on the character",
+   "summary": "Cascade splits ignore what is near the lens.",
+   "tags": [
+    "shadows",
+    "cascades"
+   ],
+   "aliases": [
+    "sombra pixelada en el personaje",
+    "sombra a bloques",
+    "resolucion de sombras cercanas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:near-fit-cascades",
+   "type": "technique",
+   "label": "Fit first cascades to what is near",
+   "summary": "End the first cascades on the walker (7.5 and 28.2 m, 5 mm a texel instead of 20), the car or the dashboard; far ground gets coarser.",
+   "tags": [
+    "shadows",
+    "cascades"
+   ],
+   "aliases": [
+    "cascadas de sombra cerca de la camara",
+    "ajustar cascadas de sombra",
+    "shadow cascades splits"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:texel-shadow-bias",
+   "type": "technique",
+   "label": "Shadow bias from texel size",
+   "summary": "Derive normal offset and depth pull from slope phi = clamp(90 - sun altitude, 55, 71) in texels times texel size; no stripes, gap under 1.5 texels.",
+   "tags": [
+    "shadows",
+    "bias"
+   ],
+   "aliases": [
+    "bias de sombras automatico",
+    "bias de sombras automático",
+    "hueco al pie de la sombra",
+    "peter panning"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:shadow-texel-depth-snap",
+   "type": "technique",
+   "label": "Snap the shadow box in texels and depth",
+   "summary": "Snap the cascade box to whole texels and round its depth origin up to a multiple of 64 depth steps, so each still point rounds the same.",
+   "tags": [
+    "shadows",
+    "stability"
+   ],
+   "aliases": [
+    "las sombras tiemblan al mover la camara",
+    "sombras que vibran",
+    "shadow shimmering"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cached-shadow-rings",
+   "type": "technique",
+   "label": "Cached far shadow rings",
+   "summary": "Two 4096 px two-layer rings (128 MiB) redraw a tile a frame after the sun turns 0.05 degrees or the camera moves 1/8 radius; take their depth floor from the terrain.",
+   "tags": [
+    "shadows",
+    "performance"
+   ],
+   "aliases": [
+    "sombras lejanas baratas",
+    "sombras de ciudad grande",
+    "cachear sombras lejanas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:crevices-bright-low-sun",
+   "type": "symptom",
+   "label": "Crevices bright under a low sun",
+   "summary": "Material occlusion never touches the direct sun, so mortar joints and paver gaps keep full light.",
+   "tags": [
+    "lighting",
+    "materials"
+   ],
+   "aliases": [
+    "las juntas brillan con sol bajo",
+    "grietas iluminadas al atardecer",
+    "ladrillo plano con sol rasante"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:lamps-flicker",
+   "type": "symptom",
+   "label": "Lamps flicker with a still camera",
+   "summary": "Light lists filled by atomic append change each frame, so with a limit of 32 per cluster a different 32 survive.",
+   "tags": [
+    "lights",
+    "clustering"
+   ],
+   "aliases": [
+    "las farolas parpadean",
+    "luces que parpadean con la camara quieta",
+    "light culling inestable"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ranked-light-lists",
+   "type": "technique",
+   "label": "Rank lights and write stable lists",
+   "summary": "Rank by distance to the eye with fixed tie breaks and write each list by prefix sum; lamp shadows cache 48 tiles of 512 px, at most 2 new maps a frame.",
+   "tags": [
+    "lights",
+    "clustering"
+   ],
+   "aliases": [
+    "lista de luces estable",
+    "ordenar luces por cluster",
+    "cachear sombras de farolas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:micro-shadow",
+   "type": "technique",
+   "label": "Micro shadows from material AO",
+   "summary": "Multiply sun diffuse and specular by saturate(abs(n.l) + 2 ao^2 - 1); divide a scanned AO map by its set mean first, never feed it screen-space AO.",
+   "tags": [
+    "lighting",
+    "materials"
+   ],
+   "aliases": [
+    "juntas brillantes con sol bajo",
+    "oclusion ambiental con el sol",
+    "micro sombras de ladrillo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:still-and-moving-taa-test",
+   "type": "workflow",
+   "label": "Still and moving picture tests",
+   "summary": "Hold 16 frames against a supersampled view, then walk a fixed route past a figure, window, wire fence and water, with debug views of motion, rejects and shadow.",
+   "tags": [
+    "taa",
+    "testing"
+   ],
+   "aliases": [
+    "probar el antialiasing temporal",
+    "comparar con supersampling",
+    "ruta fija para ver estelas"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:unjittered-reprojection",
+   "rel": "fixes",
+   "to": "symptom:soft-when-still"
+  },
+  {
+   "from": "technique:variance-history-clip",
+   "rel": "fixes",
+   "to": "symptom:thin-wires-crawl"
+  },
+  {
+   "from": "technique:mover-mark-rejection",
+   "rel": "fixes",
+   "to": "symptom:ghost-behind-mover"
+  },
+  {
+   "from": "technique:mover-mark-rejection",
+   "rel": "part_of",
+   "to": "technique:variance-history-clip"
+  },
+  {
+   "from": "technique:water-history-weight",
+   "rel": "fixes",
+   "to": "symptom:water-smears"
+  },
+  {
+   "from": "technique:water-history-weight",
+   "rel": "part_of",
+   "to": "technique:variance-history-clip"
+  },
+  {
+   "from": "technique:unjittered-reprojection",
+   "rel": "precedes",
+   "to": "technique:variance-history-clip"
+  },
+  {
+   "from": "technique:mirror-reprojection",
+   "rel": "fixes",
+   "to": "symptom:reflection-trails"
+  },
+  {
+   "from": "technique:mirror-reprojection",
+   "rel": "requires",
+   "to": "technique:unjittered-reprojection"
+  },
+  {
+   "from": "technique:glass-sort-by-plane",
+   "rel": "fixes",
+   "to": "symptom:panes-wrong-order"
+  },
+  {
+   "from": "technique:nearest-motion-for-blur",
+   "rel": "fixes",
+   "to": "symptom:car-edge-breaks"
+  },
+  {
+   "from": "technique:nearest-motion-for-blur",
+   "rel": "requires",
+   "to": "technique:unjittered-reprojection"
+  },
+  {
+   "from": "technique:near-fit-cascades",
+   "rel": "fixes",
+   "to": "symptom:blocky-character-shadow"
+  },
+  {
+   "from": "technique:near-fit-cascades",
+   "rel": "precedes",
+   "to": "technique:texel-shadow-bias"
+  },
+  {
+   "from": "technique:shadow-texel-depth-snap",
+   "rel": "improves",
+   "to": "technique:near-fit-cascades"
+  },
+  {
+   "from": "technique:cached-shadow-rings",
+   "rel": "requires",
+   "to": "technique:near-fit-cascades"
+  },
+  {
+   "from": "technique:ranked-light-lists",
+   "rel": "fixes",
+   "to": "symptom:lamps-flicker"
+  },
+  {
+   "from": "technique:micro-shadow",
+   "rel": "fixes",
+   "to": "symptom:crevices-bright-low-sun"
+  },
+  {
+   "from": "workflow:still-and-moving-taa-test",
+   "rel": "precedes",
+   "to": "technique:unjittered-reprojection"
+  },
+  {
+   "from": "workflow:still-and-moving-taa-test",
+   "rel": "improves",
+   "to": "technique:variance-history-clip"
+  }
+ ]
+}

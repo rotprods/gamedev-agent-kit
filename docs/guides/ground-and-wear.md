@@ -100,6 +100,7 @@ by noise, so it is not a ruled line.
   (`street_pbr.wgsl:961`).
 - Puddle roughness 0.02 to 0.08 with a flat normal (idea). Porous surfaces darken when wet; metal, glass and sealed
   paint hardly do (reported).
+- To compute where puddles lie, and how each material darkens, see [rain, snow and old paving](rain-and-old-paving.md).
 
 ### Terrain far away
 
@@ -214,7 +215,8 @@ have no fix for a plain GLB without a custom shader.
 
 Cage recipe (**read** in Earth Online's plan and `crash_marks.rs`; not run):
 
-1. Put points at least 0.2 m apart on the convex hull and a 0.3 m grid inside. Leave wheels and mirrors out.
+1. Put points at least 0.2 m apart on the convex hull and a 0.3 m grid at least 0.1 m inside: those points stop
+   the engine bay from showing through a dent. Leave wheels and mirrors out.
 2. Weight each vertex to its 8 nearest points by inverse distance to the power 4. Give wheels zero.
 3. Move points only inwards. Join contacts within about 1 s into one hit.
 4. Ignore a hit with less energy than the body takes with no lasting crush (theirs: a 1.12 m/s barrier hit), so kerbs

@@ -139,6 +139,7 @@ and compare the outlines.
   panes for opaque ones with the same tint.
 - Collision is a separate list of boxes. A shop front is four pieces that leave the door gap free (door width plus 0.03 m).
   A box turned by `h` has half width `w/2 * |cos h| + d/2 * |sin h|` in world axes. **Check:** walk a capsule through each door.
+- Door levels, front steps and shop fronts on a slope: [stairs and shop fronts](stairs-and-shop-fronts.md).
 
 ## 8. Checks before the export
 
@@ -194,4 +195,4 @@ The held-out value of step 1 belongs here. **Check the test:** move one height b
 - The source's grammar of styles is partly under the Unreal Engine licence: we took no code and no grammar.
 - Lighting baked to vertices and textures made from baked maps are left to other guides.
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

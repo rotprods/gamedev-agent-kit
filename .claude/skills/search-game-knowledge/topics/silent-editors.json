@@ -294,6 +294,120 @@
     "shape keys lost"
    ],
    "evidence": "measured"
+  },
+  {
+   "id": "symptom:editor-server-never-answers",
+   "type": "symptom",
+   "label": "Editor is open but the server never answers",
+   "summary": "Port taken by an editor just closed (HttpListener unable to bind), still loading, or crashed during a call (appError called). Waiting and retrying explain none of these: read the Unreal log.",
+   "tags": [
+    "unreal",
+    "mcp"
+   ],
+   "aliases": [
+    "el servidor del editor no responde",
+    "unreal no contesta al mcp",
+    "puerto ocupado en unreal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:log-lines-since-call",
+   "type": "technique",
+   "label": "Read log lines added since the call",
+   "summary": "Read only lines added since the call began; a smaller or replaced file is a new log. Look for a bind error, the missing Total time line of engine start, or Critical error. Check: occupy the port first.",
+   "tags": [
+    "unreal",
+    "debugging"
+   ],
+   "aliases": [
+    "mirar el log de unreal",
+    "leer el registro del editor",
+    "unreal se cuelga sin error"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:niagara-verify-overrides",
+   "type": "technique",
+   "label": "Prove that a Niagara change stuck",
+   "summary": "SetVariableFloat adds any name it gets: check name and type against the User list and fail a misspelt one. Call Modify on the component, compile after each stack edit, save, restart and read.",
+   "tags": [
+    "unreal",
+    "niagara"
+   ],
+   "aliases": [
+    "parámetro de niagara no cambia nada",
+    "parametro de niagara no cambia nada",
+    "el cambio de niagara se pierde al reiniciar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:lenient-value-parsing",
+   "type": "risk",
+   "label": "Bad values are stored as defaults",
+   "summary": "A misspelt enum becomes index 0, bad text 0 or false, 3 numbers for a Vector3 VFX parameter become (0,0,0), a bad colour white. Make bad input an error. Check: send a nonsense enum name.",
+   "tags": [
+    "unity",
+    "scripting"
+   ],
+   "aliases": [
+    "el valor se guarda como cero",
+    "enum mal escrito sin error",
+    "color blanco por defecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:unsaved-asset-subobjects",
+   "type": "risk",
+   "label": "Effect or renderer feature lost on restart",
+   "summary": "VolumeProfile.Add plus SetDirty does not save the component: call AddObjectToAsset and SaveAssets. A URP renderer feature also needs its list and file ID map entries. Check: restart, nothing missing.",
+   "tags": [
+    "unity",
+    "assets"
+   ],
+   "aliases": [
+    "el efecto de posprocesado desaparece al reiniciar",
+    "missing en el perfil de volumen",
+    "renderer feature se pierde"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:unity-exit-time-lag",
+   "type": "risk",
+   "label": "Scripted Animator transitions react late",
+   "summary": "Scripted transitions default to exit time 0.75 and duration 0.25 even with conditions, so a jump or hit lags. For input set hasExitTime false and check each condition's parameter exists.",
+   "tags": [
+    "unity",
+    "animation"
+   ],
+   "aliases": [
+    "el salto reacciona tarde",
+    "la animación tarda en empezar",
+    "la animacion tarda en empezar",
+    "hasExitTime"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:hud-not-in-capture",
+   "type": "risk",
+   "label": "HUD is not in the Unreal screenshot",
+   "summary": "HighResShot renders only the 3D view, so a menu can block the game unseen. Take Shot showui of the editor window and crop the play view. Check: a full-screen red widget appears.",
+   "tags": [
+    "unreal",
+    "qa"
+   ],
+   "aliases": [
+    "no sale la interfaz en la captura",
+    "el hud no aparece en el screenshot",
+    "captura sin menús",
+    "captura sin menus"
+   ],
+   "evidence": "read"
   }
  ],
  "edges": [
@@ -356,6 +470,48 @@
    "to": "engine:unity",
    "rel": "works_in",
    "why": "Unity importer"
+  },
+  {
+   "from": "technique:log-lines-since-call",
+   "to": "symptom:editor-server-never-answers",
+   "rel": "fixes",
+   "why": "the log names the cause"
+  },
+  {
+   "from": "technique:read-back-after-write",
+   "to": "risk:lenient-value-parsing",
+   "rel": "fixes",
+   "why": "the stored value shows the default"
+  },
+  {
+   "from": "risk:lenient-value-parsing",
+   "to": "risk:silent-success",
+   "rel": "causes",
+   "why": "a default is written and success reported"
+  },
+  {
+   "from": "risk:unsaved-asset-subobjects",
+   "to": "risk:silent-success",
+   "rel": "causes",
+   "why": "the change lives only in the open editor"
+  },
+  {
+   "from": "risk:unity-exit-time-lag",
+   "to": "engine:unity",
+   "rel": "works_in",
+   "why": "Animator transitions"
+  },
+  {
+   "from": "risk:hud-not-in-capture",
+   "to": "technique:unreal-look-regression",
+   "rel": "conflicts_with",
+   "why": "a 3D-only shot cannot see the interface"
+  },
+  {
+   "from": "technique:niagara-verify-overrides",
+   "to": "symptom:success-nothing-changed-unreal",
+   "rel": "fixes",
+   "why": "a parameter that was set and did nothing"
   }
  ]
 }

@@ -150,7 +150,7 @@ Keep the export untouched as the detailed source. Work on a copy.
 | 1. Scale | size in metres, origin at the base, apply transforms | TRELLIS.2 works in a cube of side 1 (read): the size means nothing |
 | 2. Loose pieces | delete fragments, keep parts you can name; count on a welded copy | with `remesh=True`, the export does not call its small-piece filter (read) |
 | 3. Holes | close them, then recalculate normals | the filling in the code stops at a perimeter of 0.03 units (read) |
-| 4. Retopology | decimate a static prop; rebuild loops for anything that bends | small prop 2k-8k triangles, hero prop 15k-40k, character 25k-100k by camera distance (**idea**; see [game characters](game-characters.md)) |
+| 4. Retopology | decimate a static prop; rebuild loops for anything that bends | small prop 2k-8k triangles, hero prop 15k-40k, character 25k-100k by camera distance (**idea**; see [game characters](game-characters.md)). Far levels and rest pose: [light meshes](light-meshes-from-heavy-ones.md) |
 | 5. UV | unwrap the new mesh | the old UVs belong to the old mesh |
 | 6. Bake | colour, roughness, metallic, **normal**, occlusion, from source to copy | the export has no normal map |
 | 7. Painted light | turn a light round it; shadows that stay are in the colour | repaint or flatten |

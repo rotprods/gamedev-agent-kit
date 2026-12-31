@@ -46,6 +46,7 @@ step (milliseconds), reset with seed, state, quit. The state carries:
 |---|---|---|
 | Key down and up queued while paused | Both apply in one tick; the press is unseen | Send one press that lasts a tick |
 | Hold timed by wall clock, slow editor | A long hold gives about 1 s of input | Game clock; wall cap `4 × s + 10` s |
+| Unreal editor in the background | A few frames per second | `bThrottleCPUWhenNotForeground` = false (reported) |
 | Unreal: a forced key stays forced | It fires again each frame | A hold of 0.15 s or less is a one-tick tap |
 | Unreal: a forced mouse axis is released | The view moves back | Force it one frame, then zero one frame |
 | Headless browser on virtual time | Screenshot shows frame one | Tick by timer after 100 ms without a frame |
@@ -172,7 +173,7 @@ asked by wall time can be identical, or jump 0.4 s. Ask one shot at a time, sche
 
 ## 8. Two players
 
-Two tabs on one machine hide every latency bug. For a server that decides the state:
+Two tabs on one machine hide every latency bug: build the bad link of [several players](multiplayer.md). For a server that decides the state:
 
 1. Run 30 game seconds with random and hostile bots. Time is `tick × step` and chance is seeded: no real clock, no timers.
 2. Replay the seeded run twice and compare state hashes. Planted `Math.random` or a global counter must make them differ.
@@ -209,4 +210,4 @@ Before you trust the harness, run it on an empty page, a broken build and one go
 it reported ([see each check
 fail once](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/checking/see-each-check-fail-once.md)).
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

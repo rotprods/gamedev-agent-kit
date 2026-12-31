@@ -99,7 +99,7 @@ drains in seconds.
 |---|---|
 | Film runs downhill | `u = g·h²·sin(a) / (3·nu)`: h thickness (m), g 9.81, nu 1e-6 m²/s, a slope from flat |
 | Speed on a vertical | 33 mm/s at h = 0.1 mm, 130 at 0.2; times noise 0.35 to 1.65 |
-| Drop shape | cap with contact angle 65°, volume `1.136 × r³` |
+| Water drop | cap with contact angle 65°, volume `1.136 × r³`; sweat beads are drawn flatter ([up close](people-up-close.md)) |
 | Drop slides when | `weight × sin(a) > 0.072 × 2r × dcos` (N); wet tracks lower it, hair × `(1 + 1.6·hair)` |
 
 `weight` is `1000 × 1.136 r³ × 9.81`, r in metres. `dcos` is the cosine of the receding contact angle minus that of the

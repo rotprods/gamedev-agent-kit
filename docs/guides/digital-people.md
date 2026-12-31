@@ -207,7 +207,7 @@ its right, `eyeLookInRight` the right eye looking left, and `Out` the reverse.
 | Where | most on forehead, nose tip and wings; also brow, temple, cheek, upper lip, chin, neck. None on lips, lids, ears |
 | Glands per cm² used | forehead 155, temple 120, chin 90, cheek 60, upper lip 30 |
 | Order | forehead first; upper lip at 1 s; nose tip and brow at 1.5 s; temple 3 s; cheek 5 s; neck 6 s (sped up) |
-| Bead | spherical cap, contact angle 65°, volume 1.136 × r³ (r = radius where it touches) |
+| Bead | simulated as a 65° cap, volume 1.136 × r³ (r = radius where it touches); **drawn** flatter, 17 to 55° ([a person up close](people-up-close.md)) |
 | Film bare skin holds | 0.014 mm; hair 0.18 mm |
 | Cooling | flow stops in about 1 s; film and beads dry in 20 to 25 s |
 
@@ -279,4 +279,4 @@ values above are starting points from the same source. We saw no mesh, texture o
 font file from others
 in it: it uses system fonts. This is not legal advice.
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

@@ -1,0 +1,461 @@
+{
+ "topic": "game-cameras",
+ "guide": "game-cameras.md",
+ "nodes": [
+  {
+   "id": "technique:camera-reachable-replay",
+   "type": "technique",
+   "label": "Sweep the boom from every standing point",
+   "summary": "With no game running, take up to 400 reachable points and sweep the camera sphere for every pitch and many yaws; count crush, hidden head, inside geometry and boom jumps.",
+   "tags": [
+    "camera",
+    "testing"
+   ],
+   "aliases": [
+    "probar la camara en esquinas",
+    "probar la cámara en rincones",
+    "camara aplastada contra la pared"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:camera-inside-wall",
+   "type": "symptom",
+   "label": "Camera goes through drawn walls",
+   "summary": "Geometry drawn but without collision lets the boom sweep pass through it.",
+   "tags": [
+    "camera",
+    "collision"
+   ],
+   "aliases": [
+    "la camara atraviesa la pared",
+    "la cámara atraviesa paredes",
+    "se ve el interior de la pared"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:winding-inside-test",
+   "type": "technique",
+   "label": "Distance to drawn meshes with winding number",
+   "summary": "Also measure distance to drawn meshes and count inside only where the winding number is above 0.75, since beside a flat sheet it reads up to 0.5.",
+   "tags": [
+    "camera",
+    "collision"
+   ],
+   "aliases": [
+    "pared sin colision",
+    "pared sin colisión",
+    "detectar camara dentro de una malla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:gameplay-camera-probe",
+   "type": "technique",
+   "label": "Scripted gameplay camera probe",
+   "summary": "Settle 1 s at 60 Hz, play fixed moves and record the drawn camera: flag lost player, pops over 30 cm or 720 deg/s, FOV jumps over 2 degrees, hidden 0.2 s or clipping.",
+   "tags": [
+    "camera",
+    "testing"
+   ],
+   "aliases": [
+    "probar la camara jugando",
+    "test automatico de camara",
+    "test automático de cámara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:camera-loses-player",
+   "type": "symptom",
+   "label": "Camera loses or hides the player",
+   "summary": "The player leaves the middle 0.9 of the frame, stays hidden 0.2 s or more, or the camera pops or clips while following.",
+   "tags": [
+    "camera",
+    "follow"
+   ],
+   "aliases": [
+    "la camara pierde al jugador",
+    "la cámara pierde al personaje",
+    "el jugador sale de cuadro",
+    "la camara tapa al jugador"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:third-difference-jitter",
+   "type": "metric",
+   "label": "Third difference of the camera path",
+   "summary": "size = |p3 - 3p2 + 3p1 - p0| / 8; jitter if over 0.5 cm or 0.25 degrees three times running with alternating direction. A 1 cm wobble of period 4 is missed.",
+   "tags": [
+    "camera",
+    "testing"
+   ],
+   "aliases": [
+    "medir el temblor de la camara",
+    "la camara tiembla",
+    "la cámara vibra",
+    "jitter de camara"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:picture-pops-on-turn",
+   "type": "symptom",
+   "label": "Something pops when the camera moves",
+   "summary": "A detail level swaps or a cull box leaves the view; in a cutscene give each object one level for the whole take.",
+   "tags": [
+    "camera",
+    "lod"
+   ],
+   "aliases": [
+    "algo aparece de golpe al girar la camara",
+    "popping al mover la cámara",
+    "parpadea un objeto al girar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:tile-pop-score",
+   "type": "metric",
+   "label": "Tile pop score on rendered frames",
+   "summary": "Compare each tile change with its spread over the shot: a returning pop needs z of 8, 4 times local, 2 levels and 3 touching tiles; a step needs z of 10, 6 times, 4 levels.",
+   "tags": [
+    "camera",
+    "testing"
+   ],
+   "aliases": [
+    "detectar pops en los fotogramas",
+    "detectar saltos en el video",
+    "detectar saltos en el vídeo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:gpu-particle-fixed-bounds",
+   "type": "risk",
+   "label": "GPU particles culled by a 2 m box",
+   "summary": "An Unreal GPU emitter keeps a fixed cull box of 2 m by default, so the whole effect vanishes when the box leaves the view. Set the real bounds.",
+   "tags": [
+    "camera",
+    "unreal"
+   ],
+   "aliases": [
+    "las particulas desaparecen al girar",
+    "las partículas desaparecen al girar la cámara",
+    "niagara fixed bounds"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:scripted-boom-tuning",
+   "type": "workflow",
+   "label": "Tune the camera boom by score",
+   "summary": "Score faults, hidden samples and player height (target 0.3 of the frame), try arm, pivot and lag variants for three rounds, keep a change only if the score drops.",
+   "tags": [
+    "camera",
+    "tuning"
+   ],
+   "aliases": [
+    "ajustar la camara por script",
+    "ajustar la distancia de la cámara",
+    "afinar spring arm"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:play-mode-values-lost",
+   "type": "risk",
+   "label": "Camera values vanish after Play",
+   "summary": "In Unreal, values set on the running arm are lost. Write them to the Blueprint component template, do not compile during Play, restart and read them back.",
+   "tags": [
+    "camera",
+    "unreal"
+   ],
+   "aliases": [
+    "los valores de la camara se pierden al parar play",
+    "cambios de spring arm no se guardan"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:toric-two-subject-framing",
+   "type": "technique",
+   "label": "Place a camera for two screen points",
+   "summary": "Compute the position from the two screen rays and an angle beta so A and B land exactly on chosen points; reject roll above 5 degrees.",
+   "tags": [
+    "camera",
+    "cutscene"
+   ],
+   "aliases": [
+    "encuadrar dos personajes",
+    "encuadrar dos sujetos",
+    "posicion de camara para dos puntos"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:dp-camera-route",
+   "type": "technique",
+   "label": "Calm one-shot route by dynamic programming",
+   "summary": "Every 0.25 s make a grid of 13 by 15 framings, discard clipped or hidden cells, and take the cheapest path with at most 30 deg/s; report a time with no usable cell.",
+   "tags": [
+    "camera",
+    "cutscene"
+   ],
+   "aliases": [
+    "plano secuencia automatico",
+    "plano secuencia automático",
+    "ruta de camara sin atravesar paredes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cut-lint",
+   "type": "technique",
+   "label": "Lint the cuts of a cutscene",
+   "summary": "Flag a view angle change under 30 degrees with shot size within 25 %, a crossed line of action and flipped screen direction above 10 cm/s.",
+   "tags": [
+    "camera",
+    "cutscene"
+   ],
+   "aliases": [
+    "revisar cortes de camara",
+    "salto de eje",
+    "regla de los 30 grados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:jump-cut",
+   "type": "symptom",
+   "label": "Cut looks like a jump or flips direction",
+   "summary": "Two cameras on one subject under 30 degrees apart with similar shot size, or a cut that crosses the line of action.",
+   "tags": [
+    "camera",
+    "cutscene"
+   ],
+   "aliases": [
+    "el corte salta",
+    "jump cut en la cinematica",
+    "los personajes cambian de lado al cortar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:spins-long-way",
+   "type": "symptom",
+   "label": "Camera spins the long way between keys",
+   "summary": "q and -q are the same rotation. Before keying, negate a quaternion whose dot product with the previous one is below 0.",
+   "tags": [
+    "camera",
+    "animation"
+   ],
+   "aliases": [
+    "la camara da una vuelta completa",
+    "la cámara gira por el lado largo",
+    "quaternion que salta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:edges-flicker-still-camera",
+   "type": "symptom",
+   "label": "Edges flicker in a post effect with a still camera",
+   "summary": "A post effect after temporal anti-aliasing reads jittered depth, normals or stencil. In Unreal move it before the smoothing; its input is then linear.",
+   "tags": [
+    "camera",
+    "taa"
+   ],
+   "aliases": [
+    "parpadean los bordes con la camara quieta",
+    "outline que parpadea con taa",
+    "post proceso que tiembla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:quaternion-sign-continuity",
+   "type": "technique",
+   "label": "Keep keyed quaternions on one side",
+   "summary": "Before keying a camera rotation, negate the quaternion if its dot product with the previous key is below 0.",
+   "tags": [
+    "camera",
+    "animation"
+   ],
+   "aliases": [
+    "claves de rotacion con quaternion",
+    "claves de rotación de cámara",
+    "negar el quaternion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:post-before-taa",
+   "type": "technique",
+   "label": "Depth post effects before temporal smoothing",
+   "summary": "Depth, normals and stencil are jittered each frame: run effects that read them before TAA or TSR, then check by holding the camera still and comparing frames.",
+   "tags": [
+    "camera",
+    "taa"
+   ],
+   "aliases": [
+    "mover post material antes del taa",
+    "outline antes de tsr",
+    "efectos que leen profundidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shake-limit-test",
+   "type": "technique",
+   "label": "Test shake limits with no game",
+   "summary": "Step the shake 3 s on a zeroed view with a fixed seed: it moves over 0.05 degrees, finishes with the last 0.1 s at most half the peak, and scale 0.25 gives a quarter.",
+   "tags": [
+    "camera",
+    "shake"
+   ],
+   "aliases": [
+    "probar la sacudida de camara",
+    "limites del camera shake",
+    "límites del temblor de cámara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:check-motion-handheld",
+   "type": "metric",
+   "label": "Handheld noise check",
+   "summary": "check_motion.py needs at least 10 fps and 5 s: a 3 Hz sine or new random numbers each frame fail, filtered noise passes. Not for a follow camera.",
+   "tags": [
+    "camera",
+    "shake"
+   ],
+   "aliases": [
+    "camara en mano creible",
+    "cámara al hombro",
+    "comprobar camara en mano"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:view-matrix-hook",
+   "type": "technique",
+   "label": "Read the camera of a three.js game from WebGL",
+   "summary": "Wrap getUniformLocation, remember viewMatrix locations and copy what uniformMatrix4fv sends; position is -transpose(R)*t, forward minus the third row of R.",
+   "tags": [
+    "camera",
+    "testing"
+   ],
+   "aliases": [
+    "leer la camara de un juego threejs",
+    "obtener la view matrix",
+    "juego que no puedo modificar"
+   ],
+   "evidence": "reported"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:camera-reachable-replay",
+   "rel": "fixes",
+   "to": "symptom:camera-inside-wall"
+  },
+  {
+   "from": "technique:winding-inside-test",
+   "rel": "fixes",
+   "to": "symptom:camera-inside-wall"
+  },
+  {
+   "from": "technique:winding-inside-test",
+   "rel": "improves",
+   "to": "technique:camera-reachable-replay"
+  },
+  {
+   "from": "technique:camera-reachable-replay",
+   "rel": "precedes",
+   "to": "technique:gameplay-camera-probe"
+  },
+  {
+   "from": "workflow:scripted-boom-tuning",
+   "rel": "fixes",
+   "to": "symptom:camera-loses-player"
+  },
+  {
+   "from": "symptom:camera-loses-player",
+   "rel": "measured_by",
+   "to": "technique:gameplay-camera-probe"
+  },
+  {
+   "from": "metric:third-difference-jitter",
+   "rel": "part_of",
+   "to": "technique:gameplay-camera-probe"
+  },
+  {
+   "from": "symptom:picture-pops-on-turn",
+   "rel": "measured_by",
+   "to": "metric:tile-pop-score"
+  },
+  {
+   "from": "risk:gpu-particle-fixed-bounds",
+   "rel": "causes",
+   "to": "symptom:picture-pops-on-turn"
+  },
+  {
+   "from": "workflow:scripted-boom-tuning",
+   "rel": "requires",
+   "to": "technique:gameplay-camera-probe"
+  },
+  {
+   "from": "risk:play-mode-values-lost",
+   "rel": "conflicts_with",
+   "to": "workflow:scripted-boom-tuning"
+  },
+  {
+   "from": "technique:dp-camera-route",
+   "rel": "requires",
+   "to": "technique:toric-two-subject-framing"
+  },
+  {
+   "from": "technique:cut-lint",
+   "rel": "fixes",
+   "to": "symptom:jump-cut"
+  },
+  {
+   "from": "technique:cut-lint",
+   "rel": "improves",
+   "to": "technique:dp-camera-route"
+  },
+  {
+   "from": "technique:quaternion-sign-continuity",
+   "rel": "fixes",
+   "to": "symptom:spins-long-way"
+  },
+  {
+   "from": "technique:quaternion-sign-continuity",
+   "rel": "improves",
+   "to": "technique:dp-camera-route"
+  },
+  {
+   "from": "technique:post-before-taa",
+   "rel": "fixes",
+   "to": "symptom:edges-flicker-still-camera"
+  },
+  {
+   "from": "technique:post-before-taa",
+   "rel": "improves",
+   "to": "technique:gameplay-camera-probe"
+  },
+  {
+   "from": "technique:shake-limit-test",
+   "rel": "alternative_to",
+   "to": "metric:check-motion-handheld"
+  },
+  {
+   "from": "technique:view-matrix-hook",
+   "rel": "improves",
+   "to": "technique:gameplay-camera-probe"
+  }
+ ]
+}

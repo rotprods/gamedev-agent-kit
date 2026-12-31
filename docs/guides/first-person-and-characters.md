@@ -11,6 +11,7 @@ For a third person camera indoors see [rooms and interface](rooms-and-interface.
    the grip, the index finger ended too low.
 4. Turn the hand from the elbow. If you fix only the hand, the forearm twists.
 5. Model the forearm until it is well outside the picture.
+6. For acceptance numbers and a way to fit the grip, see [a person up close](people-up-close.md).
 
 ## First person animations
 
