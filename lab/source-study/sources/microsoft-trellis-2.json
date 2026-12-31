@@ -1,0 +1,329 @@
+{
+ "source": "microsoft/TRELLIS.2",
+ "commit": "75fbf0183001ed9876c8dbb35de6b68552ee08bd",
+ "licence": "MIT (from the kit, licence file not reopened; export imports nvdiffrast, research-only licence)",
+ "verdict": "learn",
+ "why": "Useful o-voxel converter and bake recipe; the export path depends on a research-only rasteriser.",
+ "read": {
+  "text_kb": 1039,
+  "read_kb": 178,
+  "files": 171,
+  "opened": 27,
+  "whole": 10
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "pre",
+    "label": "Picture preprocess",
+    "does": "Alpha or remover, crop, black composite",
+    "file": "trellis2/pipelines/trellis2_image_to_3d.py"
+   },
+   {
+    "id": "rembg",
+    "label": "Background remover",
+    "does": "BiRefNet wrapper",
+    "file": "trellis2/pipelines/rembg/BiRefNet.py"
+   },
+   {
+    "id": "ss",
+    "label": "Sparse structure flow",
+    "does": "Occupied coarse voxels",
+    "file": "trellis2/pipelines/trellis2_image_to_3d.py"
+   },
+   {
+    "id": "shape",
+    "label": "Shape latent flow",
+    "does": "Cascade 512 then 1024/1536",
+    "file": "trellis2/pipelines/trellis2_image_to_3d.py"
+   },
+   {
+    "id": "texf",
+    "label": "Material latent flow",
+    "does": "PBR latent on the shape voxels",
+    "file": "trellis2/pipelines/trellis2_image_to_3d.py"
+   },
+   {
+    "id": "dec",
+    "label": "Dual grid decoder",
+    "does": "Vertices, edge flags, split weights",
+    "file": "trellis2/models/sc_vaes/fdg_vae.py"
+   },
+   {
+    "id": "ext",
+    "label": "Dual grid to mesh",
+    "does": "Quads from flagged edges",
+    "file": "o-voxel/o_voxel/convert/flexible_dual_grid.py"
+   },
+   {
+    "id": "vox",
+    "label": "Mesh to dual grid",
+    "does": "QEF voxeliser, CPU",
+    "file": "o-voxel/src/convert/flexible_dual_grid.cpp"
+   },
+   {
+    "id": "pbr",
+    "label": "PBR voxeliser",
+    "does": "Samples materials into voxels",
+    "file": "o-voxel/src/convert/volumetic_attr.cpp"
+   },
+   {
+    "id": "holes",
+    "label": "Hole fill",
+    "does": "Closes small loops",
+    "file": "trellis2/representations/mesh/base.py"
+   },
+   {
+    "id": "glb",
+    "label": "GLB export",
+    "does": "Remesh, simplify, UV, bake",
+    "file": "o-voxel/o_voxel/postprocess.py"
+   },
+   {
+    "id": "tex",
+    "label": "Texturing pipeline",
+    "does": "Materials for a given mesh",
+    "file": "trellis2/pipelines/trellis2_texturing.py"
+   },
+   {
+    "id": "data",
+    "label": "Data toolkit",
+    "does": "Dump, voxelise, encode, filter",
+    "file": "data_toolkit/README.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "rembg",
+    "to": "pre",
+    "rel": "feeds",
+    "why": "mask"
+   },
+   {
+    "from": "pre",
+    "to": "ss",
+    "rel": "feeds",
+    "why": "condition image"
+   },
+   {
+    "from": "ss",
+    "to": "shape",
+    "rel": "feeds",
+    "why": "coordinates"
+   },
+   {
+    "from": "shape",
+    "to": "texf",
+    "rel": "configures",
+    "why": "shape latent is concatenated"
+   },
+   {
+    "from": "shape",
+    "to": "dec",
+    "rel": "feeds",
+    "why": "latent"
+   },
+   {
+    "from": "dec",
+    "to": "ext",
+    "rel": "calls",
+    "why": "surface"
+   },
+   {
+    "from": "ext",
+    "to": "holes",
+    "rel": "feeds",
+    "why": "raw mesh"
+   },
+   {
+    "from": "texf",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "attribute voxels"
+   },
+   {
+    "from": "holes",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "mesh"
+   },
+   {
+    "from": "vox",
+    "to": "tex",
+    "rel": "feeds",
+    "why": "encodes a given mesh"
+   },
+   {
+    "from": "tex",
+    "to": "texf",
+    "rel": "calls",
+    "why": "materials only"
+   },
+   {
+    "from": "data",
+    "to": "vox",
+    "rel": "calls",
+    "why": "training grids"
+   },
+   {
+    "from": "data",
+    "to": "pbr",
+    "rel": "calls",
+    "why": "training materials"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Bake textures onto a new mesh by closest point",
+   "kind": "technique",
+   "text": "Rasterise the new mesh in UV space and interpolate a 3D position for every texel. Move each position to the closest point on the ORIGINAL dense surface (BVH, barycentric weights), then sample the source attributes there. Fill empty texels with Telea inpaint: radius 3 px for base colour, 1 px for metallic, roughness and alpha. Rasterise in blocks of 100,000 faces to save memory.",
+   "why": "After decimation or remeshing the new surface does not lie on the old one. Sampling at the new position picks wrong or empty values.",
+   "how_to_check": "Bake a checker colour from a dense mesh to a 20x lighter copy, with and without the projection step. Compare against the dense render.",
+   "engines": "any engine; Blender bake with a cage is the same job",
+   "file": "o-voxel/o_voxel/postprocess.py",
+   "line": 254,
+   "value": 4
+  },
+  {
+   "title": "Mesh to dual-grid with sharp corners and open borders",
+   "kind": "technique",
+   "text": "Per voxel, add the plane error of each crossing triangle (QEF). Add a line-distance term for border edges (edges used once), and a pull to the mean crossing point, weighted by the crossing count (data tool: face 1.0, border 0.2, regularise 0.01). If the solution leaves the voxel, solve again on its faces, edges and corners and keep the lowest error; do not just clamp. It needs no inside/outside, so open sheets work.",
+   "why": "Keeps corners and open rims that an SDF with marching cubes rounds off or closes.",
+   "how_to_check": "Convert a box and an open sheet at 64 and measure the Hausdorff distance to the source, also at the rim.",
+   "engines": "offline mesh processing; Python with C++ extension, CPU",
+   "file": "o-voxel/src/convert/flexible_dual_grid.cpp",
+   "line": 589,
+   "value": 4
+  },
+  {
+   "title": "Texture your own mesh, then restore its size",
+   "kind": "trap",
+   "text": "The texturing pipeline recentres the mesh and scales it to 0.99999 of a unit cube, and returns that normalised mesh. It swaps the axes back but never restores centre or scale.",
+   "why": "A part modelled to real size comes back about 1 unit big and moved.",
+   "how_to_check": "Save centre and max extent before the run. After it, apply p*extent/0.99999+centre, then compare bounding boxes.",
+   "engines": "TRELLIS.2 texturing, then any engine",
+   "file": "trellis2/pipelines/trellis2_texturing.py",
+   "line": 114,
+   "value": 4
+  },
+  {
+   "title": "Texture-only route for a mesh you built",
+   "kind": "technique",
+   "text": "example_texturing.py takes a mesh and a picture. The mesh is encoded as a shape latent, only materials are generated, and they are baked into the mesh's own UVs, or into new ones if it has none. Your topology stays. UVs must not overlap and must lie in 0..1, because the bake is one rasterisation in UV space (our reading). Default texture 2048.",
+   "why": "Lets an agent model exact geometry by script and use the model only for PBR colour.",
+   "how_to_check": "Texture a scripted prop; check vertex and face counts are unchanged and UV islands are filled.",
+   "engines": "TRELLIS.2; output GLB",
+   "file": "trellis2/pipelines/trellis2_texturing.py",
+   "line": 299,
+   "value": 4
+  },
+  {
+   "title": "What TRELLIS.2 does to the input picture",
+   "kind": "check",
+   "text": "Long side shrunk to 1024. If alpha is not all 255 it is trusted. The crop box is the pixels with alpha above 0.8*255, made square with no margin. Colour is multiplied by alpha, so the background becomes black.",
+   "why": "Faint hair, glass or thin tips below 80 % alpha do not count for the box and can be cut off. A dark object on the black composite loses its outline.",
+   "how_to_check": "Write the same preprocessing in 10 lines of PIL, save the result and look at it before spending GPU time.",
+   "engines": "input pictures for TRELLIS.2",
+   "file": "trellis2/pipelines/trellis2_image_to_3d.py",
+   "line": 152,
+   "value": 4
+  },
+  {
+   "title": "Unwelded meshes read as all border",
+   "kind": "trap",
+   "text": "Border edges are found by vertex index: an edge counted once is a border. A mesh with vertices split at UV seams or hard edges therefore gets a border term along every seam. The data tools import with merge_vertices=True, but the texturing pipeline takes the trimesh object as it is (process=False).",
+   "why": "Split vertices pull dual vertices to seams and change the encoded shape. The effect on output was not run.",
+   "how_to_check": "Count edges used once before and after merging by position. A closed model must give 0.",
+   "engines": "any tool that finds borders from indices",
+   "file": "o-voxel/src/convert/flexible_dual_grid.cpp",
+   "line": 541,
+   "value": 3
+  },
+  {
+   "title": "Network-free dual grid always splits quads on one diagonal",
+   "kind": "trap",
+   "text": "When split_weight is None, the extractor compares two diagonals. The first 'alignment' uses one triangle twice, and the second uses a triangle with two equal corners, so it is 0. Split 1 wins for every non-flat quad: 10,000 of 10,000 random quads in our own numeric check of the index lists. The C++ helper quad_to_2tri compares the two diagonals correctly.",
+   "why": "The documented minimum-angle split does nothing on the o-voxel round trip used without a network, so curved areas can show a sawtooth.",
+   "how_to_check": "Extract with split_weight=None and count which diagonal each quad got. Fix: take the two real triangles of each split (columns 0-2 and 3-5).",
+   "engines": "o-voxel flexible_dual_grid_to_mesh",
+   "file": "o-voxel/o_voxel/convert/flexible_dual_grid.py",
+   "line": 254,
+   "value": 3
+  },
+  {
+   "title": "Cascade can lower the resolution on its own",
+   "kind": "trap",
+   "text": "In cascade mode the token count is checked against max_num_tokens (49,152). While it is over, the resolution drops by 128 (1536, 1408, ... 1024). At 1024 it stops even if still over. Only a print tells you.",
+   "why": "A '1536' run can silently be 1152 or 1024, and detail tests between seeds then compare different things.",
+   "how_to_check": "Read the log line or the returned res, and store it beside the asset.",
+   "engines": "TRELLIS.2 1536_cascade",
+   "file": "trellis2/pipelines/trellis2_image_to_3d.py",
+   "line": 335,
+   "value": 3
+  },
+  {
+   "title": "Background remover runs remote model code",
+   "kind": "trap",
+   "text": "The BiRefNet wrapper loads with trust_remote_code=True, so Python from the model repository runs on your machine. This wrapper passes no revision.",
+   "why": "The usual 'safe licence' replacement is still unpinned code.",
+   "how_to_check": "Grep the pipeline for trust_remote_code; pin a revision and read the files.",
+   "engines": "TRELLIS.2 pipelines",
+   "file": "trellis2/pipelines/rembg/BiRefNet.py",
+   "line": 11,
+   "value": 3
+  },
+  {
+   "title": "Remeshed export is single sided",
+   "kind": "trap",
+   "text": "to_glb sets doubleSided to True only when remesh is False. The example and the web app both use remesh=True.",
+   "why": "Cloth, leaves and other open sheets can vanish from one side in the engine if the remesh left them single.",
+   "how_to_check": "Orbit the GLB with back-face culling on. Set the material double sided for sheets.",
+   "engines": "GLB in any engine",
+   "file": "o-voxel/o_voxel/postprocess.py",
+   "line": 303,
+   "value": 2
+  },
+  {
+   "title": "Export remesh settings differ from the function defaults",
+   "kind": "number",
+   "text": "to_glb defaults are remesh=False, band 1 voxel, project 0.9. The example and app use remesh=True, band 1, project 0 (no snap back to the source surface). UV charts use a cone half angle of 90 degrees, 1 global pass and 0 refine passes. The holes pass closes loops up to perimeter 0.03 of a unit cube.",
+   "why": "A script that calls to_glb with defaults gets a different pipeline from the demo. A wide cone gives few big charts and fewer seams.",
+   "how_to_check": "Export once with project 0 and once with 0.9 and compare surface distance to the dense mesh.",
+   "engines": "o-voxel export",
+   "file": "o-voxel/o_voxel/postprocess.py",
+   "line": 27,
+   "value": 2
+  },
+  {
+   "title": "Sampler settings of the demo",
+   "kind": "number",
+   "text": "12 Euler steps for all three stages. Guidance 7.5 / 7.5 / 1.0 (structure, shape, texture), guidance rescale 0.7 / 0.5 / 0, rescale_t 5 / 3 / 3. Time is warped as t' = r*t/(1+(r-1)t). Guidance 1 runs the model once per step instead of twice.",
+   "why": "Gives a known start point and the cheapest knob for time (steps, guidance interval).",
+   "how_to_check": "Change one value with a fixed seed and compare eight grey views.",
+   "engines": "TRELLIS.2",
+   "file": "app.py",
+   "line": 542,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "CuMesh (remesh_narrow_band_dc, simplify, uv_unwrap, fill_holes) and FlexGEMM",
+   "why": "separate repositories, not in the maps; whether remeshing at project 0 gives a double shell is open"
+  },
+  {
+   "what": "trellis2 networks, attention, trainers, renderers",
+   "why": "neural or preview code"
+  },
+  {
+   "what": "o-voxel rasterize, serialize, io, hash; Blender dump and render scripts (mostly)",
+   "why": "storage and data plumbing"
+  },
+  {
+   "what": "pipeline.json and weights on Hugging Face",
+   "why": "not reachable through the map"
+  }
+ ]
+}

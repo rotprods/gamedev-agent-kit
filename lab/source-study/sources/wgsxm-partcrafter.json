@@ -1,0 +1,257 @@
+{
+ "source": "wgsxm/PartCrafter",
+ "commit": "3d773bf02fad51c7ab31a5615573fec93b287b30",
+ "licence": "MIT file; the transformer file also carries the Tencent Hunyuan DiT licence (from the kit)",
+ "verdict": "learn",
+ "why": "Small useful input rules and part-overlap check; the rest is the network.",
+ "read": {
+  "text_kb": 317,
+  "read_kb": 80,
+  "files": 45,
+  "opened": 19,
+  "whole": 13
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "cli",
+    "label": "Inference script",
+    "does": "Flags, seed, export",
+    "file": "scripts/inference_partcrafter.py"
+   },
+   {
+    "id": "prep",
+    "label": "Image preparation",
+    "does": "Alpha or remover, white, 10 % pad",
+    "file": "src/utils/image_utils.py"
+   },
+   {
+    "id": "vlm",
+    "label": "Part count and style helpers",
+    "does": "Optional calls to Gemini",
+    "file": "src/utils/providers/gemini_provider.py"
+   },
+   {
+    "id": "enc",
+    "label": "DINOv2 encode",
+    "does": "Picture to tokens",
+    "file": "src/pipelines/pipeline_partcrafter.py"
+   },
+   {
+    "id": "dit",
+    "label": "Part transformer",
+    "does": "Local and global attention, part embedding",
+    "file": "src/models/transformers/partcrafter_transformer.py"
+   },
+   {
+    "id": "vae",
+    "label": "Field decoder",
+    "does": "Queries the field per part",
+    "file": "src/models/autoencoders/autoencoder_kl_triposg.py"
+   },
+   {
+    "id": "mc",
+    "label": "Hierarchical marching cubes",
+    "does": "256 then 512",
+    "file": "src/utils/inference_utils.py"
+   },
+   {
+    "id": "out",
+    "label": "Part GLBs and manifest",
+    "does": "One file per part",
+    "file": "scripts/inference_partcrafter.py"
+   },
+   {
+    "id": "data",
+    "label": "Data preprocess",
+    "does": "Render, points, IoU",
+    "file": "datasets/preprocess/preprocess.py"
+   },
+   {
+    "id": "iou",
+    "label": "Part IoU",
+    "does": "Voxel overlap of pairs",
+    "file": "src/utils/metric_utils.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "cli",
+    "to": "prep",
+    "rel": "calls",
+    "why": "only with --rmbg"
+   },
+   {
+    "from": "vlm",
+    "to": "cli",
+    "rel": "configures",
+    "why": "part count"
+   },
+   {
+    "from": "prep",
+    "to": "enc",
+    "rel": "feeds",
+    "why": "picture"
+   },
+   {
+    "from": "enc",
+    "to": "dit",
+    "rel": "feeds",
+    "why": "condition"
+   },
+   {
+    "from": "dit",
+    "to": "vae",
+    "rel": "feeds",
+    "why": "latent per part"
+   },
+   {
+    "from": "vae",
+    "to": "mc",
+    "rel": "streams",
+    "why": "field values"
+   },
+   {
+    "from": "mc",
+    "to": "out",
+    "rel": "feeds",
+    "why": "meshes"
+   },
+   {
+    "from": "data",
+    "to": "iou",
+    "rel": "calls",
+    "why": "filter score"
+   },
+   {
+    "from": "data",
+    "to": "prep",
+    "rel": "calls",
+    "why": "same picture form for training"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Without --rmbg PartCrafter does no preparation at all",
+   "kind": "trap",
+   "text": "With --rmbg the picture is composited on white, cropped to the object and padded by 10 % of its long side on each side. Without it, Image.open goes straight to the DINOv2 processor: no composite, crop or margin, and alpha is not used by this code. The training pictures went through the white, padded form. An RGBA with real alpha takes a path that never calls the remover.",
+   "why": "The kit now says to drop --rmbg for a clean cut-out, which feeds the model a picture unlike its training data.",
+   "how_to_check": "Keep --rmbg and set rmbg_net = None with an RGBA cut-out that has at least 1 % of pixels near 0 and 1 % near 255; or build the white 10 %-padded square yourself. Compare both outputs on one seed.",
+   "engines": "PartCrafter",
+   "file": "scripts/inference_partcrafter.py",
+   "line": 39,
+   "value": 5
+  },
+  {
+   "title": "Alpha test and crop rules of the cut-out path",
+   "kind": "number",
+   "text": "Alpha is used only if the first and last of 20 histogram bins each hold at least 1 % of pixels; otherwise it is thrown away and the remover runs. The box is every pixel with alpha > 0, so one stray faint pixel widens it. Padding gives an object that fills 1/1.2 of the square. Without alpha: remover mask, Otsu threshold, blobs under 200 px dropped, then only the largest contour sets the box.",
+   "why": "Tells you how to make a cut-out that is accepted as it is.",
+   "how_to_check": "Run the histogram test on your PNG before the run.",
+   "engines": "PartCrafter",
+   "file": "src/utils/image_utils.py",
+   "line": 32,
+   "value": 3
+  },
+  {
+   "title": "Parts share one frame, so assembly is free",
+   "kind": "technique",
+   "text": "Training normalises the whole object so the longest side is 2, then samples each part without moving it. Decoding uses bounds of ±1.005 for every part. So the part files load into one scene already in place, with no pose step. Parts were shuffled in training: the number in part_00 has no meaning.",
+   "why": "An agent can assemble by import alone, but must name parts by position and size, not by index.",
+   "how_to_check": "Import all parts at the origin and compare with object.glb; do not apply per-part recentring.",
+   "engines": "PartCrafter output in Blender or any engine",
+   "file": "datasets/preprocess/mesh_to_point.py",
+   "line": 37,
+   "value": 3
+  },
+  {
+   "title": "Part overlap score to screen a split",
+   "kind": "check",
+   "text": "Voxelise each part at pitch 2/64 in the normalised frame, fill, and take IoU for every pair. Keep the mean and the max. Training kept objects only with both at or below 0.5 (512 tokens) or 0.2 (1024 tokens).",
+   "why": "A cheap script check that finds duplicate or nested parts in any split, generated or hand made.",
+   "how_to_check": "Run it on your parts folder; flag any pair above 0.2. Thin open shells fill badly, so look at flagged pairs.",
+   "engines": "any multi-part asset",
+   "file": "src/utils/metric_utils.py",
+   "line": 119,
+   "value": 3
+  },
+  {
+   "title": "Coarse to fine field decoding",
+   "kind": "technique",
+   "text": "Query a 256-point-per-side grid, upsample by nearest neighbour, then query only the band near the surface, dilated by a 5-voxel kernel below 512 (3 at or above), at 512. Run Lewiner marching cubes at level 0. The band is |2*sigmoid(x)-1| < 1, which depends on the sigmoid saturating in the float type used.",
+   "why": "Makes a dense field affordable without an octree library.",
+   "how_to_check": "Print the query count per level and compare with a full dense grid on one shape.",
+   "engines": "any implicit field to mesh",
+   "file": "src/utils/inference_utils.py",
+   "line": 127,
+   "value": 2
+  },
+  {
+   "title": "Every decode error becomes an empty part",
+   "kind": "trap",
+   "text": "Decoding sits in a bare except that sets the mesh to None, and the script writes a one-point mesh. Out of memory and the max_num_expanded_coords limit end there too, with no message.",
+   "why": "The cause of a missing part may be memory, not the seed.",
+   "how_to_check": "Check triangle counts; log the exception before changing seed or part count.",
+   "engines": "PartCrafter",
+   "file": "src/pipelines/pipeline_partcrafter.py",
+   "line": 341,
+   "value": 2
+  },
+  {
+   "title": "Object script and scene script have different defaults",
+   "kind": "number",
+   "text": "The object script allows 1-16 parts and uses 1024 tokens per part. The scene script allows 1-8 and uses 2048. Both use guidance 7.0, and all parts run as one batch with the picture repeated once per part, so memory grows with the part count.",
+   "why": "Using the wrong token count or script with a checkpoint gives weak output; lowering parts is the first memory knob.",
+   "how_to_check": "Read the run's arguments and the checkpoint name (nt1024, nt2048 for the scene model) before blaming the seed.",
+   "engines": "PartCrafter",
+   "file": "scripts/inference_partcrafter_scene.py",
+   "line": 67,
+   "value": 2
+  },
+  {
+   "title": "Set the query cap yourself when calling the pipeline",
+   "kind": "number",
+   "text": "The pipeline default for max_num_expanded_coords is 1e8; both scripts pass 1e9. Going over the cap raises inside the decoder, which the pipeline turns into an empty part.",
+   "why": "A wrapper that calls the pipeline directly can lose large parts that the script would keep.",
+   "how_to_check": "Pass 1e9 as the scripts do, and check for one-point meshes.",
+   "engines": "PartCrafter pipeline",
+   "file": "src/pipelines/pipeline_partcrafter.py",
+   "line": 193,
+   "value": 2
+  },
+  {
+   "title": "Training data rule for part count",
+   "kind": "number",
+   "text": "The preprocessor keeps part data only for models with 2 to 16 separate meshes in the file; each mesh in the GLB is one part.",
+   "why": "Tells what a 'part' means here: whatever the asset author split into meshes, not an engineering decomposition.",
+   "how_to_check": "Count meshes in your reference GLB.",
+   "engines": "PartCrafter datasets",
+   "file": "datasets/preprocess/mesh_to_point.py",
+   "line": 33,
+   "value": 1
+  },
+  {
+   "title": "Guidance at or below 1 halves the model work",
+   "kind": "number",
+   "text": "Classifier-free guidance is on only while guidance_scale is above 1; the default is 7.0. When on, each step runs a doubled batch.",
+   "why": "A memory and time knob. The quality cost was not tested, and for a flow model at 7 it is likely large.",
+   "how_to_check": "Compare peak memory and output at 1 and 7 on one seed.",
+   "engines": "PartCrafter pipeline",
+   "file": "src/pipelines/pipeline_partcrafter.py",
+   "line": 124,
+   "value": 1
+  }
+ ],
+ "not_read": [
+  {
+   "what": "train_partcrafter.py, attention_processor.py, transformer body, scheduler",
+   "why": "training and network internals"
+  },
+  {
+   "what": "smoothing.py (beyond the header), render_utils.py, briarmbg.py",
+   "why": "no import of smoothing seen by grep in scripts; preview and remover code"
+  }
+ ]
+}

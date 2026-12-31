@@ -1,0 +1,388 @@
+{
+ "source": "ACE-Music/ACE-Step-1.5",
+ "commit": "2e59c9d00d62c86ddb3d3b779203a20663f001f7",
+ "licence": "MIT (code, LICENSE); weights not checked",
+ "verdict": "adopt",
+ "why": "Local music with seed, repaint and variants; the script API has silent traps.",
+ "read": {
+  "text_kb": 11246,
+  "read_kb": 304,
+  "files": 1149,
+  "opened": 34,
+  "whole": 19
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "params",
+    "label": "GenerationParams",
+    "does": "request fields",
+    "file": "acestep/inference.py"
+   },
+   {
+    "id": "orch",
+    "label": "generate_music",
+    "does": "LM phase, DiT phase, post",
+    "file": "acestep/inference.py"
+   },
+   {
+    "id": "lm",
+    "label": "5 Hz LM",
+    "does": "plans metadata and audio codes",
+    "file": "acestep/llm_inference.py"
+   },
+   {
+    "id": "prompt",
+    "label": "prompt builder",
+    "does": "instruction, caption, metas, lyrics; 256 tokens",
+    "file": "acestep/core/generation/handler/conditioning_text.py"
+   },
+   {
+    "id": "src",
+    "label": "source audio",
+    "does": "48 kHz stereo, padding for outpaint",
+    "file": "acestep/core/generation/handler/padding_utils.py"
+   },
+   {
+    "id": "mask",
+    "label": "chunk mask",
+    "does": "repaint interval at 25 Hz",
+    "file": "acestep/core/generation/handler/conditioning_masks.py"
+   },
+   {
+    "id": "dit",
+    "label": "DiT sampler",
+    "does": "8 turbo steps, retake, cover, injection",
+    "file": "acestep/models/turbo/modeling_acestep_v15_turbo.py"
+   },
+   {
+    "id": "vae",
+    "label": "VAE tiled decode",
+    "does": "latents to 48 kHz",
+    "file": "acestep/core/generation/handler/vae_decode_chunks.py"
+   },
+   {
+    "id": "splice",
+    "label": "waveform splice",
+    "does": "restores untouched audio",
+    "file": "acestep/core/generation/handler/repaint_waveform_splice.py"
+   },
+   {
+    "id": "post",
+    "label": "normalize and fade",
+    "does": "peak -1 dBFS",
+    "file": "acestep/audio_utils.py"
+   },
+   {
+    "id": "save",
+    "label": "AudioSaver",
+    "does": "flac, wav32, mp3, opus, aac",
+    "file": "acestep/audio_utils.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "params",
+    "to": "orch",
+    "rel": "configures",
+    "why": "all knobs"
+   },
+   {
+    "from": "orch",
+    "to": "lm",
+    "rel": "calls",
+    "why": "text tasks only"
+   },
+   {
+    "from": "lm",
+    "to": "prompt",
+    "rel": "feeds",
+    "why": "codes and metadata"
+   },
+   {
+    "from": "orch",
+    "to": "prompt",
+    "rel": "calls",
+    "why": "conditioning"
+   },
+   {
+    "from": "src",
+    "to": "mask",
+    "rel": "feeds",
+    "why": "interval"
+   },
+   {
+    "from": "prompt",
+    "to": "dit",
+    "rel": "feeds",
+    "why": "text"
+   },
+   {
+    "from": "mask",
+    "to": "dit",
+    "rel": "feeds",
+    "why": "what to paint"
+   },
+   {
+    "from": "dit",
+    "to": "vae",
+    "rel": "feeds",
+    "why": "latents"
+   },
+   {
+    "from": "vae",
+    "to": "splice",
+    "rel": "feeds",
+    "why": "waveform"
+   },
+   {
+    "from": "src",
+    "to": "splice",
+    "rel": "feeds",
+    "why": "original"
+   },
+   {
+    "from": "splice",
+    "to": "post",
+    "rel": "feeds",
+    "why": "tensor"
+   },
+   {
+    "from": "post",
+    "to": "save",
+    "rel": "feeds",
+    "why": "final"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Repaint crossfade settings are overwritten",
+   "kind": "trap",
+   "text": "In the Python API, repaint_wav_crossfade_sec and repaint_latent_crossfade_frames are accepted and then unused. repaint_mode and repaint_strength (s) decide. Balanced: share of steps that keep the source = 1-s, latent fade = round(25*(1-s)) frames at 25 Hz, waveform fade = 0.05*(1-s) s. At the default s=0.5 that is 4 of 8 steps, 12 frames and 25 ms. Conservative is 1.0, 25 frames, 50 ms. Balanced with s=1.0 is a hard cut.",
+   "why": "The kit says a repaint is a hard cut by default. It is not, and setting the named field changes nothing.",
+   "how_to_check": "Repaint twice with the same seed and repaint_wav_crossfade_sec 0 and 0.5: the files are equal. Then change repaint_strength: they differ.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/generate_music.py",
+   "line": 421,
+   "value": 5
+  },
+  {
+   "title": "instrumental=True does nothing in generate_music",
+   "kind": "trap",
+   "text": "GenerationParams has an instrumental field and its docstring says it overrides lyrics. generate_music never reads it (searched inference.py and the generation handler). The API server derives the flag from the lyrics. Pass lyrics=\"[Instrumental]\" or section tags.",
+   "why": "A game music bed may come out with singing, or the result depends on the LM.",
+   "how_to_check": "Grep inference.py for params.instrumental: no hit. Set lyrics to [Instrumental] in every bed request and listen.",
+   "engines": "ACE-Step 1.5 Python API",
+   "file": "acestep/inference.py",
+   "line": 63,
+   "value": 4
+  },
+  {
+   "title": "Python API keeps the text2music instruction for other tasks",
+   "kind": "trap",
+   "text": "instruction defaults to the text2music sentence and is passed through unchanged for repaint, lego, extract and complete. Only audio codes switch it (to cover). Set it from constants.TASK_INSTRUCTIONS, for example \"Generate the DRUMS track based on the audio context:\" (lego) or \"Extract the VOCALS track from the audio:\". The docstring's claim that it is generated when empty is not what the handler does.",
+   "why": "Lego and extract need the track name, or the model is not told what to make.",
+   "how_to_check": "Log the DiT text prompt (the handler prints it at info level) and read its Instruction block.",
+   "engines": "ACE-Step 1.5 Python API",
+   "file": "acestep/core/generation/handler/generate_music_request.py",
+   "line": 56,
+   "value": 4
+  },
+  {
+   "title": "repaint_strength comment is backwards",
+   "kind": "trap",
+   "text": "The dataclass comment says 0.0 is aggressive and 1.0 conservative. The code does the opposite: injection ratio = 1 - strength, so 1.0 is pure diffusion and 0.0 keeps most.",
+   "why": "An agent that follows the comment moves the value the wrong way.",
+   "how_to_check": "Render s=0 and s=1 with one seed and compare the repainted region with the source.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/inference.py",
+   "line": 178,
+   "value": 3
+  },
+  {
+   "title": "Set chunk_mask_mode explicit for repaint",
+   "kind": "trap",
+   "text": "The default chunk_mask_mode is auto, which overwrites the chunk mask with 2.0 so the model is not told the interval as a mask. Gradio selects explicit for repaint; a script must do it. The mask runs on latent frames of 1920 samples, so region edges land on 40 ms steps.",
+   "why": "Script repaints behave differently from the UI.",
+   "how_to_check": "Compare auto and explicit with one seed; place edges on multiples of 0.04 s.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/conditioning_masks.py",
+   "line": 77,
+   "value": 3
+  },
+  {
+   "title": "Extend or prepend by painting outside the file",
+   "kind": "technique",
+   "text": "For repaint, a negative repainting_start pads silence on the left and an end past the file pads it on the right; the padded part is then generated from the context. Chain calls to grow a track: keep the tail as context and ask for more. The author gives 3 to 90 s per operation.",
+   "why": "Long music beds, intros and endings from one good take, without a second song glued on.",
+   "how_to_check": "Output length equals source plus padding; the old part matches the source away from the fade.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/padding_utils.py",
+   "line": 48,
+   "value": 4
+  },
+  {
+   "title": "Waveform splice keeps the untouched audio",
+   "kind": "technique",
+   "text": "After decoding, samples outside the repaint interval are replaced by the source waveform, with a linear ramp that sits outside the interval. So the VAE round trip does not degrade the kept part. Mode aggressive skips the splice, and then the whole file is the VAE's version.",
+   "why": "Repeated edits do not wear down the rest of the track. Copy this for any generative patch of audio.",
+   "how_to_check": "Subtract source from output outside the region plus fade: zero when normalization is off.",
+   "engines": "ACE-Step 1.5; any local audio inpainting",
+   "file": "acestep/core/generation/handler/repaint_waveform_splice.py",
+   "line": 108,
+   "value": 3
+  },
+  {
+   "title": "Peak normalization also moves the kept audio",
+   "kind": "trap",
+   "text": "Normalization runs after the splice, on the whole file, to -1 dBFS peak. A louder new region turns the old part down. For patches and stems set enable_normalization=False and set loudness yourself once. Source audio is also resampled to 48 kHz stereo and clamped to [-1,1].",
+   "why": "A patched bed or a set of stems no longer matches in level.",
+   "how_to_check": "Compare RMS of an untouched second before and after.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/inference.py",
+   "line": 1004,
+   "value": 3
+  },
+  {
+   "title": "Variants of a good take with retake_variance",
+   "kind": "technique",
+   "text": "noise = cos(v*pi/2)*n_seed + sin(v*pi/2)*n_retake. v=0 is the same take, v=1 is the retake seed, small v is a near variation, and the noise keeps unit variance. Keep seed fixed and change retake_seed.",
+   "why": "Several matched intensity or anti-repetition variants of one theme. The same formula works for any diffusion sampler.",
+   "how_to_check": "v=0 reproduces the file; rising v drifts further.",
+   "engines": "ACE-Step 1.5; any diffusion or flow model",
+   "file": "acestep/models/turbo/modeling_acestep_v15_turbo.py",
+   "line": 2045,
+   "value": 4
+  },
+  {
+   "title": "audio_cover_strength is a share of the steps",
+   "kind": "technique",
+   "text": "The source codes condition only the first int(steps*strength) denoising steps; after that the sampler switches to text only. With 8 turbo steps the values move in 1/8 jumps, and 0.2 means one step. cover_noise_strength instead starts from a noised copy of the source at the schedule point nearest 1-strength and skips the earlier steps.",
+   "why": "Explains what the two cover knobs do, so restyling a theme (same tune, new mood) is predictable.",
+   "how_to_check": "0.5 and 0.6 give equal results with 8 steps (both int = 4).",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/models/turbo/modeling_acestep_v15_turbo.py",
+   "line": 2091,
+   "value": 3
+  },
+  {
+   "title": "Turbo needs shift=3.0 by hand",
+   "kind": "number",
+   "text": "Turbo ignores guidance_scale (forced to 1.0) but the default shift 1.0 is used as given. The docs recommend 3.0: t' = 3t/(1+2t), which gives for 8 steps 1, .955, .90, .833, .75, .643, .50, .30. With a step count given, any shift is applied continuously; rounding to 1, 2, 3 happens only without one.",
+   "why": "The default settings are not the recommended ones.",
+   "how_to_check": "A/B shift 1 and 3 with one seed.",
+   "engines": "ACE-Step 1.5 turbo",
+   "file": "docs/en/INFERENCE.md",
+   "line": 362,
+   "value": 3
+  },
+  {
+   "title": "A long caption can cut off bpm, key and duration",
+   "kind": "trap",
+   "text": "The text prompt is Instruction, then Caption, then Metas, and it is truncated at 256 tokens. The metadata is at the end, so a long caption (your own or the LM's rewrite) pushes it out. The stated 512 character limit does not protect you.",
+   "why": "Tempo and key are silently ignored.",
+   "how_to_check": "The handler logs the prompt: count its tokens. Keep captions near two or three sentences; set use_cot_caption False when exact.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/conditioning_text.py",
+   "line": 131,
+   "value": 4
+  },
+  {
+   "title": "A fixed seed fixes only the first item of a batch",
+   "kind": "trap",
+   "text": "The default batch_size is 2. With one seed and use_random_seed False, item 1 uses it and the others get random seeds. use_random_seed True ignores the seed altogether. Pass one seed per item.",
+   "why": "Variants cannot be rebuilt.",
+   "how_to_check": "Run the same call twice and hash every file.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/task_utils.py",
+   "line": 51,
+   "value": 3
+  },
+  {
+   "title": "Reference audio is sampled at random, outside the seed",
+   "kind": "trap",
+   "text": "A reference file is repeated to at least 30 s, then three 10 s slices are cut at random starts from its front, middle and back thirds, using Python random. The DiT seed does not fix them. It steers timbre and mix, not melody.",
+   "why": "Runs with a style reference do not repeat.",
+   "how_to_check": "Same seed, two runs with reference_audio: compare hashes. Cut your own 30 s file so each third is exactly 10 s to remove the choice.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/io_audio.py",
+   "line": 158,
+   "value": 3
+  },
+  {
+   "title": "Tempo, key and meter go in fields, not in the caption",
+   "kind": "process",
+   "text": "The caption holds style, mood, instruments, timbre and production words. bpm, keyscale and timesignature go in their fields. Lyrics hold the time line as section tags with at most one modifier, such as [Chorus - anthemic]; instruments named there must agree with the caption. Stacked tags may be sung as words.",
+   "why": "Conflicting or stacked prompts lower quality.",
+   "how_to_check": "Keep the prompt as data with these fields and lint it: no digits followed by BPM in the caption, one dash per tag.",
+   "engines": "ACE-Step 1.5",
+   "file": "docs/en/Tutorial.md",
+   "line": 700,
+   "value": 3
+  },
+  {
+   "title": "BPM is a hint: measure before cutting a loop",
+   "kind": "trap",
+   "text": "The authors say a request for 120 may come out as 118 or 122. Loop length computed from the requested tempo then drifts off the bar. Measure beats in the output and cut on the measured bar, or time-stretch. Common range 60 to 180 and 4/4 are the most reliable; 30 to 60 s and 2 to 4 min lengths are the stable ones.",
+   "why": "A loop cut at the nominal sample count stumbles at the join.",
+   "how_to_check": "Onset-track the render and compare the measured period with 60/bpm.",
+   "engines": "ACE-Step 1.5 and any text-to-music",
+   "file": "docs/en/Tutorial.md",
+   "line": 684,
+   "value": 4
+  },
+  {
+   "title": "Requested duration is rounded to 0.1 s",
+   "kind": "number",
+   "text": "The silent target used for text2music is round(duration,1) seconds at 48 kHz, and latents are 1920 samples (25 Hz). Ask for more than the loop needs and cut to the exact sample yourself.",
+   "why": "A 21.333 s loop cannot be requested exactly.",
+   "how_to_check": "Read the frame count of the output.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/core/generation/handler/task_utils.py",
+   "line": 120,
+   "value": 2
+  },
+  {
+   "title": "Decode long audio in windows with context, keep only the core",
+   "kind": "technique",
+   "text": "The VAE decodes chunks whose stride is chunk - 2*overlap; each window gets overlap latent frames of context on both sides (default 64, about 2.6 s), and the context samples (frames times upsample factor) are trimmed off before concatenating. No cross-fade is needed; overlap never goes below 4.",
+   "why": "Chunked generation or rendering without clicks or memory spikes.",
+   "how_to_check": "Compare chunked and whole decode sample by sample near each boundary.",
+   "engines": "Any convolutional audio decoder, also offline DSP with state",
+   "file": "acestep/core/generation/handler/vae_decode_chunks.py",
+   "line": 106,
+   "value": 3
+  },
+  {
+   "title": "Stems and layers need the base model",
+   "kind": "check",
+   "text": "extract, lego and complete exist only on base models (turbo has text2music, repaint and cover). Track names: woodwinds, brass, fx, synth, strings, percussion, keyboard, guitar, bass, drums, backing_vocals, vocals. The LM is skipped for them, so the caption you give is what is used.",
+   "why": "Plan the model download before promising adaptive music layers.",
+   "how_to_check": "Check the model variant before the call; sum of lego layers against the backing for level and timing.",
+   "engines": "ACE-Step 1.5",
+   "file": "acestep/constants.py",
+   "line": 82,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "training, LoRA, UI, API server, MLX, llm_inference.py, most of the DiT model code",
+   "why": "outside the packet"
+  },
+  {
+   "what": "docs/en API, install, GPU, benchmark, Gradio pages; rest of INFERENCE.md; parts of the musicians guide",
+   "why": "not about sound control"
+  },
+  {
+   "what": "core/scoring beyond the header; flow edit; .claude skills other than songwriting and the first part of acestep",
+   "why": "lyrics scoring and API wrappers"
+  },
+  {
+   "what": "anything about seamless loops",
+   "why": "a search of docs, examples and generation code found none"
+  }
+ ]
+}

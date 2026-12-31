@@ -345,7 +345,7 @@ def share(item: dict) -> str:
 
 
 def text(value) -> str:
-    return str(value).replace("<", "&lt;").replace("\n", " ").strip()
+    return str(value).replace("<", "&lt;").replace("](", "]\\(").replace("\n", " ").strip()
 
 
 def label(value) -> str:

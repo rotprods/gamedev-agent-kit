@@ -1,0 +1,207 @@
+{
+ "source": "amirmushichge/blender-cinematic-loops",
+ "commit": "917a4d72e690675896f2bd01255b315871838a45",
+ "licence": "no licence file seen: learn the idea only",
+ "verdict": "learn",
+ "why": "Small, careful loop, camera and render-safety scripts; no licence.",
+ "read": {
+  "text_kb": 38,
+  "read_kb": 39,
+  "files": 11,
+  "opened": 11,
+  "whole": 11
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "skill",
+    "label": "direction rules",
+    "does": "shot, loop and delivery process",
+    "file": "skills/blender-cinematic-loops/SKILL.md"
+   },
+   {
+    "id": "production",
+    "label": "production notes",
+    "does": "commands and batch rules",
+    "file": "skills/blender-cinematic-loops/references/production.md"
+   },
+   {
+    "id": "finishing",
+    "label": "finishing notes",
+    "does": "wipes, tracking, audio",
+    "file": "skills/blender-cinematic-loops/references/finishing.md"
+   },
+   {
+    "id": "studio",
+    "label": "example scene",
+    "does": "gimbal rings, three softboxes",
+    "file": "skills/blender-cinematic-loops/scripts/studio.py"
+   },
+   {
+    "id": "motion",
+    "label": "motion helpers",
+    "does": "phases, ease, camera keys, anchor",
+    "file": "skills/blender-cinematic-loops/scripts/motion.py"
+   },
+   {
+    "id": "render",
+    "label": "resumable renderer",
+    "does": "hash manifest per frame",
+    "file": "skills/blender-cinematic-loops/scripts/render_frames.py"
+   },
+   {
+    "id": "check",
+    "label": "movie checker",
+    "does": "decode, timestamps, seam",
+    "file": "skills/blender-cinematic-loops/scripts/check_movie.py"
+   },
+   {
+    "id": "case",
+    "label": "reference shot",
+    "does": "undertow timing",
+    "file": "skills/blender-cinematic-loops/references/undertow.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "skill",
+    "to": "production",
+    "rel": "configures",
+    "why": "how to run"
+   },
+   {
+    "from": "studio",
+    "to": "motion",
+    "rel": "calls",
+    "why": "camera and phases"
+   },
+   {
+    "from": "studio",
+    "to": "render",
+    "rel": "feeds",
+    "why": "saved blend"
+   },
+   {
+    "from": "render",
+    "to": "check",
+    "rel": "feeds",
+    "why": "PNG to movie"
+   },
+   {
+    "from": "skill",
+    "to": "finishing",
+    "rel": "configures",
+    "why": "breakdown"
+   },
+   {
+    "from": "case",
+    "to": "skill",
+    "rel": "feeds",
+    "why": "benchmark"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Seam check with a number: compare the wrap step with its neighbours",
+   "kind": "check",
+   "text": "Decode to 96x96 grey with area filtering. join = mean absolute difference of last and first frame; nearby = 5 adjacent differences before and 5 after the wrap. Flag if join > max(1, 2 x max(nearby)); also report identical ends (join 0), which means a duplicated frame.",
+   "why": "Automatic detection of a jump or a repeated frame in a loop.",
+   "how_to_check": "Run on a clip exported with F..F+N (one extra frame): join is 0.",
+   "engines": "any engine video capture",
+   "file": "skills/blender-cinematic-loops/scripts/check_movie.py",
+   "line": 66,
+   "value": 4
+  },
+  {
+   "title": "Author F to F+N with handles, export F to F+N-1",
+   "kind": "technique",
+   "text": "With t = (frame - F)/N, key every frame from F-2 to F+N+2 so motion blur and interpolation see both sides; use continuous t for rotation and travel and t mod 1 for periodic controls; give wheels and lens rolls a whole number of turns per cycle and tile moving scenery by the exact distance travelled.",
+   "why": "Speed, blur and lighting jump at the wrap.",
+   "how_to_check": "Render frame F+N and compare with F.",
+   "engines": "Blender, any keyframed loop",
+   "file": "skills/blender-cinematic-loops/scripts/motion.py",
+   "line": 11,
+   "value": 3
+  },
+  {
+   "title": "Focus distance is depth along the view axis, not eye-to-target length",
+   "kind": "trap",
+   "text": "When keying focus on a point that is off-centre, use dot(point - eye, view_direction). Euclidean length focuses behind the subject, more so at wide angles.",
+   "why": "Soft hero with depth of field on.",
+   "how_to_check": "Put the focus point near the frame edge and render at f/2.",
+   "engines": "Blender, any camera with focus distance",
+   "file": "skills/blender-cinematic-loops/scripts/motion.py",
+   "line": 52,
+   "value": 3
+  },
+  {
+   "title": "Keyed quaternions need a sign check",
+   "kind": "trap",
+   "text": "When keying camera rotation each frame, negate the new quaternion if its dot with the previous one is negative; keep a free camera with no parent or constraints and handle near-vertical aim (|z| > 0.99999) separately.",
+   "why": "The camera spins the long way between two frames, visible only in motion blur or playback.",
+   "how_to_check": "Scrub subframes; print consecutive dot products.",
+   "engines": "Blender, Unity, Unreal keyframes",
+   "file": "skills/blender-cinematic-loops/scripts/motion.py",
+   "line": 50,
+   "value": 3
+  },
+  {
+   "title": "Resumable rendering that cannot mix two versions of a scene",
+   "kind": "process",
+   "text": "Write render.json with the .blend SHA-256, Blender version, script hash, scale, samples, device and a tag for external caches; stop if it differs. Render each frame to a pending_ name, check the PNG signature and IEND end chunk, rename, then write a .sha256 sidecar; on restart skip only frames whose hash matches.",
+   "why": "Half-written frames and mixed old and new frames in the film.",
+   "how_to_check": "Kill a render mid-frame and rerun.",
+   "engines": "Blender headless, any frame sequence",
+   "file": "skills/blender-cinematic-loops/scripts/render_frames.py",
+   "line": 95,
+   "value": 4
+  },
+  {
+   "title": "Tracking marks: ray test the projected point",
+   "kind": "technique",
+   "text": "Store an object id and a local point; each frame project the evaluated position with world_to_camera_view, drop it if outside 0..1 or clip range, then ray cast from the camera stopping 0.002 units short of the point; a hit means hidden.",
+   "why": "Overlay labels drawn through walls or pinned to screen coordinates.",
+   "how_to_check": "Rotate the object: the mark vanishes on the far side.",
+   "engines": "Blender",
+   "file": "skills/blender-cinematic-loops/scripts/motion.py",
+   "line": 85,
+   "value": 2
+  },
+  {
+   "title": "Studio rig numbers for a glossy object of about 2.7 m across",
+   "kind": "number",
+   "text": "Three area softboxes aimed at the origin: window 3.3x4.8 at (-3,-2.5,4.7), 490 W, warm (1,0.9,0.74); strip 0.6x4 at (3,1,3), 510 W, cool (0.8,0.92,1); back edge 2.3x0.48 at (-1,3.4,2.1), 355 W, warm (1,0.78,0.5); world (0.36,0.4,0.48); AgX, shutter 0.28, camera f/4, 50 mm. The backdrop is a sweep: floor, quarter circle radius 3, wall.",
+   "why": "A working starting rig with reflections that read on metal.",
+   "how_to_check": "Run studio.py and render frames 1, 19, 37, 55.",
+   "engines": "Blender Cycles",
+   "file": "skills/blender-cinematic-loops/scripts/studio.py",
+   "line": 107,
+   "value": 3
+  },
+  {
+   "title": "Order of passes for a process reveal",
+   "kind": "process",
+   "text": "Lock camera, shutter, simulation caches and seeds across passes; render matte under neutral fill, then practicals, then roughness, then glass and reflections, then the clean final with lens effects. Wipe edge x = width x (0.57u + 0.43u^2(3-2u)), 5 px core at 1080 wide, 10-12 frames at 24 fps.",
+   "why": "Passes that do not line up break the reveal.",
+   "how_to_check": "Silhouettes must match at three poses.",
+   "engines": "Blender, video edit",
+   "file": "skills/blender-cinematic-loops/references/finishing.md",
+   "line": 11,
+   "value": 2
+  },
+  {
+   "title": "Frame and sample arithmetic for audio cues",
+   "kind": "number",
+   "text": "With 1-based frames a cue is at (frame-1)/fps seconds; resample before trimming by sample index (1:25 at 48 kHz = sample 4,080,000); duck music 1-2 dB around hits; verify copied ranges with decoded frame hashes.",
+   "why": "Sound drifts from contacts.",
+   "how_to_check": "Compare audio and video durations: within one frame or 30 ms.",
+   "engines": "any video edit, Resolve",
+   "file": "skills/blender-cinematic-loops/references/finishing.md",
+   "line": 22,
+   "value": 2
+  }
+ ],
+ "not_read": []
+}

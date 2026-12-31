@@ -1,0 +1,181 @@
+{
+ "source": "digitalkeed/blender-agent-skills",
+ "commit": "98ce7f7d4d5b9eea79782736cf08e671e0a7e87c",
+ "licence": "MIT (gallery excluded)",
+ "verdict": "link",
+ "why": "Sound short advice and a small audit script; few numbers, one trial.",
+ "read": {
+  "text_kb": 81,
+  "read_kb": 70,
+  "files": 28,
+  "opened": 15,
+  "whole": 15
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "director",
+    "label": "art director",
+    "does": "brief to image loop",
+    "file": "skills/3d-art-director/SKILL.md"
+   },
+   {
+    "id": "model",
+    "label": "modeling",
+    "does": "shape and topology",
+    "file": "skills/3d-modeling/SKILL.md"
+   },
+   {
+    "id": "mat",
+    "label": "materials",
+    "does": "surface response",
+    "file": "skills/3d-materials/SKILL.md"
+   },
+   {
+    "id": "light",
+    "label": "lighting",
+    "does": "reflections and separation",
+    "file": "skills/3d-lighting/SKILL.md"
+   },
+   {
+    "id": "comp",
+    "label": "composition",
+    "does": "camera and framing",
+    "file": "skills/3d-composition/SKILL.md"
+   },
+   {
+    "id": "render",
+    "label": "rendering",
+    "does": "settings and delivery",
+    "file": "skills/3d-rendering/SKILL.md"
+   },
+   {
+    "id": "review",
+    "label": "review",
+    "does": "evidence based critique",
+    "file": "skills/3d-review/SKILL.md"
+   },
+   {
+    "id": "export",
+    "label": "export",
+    "does": "handoff checks",
+    "file": "skills/3d-export/SKILL.md"
+   },
+   {
+    "id": "audit",
+    "label": "scene audit",
+    "does": "read-only JSON",
+    "file": "shared/blender-scripts/scene_audit.py"
+   },
+   {
+    "id": "examples",
+    "label": "example scenes",
+    "does": "three generators",
+    "file": "shared/blender-scripts/build_examples.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "director",
+    "to": "model",
+    "rel": "calls",
+    "why": "shape"
+   },
+   {
+    "from": "director",
+    "to": "mat",
+    "rel": "calls",
+    "why": "surface"
+   },
+   {
+    "from": "director",
+    "to": "light",
+    "rel": "calls",
+    "why": "light"
+   },
+   {
+    "from": "director",
+    "to": "comp",
+    "rel": "calls",
+    "why": "camera"
+   },
+   {
+    "from": "director",
+    "to": "render",
+    "rel": "calls",
+    "why": "output"
+   },
+   {
+    "from": "director",
+    "to": "review",
+    "rel": "checks",
+    "why": "preview"
+   },
+   {
+    "from": "director",
+    "to": "export",
+    "rel": "calls",
+    "why": "handoff"
+   },
+   {
+    "from": "examples",
+    "to": "audit",
+    "rel": "calls",
+    "why": "evidence"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Source-off render proves a light does something",
+   "kind": "check",
+   "text": "When a brief asks for warm inside and cool outside light, name the surfaces that must receive each, then render cheaply with that source off (camera, exposure and materials fixed) and compare. A blue window rectangle or a blue RGB value proves nothing.",
+   "why": "Agents claim lighting intent from settings.",
+   "how_to_check": "The difference image is non-zero on the named surface.",
+   "engines": "any renderer",
+   "file": "skills/3d-lighting/SKILL.md",
+   "line": 25,
+   "value": 2
+  },
+  {
+   "title": "Required feature checklist against the final camera",
+   "kind": "process",
+   "text": "Keep a table: required feature, the view that shows it, evidence from the preview. Object in the scene list is not evidence. In the trial a portafilter handle merged with a steam wand only in the camera view; a small turn fixed it.",
+   "why": "Features exist but cannot be recognised.",
+   "how_to_check": "Each row has a crop.",
+   "engines": "Blender and any render",
+   "file": "skills/3d-art-director/SKILL.md",
+   "line": 33,
+   "value": 3
+  },
+  {
+   "title": "Read-only scene audit for headless Blender",
+   "kind": "check",
+   "text": "For each mesh report vertices, faces, boundary, non-manifold and loose counts from the source mesh, world bounds, modifiers, non-finite transforms; flag missing unpacked images (skipping tiled UDIM) and no active camera; open the output with mode x so it never overwrites.",
+   "why": "A repeatable evidence file before and after an edit.",
+   "how_to_check": "Delete a texture and run: missing_external_image.",
+   "engines": "Blender",
+   "file": "shared/blender-scripts/scene_audit.py",
+   "line": 44,
+   "value": 2
+  },
+  {
+   "title": "Symptom table: what to inspect before adding lights",
+   "kind": "process",
+   "text": "Flat subject: key direction and fill ratio. Dark metal: what it reflects. Blown highlight: source size, roughness, view transform. Lost outline: background value and rim. Muddy glass: background contrast, shell thickness, bounces. Noisy glints: tiny bright sources.",
+   "why": "Agents add lamps to every problem.",
+   "how_to_check": "One group changed per test render.",
+   "engines": "any renderer",
+   "file": "skills/3d-lighting/SKILL.md",
+   "line": 31,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "install.py, tests, openai.yaml, gallery, CONTRIBUTING",
+   "why": "installer and interface files"
+  }
+ ]
+}
