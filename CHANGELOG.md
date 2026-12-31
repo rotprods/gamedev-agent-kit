@@ -2,29 +2,43 @@
 
 ## Unreleased
 
-Five agents that had not written the new guides compared them with the source: of 469 claims, 89 were wrong and are corrected, also in
-`docs/sources` and in the graph. Another agent tried to break the three new programs and found 20 faults,
-8 of them serious. They are corrected, with a test for each fault in the code, and so is one more that we found
-ourselves.
+## 0.7.0 (2026-12-31)
 
-- **A second plugin, `game-studio`,** with seven skills that turn the guides into work to follow: `run-game-studio`, `polish-game-visuals`,
+Fifteen more guides, a second plugin with seven workflows, and three programs that check a game, a texture and a street. Agents that had
+not written them read the sources again and tried to break the programs: what they found is corrected.
+
+**New plugin**
+
+- `game-studio`, with seven skills that turn the guides into work to follow: `run-game-studio`, `polish-game-visuals`,
   `picture-to-game-asset`, `build-city-block`, `make-game-plants`, `make-game-audio` and `make-first-person-film`. They come from
-  reading projects of others. We have not tried them.
+  reading projects of others. Nobody has used them for real work yet, and they were not compared with an agent without them.
 
-- Fifteen guides from the second readings: effects by formula, game cameras, steady and cheap pictures, rain and old paving, rivers,
-  roads and boats, several players, many agents in one scene, a person up close, stairs and shop fronts, light meshes from heavy ones,
-  bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not
-  run, except the sums and the small tests that each one names.
-  Extended with them: foliage, clothes and rigs, from a picture to parts, and editors that say success.
-- `search-game-knowledge`: about 330 more pieces and 310 relations.
-- `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
-- Four lessons: check a guide against its source and not against the notes, try a new check on files known to be good,
-  follow the ground between the points of a road, and test the colour of a video with colours instead of grey.
+**New programs**
+
 - `playtest-probe`: `drive_game.cjs` plays a browser game on its own clock, with and without each input, and names dead keys, blank or
   frozen pictures, hangs, errors and runs that do not repeat.
 - `game-asset-conventions`: `check_grain.py` tells noise, camouflage, blur and flat fills from the grain of a real material, alone or
   against a scan.
 - `model-real-place`: `check_streets.py` measures streets on real ground: road off the ground, cracks, steps, doubled surfaces, slopes.
+- Another agent tried to break these three with 39 inputs of its own and found 20 faults, 8 of them serious. They are corrected, with a
+  test for each fault in the code, and so is one more that we found ourselves.
+
+**New guides**
+
+- Fifteen, from second readings of the sources: effects by formula, game cameras, steady and cheap pictures, rain and old paving, rivers,
+  roads and boats, several players, many agents in one scene, a person up close, stairs and shop fronts, light meshes from heavy ones,
+  bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not
+  run, except the sums and the small tests that each one names.
+- Extended: foliage, clothes and rigs, from a picture to parts, and editors that say success.
+- Five agents that had not written them compared these guides with the source: of 469 claims, 89 were wrong and are corrected, also in
+  `docs/sources` and in the graph. The worst were the bias of shadows, the wind in trees and the water in the pores of paving.
+
+**More**
+
+- `search-game-knowledge`: about 330 more pieces and 310 relations.
+- `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
+- Four lessons: check a guide against its source and not against the notes, try a new check on files known to be good,
+  follow the ground between the points of a road, and test the colour of a video with colours instead of grey.
 
 ## 0.6.0 (2026-12-31)
 
