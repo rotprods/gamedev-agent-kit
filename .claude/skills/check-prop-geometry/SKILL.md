@@ -104,7 +104,7 @@ before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. In tests wit
 pairs of boxes, on a grid or turned and up to 100 m from the origin, it found the 291 that overlap and gave no false alarm in
 the 575 that only touch. Files exported by other programs were not tried.
 
-`check_parts.py` has 26 tests on written examples. `check_gaps.py --selftest` has 13 cases, and ran in Blender 5.3.1 on macOS. Neither was used
+`check_parts.py` has 27 tests on written examples. `check_gaps.py --selftest` has 13 cases, and ran in Blender 5.3.1 on macOS. Neither was used
 yet in a whole job.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole

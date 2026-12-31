@@ -31,11 +31,12 @@ def supports_by_name(data):
         }
     else:
         found = {name: dict(part) for name, part in data.items() if isinstance(part, dict)}
+    unit = str(data.get("unit")).strip().lower()
     for part in found.values():
         gap = part.get("max_gap")
-        if gap is not None and data.get("unit") not in UNIT_MM:
+        if gap is not None and unit not in UNIT_MM:
             raise ValueError("max_gap needs a unit in the file: mm, cm or m")
-        part["gap"] = TOLERANCE_MM if gap is None else gap * UNIT_MM[data["unit"]]
+        part["gap"] = TOLERANCE_MM if gap is None else gap * UNIT_MM[unit]
     return found
 
 

@@ -5,49 +5,65 @@
 - **Installing the plugin could fail:** Claude Code also downloaded the eight submodules and stopped after 120 seconds. The command now
   has `--sparse .claude-plugin plugins`.
 - Three agents that had not written this version reviewed its guides and checks. Corrected: checks that passed broken files
-  (a floating mesh outside the list, a gap of 0.95 m in a list in metres, a seam between planks, `--frames` without `--loop`), a shader line that did not
+  (a floating mesh outside the list, a seam between planks, `--frames` without `--loop`), a shader line that did not
   compile and was up to twice too strong, the width of Burley's profile, and the terms of Unity Asset Store and of two sets of motion.
 - `fetch_polyhaven.py` refuses a folder with the licence of somebody else. `local_ci.py` accepts a push of `HEAD~1` or of a hash.
-- Skills `playtest-probe` and `make-a-game-person`. Each was tried once in writing against the same question
-  without it, with a judge that did not know which was which. Two others, for meshes made by AI and for slow games, helped little or nothing and are not here.
-- Five definitions of subagents in `.claude/agents`: a judge of pictures, an auditor of geometry, one that measures
-  performance, one that plays and one that opens sources. None can write files with an edit tool. No orchestrator.
-- Guides: agent roles, chains of work, where to get assets and editor servers. `policies/AGENT_RULES.md` has the written rules.
-- `asset_sources.json`: 29 sites and what each one allows. An answer that nobody verified says so.
-- Corrected: Unity-MCP by IvanMurzak starts in cloud mode, and hiding a tool does not turn it off. MetaHuman outside Unreal is
-  reported as allowed since Unreal 5.6: the guide of characters said that it was not settled.
-- Four guides: foliage, cities and streets, ground and wear, and an atlas of 27 techniques. The tests of wear are ours, on one
-  box. The rest was read in source code, and nobody has run it here.
-- Four lessons about wear seen from far away and about judges of images.
-- Skill `game-audio-check` with `check_wav.py`: clipping, peaks, loudness, silence at the start and the join of a loop. An agent
-  cannot hear, so it still asks a person to listen.
-- Three guides: game audio, game characters and digital people. Nobody built a character with them yet.
-- Three lessons: loops that change length, poses shorter than a frame, and springs that explode at a low frame rate.
-- The knowledge graph has a new mark, `computed`: worked out from a formula, and not seen in a game.
-- Three guides: light and materials, performance, and programs for textures, light and rigs. Written from source code and
-  documents. No effect was drawn or timed for them.
-- Skill `game-asset-conventions`: `check_texture.py` checks an exported texture: size, channels, colour space, seams, normals and
-  sprite cells. **Packed textures are now called `_ORM`,** in the order that glTF and Godot read. Before, the name was `_RMA`.
-- New skill `search-game-knowledge` and page `docs/knowledge.md`: a graph of what the kit knows, from the symptom to the cause and
-  the fix, with the evidence of each piece. It needs only Python and no network.
-- Four guides: from a generated mesh to a game asset, modelling engines made for agents, from one picture to named parts that
-  move, and art direction with agents. Written from the source code of the projects they name. None of those projects was run.
-- Skill `game-visual-qa`: a choice that changes when the sides are swapped means that the judge cannot tell, not that both
-  pictures look the same.
-- Skill `third-party-game-assets`: `fetch_polyhaven.py` downloads CC0 textures, skies and models with their origin and hashes.
-  Tested with a false server, not with the real one.
+- Corrected: `check_parts.py` allowed a gap of 1 in any unit, so a list in metres passed with a part 93 cm away. Now it is 1 mm.
+
+## 0.5.0 (2026-12-31)
+
+Most of what is new comes from reading the source code and the documents of other projects. Each guide says what we measured, what we
+only read and what nobody has tried.
+
+**New skills**
+
+- `search-game-knowledge`, with the page `docs/knowledge.md`: a graph that goes from what you see to the cause and the fix, with the
+  evidence of each piece. It needs only Python and no network, and it understands some searches in Spanish.
+- `game-audio-check` with `check_wav.py`: clipping, peaks, loudness, silence at the start and the join of a loop. An agent cannot
+  hear, so it still asks a person to listen.
+- `playtest-probe` and `make-a-game-person`. Each was tried once in writing against the same question without it, with a judge that
+  did not know which was which. Nobody has used them on a real game.
+- `model-real-building`, in the plugin `real-place-modeler`: large buildings with rooms, shops and shopping centres, and the finish
+  pass of any interior, with `finish.py`. The shop guide was tried by modelling one shop: its first version lost a blind
+  test, the corrected one won by a little. Nobody has made a whole new building with it yet.
+
+**New subagents**
+
+- Five definitions in `.claude/agents`: a judge of pictures, an auditor of geometry, one that measures performance, one that plays
+  and one that opens sources. None has a tool to edit files. Nobody has run them in a project. There is no orchestrator.
+
+**New guides**
+
+- How things look: light and materials, foliage, cities and streets, ground and wear, water that the camera can cross, car paint and
+  sun shadows. An atlas of 27 techniques points to all of them.
+- Objects and people: from one picture to named parts that move, from a generated mesh to a game asset, modelling engines made for
+  agents, finding wrong geometry before you render it, programs for textures, light and rigs, game characters, digital people.
+- The rest: performance, game audio, where to get assets, editor servers, art direction with agents, agent roles, and chains of work
+  from a brief to an accepted result. `policies/AGENT_RULES.md` has the written rules.
+
+**New programs**
+
+- `check-prop-geometry`: `check_parts.py` finds faults in the list of measures, parents and hinges before you build.
+  `check_gaps.py` finds gaps and parts in the air in the finished `.blend`.
+- `game-asset-conventions`: `check_texture.py` checks size, channels, colour space, seams, normals and sprite cells.
+- `third-party-game-assets`: `fetch_polyhaven.py` downloads CC0 textures, skies and models with their origin and hashes. Tested with
+  a false server, not with the real one. `asset_sources.json` has 29 sites and what each one allows. An answer that nobody
+  verified says so.
 - `lab/local-ci`: runs your checks on a clean copy of a commit, of the staged files or of a merge, without a server.
-- Three lessons: pictures that pass by their brightness, servers that list tools and do not answer, and the licences that a 3D
-  generator downloads.
-- Skill `check-prop-geometry`: two checks for things made of several parts. `check_parts.py` finds faults in the list of
-  measures, parents and hinges before you build. `check_gaps.py` finds gaps and parts in the air in the finished `.blend`.
-- The skill for a camera at the waterline came in after 0.4.0 and is out again. Two agents did the same job, one with it and one without.
-  Four of four judges chose the water made without it.
-- Three guides: water that the camera can cross, car paint and sun shadows, and finding wrong geometry before you render it.
-  Each one says what we measured, what we only read and what nobody has tried.
-- New skill `model-real-building`, in the plugin `real-place-modeler`: large buildings with rooms, shops and shopping centres, and the
-  finish pass of any interior, with `finish.py`. The shop guide was tried by modelling one shop: its first version lost a
-  blind test, the corrected one won by a little. Nobody has made a whole new building with it yet.
+
+**Changed**
+
+- **Packed textures are now called `_ORM`,** in the order that glTF and Godot read. Before, the name was `_RMA`.
+- The list of files in a `MANIFEST.json` that you write by hand is now `assets`, with a hash for each file, as `fetch_polyhaven.py` does.
+- Corrected: Unity-MCP by IvanMurzak starts in cloud mode, and hiding a tool does not turn it off.
+- `game-visual-qa`: a choice that changes when the sides are swapped means that the judge cannot tell, not that both pictures look
+  the same.
+- `scripts/ci_local.sh` brings its own test tools. Before, in a new clone, it could use an old pytest of the system and fail.
+- Ten lessons, on wear seen from far away, judges of pictures, sound loops, short poses, springs, licences and servers.
+
+**Tried and left out**
+
+- Four skills that did not beat an agent without them: a camera at the waterline, wear on props, meshes made by AI and slow games.
 
 ## 0.4.0 (2026-12-30)
 

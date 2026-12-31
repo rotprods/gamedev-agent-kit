@@ -5,6 +5,7 @@
 
 Exit code 0: no fault. 1: faults, one per line. 2: the file cannot be read.
 It reads numbers only. Contact is tested on boxes aligned with the axes, not on meshes.
+The unit is mm, cm or m. Parts may be 1 mm apart, or max_gap, which is in the unit of the file.
 """
 
 import json
@@ -30,7 +31,7 @@ HINGE = {"point", "axis", "limits_deg", "from", "off_body"}
 SLIDE = {"axis", "limits", "from"}
 FROM = {"observed", "inferred", "unknown"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
-DEFAULT_GAP = {"mm": 1.0, "cm": 0.1, "m": 0.001}  # 1 mm, in the unit of the file
+DEFAULT_GAP = {"mm": 1.0, "cm": 0.1, "m": 0.001}  # always one millimetre
 LARGEST = 1e12  # above this, the squares of the distances overflow
 
 
@@ -100,9 +101,11 @@ def check(data):
         if not text(data.get(key)):
             fault("MISSING", "file", f"{key!r} must be a sentence or a word")
     unit = data.get("unit")
-    if text(unit) and unit not in DEFAULT_GAP:
-        fault("UNIT", "file", f"unit {unit!r} must be mm, cm or m")
-    default_gap = DEFAULT_GAP.get(unit, 1.0) if isinstance(unit, str) else 1.0
+    default_gap = DEFAULT_GAP.get(unit.strip().lower()) if text(unit) else None
+    if text(unit) and default_gap is None:
+        fault("UNIT", "file", f"unit must be mm, cm or m, not {unit!r}")
+    if default_gap is None:
+        default_gap = DEFAULT_GAP["mm"]
     parts = data.get("parts")
     if not isinstance(parts, list) or not parts:
         fault("SHAPE", "file", "'parts' must be a list with at least one part")
