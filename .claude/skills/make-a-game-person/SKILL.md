@@ -44,12 +44,14 @@ consent reference are recorded.
 `$SKILL` is the folder of this file. Clothes and body, in a `.blend`, at rest and in poses (needs the `bpy` module, or Blender):
 
 ```bash
-python3 $SKILL/scripts/check_clothes.py person.blend --body Body --garment Shirt Trousers --poses poses.json
+python3 $SKILL/scripts/check_clothes.py person.blend --body Body --garment Shirt Skirt Shoes --poses poses.json \
+  --rigid Shoes --max-gap 0.08 Skirt=0.25
 blender -b --factory-startup -P $SKILL/scripts/check_clothes.py -- person.blend --body Body --garment Shirt --frames 1 20
 ```
 
 `poses.json` holds degrees in the axes of each bone: `{"crouch": {"thigh.L": [90, 0, 0], "shin.L": [-110, 0, 0]}}`. It reports skin through
-cloth, holes where skin was hidden, loose cloth and bad weights.
+cloth, holes where skin was hidden, loose cloth and bad weights, and counts the places by bone. On a real person, eye sockets, open shoes and
+the neckline are reported too: render each place, then name its vertex group with `--open-group`, or watch only what is new.
 
 Motion, from joint positions in world space (needs numpy; `--help` shows the format):
 
@@ -58,12 +60,13 @@ python3 $SKILL/scripts/check_motion.py clip walk.json --loop
 python3 $SKILL/scripts/check_motion.py camera handheld.json
 ```
 
-It reports sliding or sunk feet, bones that change length, jumps, a bad loop and a camera shake that a machine made. Name the ankles as
-feet: a toe joint gives false alarms unless you also give `contact`. Both were tried only on made shapes and made motion, never on a real
-character or a real capture. "No fault found" does not mean that it looks right: look at the renders too.
+It reports sliding or sunk feet, bones that change length, jumps, a bad loop and a camera shake that a machine made. Name the toe
+joints as feet and give `contact`: an ankle drifts 3 to 5 cm in a right step. For an in-place clip add `--in-place --ground-speed` with the
+speed at which the game moves the ground. Both were tried on one invented person with a walk made by script, never on a real capture. "No fault found" does not mean that it looks right: look at the renders too.
 
 ## Status
 
 Written from licences, documents and source code. Tried once in writing, with a request to copy a friend from a photo: the two
 plans made with it checked code, weights and data apart and said how to accept the person in the engine. The two made without it
-did not. No person was built with it. Not legal advice.
+did not. One invented person was then built with the guides (body, clothes, walk; no hair, no face work, no engine). It reads as a person at
+far and middle distance and not close up. Not legal advice.

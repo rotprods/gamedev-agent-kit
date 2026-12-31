@@ -493,7 +493,7 @@
    "id": "tool:check-clothes",
    "type": "tool",
    "label": "check_clothes.py",
-   "summary": "Finds in Blender, pose by pose, skin through cloth, holes over hidden skin, loose cloth and bad weights. In the skill make-a-game-person. Tried on made shapes only.",
+   "summary": "Finds in Blender, pose by pose, skin through cloth, holes over hidden skin, loose cloth and bad weights. In the skill make-a-game-person. Counts the places by bone. Tried on one invented person, where eyes, shoes and neckline gave false reports.",
    "tags": [
     "clothes",
     "blender",

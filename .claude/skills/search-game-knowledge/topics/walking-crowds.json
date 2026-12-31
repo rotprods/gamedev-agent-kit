@@ -53,7 +53,7 @@
    "id": "metric:foot-slide-cm",
    "type": "metric",
    "label": "Planted foot slide in centimetres",
-   "summary": "Horizontal drift of a planted ankle from its touchdown point. The source gates at 1.5 cm maximum and also reports the 95th percentile.",
+   "summary": "Horizontal drift of the point of the sole that is down, heel then toe. Limit 1.5 cm. The source measures the ankle, but in a right step an ankle drifts 3 to 5 cm (tried).",
    "tags": [
     "animation",
     "qa"
@@ -146,7 +146,7 @@
    "id": "tool:check-motion",
    "type": "tool",
    "label": "check_motion.py",
-   "summary": "Finds sliding or sunk feet, changing bones, jumps, bad loops and machine-like camera shake from joint positions. In the skill make-a-game-person. Tried on made motion only.",
+   "summary": "Finds sliding or sunk feet, changing bones, jumps, bad loops and machine-like camera shake from joint positions. In the skill make-a-game-person. Name the toe joints as feet. Tried on one walk made by script, not on a capture.",
    "tags": [
     "animation",
     "checking"

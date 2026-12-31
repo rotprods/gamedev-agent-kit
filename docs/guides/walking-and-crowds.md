@@ -3,7 +3,8 @@
 Walk clips that do not skate, a street full of walkers, and numbers to check both. For the body and its skeleton, see [game
 characters](game-characters.md).
 
-**How far to trust it.** Nothing here was run by us in a game. Rules and numbers are **read** from
+**How far to trust it.** Nothing here was run by us in a game. We made one walk by script, in Blender: what it showed is marked
+**tried**. Rules and numbers are **read** from
 [duolahypercho/earthonline](https://github.com/duolahypercho/earthonline) (walking, crowds),
 [genex-games/genex-desktop](https://github.com/genex-games/genex-desktop) (motion checks) and
 [NVlabs/nanolize](https://github.com/NVlabs/nanolize) (camera shake). **Reported** is an author's own measurement, **computed**
@@ -110,8 +111,19 @@ if d > a:  d = a + (b - a) * tanh((d - a) / (b - a))
 
    With equal thigh and shin the knee then stops near 167 degrees, 180 being straight (computed). Keep IK on both legs always and
    change only the lock weight.
+   Compressing the leg alone lifts the planted foot (tried: up to 24 mm). Lower the pelvis first, until `d` stays under `a`.
 
 **Check:** one stance change per step. Teleport a walker 1 m and turn it 90 degrees in one frame: no leg reaches back.
+
+### A walk with no capture (tried)
+
+It loops and holds the ground, but it looks careful, not alive. Use it as a stand-in.
+
+- Each foot is down for 0.62 of the cycle, the two half a cycle apart.
+- From touchdown to flat, turn the foot about the back edge of the sole. From heel rise to lift, turn it about the toe joint. With
+  the ankle as the only fixed point the sole drifted 17 mm, with these two 1.5 mm.
+- Lower the pelvis as in step 4.7. Then add its rise and sway, and swing the arms against the legs.
+- Check that the frame after the last equals the first, and that no contact is cut by the seam (`--loop`).
 
 ## 5. Switch clips without a blurred pose
 
@@ -134,15 +146,19 @@ pose, after smoothing and IK. The author's limits, for walking (read); report th
 
 | Check | Limit |
 |---|---|
-| Drift of a planted ankle from its touchdown point | 1.5 cm |
+| Drift of the point of the sole that is down (heel, then toe) | 1.5 cm |
 | Sole to ground while planted | 1.5 cm |
 | Change of bone length | 1 mm |
 | Joint speed | 900 degrees/s |
 | Knee | never bends backwards |
 
+Do not measure the ankle for this: in a right step the heel rises over a still toe. In our walk the sole drifted 1.5 mm and the
+ankle 4.4 cm (tried). Give `check_motion.py` of the skill make-a-game-person the toe joints as `feet`.
+
 **A coarser check, with no contact flags.** While the body moves at 0.50 m/s or more, divide each frame the ground speed of the
 slowest grounded foot by the body's speed, and report the median. Grounded: within 6 cm of that foot's floor height (10th
-percentile of its height under the body). **Above 0.30 is sliding.** Skip frames over 0.15 s apart. Its author reports 0.14 to
+percentile of its height under the body). **Above 0.30 is sliding**, but a walk
+drawn 30 % too fast gives only 0.23 (tried), so measure the drift per contact as well. Skip frames over 0.15 s apart. Its author reports 0.14 to
 0.23 on a repaired fight, 1.0 with the fault put back, and 0.49 with a run animation restarted every frame.
 
 | Other fault (read) | Rule |
@@ -156,6 +172,8 @@ percentile of its height under the body). **Above 0.30 is sliding.** Skip frames
 Measure pops in the body's own frame. Too few frames means "cannot tell".
 
 **Prove the checks:** switch off the foot lock, or play by time at a wrong speed. They must fail.
+An in-place clip needs more: a checker that takes the ground speed from the feet cannot see a ground drawn at another speed. Give
+it the speed (`--in-place --ground-speed 1.2`).
 
 ## 7. Crowds that look alive
 

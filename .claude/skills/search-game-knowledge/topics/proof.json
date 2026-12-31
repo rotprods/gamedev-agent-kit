@@ -483,7 +483,7 @@
    "id": "tool:check-motion",
    "type": "tool",
    "label": "check_motion.py",
-   "summary": "Finds sliding or sunk feet, changing bones, jumps, bad loops and machine-like camera shake from joint positions. In the skill make-a-game-person. Tried on made motion only.",
+   "summary": "Finds sliding or sunk feet, changing bones, jumps, bad loops and machine-like camera shake from joint positions. In the skill make-a-game-person. Name the toe joints as feet. Tried on one walk made by script, not on a capture.",
    "tags": [
     "animation",
     "checking"
