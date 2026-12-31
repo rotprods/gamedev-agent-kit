@@ -1,0 +1,293 @@
+{
+ "source": "jaisurya-dev-art/rigby2d",
+ "commit": "60bbd6a070858fc81e3883ea8d541e40a32a5591",
+ "licence": "MIT OR Apache-2.0; demo art restricted",
+ "verdict": "adopt",
+ "why": "Text work file with rules, checker, headless autorig and lint: an agent can drive it.",
+ "read": {
+  "text_kb": 7998,
+  "read_kb": 175,
+  "files": 803,
+  "opened": 21,
+  "whole": 15
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "psd-png",
+    "label": "Layered art",
+    "does": "PSD or PNG layers",
+    "file": "skills/rigby2d/references/artwork.md"
+   },
+   {
+    "id": "bodyparts",
+    "label": "Name classifier",
+    "does": "role and side from a name",
+    "file": "src/core/bodyparts.js"
+   },
+   {
+    "id": "autorig",
+    "label": "AutoRig",
+    "does": "measures parts, builds bones and IK",
+    "file": "src/core/autorig.js"
+   },
+   {
+    "id": "meshgeom",
+    "label": "Mesh geometry",
+    "does": "triangles and weights",
+    "file": "src/core/meshgeom.js"
+   },
+   {
+    "id": "meshgen",
+    "label": "Mesh from alpha",
+    "does": "outline meshes",
+    "file": "src/core/meshgen.js"
+   },
+   {
+    "id": "model",
+    "label": "Document model",
+    "does": "skeleton data",
+    "file": "src/core/model.js"
+   },
+   {
+    "id": "pose",
+    "label": "Pose runtime",
+    "does": "evaluates a time",
+    "file": "src/core/pose.js"
+   },
+   {
+    "id": "cli",
+    "label": "CLI",
+    "does": "commands",
+    "file": "src/cli/main.js"
+   },
+   {
+    "id": "mcp",
+    "label": "MCP server",
+    "does": "tools inside workspace folders",
+    "file": "src/mcp/server.js"
+   },
+   {
+    "id": "script",
+    "label": "Python scripting",
+    "does": "Pyodide in Node",
+    "file": "src/mcp/scripting.js"
+   },
+   {
+    "id": "lint",
+    "label": "Motion lint",
+    "does": "jumps, seams, missing",
+    "file": "src/mcp/authoring.js"
+   },
+   {
+    "id": "checker",
+    "label": "Stdlib checker",
+    "does": "pack and check without Node",
+    "file": "skills/rigby2d/scripts/rigby_file.py"
+   },
+   {
+    "id": "export",
+    "label": "Export",
+    "does": "skeleton, atlas, sheets",
+    "file": "docs/export.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "psd-png",
+    "to": "autorig",
+    "rel": "feeds",
+    "why": "layers"
+   },
+   {
+    "from": "bodyparts",
+    "to": "autorig",
+    "rel": "configures",
+    "why": "roles"
+   },
+   {
+    "from": "autorig",
+    "to": "meshgeom",
+    "rel": "calls",
+    "why": "weights"
+   },
+   {
+    "from": "autorig",
+    "to": "model",
+    "rel": "feeds",
+    "why": "rig"
+   },
+   {
+    "from": "meshgen",
+    "to": "model",
+    "rel": "feeds",
+    "why": "meshes"
+   },
+   {
+    "from": "cli",
+    "to": "mcp",
+    "rel": "calls",
+    "why": "same tools"
+   },
+   {
+    "from": "mcp",
+    "to": "model",
+    "rel": "feeds",
+    "why": "edits"
+   },
+   {
+    "from": "script",
+    "to": "model",
+    "rel": "feeds",
+    "why": "edits"
+   },
+   {
+    "from": "pose",
+    "to": "lint",
+    "rel": "feeds",
+    "why": "sampled frames"
+   },
+   {
+    "from": "lint",
+    "to": "model",
+    "rel": "checks",
+    "why": "motion"
+   },
+   {
+    "from": "checker",
+    "to": "model",
+    "rel": "checks",
+    "why": "file rules"
+   },
+   {
+    "from": "model",
+    "to": "export",
+    "rel": "feeds",
+    "why": "data"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Nine rules to hand-write a .rigby file",
+   "kind": "process",
+   "text": "ZIP with project.json and images/<name>.png. References are array indexes; parents come before children; bone 0 is root; slot order is draw order; Y up, degrees, seconds, artwork pixels. A slot draws only its named attachment. Keys are changes from setup (rotate and translate add, scale multiplies), in time order (not sorted on load), with one at time 0. Unknown keys are dropped on save. Run scripts/rigby_file.py pack/check.",
+   "why": "These are the mistakes that make a file that loads wrong or not at all.",
+   "how_to_check": "python rigby_file.py check hero.rigby exits 1 on errors.",
+   "engines": "Rigby2D",
+   "file": "skills/rigby2d/SKILL.md",
+   "line": 39,
+   "value": 4
+  },
+  {
+   "title": "Video render needs a GPU path; sheets do not",
+   "kind": "trap",
+   "text": "'rigby render' draws with the desktop app (0.6+) or Playwright Chromium, and stops if it would draw on the CPU unless --allow-software is given. MP4 wants ffmpeg with NVENC. Sprite sheet export has a built-in CPU renderer. So on a headless server make sheets (or add --allow-software) to look at a pose.",
+   "why": "The kit lists render as a plain step; it can fail on a machine with no GPU.",
+   "how_to_check": "Run render on a headless box and read the message.",
+   "engines": "Rigby2D",
+   "file": "docs/cli.md",
+   "line": 180,
+   "value": 4
+  },
+  {
+   "title": "Layer position formula for flat PNG layers",
+   "kind": "number",
+   "text": "World origin is the bottom centre of the canvas. For visible box left, top, right, bottom on a W x H canvas: x = (left+right)/2 - W/2, y = H - (top+bottom)/2, size = right-left by bottom-top; crop the PNG to the box. On a rotated bone, move x,y into bone space and set rotation to minus the bone's world rotation.",
+   "why": "An agent can place parts from image files with no editor.",
+   "how_to_check": "Render the unrigged project; it must equal the flattened art.",
+   "engines": "any 2D cut-out",
+   "file": "skills/rigby2d/references/artwork.md",
+   "line": 43,
+   "value": 3
+  },
+  {
+   "title": "Name layers so AutoRig reads them",
+   "kind": "process",
+   "text": "Role words (head, neck, torso, pelvis, upperarm, forearm, hand or arm, thigh, shin, foot or leg, eye, brow, mouth, tail, wing) with l or r for the character's own side: facing the viewer, its left is on the right of the picture. One part per layer, same canvas, overlap at joints. It needs a project with only the root bone; two legs in one layer move as one.",
+   "why": "Good names replace all manual joint work.",
+   "how_to_check": "rigby autorig hero.psd --dry-run shows role and side per layer.",
+   "engines": "Rigby2D",
+   "file": "skills/rigby2d/references/artwork.md",
+   "line": 28,
+   "value": 4
+  },
+  {
+   "title": "Joint placement from alpha alone",
+   "kind": "technique",
+   "text": "Per part: keep pixels with alpha >= 64 (lower for faint layers), about 6000 samples, then the principal axis theta = atan2(2xy, xx-yy)/2. Joints sit inset from each end by min(half thickness, a quarter of length). Between two limb parts the joint is midway between the first's far end and the next's near end. A single layer for a whole limb is split in half into two bones.",
+   "why": "A usable auto-rigger for cut-out art in about a page of code, no model.",
+   "how_to_check": "Rig a figure and rotate each elbow and knee 90 degrees; no gap.",
+   "engines": "any 2D",
+   "file": "src/core/autorig.js",
+   "line": 142,
+   "value": 3
+  },
+  {
+   "title": "Automatic weights: inverse distance to the power 4",
+   "kind": "technique",
+   "text": "Weight = 1 / (distance to bone segment in pixels + 1)^4, normalise, keep the 4 largest above 0.001, normalise again. It normalises before pruning so a vertex far from all bones still goes to the nearest. It knows nothing about the shape, so a bone close across a gap pulls too.",
+   "why": "Simple rule to copy; also says where weights will bleed.",
+   "how_to_check": "Bend one bone and look for movement in parts across a gap; bind only the bones of that part.",
+   "engines": "any",
+   "file": "src/core/meshgeom.js",
+   "line": 468,
+   "value": 3
+  },
+  {
+   "title": "Bending strip mesh along a part",
+   "kind": "technique",
+   "text": "Slices across the main axis: n = clamp(round(2 x length/thickness) + 2, 6 if it spans two bones else 4, 12). Each slice takes the extents of the opaque pixels plus a pad of 4% of thickness (at least 1 px); inner points sit mid-slice. Vertices are clamped to the image so UVs stay exact.",
+   "why": "Enough rows at a joint to bend without a crease, with few vertices.",
+   "how_to_check": "Bend to 90 degrees; no folded triangles, no clipped art.",
+   "engines": "any 2D",
+   "file": "src/core/autorig.js",
+   "line": 573,
+   "value": 3
+  },
+  {
+   "title": "Mesh from an alpha channel",
+   "kind": "technique",
+   "text": "Defaults: alpha threshold 32, grow 2 px, one smoothing pass on a 1 px resampled outline, 24 outline points by Visvalingam-Whyatt, about 8 interior points on a staggered grid (20 medium, 45 high). After simplifying, each edge is pushed out past the pixels it skipped, so the art is never cut. Specks under 0.2% of the biggest shape are dropped.",
+   "why": "The push-out step is what most home-made outline meshers miss.",
+   "how_to_check": "Share of solid pixels inside the hull must be 1.0.",
+   "engines": "any 2D",
+   "file": "src/core/meshgen.js",
+   "line": 404,
+   "value": 3
+  },
+  {
+   "title": "Motion checks a script can run",
+   "kind": "check",
+   "text": "Sample at 30 fps. Warn when a bone origin moves more than 80 units or turns more than 45 degrees in one frame; for loops (idle, walk, run, breath) when first and last pose differ by more than 0.5 unit or degree or an attachment differs; when a key names a missing attachment; when rotate keys sit on an IK chain. Scale the 80 to the art size.",
+   "why": "A valid file can still move badly.",
+   "how_to_check": "rigby call lint_animations --path hero.rigby",
+   "engines": "any animation",
+   "file": "src/mcp/authoring.js",
+   "line": 428,
+   "value": 3
+  },
+  {
+   "title": "Motion numbers for 2D characters",
+   "kind": "number",
+   "text": "2 to 6 degrees reads as breathing, 10 to 20 as a gesture, 30 or more as an action. Delay chest, head, arms and hair 0.05 to 0.15 s after each other. Idle 2 to 3 s with feet still. Walk about 1 s, mirrored at half; the planted foot moves back at even speed (linear keys). Author's guidance, not measured.",
+   "why": "Concrete start values for keyframes written as text.",
+   "how_to_check": "Render frames at first, middle and last key.",
+   "engines": "any",
+   "file": "skills/rigby2d/references/animation.md",
+   "line": 81,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "runtimes/, editor UI, constraints, state machines, film, binary format",
+   "why": "not needed to author a rig"
+  },
+  {
+   "what": "most of src/mcp tools and src/cli source",
+   "why": "docs cover the commands"
+  }
+ ]
+}

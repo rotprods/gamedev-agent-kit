@@ -1,0 +1,582 @@
+{
+ "source": "super3/photohuman",
+ "commit": "ad94dd9fba9c344b8b0df7b1be42ddc963a459fc",
+ "licence": "MIT (LICENSE); GNM and others Apache-2.0, see docs/CREDITS.md; licence notes must stay in exported files",
+ "verdict": "adopt",
+ "why": "MIT, small dependency-free JS with measured numbers; adopt the evaluation and export methods, learn the rest.",
+ "read": {
+  "text_kb": 12121,
+  "read_kb": 475,
+  "files": 217,
+  "opened": 38,
+  "whole": 32
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "find",
+    "label": "Face finder",
+    "does": "boxes and size order",
+    "file": "src/photo/detect.js"
+   },
+   {
+    "id": "points",
+    "label": "729 point network",
+    "does": "dense GNM points with sigma",
+    "file": "src/photo/glr.js"
+   },
+   {
+    "id": "fit",
+    "label": "Camera and shape fit",
+    "does": "LM over identity, expression, pose, lens",
+    "file": "src/photo/fit.js"
+   },
+   {
+    "id": "rest",
+    "label": "Rest face",
+    "does": "turns photo head into neutral person",
+    "file": "src/photo/fit.js"
+   },
+   {
+    "id": "seg",
+    "label": "Segmenter",
+    "does": "hair, face, worn things masks",
+    "file": "src/photo/segment.js"
+   },
+   {
+    "id": "skin",
+    "label": "Skin bake",
+    "does": "samples photo in UV, removes light",
+    "file": "src/photo/texture.js"
+   },
+   {
+    "id": "tone",
+    "label": "Skin tone",
+    "does": "albedo level and lamp colour from clues",
+    "file": "src/photo/tone.js"
+   },
+   {
+    "id": "folds",
+    "label": "Folds",
+    "does": "shape from shading",
+    "file": "src/photo/folds.js"
+   },
+   {
+    "id": "look",
+    "label": "Look reader",
+    "does": "hair style, colour, beard, glasses",
+    "file": "src/photo/look.js"
+   },
+   {
+    "id": "hair",
+    "label": "Groom and sim",
+    "does": "strands and guides",
+    "file": "src/hair/groom.js"
+   },
+   {
+    "id": "act",
+    "label": "Acting",
+    "does": "layers of face and body motion",
+    "file": "src/acting/acting.js"
+   },
+   {
+    "id": "voice",
+    "label": "Voice and aligner",
+    "does": "TTS and sound times",
+    "file": "src/acting/voice.core.js"
+   },
+   {
+    "id": "lips",
+    "label": "Lipsync",
+    "does": "sounds to mouth channels",
+    "file": "src/acting/lipsync.js"
+   },
+   {
+    "id": "clamp",
+    "label": "Face limits",
+    "does": "lips and lids never cross",
+    "file": "src/acting/face.js"
+   },
+   {
+    "id": "video",
+    "label": "Video capture",
+    "does": "tracker shapes to rig",
+    "file": "src/acting/video.js"
+   },
+   {
+    "id": "bake",
+    "label": "Material baker",
+    "does": "shaders to textures",
+    "file": "src/export/bake.js"
+   },
+   {
+    "id": "cards",
+    "label": "Hair cards",
+    "does": "strands to strips and scalp paint",
+    "file": "src/export/cards.js"
+   },
+   {
+    "id": "glb",
+    "label": "GLB writer",
+    "does": "rig, T-pose, morphs, file",
+    "file": "src/export/model.js"
+   },
+   {
+    "id": "like",
+    "label": "Likeness score",
+    "does": "photo against render",
+    "file": "src/photo/likeness.js"
+   },
+   {
+    "id": "compare",
+    "label": "Version compare",
+    "does": "paired change against chance",
+    "file": "tools/evaluate/compare.mjs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "find",
+    "to": "points",
+    "rel": "feeds",
+    "why": "crop"
+   },
+   {
+    "from": "points",
+    "to": "fit",
+    "rel": "feeds",
+    "why": "points and sigma"
+   },
+   {
+    "from": "fit",
+    "to": "rest",
+    "rel": "feeds",
+    "why": "parameters"
+   },
+   {
+    "from": "fit",
+    "to": "skin",
+    "rel": "feeds",
+    "why": "head and camera"
+   },
+   {
+    "from": "seg",
+    "to": "skin",
+    "rel": "feeds",
+    "why": "usable pixels"
+   },
+   {
+    "from": "tone",
+    "to": "skin",
+    "rel": "configures",
+    "why": "lightness and tint"
+   },
+   {
+    "from": "skin",
+    "to": "folds",
+    "rel": "calls",
+    "why": "unexplained shading"
+   },
+   {
+    "from": "skin",
+    "to": "look",
+    "rel": "feeds",
+    "why": "gauge tone"
+   },
+   {
+    "from": "seg",
+    "to": "look",
+    "rel": "feeds",
+    "why": "hair mask"
+   },
+   {
+    "from": "look",
+    "to": "hair",
+    "rel": "configures",
+    "why": "style and colour"
+   },
+   {
+    "from": "voice",
+    "to": "lips",
+    "rel": "feeds",
+    "why": "timed sounds"
+   },
+   {
+    "from": "lips",
+    "to": "act",
+    "rel": "feeds",
+    "why": "mouth weights"
+   },
+   {
+    "from": "video",
+    "to": "act",
+    "rel": "feeds",
+    "why": "captured weights"
+   },
+   {
+    "from": "act",
+    "to": "clamp",
+    "rel": "calls",
+    "why": "final pass"
+   },
+   {
+    "from": "rest",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "mesh"
+   },
+   {
+    "from": "bake",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "textures"
+   },
+   {
+    "from": "hair",
+    "to": "cards",
+    "rel": "feeds",
+    "why": "strands"
+   },
+   {
+    "from": "cards",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "strips"
+   },
+   {
+    "from": "fit",
+    "to": "like",
+    "rel": "feeds",
+    "why": "camera of the photo"
+   },
+   {
+    "from": "like",
+    "to": "compare",
+    "rel": "feeds",
+    "why": "scores"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "A score scale with two fixed points and stranger controls",
+   "kind": "check",
+   "text": "Score a made head against its photo on a scale: 100 % = a second photo from the same occasion, 0 % = the average other person. Weights: face match 43, shape 11 (0.6 mm to 2.57 mm), eyes/brows/nose/mouth 16 (0.5 to 2.2 mm), hair outline 15 (0.05 to 0.23), hair colour 7 (Lab 4 to 40), lines 8 (0.9 to 0.29). Test it with wrong people: a stranger got 6 %, a stranger with the right hair, beard and glasses 22 % (max 41), the right person 46 to 78 %. Fix weights before the first run and never move them.",
+   "why": "A raw similarity number says nothing without the floor and the ceiling.",
+   "how_to_check": "Draw controls (other person, other person with the right hair, average head) and confirm the right one wins every pair.",
+   "engines": "any engine",
+   "file": "docs/LIKENESS.md",
+   "line": 102,
+   "value": 5
+  },
+  {
+   "title": "Face recognition networks cannot judge likeness of a model alone",
+   "kind": "trap",
+   "text": "Faces made 12 or 25 % wider, bigger nose, smaller eyes, green or much lighter or darker skin and strong blur still scored 99 to 100 % on three face networks. They are built to ignore such differences. Use three networks plus measured parts (point distances in mm, hair outline, colour, line position).",
+   "why": "An agent that tunes a head against a recogniser will accept a wrong shape.",
+   "how_to_check": "Widen your render 12 % and confirm your score drops by about a third in the shape part.",
+   "engines": "any engine",
+   "file": "docs/LIKENESS.md",
+   "line": 43,
+   "value": 5
+  },
+  {
+   "title": "One front view cannot check depth; the score hides it",
+   "kind": "trap",
+   "text": "A head squeezed to half its depth lost only about 7 points of the 100-point score. Skin tone is also not judged, because skin and light cannot be told apart in one photo. Render the side view beside the score and look at it.",
+   "why": "A high number is taken as proof of a good head.",
+   "how_to_check": "Scale depth to 50 % and compare the score.",
+   "engines": "any engine",
+   "file": "docs/LIKENESS.md",
+   "line": 15,
+   "value": 4
+  },
+  {
+   "title": "Compare two versions against measured chance",
+   "kind": "check",
+   "text": "Re-run the same photo as a smaller, cut, re-saved JPEG copy: likeness moves by 3.1 points (shape 6, hair outline 13). One photo counts as changed only if the move is over twice that; an average counts only when the 95 % paired t interval excludes zero. Refuse to compare results made with another ruler, light or settings. With nine sub-lines about one comparison in four shows a false change.",
+   "why": "Agents report noise as progress.",
+   "how_to_check": "Run the same version twice on copied photos; the verdict must be 'no difference'.",
+   "engines": "any pipeline with image metrics",
+   "file": "tools/evaluate/compare.mjs",
+   "line": 10,
+   "value": 5
+  },
+  {
+   "title": "Fit the lighting, do not blur it away",
+   "kind": "technique",
+   "text": "To get skin colour from one photo, solve non-negative least squares for light from about 40 hemisphere directions (each with the head's own shadow map, 256 px) plus an even sky, then test one sharp lamp among the 5 strongest directions and refine it at 0.2 and 0.09 offsets; keep it only if error drops by 0.008. Down-weight outliers with 1/(1+(e/0.45)^2), later 0.28, on e = ln(model/photo). Divide the photo by the solved irradiance.",
+   "why": "Blur-based delighting keeps cast shadows or erases features.",
+   "how_to_check": "Render the result under a new lamp; no shadow from the photo remains. Compare both halves of the face.",
+   "engines": "any engine; offline baking",
+   "file": "src/photo/texture.js",
+   "line": 144,
+   "value": 5
+  },
+  {
+   "title": "Weigh light-fit errors by expected brightness, not photo brightness",
+   "kind": "trap",
+   "text": "If each pixel's error is divided by the photo's own brightness, beards, brows and eye sockets (a few percent as bright as skin) dominate and the whole light shrinks to a quarter; skin then turns to wax. Seen on 7 of 13 photos. Weight by the average of expected and seen brightness squared, with expected taken from the previous pass.",
+   "why": "Silent failure of inverse lighting on bearded faces.",
+   "how_to_check": "Fit on a bearded portrait and check the solved light against a clean cheek.",
+   "engines": "inverse rendering",
+   "file": "src/photo/texture.js",
+   "line": 147,
+   "value": 4
+  },
+  {
+   "title": "How light the skin is: weigh several weak clues",
+   "kind": "technique",
+   "text": "A photo gives only skin times light. Score 61 albedo levels (0.03 to 0.6) with independent clues: camera exposure habit (dark faces got more light), lip redness against skin (dark skin lips are no redder), shine strength, eye whites against the light just below each eye, teeth. Each uses a robust cost 1.5*ln(1+z^2/3). Mean error on known skin was a factor 1.25 to 1.5; brown skin in bright flat light still comes out up to a third too light.",
+   "why": "Avoids the usual bias of making dark skin light without guessing origin.",
+   "how_to_check": "Test on rendered faces of known albedo from 0.05 to 0.4 and on copies at half and 1.7 times exposure.",
+   "engines": "any photo-to-texture tool",
+   "file": "src/photo/tone.js",
+   "line": 77,
+   "value": 4
+  },
+  {
+   "title": "Read folds from shading and give them back as shape",
+   "kind": "technique",
+   "text": "After the light is solved, brightness the smooth head cannot explain becomes height: solve z (steepness) with 8 conjugate gradient rounds, prior 0.05, valley term 0.5, over octave blur bands 0.8 to 51 texels. Broad forms move head vertices; the rest goes to the relief map. Keep a line only if it is dark along about 1 cm with brighter skin both sides (median of 7 samples), so moles do not count.",
+   "why": "Removing all shading as light makes old people look young.",
+   "how_to_check": "Render an old face under a side lamp; creases shade from the right side.",
+   "engines": "any engine",
+   "file": "src/photo/folds.js",
+   "line": 18,
+   "value": 4
+  },
+  {
+   "title": "Camera and shape fit: priors and robust weights",
+   "kind": "technique",
+   "text": "Levenberg-Marquardt over identity, expression, head and eye rotation, place, focal length and optical centre (photos are cropped), with 729 points. Focal starts at 1.35 x the long side with sigma 0.25 in ln (0.05 if EXIF gives it); centre sigma 0.2. Point sigma is multiplied by 2.4; jaw, cheek outline and irises count double, neck points up to 20 times less. Rigid pose only for 5 steps, 24 max, robust weight 1/(1+r^2/9).",
+   "why": "Unconstrained fits trade lens for depth and take the average face.",
+   "how_to_check": "Fit renders with known shape and report mm error.",
+   "engines": "any 3DMM fit",
+   "file": "src/photo/fit.js",
+   "line": 41,
+   "value": 4
+  },
+  {
+   "title": "Test-time looks: average three landmark passes and use their disagreement",
+   "kind": "technique",
+   "text": "Run the landmark network on the settled crop, mirrored, and from 15 % further away. Average the points; add the spread between passes to each point's sigma, so unstable points weigh less in the solver.",
+   "why": "Cuts detector noise without a better model.",
+   "how_to_check": "Compare fit variance with one pass and with three.",
+   "engines": "any landmark fit",
+   "file": "src/photo/fit.js",
+   "line": 153,
+   "value": 3
+  },
+  {
+   "title": "Tie the eyes' rotation or wide-set eyes come out too close",
+   "kind": "trap",
+   "text": "Eye spacing and gaze trade off: 1 degree of outward turn moves an iris 0.23 mm. A free solver put 2 degrees into gaze, and the eyes then stood 1 % too close once the person looked at the viewer. Add a tight prior (sigma 0.015 rad sideways) on how differently the eyes turn, centred on what a person looking near the camera does.",
+   "why": "Subtle identity error that no landmark residual shows.",
+   "how_to_check": "Re-pose the fitted head to look at the camera and measure pupil distance.",
+   "engines": "any 3DMM fit with eye joints",
+   "file": "docs/PHOTO.md",
+   "line": 67,
+   "value": 4
+  },
+  {
+   "title": "Make the rest face from the fit, not from identity alone",
+   "kind": "process",
+   "text": "Do not export identity only or the photo's expression. Keep a mild closed-mouth expression (kept up to a solver size 0.8, half of the excess, cap 1.4), close lips along the seam, reopen lids narrowed by smile, sun or looking down, and undo lowered brows (factor 1.25 of the squint). Scale identity 1.06 to undo the pull towards the average face.",
+   "why": "A neutral head that keeps sun squint or frown looks angry.",
+   "how_to_check": "View the rest face without texture; it must show no mood.",
+   "engines": "any blendshape head",
+   "file": "src/photo/fit.js",
+   "line": 112,
+   "value": 4
+  },
+  {
+   "title": "Hair cards from strands: budgets and placement",
+   "kind": "number",
+   "text": "Head hair strips share 64,000 vertices, beard 18,000, hairline and parting single hairs 26,000, brows 6,400, lashes 3,600. Hair shorter than 3.5 cm stays single hairs (a short strip looks like a leaf). No strip starts in the outermost millimetres of the hair; strips there are narrowed up to 75 %, and strips that run unlike their neighbours up to 80 %. Width 1.6 to 11 mm from root spacing. Alpha mask cutoff 0.35, one 1024 sheet of 16 columns.",
+   "why": "Gives working numbers for converting a groom to game cards.",
+   "how_to_check": "Look at the forehead hairline and count triangles; no board-like strips stick out.",
+   "engines": "Unity, Unreal, Godot, three.js",
+   "file": "src/export/cards.js",
+   "line": 10,
+   "value": 4
+  },
+  {
+   "title": "Hair card normals and both faces",
+   "kind": "technique",
+   "text": "Give each strip normals that point away from the head centre, tilted against the strand direction (factor 0.8, 0.35 for short, 0.25 for curls) and 0.28 across the width. Build both triangle windings with the same normals, so no engine shades the back black and no double-sided flag is needed.",
+   "why": "Flat card normals make hair look like paper.",
+   "how_to_check": "Orbit under one lamp; no card goes black from behind.",
+   "engines": "any engine",
+   "file": "src/export/cards.js",
+   "line": 113,
+   "value": 4
+  },
+  {
+   "title": "Paint every hair onto the scalp texture too",
+   "kind": "technique",
+   "text": "Draw each strand (up to 14 mm, or until 3 mm above the skin) as a line in the skin colour map and set roughness there high, including hairs dropped from the cards. Near UV seams draw the line twice, once across the cut.",
+   "why": "Thinned card sets show bare shiny scalp.",
+   "how_to_check": "Hide the hair mesh; the head still reads as covered.",
+   "engines": "any engine",
+   "file": "src/export/cards.js",
+   "line": 37,
+   "value": 4
+  },
+  {
+   "title": "Export to T-pose by solving the inverse of skinning",
+   "kind": "technique",
+   "text": "When the body is modelled with arms down, move every vertex so that the new T-pose skeleton brings it back exactly to the modelled shape: invert the blended bone matrix per vertex. Under the arm use the direct transform instead (the exact inverse balloons the cloth), relax it 4 rounds, then fix normals and morph deltas with the same matrices.",
+   "why": "Retargeting tools expect T-pose; repositioning naively breaks shoulders.",
+   "how_to_check": "Lower the arms in the engine and compare with the original mesh.",
+   "engines": "Blender, any exporter",
+   "file": "src/export/stance.js",
+   "line": 49,
+   "value": 4
+  },
+  {
+   "title": "ARKit names: eyeLookIn and Out cross per side",
+   "kind": "trap",
+   "text": "eyeLookInLeft is the left eye looking to its right, eyeLookInRight is the right eye looking left; Out is the reverse. eyeLook shapes move only lids here, so face capture must also turn the eye joints (full at 25 up, 30 down, 34 degrees sideways). Store these notes and the parts of each merged shape in the GLB extras.",
+   "why": "Mapped wrongly, the eyes' lids move cross-eyed.",
+   "how_to_check": "Drive eyeLookInLeft alone and watch which lid moves.",
+   "engines": "any ARKit rig",
+   "file": "src/export/rig.js",
+   "line": 6,
+   "value": 3
+  },
+  {
+   "title": "Sparse morph targets with a shared zero block",
+   "kind": "technique",
+   "text": "Store each blendshape as glTF sparse accessors with only vertices that move more than 2.5e-5 m (5e-4 for hair, 1e-4 without normals). Give all sparse accessors one real zero bufferView, because some readers cannot open a sparse accessor without base data.",
+   "why": "52 shapes on a full head make files huge; bare sparse breaks importers.",
+   "how_to_check": "Open in Blender, Godot and three.js; compare file size with dense.",
+   "engines": "glTF",
+   "file": "src/export/glb.js",
+   "line": 19,
+   "value": 3
+  },
+  {
+   "title": "Bake procedural materials by drawing them in UV space",
+   "kind": "process",
+   "text": "Run the same surface shader flattened on its UVs under even white light (all SH in band 0) to get colour, tangent normal and occlusion-roughness. Then fill empty texels with a mip pyramid down and back up, so seams and mips pick up no background. Paint the mouth at jaw_drop 0.6 and smile 0.5, or other engines light it as if lips were not there. Look at eyes from the front, so the iris behind the cornea lands on the surface.",
+   "why": "Custom shaders are lost in GLB.",
+   "how_to_check": "Import into an empty project and compare under neutral light.",
+   "engines": "any custom renderer to glTF",
+   "file": "src/export/model.js",
+   "line": 60,
+   "value": 3
+  },
+  {
+   "title": "Lipsync by dominance blending, then force closures",
+   "kind": "technique",
+   "text": "Each sound pulls 10 mouth channels to its shape with a weight falling off as exp(-1.5*d^1.35) outside a plateau; lead 45 to 115 ms (pucker 115), lag 50 to 75 ms. Divide by total weight + 0.06 at 100 Hz. Afterwards force lip seal for p, b, m (60 ms attack) and the lip-on-teeth shape for f, v, then damp conflicting channels. Show the picture 35 ms ahead of the audio clock.",
+   "why": "Plain viseme blending leaves lips open on p and b.",
+   "how_to_check": "Say 'Bob puts five pens' and step frames: lips meet every time.",
+   "engines": "any rig with blendshapes",
+   "file": "src/acting/lipsync.js",
+   "line": 22,
+   "value": 4
+  },
+  {
+   "title": "A last pass that stops face shapes from breaking",
+   "kind": "check",
+   "text": "After all layers are summed: soft-limit each weight above 0.95; a pucker reduces smile and stretch by up to 75 %; lip press is zero with an open jaw; cap widening plus jaw at 1.2; then solve the exact eye closing weight from the measured lid gap, and push lips_toward back where measured lip vertices overlap. Measure gaps on the real mesh per person, not from nominal values.",
+   "why": "Layered blink, speech and emotion drive lids and lips through each other.",
+   "how_to_check": "Force all layers to maximum and check lip and lid gaps never go negative.",
+   "engines": "any blendshape rig",
+   "file": "src/acting/face.js",
+   "line": 69,
+   "value": 4
+  },
+  {
+   "title": "Acting as ordered layers with fixed priorities",
+   "kind": "process",
+   "text": "Order each frame: feeling (critically damped springs), laughter, speech, idle life, requested gestures, video capture (crossfade), direct muscle sliders, body joints, then eyes solved in the head frame, blink, and the clamp pass last. Speech reduces feeling shapes by a per-shape keep factor. Turn split: neck 0.42, head 0.58 of the nod.",
+   "why": "Without an order, sources fight and eyes drift off the target.",
+   "how_to_check": "Turn the body while talking; gaze stays on the camera.",
+   "engines": "any engine",
+   "file": "src/acting/acting.js",
+   "line": 127,
+   "value": 3
+  },
+  {
+   "title": "Idle gaze and blink numbers, a second source",
+   "kind": "number",
+   "text": "Blink: close 75 ms, hold 30 ms, open 235 ms (Gaussian ease); interval lognormal exp(1.2+0.5g) s clamped 1.3 to 9, 10 % doubles. Gaze on a viewer hops between their eyes and mouth; after 3.6 to 9.4 s it looks away 0.5 to 1.9 s by 7 to 21 degrees. Saccade 22 ms + 2.2 ms per degree, 45 ms reaction.",
+   "why": "Differs from the kit's one source (7.4 s mean), so treat intervals as a range.",
+   "how_to_check": "Log 100 blinks and glances.",
+   "engines": "any engine",
+   "file": "src/acting/idle.js",
+   "line": 27,
+   "value": 2
+  },
+  {
+   "title": "Face capture: learn each signal's resting level",
+   "kind": "technique",
+   "text": "MediaPipe blendshapes read above zero on many calm faces. Track a low level per shape (rise 9 s, fall 0.7 s, 0.15 s during the first 25 frames), subtract 50 to 90 % of it, apply gain and dead zone, then a one-euro filter (cut 2.2, beta 5). Freeze gaze during blinks, because the tracker reports looking down while lids close.",
+   "why": "Raw capture makes neutral faces frown or smirk.",
+   "how_to_check": "Feed a neutral video; weights stay near zero.",
+   "engines": "any face tracker",
+   "file": "src/acting/video.js",
+   "line": 12,
+   "value": 3
+  },
+  {
+   "title": "Forced alignment for lips when TTS gives only word times",
+   "kind": "technique",
+   "text": "A small aligner: 13 cepstra plus deltas at 100 Hz, one diagonal Gaussian per third of a sound, Viterbi, each sound limited to its word's time widened by 240 ms before and 170 ms after. Fallback: no windows, then even spacing.",
+   "why": "Lip closures need frame timing; TTS word starts are good to about 65 ms.",
+   "how_to_check": "Compare closure times with the waveform bursts.",
+   "engines": "any TTS",
+   "file": "src/acting/voice.core.js",
+   "line": 8,
+   "value": 3
+  },
+  {
+   "title": "Hair guides on springs, sleeping when still",
+   "kind": "technique",
+   "text": "Simulate a few hundred guides, semi-implicit with stiffness falling from root (6.2 + 60 e^(-s/3.5cm) + 15 e^(-s/10cm)), gravity relative to the groom, length and head and shoulder distance fields, neighbour smoothing of 5 guides, substeps up to 9. Speed clamp 6 m/s. Stop stepping after 4 s with no motion. Points on shoulders follow the chest, not the head.",
+   "why": "Cheap long hair that does not explode or swing through the face.",
+   "how_to_check": "Turn head at 30 and 144 fps; hair ends in the same place.",
+   "engines": "any engine",
+   "file": "src/hair/sim.js",
+   "line": 2,
+   "value": 2
+  },
+  {
+   "title": "Consent built into the tool and the file",
+   "kind": "process",
+   "text": "Show 'Use a photo of yourself, or of an adult who said yes' by the button; never guess age, sex or origin (ask the user for the body type); photo people always keep a top and trousers; tattoos never on their face; saved pictures carry a 'render' note; the GLB carries a consent sentence in asset.extras; face network vectors stay in memory and are never written.",
+   "why": "Turns a consent rule into checks a script can run.",
+   "how_to_check": "Export a photo person and grep the GLB JSON for the consent field.",
+   "engines": "any avatar tool",
+   "file": "src/export/model.js",
+   "line": 145,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "src/hair/groom.js, tied.js, hair.glsl.js, styles.js, hair.js, field.js",
+   "why": "budget; strand growth and shading not studied"
+  },
+  {
+   "what": "src/photo/look.js, person.js, segment.js, detect.js, hairmatch.js, worn.js, src/readglasses.js, readearrings.js",
+   "why": "budget; only their description in docs/PHOTO.md"
+  },
+  {
+   "what": "src/materials, src/core, src/cloth (except head of collider.js)",
+   "why": "budget; renderer and cloth not studied"
+  },
+  {
+   "what": "src/photo/texture.js lines 1-91 and 217-456; src/export/surface.js, hands.js, blender.js; src/acting/acting.js 1-89, body.js, motions.js, feelings.js, g2p.js",
+   "why": "budget"
+  },
+  {
+   "what": "tools/evaluate/evaluate.mjs, capture.mjs, page.js, report.mjs; tools/people; tools/bake_*.py",
+   "why": "budget; docs cover what they do"
+  }
+ ]
+}

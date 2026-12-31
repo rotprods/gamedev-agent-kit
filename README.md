@@ -22,6 +22,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
 | [What you see, why, and what to do](docs/knowledge.md) | a graph of techniques, tools, risks and licences, each with its evidence. Your agent can search it |
 | [Guides](docs/guides/README.md) | models, light, water, foliage, streets, people, sound, performance, licences and work with agents. Start with the [atlas of techniques](docs/guides/technique-atlas.md) or the [chains of work](docs/guides/chains-of-work.md) |
+| [Sources, one by one](docs/sources/README.md) | the open source projects behind the guides: the graph of each one, what is worth taking with file and line, and what nobody has read yet |
 | [Subagents](.claude/agents) | five definitions of agents that check work and do not change it: pictures, geometry, performance, play and sources. Nobody has run them in a project yet |
 | [Pipelines](docs/pipelines/README.md) | 10 written guides that say which steps are manual |
 | [Bridges](lab/bridges/README.md) | one works, two convert some data, the rest are plans or notes |

@@ -57,6 +57,7 @@ nav:
       - "Where to get game assets, and what you may do with them": guides/where-to-get-assets.md
       - "Which jobs deserve a separate agent in a small game project": guides/agent-roles.md
       # <!-- /auto:guides-menu -->
+  - "Sources, one by one": sources/README.md
   - Pipelines:
       - Overview: pipelines/README.md
       - "3D reconstruction pipeline: image to model": pipelines/3d-reconstruction-pipeline/README.md
@@ -87,7 +88,11 @@ nav:
 
 markdown_extensions:
   - pymdownx.highlight
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - admonition
   - toc:
       permalink: true

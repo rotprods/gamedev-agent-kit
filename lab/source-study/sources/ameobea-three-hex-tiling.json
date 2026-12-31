@@ -1,0 +1,229 @@
+{
+ "source": "Ameobea/three-hex-tiling",
+ "commit": "b27c1107495eb5c85d5ceab4ea3cb6d03fe2e1bb",
+ "licence": "MIT (LICENSE); shader adapted from a Shadertoy whose licence was not opened",
+ "verdict": "learn",
+ "why": "Short and easy to patch in, but data maps go through a colour curve and the texture scale changes",
+ "read": {
+  "text_kb": 32,
+  "read_kb": 33,
+  "files": 10,
+  "opened": 10,
+  "whole": 10
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "import",
+    "label": "Import side effect",
+    "does": "patches ShaderLib and material prototypes",
+    "file": "src/index.ts"
+   },
+   {
+    "id": "chunk-patch",
+    "label": "Chunk replacer",
+    "does": "swaps four texture2D calls under a define",
+    "file": "src/shaders.ts"
+   },
+   {
+    "id": "uniforms",
+    "label": "Uniform defaults",
+    "does": "adds four uniforms to standard and physical",
+    "file": "src/shaders.ts"
+   },
+   {
+    "id": "compile-hook",
+    "label": "onBeforeCompile",
+    "does": "sets the define and remembers the shader",
+    "file": "src/materials.ts"
+   },
+   {
+    "id": "render-hook",
+    "label": "onBeforeRender",
+    "does": "copies material params to uniforms",
+    "file": "src/materials.ts"
+   },
+   {
+    "id": "triangle",
+    "label": "Triangle lattice",
+    "does": "finds three cells and barycentric weights",
+    "file": "src/shaders/tileBreakingNeyret.frag"
+   },
+   {
+    "id": "sample",
+    "label": "Offset samples",
+    "does": "random offset per cell, textureGrad",
+    "file": "src/shaders/tileBreakingNeyret.frag"
+   },
+   {
+    "id": "blend",
+    "label": "Contrast blend",
+    "does": "mean plus deviations over length(W)",
+    "file": "src/shaders/tileBreakingNeyret.frag"
+   }
+  ],
+  "edges": [
+   {
+    "from": "import",
+    "to": "chunk-patch",
+    "rel": "calls",
+    "why": "at load"
+   },
+   {
+    "from": "import",
+    "to": "compile-hook",
+    "rel": "configures",
+    "why": "prototype override"
+   },
+   {
+    "from": "uniforms",
+    "to": "render-hook",
+    "rel": "feeds",
+    "why": "updated each draw"
+   },
+   {
+    "from": "compile-hook",
+    "to": "chunk-patch",
+    "rel": "configures",
+    "why": "define on"
+   },
+   {
+    "from": "chunk-patch",
+    "to": "triangle",
+    "rel": "calls",
+    "why": "replaced sample"
+   },
+   {
+    "from": "triangle",
+    "to": "sample",
+    "rel": "feeds",
+    "why": "cells and weights"
+   },
+   {
+    "from": "sample",
+    "to": "blend",
+    "rel": "feeds",
+    "why": "three colours"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Three.js hex patch blends normal and roughness through a gamma curve",
+   "kind": "trap",
+   "text": "three-hex-tiling sends map, normalMap, roughnessMap and metalnessMap through one function. That function raises every sample to 2.2, blends, then takes the 1/2.2 root. For data maps this bends the blend: two normal X values 0.3 and 0.7 in equal parts give 0.545 instead of 0.5, a tilt of 0.09 after decoding (computed, not rendered). Blend data maps without any colour curve.",
+   "why": "Lit result tilts and roughness rises inside the blend zones.",
+   "how_to_check": "Feed two flat normal maps with opposite X and read the normal at the middle of a blend; it must be flat.",
+   "engines": "Three.js, any hex or stochastic tiling",
+   "file": "src/shaders/tileBreakingNeyret.frag",
+   "line": 7,
+   "value": 4
+  },
+  {
+   "title": "Three.js hex patch changes the texture size by about 2.3 times",
+   "kind": "trap",
+   "text": "Inside the shader U = uv*patchScale/8*2^1.8 and the sample coordinate is U/patchScale, so the effective UV is 0.435*uv whatever patchScale is. Turning hex tiling on makes features about 2.3 times larger. Multiply texture.repeat by 2.3 to keep the old size.",
+   "why": "A/B comparisons and real-metre texture scale break when hex tiling is switched on.",
+   "how_to_check": "Tile a checker of known metre size with and without the patch and measure one square.",
+   "engines": "Three.js three-hex-tiling 0.1.5",
+   "file": "src/shaders/tileBreakingNeyret.frag",
+   "line": 21,
+   "value": 3
+  },
+  {
+   "title": "Hex patch leaves AO, emissive and other maps repeating",
+   "kind": "trap",
+   "text": "Only map, normalMap, roughnessMap and metalnessMap are rewritten. Any other map on the same UVs still tiles the plain way, so it no longer lines up with the albedo. Move AO into a tiled map the patch covers, or do not use it.",
+   "why": "Misaligned cracks and shading after enabling hex tiling.",
+   "how_to_check": "Put a marked AO or emissive map on a hex tiled material and see if marks follow the albedo.",
+   "engines": "Three.js three-hex-tiling",
+   "file": "src/shaders.ts",
+   "line": 48,
+   "value": 3
+  },
+  {
+   "title": "Cheap contrast-keeping blend with mip mean",
+   "kind": "technique",
+   "text": "Read the texture mean from the smallest mip (LOD bias 99). Blend the three deviations from the mean with weights W, divide by length(W), add the mean back. No precomputed histogram table is needed. It needs mipmaps, and high contrast textures can clip.",
+   "why": "A plain weighted average of three samples looks washed out.",
+   "how_to_check": "Compare the standard deviation of a blended flat patch with the source texture.",
+   "engines": "Any engine",
+   "file": "src/shaders/tileBreakingNeyret.frag",
+   "line": 62,
+   "value": 3
+  },
+  {
+   "title": "Skip weak hex samples with a high weight exponent",
+   "kind": "technique",
+   "text": "Weights are barycentric values raised to 8 and normalised; a fetch is skipped when its weight is under 0.01. For weights 0.5, 0.3, 0.2 the normalised values are 0.983, 0.017, 0.0006 (computed), so only two fetches run. Raising the exponent cuts fetches and sharpens hex borders. Skipped weight is not renormalised.",
+   "why": "Hex tiling costs up to 3 fetches per map.",
+   "how_to_check": "Count non-skipped samples with a debug colour over the screen.",
+   "engines": "Any engine",
+   "file": "src/shaders/tileBreakingNeyret.frag",
+   "line": 37,
+   "value": 2
+  },
+  {
+   "title": "Source of the three-hex-tiling shader may not be MIT",
+   "kind": "check",
+   "text": "The package is MIT, but its shader header says it is adapted from a Shadertoy. Shadertoy's default licence, from my own knowledge, is CC BY-NC-SA unless the author states another. Check the source page before shipping the code; the mmikk demo is a clearly MIT alternative.",
+   "why": "Licence risk in a commercial game.",
+   "how_to_check": "Open the linked Shadertoy and read its licence line.",
+   "engines": "Any",
+   "file": "src/shaders/tileBreakingNeyret.frag",
+   "line": 2,
+   "value": 2
+  },
+  {
+   "title": "Explicit gradients for offset samples",
+   "kind": "technique",
+   "text": "UV derivatives are taken from U/patchScale before the per-cell offset is added and passed to textureGrad. Implicit derivatives would jump at cell borders and pick a tiny mip.",
+   "why": "Seams at cell borders.",
+   "how_to_check": "Swap to texture() and look for thin lines.",
+   "engines": "Any engine",
+   "file": "src/shaders/tileBreakingNeyret.frag",
+   "line": 24,
+   "value": 2
+  },
+  {
+   "title": "The patch takes over onBeforeCompile",
+   "kind": "trap",
+   "text": "The library writes onBeforeCompile and customProgramCacheKey on the material prototypes it patches. A project that patches the same materials can conflict, which the README also warns about.",
+   "why": "Lost shader patches such as wind or wetness.",
+   "how_to_check": "Add your own onBeforeCompile to a hex material and check both effects.",
+   "engines": "Three.js",
+   "file": "src/materials.ts",
+   "line": 84,
+   "value": 3
+  },
+  {
+   "title": "Hex tiling is fixed at material creation",
+   "kind": "trap",
+   "text": "It cannot be switched on or off later; only its parameter values can change.",
+   "why": "A quality-level toggle needs a new material.",
+   "how_to_check": "Toggle it at run time and compare.",
+   "engines": "Three.js three-hex-tiling",
+   "file": "README.md",
+   "line": 49,
+   "value": 2
+  },
+  {
+   "title": "Tested Three.js range is old",
+   "kind": "number",
+   "text": "The author tested three 0.151 to 0.173 and gives no support outside it. The patch relies on exact shader chunk text.",
+   "why": "A newer release may silently not patch.",
+   "how_to_check": "Check the compiled shader contains textureNoTileNeyret.",
+   "engines": "Three.js",
+   "file": "README.md",
+   "line": 25,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": ".github and demo asset files",
+   "why": "no shader code"
+  }
+ ]
+}

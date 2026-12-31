@@ -1,0 +1,589 @@
+{
+ "source": "azakhary/humanoit",
+ "commit": "959065747c8c8a414a30b73dd648870ffa357086",
+ "licence": "MIT for original code and docs (excludes models, data, artwork, media; third-party parts keep their own licences)",
+ "verdict": "learn",
+ "why": "Code is MIT and worth adapting in parts; it is tied to its own body data and Epic-licensed character assets.",
+ "read": {
+  "text_kb": 18644,
+  "read_kb": 528,
+  "files": 3011,
+  "opened": 78,
+  "whole": 59
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "wearer",
+    "label": "Wearer refit",
+    "does": "moves a garment from one body to another by skin patches",
+    "file": "src/clothing/wearer-fit.js"
+   },
+   {
+    "id": "ownskin",
+    "label": "Garment own skin",
+    "does": "skins imported garments with their own weights",
+    "file": "src/clothing/own-skin.js"
+   },
+   {
+    "id": "contact",
+    "label": "Cloth contact BVH",
+    "does": "closest point, inside test, continuous sweep",
+    "file": "src/clothing/cloth-contact.js"
+   },
+   {
+    "id": "stretch",
+    "label": "Stretch fit",
+    "does": "projects cloth out of the body with clearance",
+    "file": "src/clothing/stretch-fit.js"
+   },
+   {
+    "id": "fold",
+    "label": "Fold clearance",
+    "does": "lifts buried folds as patches",
+    "file": "src/clothing/fold-clearance.js"
+   },
+   {
+    "id": "mask",
+    "label": "Hidden body mask",
+    "does": "chooses skin to hide under clothes over poses",
+    "file": "src/metahuman/clothing-mask.js"
+   },
+   {
+    "id": "mhread",
+    "label": "MetaHuman reader",
+    "does": "parses .mhpkg character data",
+    "file": "src/metahuman/read.js"
+   },
+   {
+    "id": "mhwear",
+    "label": "MetaHuman clothing",
+    "does": "converts and binds outfit meshes",
+    "file": "src/metahuman/clothing-wear.js"
+   },
+   {
+    "id": "field",
+    "label": "Hair contact field",
+    "does": "signed grid of the dressed torso",
+    "file": "src/hair-studio/contact.js"
+   },
+   {
+    "id": "settle",
+    "label": "Hair settle",
+    "does": "routes and relaxes long hair",
+    "file": "src/hair-studio/settle.js"
+   },
+   {
+    "id": "dyn",
+    "label": "Hair dynamics",
+    "does": "XPBD guide motion",
+    "file": "src/hair-studio/dynamics.js"
+   },
+   {
+    "id": "reduce",
+    "label": "Strand reduction",
+    "does": "view-dependent span budget",
+    "file": "src/hair-studio/strand-reduction.js"
+   },
+   {
+    "id": "render",
+    "label": "Strand renderer",
+    "does": "draws followers with coverage blending",
+    "file": "src/hair-studio/render.js"
+   },
+   {
+    "id": "detect",
+    "label": "Photo landmarks",
+    "does": "MediaPipe face and pose detection",
+    "file": "src/app/auto-align/detect.js"
+   },
+   {
+    "id": "features",
+    "label": "Fit residuals",
+    "does": "maps detections to rig vertices and camera",
+    "file": "src/app/auto-align/features.js"
+   },
+   {
+    "id": "solve",
+    "label": "Rig solver",
+    "does": "damped finite-difference least squares",
+    "file": "src/app/auto-align/solve.js"
+   },
+   {
+    "id": "guard",
+    "label": "Quality floors",
+    "does": "rejects regional regressions",
+    "file": "src/app/auto-align/drawing-quality.js"
+   },
+   {
+    "id": "compare",
+    "label": "Compare script",
+    "does": "numeric render versus reference report",
+    "file": "scripts/fit/compare.mjs"
+   },
+   {
+    "id": "mcp",
+    "label": "Editor commands",
+    "does": "permission-gated agent tools over the editor",
+    "file": "src/automation/editor.js"
+   }
+  ],
+  "edges": [
+   {
+    "from": "mhread",
+    "to": "mhwear",
+    "rel": "feeds",
+    "why": "outfit data"
+   },
+   {
+    "from": "mhwear",
+    "to": "ownskin",
+    "rel": "feeds",
+    "why": "weights"
+   },
+   {
+    "from": "mhwear",
+    "to": "mask",
+    "rel": "feeds",
+    "why": "garment to cover"
+   },
+   {
+    "from": "ownskin",
+    "to": "mask",
+    "rel": "calls",
+    "why": "poses the garment"
+   },
+   {
+    "from": "wearer",
+    "to": "contact",
+    "rel": "calls",
+    "why": "closest skin"
+   },
+   {
+    "from": "stretch",
+    "to": "contact",
+    "rel": "calls",
+    "why": "projection"
+   },
+   {
+    "from": "fold",
+    "to": "stretch",
+    "rel": "feeds",
+    "why": "patch offsets first"
+   },
+   {
+    "from": "field",
+    "to": "settle",
+    "rel": "feeds",
+    "why": "distance"
+   },
+   {
+    "from": "field",
+    "to": "dyn",
+    "rel": "feeds",
+    "why": "projection"
+   },
+   {
+    "from": "field",
+    "to": "render",
+    "rel": "streams",
+    "why": "same bytes on GPU"
+   },
+   {
+    "from": "settle",
+    "to": "reduce",
+    "rel": "feeds",
+    "why": "strand paths"
+   },
+   {
+    "from": "reduce",
+    "to": "render",
+    "rel": "feeds",
+    "why": "span plan"
+   },
+   {
+    "from": "detect",
+    "to": "features",
+    "rel": "feeds",
+    "why": "landmarks and mask"
+   },
+   {
+    "from": "features",
+    "to": "solve",
+    "rel": "feeds",
+    "why": "residuals"
+   },
+   {
+    "from": "guard",
+    "to": "solve",
+    "rel": "checks",
+    "why": "candidate iterates"
+   },
+   {
+    "from": "mcp",
+    "to": "compare",
+    "rel": "feeds",
+    "why": "captures to compare"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Pose-aware hidden body mask that trades holes against poke-through",
+   "kind": "technique",
+   "text": "Mark a body vertex hideable if a ray from it meets the garment within 6 cm outward or 4 cm inward with normals agreeing by at least 0.3, and it is at least 1 cm from uncovered skin. Then, over every check pose, sample 7 points per body triangle from 24 views (elevations -25/0/40, 8 azimuths). Score each as area times view cosine: positive where hiding opens a hole, negative where showing the skin draws a patch over the cloth (skin up to 2 cm outside, not within 6 mm of an open cloth edge). Greedily unhide the vertex with the largest positive gain until none is left.",
+   "why": "A static hide mask that is right in the T pose leaves holes or shows skin when posed, and hand tuning it per garment does not scale.",
+   "how_to_check": "Render the dressed body with the mask in the check poses over a bright background: count background pixels inside the body outline and skin pixels over cloth.",
+   "engines": "three.js, any skinned character (Godot, Unity, Unreal, web)",
+   "file": "src/metahuman/clothing-mask.js",
+   "line": 173,
+   "value": 5
+  },
+  {
+   "title": "Seven samples per triangle and backing skin stop false holes",
+   "kind": "technique",
+   "text": "Visibility of hidden skin uses the centre, a point near each corner and one near the middle of each edge (barycentric .9/.05/.05 and .48/.48/.04). A hidden point is not a hole if the garment's own inner face is within 4 cm behind it, or if other shown skin lies within 1.2 cm behind it.",
+   "why": "A centre-only sample misses slivers between triangles, and a naive test reports holes that the eye would see filled.",
+   "how_to_check": "Hide one triangle under a single-sided skirt with thigh behind it and check that no hole is scored.",
+   "engines": "any mesh",
+   "file": "src/metahuman/clothing-mask.js",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Refit a garment to another body with per-vertex skin patches",
+   "kind": "technique",
+   "text": "For each cloth vertex take source-body skin within r = nearest distance * 1.4 + 3 cm. Weight each skin vertex by (1-(d/r)^2)^2 * area * (shared skin-weight fraction^2 + 1e-4). Find the best rigid turn of the patch source to target (Horn quaternion, 60 power iterations), rotate the cloth offset from the patch centre by it, and add the target patch centre. Skin more than 6 skeleton steps from the vertex joints is down-weighted, so an arm does not drag the trunk of a shirt.",
+   "why": "Nearest-vertex or weight-copy refits shear offsets, collapse folds and let the arm capture torso cloth.",
+   "how_to_check": "Refit onto the same body: cloth must not move. Refit onto a bigger chest: the gap to skin should stay within a few mm of the source gap.",
+   "engines": "any engine; offline or live",
+   "file": "src/clothing/wearer-fit.js",
+   "line": 386,
+   "value": 5
+  },
+  {
+   "title": "Far cloth falls back to joint motion by a trust value",
+   "kind": "technique",
+   "text": "Trust = smoothstep from 8 cm (reach) down to 1 cm (close) on the distance to the closest skin of the vertex's own body part. The result is trust * patch transform + (1-trust) * mean joint shift of the skinning. Vertices with no skin nearby follow joints only.",
+   "why": "Loose hems and brims have no meaningful nearest skin; forcing a surface fit folds them.",
+   "how_to_check": "Refit a wide skirt: the hem must move smoothly, with no spikes where the nearest skin jumps leg.",
+   "engines": "any engine",
+   "file": "src/clothing/wearer-fit.js",
+   "line": 431,
+   "value": 4
+  },
+  {
+   "title": "After refit, raise the steering skin, not the cloth",
+   "kind": "technique",
+   "text": "Sample cloth vertices and edge midpoints that the author left outside the skin. Require the same height after refit, capped at 3 mm. Where short, move the hidden skin that drives the fit (up to 5 rounds, stop under 0.1 mm, at most 1 cm total, within 8 cm) and recompute. Only skin in the patch of the sample's own part may ask for a raise. Cloth the author sank into the skin stays sunk.",
+   "why": "Pushing each cloth vertex out breaks layers, stitched seams and decals; moving the driver moves all layers together.",
+   "how_to_check": "Count samples below their source height before and after; layered items (shirt under strap) must keep their order.",
+   "engines": "any engine",
+   "file": "src/clothing/wearer-fit.js",
+   "line": 553,
+   "value": 4
+  },
+  {
+   "title": "Fit a face or body to a photo by damped Gauss-Newton through the real rig",
+   "kind": "technique",
+   "text": "Residuals are 2D landmarks projected from the posed editor rig. Each rig control is probed by finite difference to fill a Jacobian, a penalised least-squares step is solved, then tried at scales 1, .5, .25, .125, .0625 after rounding to the slider quantum. Accept only if loss + penalty*|x| drops by more than 1e-5 and a validity test passes. Columns are reused and re-probed every 3 iterations when rotations are large.",
+   "why": "It needs no differentiable model, works with any rig an agent can drive, and the answer stays within slider values a user can edit.",
+   "how_to_check": "Fit a render of a known slider setting and compare recovered sliders and landmark error.",
+   "engines": "any rig with scriptable controls (Blender, Unity, Unreal, web)",
+   "file": "src/app/auto-align/solve.js",
+   "line": 32,
+   "value": 5
+  },
+  {
+   "title": "Register the camera with identity fixed before deforming",
+   "kind": "check",
+   "text": "First solve only placement and view angle for each photo with the face held fixed. Its error is the baseline a deformation must beat. Later steps are rejected if the edge gap of any view grows by more than 0.5 photo pixels.",
+   "why": "Otherwise a change of crop or scale looks like a better face, and one view improves while another gets worse.",
+   "how_to_check": "Feed the fit a rescaled copy of the current render: it should change no identity control.",
+   "engines": "any photo fit",
+   "file": "src/app/auto-align/fit-face.js",
+   "line": 96,
+   "value": 4
+  },
+  {
+   "title": "Silhouette IoU only accepts or rejects, never drives the Jacobian",
+   "kind": "trap",
+   "text": "Dense mask overlap changes in pixel steps, so finite differences of it are noise. Use smooth landmark and span residuals for the Jacobian, and use CPU-rasterised IoU to choose between iterates. A later pass is kept only if no view falls below baseline - 0.002 and the mean gain is above 0.0005.",
+   "why": "Optimising pixel overlap directly gives a solver that stalls or jitters.",
+   "how_to_check": "Perturb one control by the probe step: IoU change is often zero while landmark residual is not.",
+   "engines": "any fit loop",
+   "file": "src/app/auto-align/fit-body.js",
+   "line": 49,
+   "value": 4
+  },
+  {
+   "title": "Per-region floors so a better torso cannot hide a worse hand",
+   "kind": "check",
+   "text": "Once a region already scores well, a candidate must not lose it: full body and bands (>=0.90) may drop at most 0.005; arm, forearm, wrist, palm and each hand (>=0.80) 0.005; fingers (>=0.65) 0.01. A region that disappears also fails.",
+   "why": "A single aggregate score lets an agent trade a small visible part for a large easy one.",
+   "how_to_check": "Bend one finger wrongly and improve the hips: the candidate must be rejected.",
+   "engines": "any scored iteration loop",
+   "file": "src/app/auto-align/drawing-quality.js",
+   "line": 85,
+   "value": 4
+  },
+  {
+   "title": "Signed narrow-band field shared by CPU hair and GPU followers",
+   "kind": "technique",
+   "text": "Rasterise the outer front and back of the dressed torso along depth into a grid with 6 mm cells (81x97x89), then taxicab-propagate. Distance is stored as bytes in 0.5 mm units with 128 at the surface. CPU guides and the follower vertex shader read the same bytes and push out along the gradient in 4 passes.",
+   "why": "Hair over shoulders and collars needs contact that is cheap enough for thousands of followers and matches between simulation and draw.",
+   "how_to_check": "Sample guide and follower points after settle: none below the margin (6 mm).",
+   "engines": "web, any shader engine",
+   "file": "src/hair-studio/contact.js",
+   "line": 4,
+   "value": 4
+  },
+  {
+   "title": "Route long hair over one shoulder, then relax",
+   "kind": "technique",
+   "text": "Follow the authored lock until it first hits the body, then lay the remaining length over one side chosen by that first contact, rotating segment by segment to keep length. Relax with up to 28 damped Verlet steps (stop when motion < 0.15 mm after 7). Margin varies per strand: 7 mm + 4 mm*frac(id*0.618); a 5 mm hash pushes strands apart (radius 4 mm).",
+   "why": "Plain push-out leaves long hair split through the neck or flipping sides, and a single margin makes a flat shell.",
+   "how_to_check": "Settle a waist-length groom on a clothed torso: no strand crosses from one side to the other after first contact.",
+   "engines": "web, offline groom build",
+   "file": "src/hair-studio/settle.js",
+   "line": 82,
+   "value": 3
+  },
+  {
+   "title": "Check segment midpoints, not only hair points",
+   "kind": "trap",
+   "text": "An edge can cross a collar with both end points clear. After settle, test points at 0.25, 0.5 and 0.75 of each segment near the collar (below y 1.53 m) and push the segment out.",
+   "why": "Point-only collision shows hair slicing through clothing edges.",
+   "how_to_check": "Ray or distance test at segment quarters, not at knots.",
+   "engines": "any strand or chain collision (cloth edges too)",
+   "file": "src/hair-studio/settle.js",
+   "line": 210,
+   "value": 3
+  },
+  {
+   "title": "Move the previous position with every contact correction",
+   "kind": "trap",
+   "text": "In Verlet or XPBD hair, after projecting a point out of the scalp or body add the same correction to the previous position (body contact then keeps 16 percent of the velocity as friction). Step 1/120 s, distance constraints over spans 1, 2 and 4 knots for bend, 4 iterations.",
+   "why": "Without it a positional fix becomes velocity and the strand is launched on the next step.",
+   "how_to_check": "Drop a strand onto the shoulder at rest: kinetic energy must decay, not jump.",
+   "engines": "any Verlet or PBD solver",
+   "file": "src/hair-studio/dynamics.js",
+   "line": 101,
+   "value": 3
+  },
+  {
+   "title": "Blend hair coverage in one batch: depth test on, depth write off",
+   "kind": "technique",
+   "text": "The strand material is one batch with transparent true, depthWrite false, forceSinglePass and depth test against skin and clothes, so thin fibres add fractional coverage to the same pixel.",
+   "why": "Writing depth makes sub-pixel strands punch holes in each other; turning depth test off shows hair through the head.",
+   "how_to_check": "Zoom to where strands are under one pixel wide: the mass should be soft, with no dotted gaps and no hair visible through the skull.",
+   "engines": "three.js, any forward renderer",
+   "file": "src/hair-studio/render.js",
+   "line": 256,
+   "value": 3
+  },
+  {
+   "title": "Screen-size strand budget with hysteresis",
+   "kind": "number",
+   "text": "Budget 149,000 spans for a still portrait and 249,000 while moving, times (pixels per metre / 1750)^0.58, scale clamped to 0.28..2.4. Rebuild only when the scale changes by more than 1.18x. Swap levels by 256 interleaved whole-fibre groups so no partial swap draws more than the larger plan.",
+   "why": "Gives strand hair a browser-sized cost that follows screen size without popping.",
+   "how_to_check": "Dolly the camera and log span count and frame time; no visible pop at switch points.",
+   "engines": "web strand hair",
+   "file": "src/hair-studio/strand-budget.js",
+   "line": 3,
+   "value": 3
+  },
+  {
+   "title": "Occlude hidden hair with the body only, never with clothing",
+   "kind": "trap",
+   "text": "CPU strand culling rasterises only the opaque body and requires all four grid corners to occlude a sample. Clothing is left out because it can move or be removed without the hair changing.",
+   "why": "Culling against clothes leaves bald areas after an outfit change.",
+   "how_to_check": "Cull, remove the garment, and compare with an unculled render.",
+   "engines": "any visibility baking",
+   "file": "src/hair-studio/strand-visibility.js",
+   "line": 15,
+   "value": 2
+  },
+  {
+   "title": "Lift a buried fold as one patch",
+   "kind": "technique",
+   "text": "Where cloth is more than 12 mm inside the skin, move the neighbourhood (4 cm radius, including both copies of a seam vertex) by a common outward offset, fading in with depth, before the per-vertex push-out.",
+   "why": "Projecting each valley vertex separately crushes folds and leaves edges under the skin.",
+   "how_to_check": "Fit a pleated top onto a larger chest and compare fold depth before and after.",
+   "engines": "any cloth push-out",
+   "file": "src/clothing/fold-clearance.js",
+   "line": 1,
+   "value": 3
+  },
+  {
+   "title": "Negative closest-face distance is not proof of being inside",
+   "kind": "trap",
+   "text": "Near open edges or between limbs, the sign from the closest face normal is ambiguous. Treat a point as buried only if rays in both depth directions first hit an outward-facing surface.",
+   "why": "Signed closest-point push-out yanks sleeves and hems into a neighbouring limb.",
+   "how_to_check": "Place a test point just past a hem edge and between the thighs: it must not be classed as inside.",
+   "engines": "any BVH contact",
+   "file": "src/clothing/cloth-contact.js",
+   "line": 195,
+   "value": 3
+  },
+  {
+   "title": "Clearance certificates skip repeat contact queries",
+   "kind": "technique",
+   "text": "If the closest point is d away, a sample that moves less than d - clearance cannot touch. Store a safe radius max(0, distance - gap - 2 mm) per vertex and skip the BVH query inside it; drop all certificates when the skin changes.",
+   "why": "Makes per-frame cloth clearance cheap while a user drags a slider.",
+   "how_to_check": "Count queries per drag step with and without it; results must be identical.",
+   "engines": "any engine",
+   "file": "src/clothing/surface-clearance.js",
+   "line": 42,
+   "value": 3
+  },
+  {
+   "title": "Seam copies must share mean skin weights",
+   "kind": "check",
+   "text": "When rebinding a garment, weld open-edge vertices closer than 0.05 mm and give every copy the mean weights of the group. A body vertex is hidden only if all its UV-seam copies are hidden.",
+   "why": "Different weights on two sides of a seam open a crack in poses.",
+   "how_to_check": "Pose the elbow and knee and measure distance between welded pairs: it must stay zero.",
+   "engines": "any engine import",
+   "file": "src/metahuman/clothing-wear.js",
+   "line": 124,
+   "value": 3
+  },
+  {
+   "title": "MetaHuman data is centimetres, z up, left handed",
+   "kind": "number",
+   "text": "To metres, y up, front +z: swap y and z and divide by 100. The importer also rejects a garment whose body joints differ by more than 2 mm from the character, and checks coordinate size (4 m) before any spatial search.",
+   "why": "Wrong axes mirror the outfit; a mismatched body gives a subtly wrong fit; a huge coordinate hangs a grid search.",
+   "how_to_check": "Import an asymmetric item and check the side; compare joint positions before binding.",
+   "engines": "Unreal to web, Blender, Godot",
+   "file": "src/metahuman/clothing-wear.js",
+   "line": 13,
+   "value": 3
+  },
+  {
+   "title": "MetaHuman package rules for a custom importer",
+   "kind": "process",
+   "text": "The .mhpkg is a ZIP with a manifest; only an editable character package (assetType Character) works, body, face and map data must be uncompressed (Oodle cannot be decoded), and hair, brows, lashes, beard, makeup and skin materials are not carried over. Engine 5.8 moved texture overrides to TextureMaterialOverrides, so read both.",
+   "why": "Saves an agent from a failed import and from expecting hair or makeup to arrive.",
+   "how_to_check": "Open the ZIP, read the manifest, and list compression flags before converting.",
+   "engines": "MetaHuman export",
+   "file": "docs/metahuman-import.md",
+   "line": 8,
+   "value": 3
+  },
+  {
+   "title": "A browser ZIP library may check neither size nor CRC",
+   "kind": "trap",
+   "text": "The unzip library used here checks neither the entry size nor the CRC32 in the central directory, so the code reads both itself and returns an entry only when they match, with limits on archive size and entry count.",
+   "why": "A truncated or hostile asset package loads as valid data.",
+   "how_to_check": "Flip one byte in a stored entry and import: it must fail.",
+   "engines": "web asset import",
+   "file": "src/metahuman/package.js",
+   "line": 60,
+   "value": 2
+  },
+  {
+   "title": "Godot leaves vertex colour off, so hair comes out white",
+   "kind": "trap",
+   "text": "Hair, brows, lashes, facial hair and mouth keep pigment in COLOR_0. Godot 4.7.2 imports it but does not use it until vertex_color_use_as_albedo is set, for example by a post-import script.",
+   "why": "White hair after a glTF import looks like a broken export.",
+   "how_to_check": "After import, check each hair material for vertex_color_use_as_albedo.",
+   "engines": "Godot 4",
+   "file": "docs/game-engines.md",
+   "line": 26,
+   "value": 3
+  },
+  {
+   "title": "Masked hair cutoffs and normal flip when leaving a glTF editor",
+   "kind": "number",
+   "text": "If an engine needs masked instead of blended hair, start at alpha cutoff 0.24 for cards and 0.47 for the hair volume. For Unreal flip the green channel of the normal map and keep sRGB on for base colour only.",
+   "why": "The usual 0.5 cutoff thins cards; unflipped green inverts relief.",
+   "how_to_check": "Compare card coverage in engine against the source render.",
+   "engines": "Unity, Unreal, Godot",
+   "file": "docs/game-engines.md",
+   "line": 58,
+   "value": 3
+  },
+  {
+   "title": "Measure finger shape on fixed skin pixels, photo against renders",
+   "kind": "check",
+   "text": "Mark PIP and DIP in pixels. Take median widths across 5 nearby sections with subpixel threshold crossings at PIP and mid-shaft and compare their ratio. Sample flank pairs only where reference, before and after are all skin (eroded by 15 percent of radius), so one image cannot win by hiding pixels; report red-green gradient direction reversals.",
+   "why": "Small hand errors vanish in whole-image scores and agents approve them by eye.",
+   "how_to_check": "Run on an identical pair: ratio error 0 pp. Swell one knuckle: the finger is named as worst.",
+   "engines": "any renderer (Python or JS on PNGs)",
+   "file": "scripts/fit/hand-profile.mjs",
+   "line": 92,
+   "value": 3
+  },
+  {
+   "title": "Register once and compare renders with more than IoU",
+   "kind": "check",
+   "text": "A compare script takes same-framed PNGs and reports per region: IoU, row widths and gaps, top outline per column (first run of 3 foreground pixels), mean colour, p98 luma, third-to-third gradients, and dominant strand direction from the structure tensor. Occupied rows and columns need a minimum pixel count so one flyaway does not set the size.",
+   "why": "Gives an agent signed, local numbers to fix instead of a single similarity score.",
+   "how_to_check": "Shift a render by 3 px and check that outline and row deltas report 3 px.",
+   "engines": "any engine screenshot",
+   "file": "scripts/fit/compare.mjs",
+   "line": 113,
+   "value": 3
+  },
+  {
+   "title": "Metamorphic tests for contact code",
+   "kind": "check",
+   "text": "Rerun foot contact on a second synthetic mesh with reversed foot and digit order, an added root joint, rest origin moved 60 mm and double rim sampling, at 90 and 110 percent scale. Accept: centre of pressure within 1 mm, peak pressure within 0.01, penetration at most 0.01 mm, airborne pressure exactly zero, including after a seek.",
+   "why": "Catches hidden dependence on vertex order, joint index or origin without any ground truth.",
+   "how_to_check": "Run the same solver on both meshes and compare the table.",
+   "engines": "any contact or deformer code",
+   "file": "docs/foot-contact.md",
+   "line": 51,
+   "value": 3
+  },
+  {
+   "title": "A conforming round trip must be near zero",
+   "kind": "check",
+   "text": "Conform the template to its own exported mesh: maximum vertex deviation under 0.02 mm, undo under 0.001 mm, the same after reopening; a mesh of wrong topology must be refused.",
+   "why": "Finds unit, axis, order and precision bugs in any import path.",
+   "how_to_check": "Export, re-import, diff positions.",
+   "engines": "any asset pipeline",
+   "file": "scripts/qa/conform.mjs",
+   "line": 86,
+   "value": 3
+  },
+  {
+   "title": "Assert a render is neither empty, black nor blown out",
+   "kind": "check",
+   "text": "After rendering, read pixels: GL error 0, more than 50,000 opaque pixels, mean light between 2 and 250, and different quality profiles give different image hashes; a saved and reopened project gives the same hash.",
+   "why": "An agent otherwise reports success on a blank or unchanged viewport.",
+   "how_to_check": "Break the shader on purpose: the assert must fail.",
+   "engines": "WebGL, any engine capture",
+   "file": "scripts/qa/quality.mjs",
+   "line": 53,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "src/head (about 60 files)",
+   "why": "read budget"
+  },
+  {
+   "what": "src/portrait",
+   "why": "eyes and skin, largely covered by the kit guide"
+  },
+  {
+   "what": "most of src/automation",
+   "why": "only editor.js, review-capture.js, head-field.js read"
+  },
+  {
+   "what": "most of src/clothing: garment builders, shaders, pattern and draft, night",
+   "why": "read budget"
+  },
+  {
+   "what": "most of src/extremities: leg anatomy, sculpt, foot detail",
+   "why": "read budget"
+  },
+  {
+   "what": "most of scripts/qa and scripts/fit, hair panels and lock motion, most docs",
+   "why": "UI tests and budget"
+  }
+ ]
+}

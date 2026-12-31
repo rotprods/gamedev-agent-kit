@@ -1,0 +1,634 @@
+{
+ "source": "img2threejs/img2threejs",
+ "commit": "6516ceb7fe9f8ea78c2da9cfffde00b7dc695186",
+ "licence": "Apache-2.0",
+ "verdict": "learn",
+ "why": "Best mined for checks, rig order and effect contracts; the whole pipeline is heavy and tied to its own spec format.",
+ "read": {
+  "text_kb": 9074,
+  "read_kb": 620,
+  "files": 619,
+  "opened": 54,
+  "whole": 20
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "intake",
+    "label": "Image intake",
+    "does": "Probes image, fits camera, extracts colour and material evidence",
+    "file": "forge/stage1_intake/solve_camera_pose.py"
+   },
+   {
+    "id": "route",
+    "label": "Route choice",
+    "does": "Picks procedural or textured route",
+    "file": "forge/stage0_route/route.py"
+   },
+   {
+    "id": "spec",
+    "label": "Sculpt spec",
+    "does": "JSON plan of parts, materials, rig",
+    "file": "forge/stage2_spec/new_sculpt_spec.py"
+   },
+   {
+    "id": "validator",
+    "label": "Spec validator",
+    "does": "Rejects bad shapes and rigs before code",
+    "file": "forge/stage2_spec/validate_sculpt_spec.py"
+   },
+   {
+    "id": "factory",
+    "label": "Factory generator",
+    "does": "Turns spec into a Three.js factory",
+    "file": "forge/stage3_build/generate_threejs_factory.py"
+   },
+   {
+    "id": "render",
+    "label": "Render capture",
+    "does": "Screenshots of the model",
+    "file": "forge/stage4_review/render_bridge.py"
+   },
+   {
+    "id": "eye",
+    "label": "Image scorer",
+    "does": "Hard gates plus weighted image signals",
+    "file": "forge/stage4_review/divine_eye.py"
+   },
+   {
+    "id": "turntable",
+    "label": "Turntable gate",
+    "does": "Four angles and hole flood fill",
+    "file": "forge/stage4_review/turntable_gate.py"
+   },
+   {
+    "id": "mesh-gates",
+    "label": "Mesh gates",
+    "does": "Integrity, self-intersection, penetration, joint loops",
+    "file": "forge/stage4_review/self_intersection.py"
+   },
+   {
+    "id": "vlm",
+    "label": "Model review",
+    "does": "Model judgement after hard gates",
+    "file": "forge/stage4_review/vlm_gate.py"
+   },
+   {
+    "id": "loop",
+    "label": "Correction loop",
+    "does": "Stop and refine decisions",
+    "file": "forge/stage4_review/correction_loop.py"
+   },
+   {
+    "id": "state",
+    "label": "Workflow state",
+    "does": "Tracks pass, caps, history",
+    "file": "forge/_shared/workflow_state.py"
+   },
+   {
+    "id": "skin",
+    "label": "Skin weights",
+    "does": "Geodesic weights and seam blending",
+    "file": "forge/stage5_rig/geodesic_skinning.py"
+   },
+   {
+    "id": "actions",
+    "label": "Action design",
+    "does": "Procedural clips to numeric targets",
+    "file": "forge/stage5_rig/action_design.py"
+   },
+   {
+    "id": "runtime",
+    "label": "Animation runtime",
+    "does": "Plays clips and exposes seek",
+    "file": "forge/stage5_rig/emit_animation_runtime.py"
+   },
+   {
+    "id": "rig-gates",
+    "label": "Rig gates",
+    "does": "Coverage-checked rig and clip tests",
+    "file": "forge/stage5_rig/rig_gates.py"
+   },
+   {
+    "id": "textured",
+    "label": "Textured route",
+    "does": "Generator mesh, normalize, likeness, decide",
+    "file": "forge/textured/decide.py"
+   },
+   {
+    "id": "compose",
+    "label": "Scene composition",
+    "does": "Places objects from a solved camera",
+    "file": "forge/stage6_compose/placement.py"
+   },
+   {
+    "id": "vfx",
+    "label": "VFX modules",
+    "does": "Deterministic weapon effects",
+    "file": "runtime/vfx/core.mjs"
+   },
+   {
+    "id": "vfx-review",
+    "label": "VFX review",
+    "does": "Flash, visibility and residue measures",
+    "file": "forge/vfx/review.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "intake",
+    "to": "spec",
+    "rel": "feeds",
+    "why": "evidence"
+   },
+   {
+    "from": "route",
+    "to": "spec",
+    "rel": "configures",
+    "why": "procedural path"
+   },
+   {
+    "from": "route",
+    "to": "textured",
+    "rel": "configures",
+    "why": "generator path"
+   },
+   {
+    "from": "validator",
+    "to": "spec",
+    "rel": "checks",
+    "why": "admission"
+   },
+   {
+    "from": "spec",
+    "to": "factory",
+    "rel": "feeds",
+    "why": "generation"
+   },
+   {
+    "from": "factory",
+    "to": "render",
+    "rel": "draws",
+    "why": "model"
+   },
+   {
+    "from": "render",
+    "to": "eye",
+    "rel": "feeds",
+    "why": "shots"
+   },
+   {
+    "from": "render",
+    "to": "turntable",
+    "rel": "feeds",
+    "why": "four views"
+   },
+   {
+    "from": "mesh-gates",
+    "to": "factory",
+    "rel": "checks",
+    "why": "geometry"
+   },
+   {
+    "from": "eye",
+    "to": "vlm",
+    "rel": "feeds",
+    "why": "if no hard fail"
+   },
+   {
+    "from": "eye",
+    "to": "loop",
+    "rel": "feeds",
+    "why": "scores"
+   },
+   {
+    "from": "vlm",
+    "to": "loop",
+    "rel": "feeds",
+    "why": "verdict"
+   },
+   {
+    "from": "turntable",
+    "to": "loop",
+    "rel": "feeds",
+    "why": "holes"
+   },
+   {
+    "from": "loop",
+    "to": "spec",
+    "rel": "feeds",
+    "why": "refine-spec"
+   },
+   {
+    "from": "loop",
+    "to": "factory",
+    "rel": "feeds",
+    "why": "refine-code"
+   },
+   {
+    "from": "state",
+    "to": "loop",
+    "rel": "configures",
+    "why": "caps"
+   },
+   {
+    "from": "factory",
+    "to": "skin",
+    "rel": "feeds",
+    "why": "mesh and bones"
+   },
+   {
+    "from": "skin",
+    "to": "actions",
+    "rel": "feeds",
+    "why": "rig"
+   },
+   {
+    "from": "actions",
+    "to": "runtime",
+    "rel": "streams",
+    "why": "clips"
+   },
+   {
+    "from": "rig-gates",
+    "to": "runtime",
+    "rel": "checks",
+    "why": "clips and weights"
+   },
+   {
+    "from": "vfx",
+    "to": "vfx-review",
+    "rel": "feeds",
+    "why": "frame captures"
+   },
+   {
+    "from": "compose",
+    "to": "render",
+    "rel": "draws",
+    "why": "scene"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "An outline score cannot see the inside of a shape; compare interior pixels as a second number",
+   "kind": "trap",
+   "text": "Silhouette IoU used about 11% of grid cells (grid 192). A face with a face part deleted scored 0.8803, the same as the finished one; adding a whole mouth moved it 0.0002 the wrong way. The fix aligns both figures by bounding box, area-means to a 192 grid and takes mean absolute grey difference over cells that are figure in both. A head crop is about the top 19%.",
+   "why": "Loops that optimise outline IoU report progress while faces and panels stay empty.",
+   "how_to_check": "Delete one interior part and rescore: the outline number must not move and the interior number must.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/interior_difference.py",
+   "line": 9,
+   "value": 5
+  },
+  {
+   "title": "A closed mesh can fold through itself and pass edge counts; test with rays",
+   "kind": "check",
+   "text": "An eye socket pushed through the skull left boundaryEdges=0 and nonManifold=0. Test: from up to 4000 vertices step out by 0.001 of the bbox diagonal, cast 3 non-axis rays, take majority parity; a vertex found inside is a defect. Grazing hits (cos<1e-4) count as undecided, and incident triangles are excluded by welded position. Report the sampled share.",
+   "why": "Watertightness checks say nothing about self-overlap.",
+   "how_to_check": "Push one pole of a sphere through the opposite side: edge counts stay 0, the ray test must fail.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/self_intersection.py",
+   "line": 9,
+   "value": 5
+  },
+  {
+   "title": "Turntable gate: find background enclosed inside the figure, and fail if the mask did not segment",
+   "kind": "check",
+   "text": "Render 0/90/180/270 (±5°); a missing angle fails. Flood fill background from the border; what stays unreached is a hole. Fail if the largest is over 4 px and holes exceed 0.01 of the area. An area-collapse ratio 0.15 alone does not see holes. On a dark gradient the gate once read area=0.9966 and passed with confidence, so an unisolated mask now blocks.",
+   "why": "A hole through a head is invisible to area and outline scores, and a bad mask passes everything.",
+   "how_to_check": "Feed a gradient-background shot and a shell with one face removed; both must fail.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/turntable_gate.py",
+   "line": 105,
+   "value": 4
+  },
+  {
+   "title": "Skin a rigid mesh in code: bake to world, bind with identity, update matrices before building the skeleton",
+   "kind": "technique",
+   "text": "Order: bones parent-first with offset = joint − parent joint; keep pose pivots at zero; updateMatrixWorld(true); new Skeleton; bake each mesh world matrix into its geometry, mesh at identity under the root, bind(skeleton, new Matrix4()); apply the pose to bones after binding; set a flag so the bake cannot run twice. Without the update a vertex at (0,2,0) read (0,3,0). Keeping the pivot and binding with matrixWorld gave half the swing.",
+   "why": "Each wrong variant renders something plausible and deforms wrongly.",
+   "how_to_check": "Rotate one bone 90° and compare one vertex with the hand-computed position; at rest all vertices must match the unskinned mesh.",
+   "engines": [
+    "threejs"
+   ],
+   "file": "forge/stage3_build/generate_threejs_factory.py",
+   "line": 2037,
+   "value": 5
+  },
+  {
+   "title": "Voxel geodesic weights with 1/d^3 stop arm bones pulling on the chest",
+   "kind": "technique",
+   "text": "Voxelise (default 32, max 96) by sampling triangles at half-voxel steps, flood fill outside with 1 voxel padding, run Dijkstra from each bone through solid voxels with 26 neighbours costing 1, √2, √3. Weight 1/d^3, d clamped at 0.5, top 4. Far chest vertex: arm share 8.6% at power 2, 2.8% at 3, 0.9% at 4. Report unreachable vertices.",
+   "why": "Straight-line distance jumps across gaps between limb and torso.",
+   "how_to_check": "Raise one arm and measure how far a far-side chest vertex moves.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage5_rig/geodesic_skinning.py",
+   "line": 40,
+   "value": 4
+  },
+  {
+   "title": "Keep hair, decals and panels rigid; automatic weights give hair neck weight",
+   "kind": "trap",
+   "text": "The geodesic path from the neck to a hair vertex runs through the skull, so hair took 8.1% neck weight on a fixture. Parent hair, detail, decal and panel parts to one bone instead of skinning them, and keep per-vertex part ids so they can be pinned.",
+   "why": "Hair then stretches when the neck bends.",
+   "how_to_check": "List vertices of rigid parts with more than one non-zero weight.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage5_rig/geodesic_skinning.py",
+   "line": 308,
+   "value": 3
+  },
+  {
+   "title": "Fill open seams between overlapping parts by blending weights with the other part's vertices; welding does not",
+   "kind": "technique",
+   "text": "For each vertex within R=0.006 of body height of another part, new weights = own + sum over all vertices within R of w_q·(1−d/R)², then top 4 renormalised, written after all reads. Over 176 posed frames background holes fell from 974 px in 30 blobs to 287 in 15, and dark creases rose 16% (31,316 to 36,470 px). Welding coincident vertices left 28 of 132 frames cracked, because parts overlap and do not share a rim.",
+   "why": "Part-built characters crack at shoulders when posed.",
+   "how_to_check": "Render posed frames from several angles and count background pixels enclosed by the figure.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage5_rig/skin_conditioning.py",
+   "line": 30,
+   "value": 4
+  },
+  {
+   "title": "Rig gates must count coverage: a clip or mesh that nobody sampled is a failure",
+   "kind": "process",
+   "text": "The gate list checks: every clip drives its bones (binding reaches the node within 2^-23 over at least 5 times), at least 64 vertices per mesh per frame and all finite, bind pose restores to 1e-12, skinned count equals visible mesh count, planted foot slide at most 0.01 of height, no joint scale, mesh data byte-identical after rigging. A gate without input reports unevaluated, never pass, and the clip list never comes from the harness's own report.",
+   "why": "Animation failures are silent: a wrong track name just does nothing.",
+   "how_to_check": "Rename one bone: the clip must fail, not play still.",
+   "engines": [
+    "threejs",
+    "godot",
+    "unity"
+   ],
+   "file": "forge/stage5_rig/rig_gates.py",
+   "line": 21,
+   "value": 4
+  },
+  {
+   "title": "Skinned meshes need frustumCulled=false or a bounds update in three.js",
+   "kind": "trap",
+   "text": "The bounding sphere of a SkinnedMesh is computed at rest, so a limb swung outside it makes the whole mesh vanish at screen edges. The generator switches culling off for skinned meshes.",
+   "why": "The bug only shows at some camera angles.",
+   "how_to_check": "Pose an arm far out and pan until only the arm is on screen.",
+   "engines": [
+    "threejs"
+   ],
+   "file": "forge/stage3_build/generate_threejs_factory.py",
+   "line": 2316,
+   "value": 2
+  },
+  {
+   "title": "Recalculate vertex weights with a zero-sum fallback before normalizeSkinWeights",
+   "kind": "trap",
+   "text": "Envelope weight is max(0,1−(d/r)²)², top 4. A vertex outside every envelope sums to zero and three.js then binds it to bone 0, usually the hips, which makes spikes. Give such a vertex weight 1 on the nearest bone.",
+   "why": "One stray vertex ruins a pose and no error is raised.",
+   "how_to_check": "Count vertices whose raw weight sum is zero before normalising.",
+   "engines": [
+    "threejs"
+   ],
+   "file": "forge/stage3_build/generate_threejs_factory.py",
+   "line": 2224,
+   "value": 3
+  },
+  {
+   "title": "Photosensitive-flash meter for effect captures, run over the frame sequence",
+   "kind": "check",
+   "text": "Capture at 24 Hz or more. Split the frame into up to 24×24 blocks; a change is 55/255 in R, G or B or 0.10 relative luminance from the last turning level, so ramps count once. Seven opposing changes in under 1 s are treated as more than three flashes; flag if over 60% of the area does it together or 25% separately. Also flag white over 18% of pixels, black frames, and residue over 2% at the end against an effects-off render.",
+   "why": "Effects tuned by eye strobe easily and agents never see it in stills.",
+   "how_to_check": "Run a synthetic 4 Hz full-screen flash and a single strike: only the first must flag.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/vfx/review.py",
+   "line": 32,
+   "value": 4
+  },
+  {
+   "title": "Judge effects against an effects-off render at the same pose and camera",
+   "kind": "process",
+   "text": "Capture beauty, effects-off and a binary subject mask at anticipation, commitment, contact, consequence and aftermath. Require frame difference at contact to exceed commitment by 0.02, motion between key beats 0.01, and flag if under 35% of subject pixels stay within 48 grey levels of the clean render. Numbers only point; a reviewer still says whether the weapon is visible at contact, with a new reason for each accepted flag.",
+   "why": "Glow and dust hide the thing the effect is about.",
+   "how_to_check": "Make the effect fully cover the weapon and confirm the flag fires.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/vfx/review.py",
+   "line": 34,
+   "value": 3
+  },
+  {
+   "title": "Effect lights: keep them in the scene at zero intensity, never toggle visible",
+   "kind": "trap",
+   "text": "Toggling an effect light's visibility changes the scene light count and three.js recompiles every lit material, which stutters on the first strike. Park idle lights with intensity and distance 0.",
+   "why": "The hitch appears exactly at contact, the worst moment.",
+   "how_to_check": "Log renderer.info.programs before and during the first effect.",
+   "engines": [
+    "threejs"
+   ],
+   "file": "runtime/vfx/core.mjs",
+   "line": 85,
+   "value": 4
+  },
+  {
+   "title": "Effects as a pure function of action time: seeded random by index, cue ages, absolute-time trail samples",
+   "kind": "technique",
+   "text": "Each effect draws from the cue list and a position: live cues are those with age < duration, newest N win; random values come from a hash of seed and index; trails sample the blade socket at past absolute times; particles use closed-form drag and gravity. Seek, pause and replay give the same frame.",
+   "why": "Frame-stepped simulation cannot be captured or reviewed repeatably.",
+   "how_to_check": "Render a frame by seeking and by playing to it; the PNGs must match.",
+   "engines": [
+    "any"
+   ],
+   "file": "runtime/vfx/core.mjs",
+   "line": 13,
+   "value": 3
+  },
+  {
+   "title": "Implicit surface nets: winding errors leave normals right, and boundary cells alias",
+   "kind": "trap",
+   "text": "With normals from the field gradient, a flipped winding shows only as a hollow shell under back-face culling. Quads must be emitted only where all four cells exist: at resolution 8 a sphere touching its bounds gave 60 out-of-range and 108 aliased index reads, and undefined silently became index 0. Pad bounds past the surface.",
+   "why": "Typed arrays do not throw on bad indices.",
+   "how_to_check": "Assert all indices < vertex count and signed volume > 0.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage3_build/generate_threejs_factory.py",
+   "line": 990,
+   "value": 3
+  },
+  {
+   "title": "Check that a recess is really cut: allow only implicit geometry with subtraction for cavity parts",
+   "kind": "check",
+   "text": "Components named like recesses (cavity, canal, recess, nostril, eye socket, or a hollow role) must be implicit SDF with a subtract operation. A deny-list of relief and card types had let a solid convex sphere pass as an eye socket.",
+   "why": "A schema validator that lists wrong shapes misses the next wrong shape.",
+   "how_to_check": "Submit a sphere named nostril and expect an error.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage2_spec/validate_sculpt_spec.py",
+   "line": 149,
+   "value": 4
+  },
+  {
+   "title": "Gate taper and paired parts: tip/root radius at most 0.55, left and right must be mirrors",
+   "kind": "number",
+   "text": "Hair locks with tip/root 0.58 to 0.79 read as noodles while the reference measured 0.087; compare narrowest and widest station. Negating both x and z is a 180° turn that keeps handedness, so a -l/-r pair must negate x only, checked in world space with left = +X when forward is +Z.",
+   "why": "Both errors look acceptable from the front.",
+   "how_to_check": "Compute ratios from the spec and compare mirrored world points of each pair.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage2_spec/validate_sculpt_spec.py",
+   "line": 304,
+   "value": 3
+  },
+  {
+   "title": "A gate that reads a missing key with a default is switched off",
+   "kind": "trap",
+   "text": "The scale hard gate (max error 0.08) read camelCase keys from a snake_case result, got 0.0 for both and could never fire. Index required measurements directly and fail on absence, and keep one known-bad fixture per gate that must fail.",
+   "why": "Defaults turn typos into passing results.",
+   "how_to_check": "Break each gate's input on purpose and confirm the gate fails.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/divine_eye.py",
+   "line": 295,
+   "value": 4
+  },
+  {
+   "title": "Whole-image outline and SSIM run on coarse grids, so small features are absent, not scored low",
+   "kind": "trap",
+   "text": "Luma terms are computed at 64×64 and edges at 96×96. A feature a few pixels wide in a 1920 px reference disappears before comparison. Judge such features from crops of each part.",
+   "why": "A high score is read as detail matching.",
+   "how_to_check": "Remove a thin detail and compare scores.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/divine_eye.py",
+   "line": 68,
+   "value": 3
+  },
+  {
+   "title": "A shape-similarity rescue that keeps the background is not background free",
+   "kind": "trap",
+   "text": "The module says the foreground mask drops the background, but the mask only sets a padded box; the unmasked grey is sampled, so gradients enter the HOG. The score (rescue threshold 0.48; real pairs about 0.53-0.58, a different shape 0.43) can lift an IoU-only rejection. Mask the pixels before the descriptor.",
+   "why": "The margins are about 0.05, within background effects.",
+   "how_to_check": "Change only the background and compare the score.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/objectness.py",
+   "line": 87,
+   "value": 2
+  },
+  {
+   "title": "Test interpenetration with edge midpoints and face centres, not only corners",
+   "kind": "trap",
+   "text": "A bar driven through a block has no corner of either inside the other. Sample vertices, edge midpoints and face centroids (about 2000), and need at least 2 reliable rays of 3 per point. A brute-force version did not finish in 10 minutes, so grid the triangles.",
+   "why": "Vertex-only tests pass the worst case.",
+   "how_to_check": "Cross two thin boxes and expect a hit.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/pairwise_penetration.py",
+   "line": 215,
+   "value": 3
+  },
+  {
+   "title": "Check a swept arc only after proving the sweep defines a plane",
+   "kind": "check",
+   "text": "Fit a PCA plane and require (λ2−λ3)/λ2 ≥ 0.35 before measuring bend radius; a short thick sweep is a rod and gives a confident meaningless radius. Then fit the centre by coarse-to-fine grid search and take span as 360 minus the largest gap, with a straight cone as negative control.",
+   "why": "A fit always returns a number.",
+   "how_to_check": "Run it on a straight cone: it must fail.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/swept_arc_gate.py",
+   "line": 219,
+   "value": 2
+  },
+  {
+   "title": "Require at least 3 edge-loop bands near each joint",
+   "kind": "check",
+   "text": "Window radius 0.35 of bone length along the axis (not a sphere), radial cap twice that; count separate bands (split where the gap exceeds half the mean gap), not vertices. A capsule shaft with one band has nothing to bend; place rings by construction in the generator.",
+   "why": "Dense end caps fool a vertex count.",
+   "how_to_check": "Bend the joint 90° and look for a sharp collapse.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage4_review/joint_loops.py",
+   "line": 36,
+   "value": 3
+  },
+  {
+   "title": "Weld a capsule by position and drop degenerate triangles",
+   "kind": "trap",
+   "text": "A raw CapsuleGeometry(0.35,0.7,16,32) has 194 boundary edges. mergeVertices with all attributes welds nothing; position-only mergeVertices leaves 66 false non-manifold edges from 64 degenerate triangles. Deduplicate by position and remove triangles with two equal corners.",
+   "why": "Topology checks report defects that are only artifacts.",
+   "how_to_check": "Count edges used once or more than twice after welding.",
+   "engines": [
+    "threejs"
+   ],
+   "file": "forge/stage5_rig/NOTES.md",
+   "line": 32,
+   "value": 2
+  },
+  {
+   "title": "Loop and gait targets for procedural walk and run clips",
+   "kind": "number",
+   "text": "Walk: duration 1.0-1.2 s, speed 0.40 body heights/s, foot contact 0.60 (double support 0.20). Run: 0.80 heights/s, contact 0.40 (flight 0.20). Legs half a cycle apart, foot lift 0.12 of stride. A clip loops only if each joint returns within 0.5° and the hip within 0.01 of height; if unmeasured the value is null. Measured from one rig with 11 clips, so treat as a start.",
+   "why": "Gives an agent numbers instead of adjectives.",
+   "how_to_check": "Sample the clip and compare speed, contact share and loop error.",
+   "engines": [
+    "any"
+   ],
+   "file": "forge/stage5_rig/action_design.py",
+   "line": 1012,
+   "value": 3
+  },
+  {
+   "title": "Count islands and open edges on welded positions for imported GLB",
+   "kind": "trap",
+   "text": "glTF splits vertices at UV seams, so raw non-manifold counts inflate (43,462 against 245 on one generated model). Weld only in a union-find or a copy, keep UVs. Delete islands under 100 vertices and under 0.002 of the largest.",
+   "why": "Raw counts cause needless repair passes.",
+   "how_to_check": "Report both counts.",
+   "engines": [
+    "blender",
+    "any"
+   ],
+   "file": "forge/textured/inspect.py",
+   "line": 7,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "forge/stage0_route, most of stage1_intake and stage6_compose, forge/_shared",
+   "why": "routing, journals and authority plumbing; budget"
+  },
+  {
+   "what": "runtime/vfx wind, spirit, fire, energy, smoke, sound, shockwave, atmosphere, weapon-skill; most of destruction and lightning; forge/vfx/plan.py",
+   "why": "effect shaders and presets; budget"
+  },
+  {
+   "what": "grimoire/character head_construction, structure_decomposition, readiness/*, intake/*; most of docs/design and grimoire/review",
+   "why": "prose guidance; budget"
+  },
+  {
+   "what": "forge/textured render, sheet, deliver, jev_backend; tests",
+   "why": "plumbing; tests only used to confirm limits"
+  }
+ ]
+}

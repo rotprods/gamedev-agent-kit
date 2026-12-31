@@ -1,0 +1,575 @@
+{
+ "source": "genex-games/genex-desktop",
+ "commit": "26d6e8d9a92437489c74b01900c0d1310f9e68bd",
+ "licence": "MIT",
+ "verdict": "adopt",
+ "why": "MIT, deep and tested-minded playtest, motion-check and judging code; adopt the mechanisms and thresholds, not the app.",
+ "read": {
+  "text_kb": 52345,
+  "read_kb": 483,
+  "files": 4397,
+  "opened": 56,
+  "whole": 42
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "boot",
+    "label": "Instrumented page",
+    "does": "wraps WebGL, audio, pointer lock and samples frames",
+    "file": "scripts/evals/prober/instrument.ts"
+   },
+   {
+    "id": "entrance",
+    "label": "Entrance phase",
+    "does": "gets past the title screen and needs a witness",
+    "file": "scripts/evals/prober/phases/entrance.ts"
+   },
+   {
+    "id": "baseline",
+    "label": "Idle baselines",
+    "does": "sets change thresholds with no input",
+    "file": "scripts/evals/prober/phases/baseline.ts"
+   },
+   {
+    "id": "inputs",
+    "label": "Directions, verbs, look",
+    "does": "sends input and measures the response",
+    "file": "scripts/evals/prober/phases/verbs.ts"
+   },
+   {
+    "id": "soak",
+    "label": "Seeded soak",
+    "does": "5 minutes of random input",
+    "file": "scripts/evals/prober/phases/soak.ts"
+   },
+   {
+    "id": "frames",
+    "label": "Pixel maths",
+    "does": "exposure, diff, motion, scale",
+    "file": "scripts/evals/prober/frames.ts"
+   },
+   {
+    "id": "verdicts",
+    "label": "Verdict rules",
+    "does": "demotes fails behind closed doors",
+    "file": "scripts/evals/prober/verdicts.ts"
+   },
+   {
+    "id": "evidence",
+    "label": "Judge evidence",
+    "does": "8 frames plus log summaries",
+    "file": "scripts/evals/grade/checklist/evidence.ts"
+   },
+   {
+    "id": "checklist",
+    "label": "Checklist judge",
+    "does": "votes per item and family",
+    "file": "scripts/evals/grade/checklist/grade.ts"
+   },
+   {
+    "id": "pairwise",
+    "label": "Pairwise judge",
+    "does": "both orders, blind",
+    "file": "scripts/evals/grade/pairwise.ts"
+   },
+   {
+    "id": "calibrate",
+    "label": "Calibration",
+    "does": "planted bad games gate grading",
+    "file": "scripts/evals/calibrate/run.ts"
+   },
+   {
+    "id": "computer",
+    "label": "Agent computer",
+    "does": "drives a game and notes still state",
+    "file": "src/substrate/computer-response.ts"
+   },
+   {
+    "id": "protocol",
+    "label": "Play protocol",
+    "does": "step-locked JSON control of native games",
+    "file": "docs/play-protocol.md"
+   },
+   {
+    "id": "ueplay",
+    "label": "Unreal play driver",
+    "does": "holds inputs on the game clock",
+    "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/play.py"
+   },
+   {
+    "id": "uedetect",
+    "label": "Play detectors",
+    "does": "falls, hitches, T-pose, slide",
+    "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/detect.py"
+   },
+   {
+    "id": "uemotion",
+    "label": "Motion check",
+    "does": "per-frame slide, pop, montage numbers",
+    "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_build/motion_check_math.py"
+   },
+   {
+    "id": "finish",
+    "label": "Finish reviewer",
+    "does": "independent yes or no on 'done'",
+    "file": "src/harness-seed/loop/finish-check.ts"
+   }
+  ],
+  "edges": [
+   {
+    "from": "boot",
+    "to": "baseline",
+    "rel": "streams",
+    "why": "frame diffs sampled in the page"
+   },
+   {
+    "from": "entrance",
+    "to": "inputs",
+    "rel": "feeds",
+    "why": "inputs count only after entry"
+   },
+   {
+    "from": "baseline",
+    "to": "inputs",
+    "rel": "configures",
+    "why": "change threshold"
+   },
+   {
+    "from": "inputs",
+    "to": "verdicts",
+    "rel": "feeds",
+    "why": "responses"
+   },
+   {
+    "from": "soak",
+    "to": "verdicts",
+    "rel": "feeds",
+    "why": "windows and heap"
+   },
+   {
+    "from": "frames",
+    "to": "verdicts",
+    "rel": "feeds",
+    "why": "pixel numbers"
+   },
+   {
+    "from": "verdicts",
+    "to": "evidence",
+    "rel": "checks",
+    "why": "withholds frames that do not show the game"
+   },
+   {
+    "from": "evidence",
+    "to": "checklist",
+    "rel": "feeds",
+    "why": "frames and logs"
+   },
+   {
+    "from": "evidence",
+    "to": "pairwise",
+    "rel": "feeds",
+    "why": "two sides"
+   },
+   {
+    "from": "calibrate",
+    "to": "checklist",
+    "rel": "checks",
+    "why": "refuses grading if red"
+   },
+   {
+    "from": "computer",
+    "to": "protocol",
+    "rel": "calls",
+    "why": "native games"
+   },
+   {
+    "from": "computer",
+    "to": "ueplay",
+    "rel": "calls",
+    "why": "editor play"
+   },
+   {
+    "from": "uedetect",
+    "to": "computer",
+    "rel": "feeds",
+    "why": "findings shown with each move"
+   },
+   {
+    "from": "uemotion",
+    "to": "finish",
+    "rel": "feeds",
+    "why": "measured proof"
+   },
+   {
+    "from": "computer",
+    "to": "finish",
+    "rel": "feeds",
+    "why": "captures"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Judge motion with numbers read every frame: the foot-slide ratio",
+   "kind": "technique",
+   "text": "While the body moves at 50 cm/s or more, take the slowest grounded foot's ground speed divided by the body's speed, each frame; report the median. Grounded = within 6 cm of that foot's floor height (the 10th percentile of its height under the body). Above 0.30 is sliding; steps longer than 0.15 s are skipped. The author's duel read 0.14-0.23 when fixed, 1.0 with the bug put back and 0.49 with a run montage restarted each frame.",
+   "why": "Stills and judges miss feet that ride along with the body.",
+   "how_to_check": "Put the bug back and see the ratio jump above 0.30; a fixed run stays under it.",
+   "engines": "Unreal (code); the maths works in any engine with foot bone positions",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_build/motion_check_math.py",
+   "line": 30,
+   "value": 5
+  },
+  {
+   "title": "Capture frames of a running Unreal game without them coming out identical",
+   "kind": "trap",
+   "text": "Each high-resolution shot stops the game clock while it renders (about 1 s at 1280x720), and the automation screenshot writes its file twice. Frames asked by wall clock land in the same frozen moment, so they are identical while the pawn 'moves'; the frame after a stall can jump the game 0.4 s. Fix: shoot with HighResShot, schedule by game time, set global time dilation to 0.0001 until the file is on disk plus 1 frame, ask one at a time, pause every wall-clock timeout meanwhile.",
+   "why": "An agent reads a motion strip that is false: repeated poses, or gaps of 0.02-0.42 s where 0.05 s was asked.",
+   "how_to_check": "Record pawn pose per frame; consecutive files must differ and time gaps must equal the interval.",
+   "engines": "Unreal Engine 5.8",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_build/shots.py",
+   "line": 14,
+   "value": 5
+  },
+  {
+   "title": "Notice 'the game did not answer' from state, not pixels",
+   "kind": "check",
+   "text": "After each move that pressed something, compare the game's state with the last one seen. Use the game's own checksum if it has one; else drop fields that move by themselves (clock, frame, fps, input echo, held keys, volatile). From the 3rd unchanged input in a row, say so: something holds the controls (menu, cutscene, dead player, no focus); if the game clock stood too, it is paused. The note decides nothing.",
+   "why": "An agent keeps playing into a dialog and reports the game as tested.",
+   "how_to_check": "Open a pause menu and send 3 keys: the note must appear and say frozen.",
+   "engines": "Any engine that can report state",
+   "file": "src/substrate/computer-response.ts",
+   "line": 17,
+   "value": 5
+  },
+  {
+   "title": "Confirm the game was entered by witnesses, never by changed pixels",
+   "kind": "technique",
+   "text": "Entry counts only if one of these holds: a pointer lock is held after the gesture, the clicked start control is gone, the press-any-key line is gone, or the camera moved and was not already moving in idle (over 0.25 units or 5 degrees). If a door was seen and never opened, every input-side FAIL is turned into UNKNOWN; this demotion never turns a fail into a pass.",
+   "why": "A probe stuck on a title screen reports 'controls do not work', or a jump on the menu counts as entry.",
+   "how_to_check": "Run it on a game with a start overlay it cannot click: rows must be unknown, not fail.",
+   "engines": "Web games; same idea anywhere",
+   "file": "scripts/evals/prober/verdicts.ts",
+   "line": 1273,
+   "value": 5
+  },
+  {
+   "title": "Give the judge motion as full-size frames with their game times",
+   "kind": "process",
+   "text": "Send up to 24 frames in order, each full size, each labelled with game time and the gap to the previous one, under 20 MB in total. Tell the judge to compare body travel with foot steps, look for pose jumps and cut moves, and say when frames cannot show the answer. The author reports a critic that scored stills for 17 rounds while fighters slid, and a contact sheet of tiny frames that let it say the feet looked planted.",
+   "why": "The kit says not to judge motion from stills; this is a way to judge it, with its limit.",
+   "how_to_check": "Show it a strip with the slide bug planted; it must name it.",
+   "engines": "Any engine that can save timed frames",
+   "file": "src/harness-seed/loop/judge-frames-prompts.ts",
+   "line": 26,
+   "value": 5
+  },
+  {
+   "title": "No grading until the grader passes planted bad games and one good game",
+   "kind": "process",
+   "text": "Fixtures: empty canvas, placeholder only, broken build, untouched template, a known-good mini golf. The four bad ones must never pass the gate or a checklist item; the broken build must be typed as build failed and the untouched template as untouched; the good one must pass and score at least 0.75. A green result is tied to prober version, prompt hash and model ids; change any and grading refuses until recalibrated.",
+   "why": "A grader that says yes to everything, or no to everything, is found before it counts.",
+   "how_to_check": "Swap in a prompt that always answers yes: calibration must go red.",
+   "engines": "Any",
+   "file": "scripts/evals/calibrate/expectations.ts",
+   "line": 19,
+   "value": 5
+  },
+  {
+   "title": "Validate an authoritative multiplayer room by fuzz plus double replay",
+   "kind": "check",
+   "text": "Run the room module in the server's sandbox for 30 simulated seconds with random and adversarial players, check every tick, hold p99 tick CPU to a budget, then replay the seeded run twice and compare state hashes. The sandbox has no Date, setTimeout or fetch: time is tick x dt, randomness is a seeded context call. A run shorter than 30 s never passes; a wall-clock stall on a busy machine is 'no verdict'.",
+   "why": "Finds nondeterminism, unbounded state, orphaned entities and faults before publishing.",
+   "how_to_check": "Plant Math.random or a module-level counter: the hashes must differ.",
+   "engines": "Any server-authoritative game",
+   "file": "src/plugins/genex/skills/genex-authoritative-multiplayer/references/testing.md",
+   "line": 10,
+   "value": 5
+  },
+  {
+   "title": "Multiplayer acceptance test with bots and a bad link",
+   "kind": "process",
+   "text": "Serve the room locally with 3 bots that wander and fire, at 75 ms each way, then add 120 ms jitter. Check: ping reads a little over 150 ms; others move smoothly about 100 ms behind and the delay may grow to 250 ms under jitter; a shot at a moving target as drawn hits, a dodged one misses; respawn snaps; leave and rejoin removes the body; visible corrections near 0. Then say what was not exercised.",
+   "why": "Two tabs on localhost hide every latency bug.",
+   "how_to_check": "Read the server report line: strikes 0, no last fault, p99 tick well under budget.",
+   "engines": "Any server-authoritative game",
+   "file": "src/plugins/genex/skills/genex-authoritative-multiplayer/references/testing.md",
+   "line": 116,
+   "value": 4
+  },
+  {
+   "title": "Always-on bug detectors while anything plays",
+   "kind": "technique",
+   "text": "Each frame: player position not finite; pawn gone; falling faster than 3 m/s for 8 game seconds; one frame over 0.75 wall seconds (skip the first 3 s and screenshot stalls); move over 20 m in one frame. Report a kind on its 1st, 10th, 100th and 1000th time, with a picture for the first of each kind per run (12 at most).",
+   "why": "A bot or an agent plays past a fall through the floor; the detector does not.",
+   "how_to_check": "Teleport the pawn and remove a floor tile; both codes must appear once, not every frame.",
+   "engines": "Unreal (code); trivial in any engine",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/detect.py",
+   "line": 36,
+   "value": 4
+  },
+  {
+   "title": "Pose-pop detector that does not flag sword swings",
+   "kind": "technique",
+   "text": "Per bone, in the body's own frame: a jump is 12 cm or more in one frame and at least 4 times the median speed of 5 frames either side (never under 30 cm/s). It is a pop only if a jump within 0.1 s undoes at least half of it, or 3 of the 6 bones (pelvis, head, hands, feet) jump in the same frame. Frames over 0.1 s apart are not read; if over half are, the check reports 'too slow', never clean.",
+   "why": "Separates animation glitches from fast motion.",
+   "how_to_check": "Flash a T-pose for one frame: flagged. A fast attack: not flagged.",
+   "engines": "Unreal; any skeletal animation",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_build/motion_check_math.py",
+   "line": 48,
+   "value": 4
+  },
+  {
+   "title": "Three cheap character checks: sliding, T-pose, floating or sunk",
+   "kind": "check",
+   "text": "Every 0.2 s for characters within 30 m: sliding = body went 150 cm in 1.2 s while every foot moved under 6 cm in body space; T-pose = both shoulder-to-hand vectors at least 35 cm long, rise/length at most 0.25, |cos with facing| at most 0.35; float or sunk = lowest foot more than 25 cm above or below a downward trace. Each must hold 1 s; skip ragdolls and hidden driver meshes.",
+   "why": "Finds broken animation and placement without any picture.",
+   "how_to_check": "Spawn one character with no anim blueprint and one raised 50 cm.",
+   "engines": "Unreal (code); any engine with bone positions",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/looks_math.py",
+   "line": 19,
+   "value": 4
+  },
+  {
+   "title": "Ask one checklist item per call, three votes, two model families",
+   "kind": "technique",
+   "text": "Each call: the request, one item, the phrase it traces to, at most 8 frames after entry, 4 kB of console and of network log. 'Probably' is NO. A vote is valid only with exactly one 'VERDICT: YES|NO' line; a failed or odd reply is invalid, not NO. Odd vote count of 3 or more, at least 2 decided, else inconclusive; two families must agree; a grade where any family passes the control item is void.",
+   "why": "One call with many items drifts; one model is one opinion.",
+   "how_to_check": "Feed garbled replies: the result must be inconclusive, not fail.",
+   "engines": "Any",
+   "file": "scripts/evals/grade/checklist/vote.ts",
+   "line": 18,
+   "value": 4
+  },
+  {
+   "title": "Test cases that a game judge must get right",
+   "kind": "process",
+   "text": "Keep fixed pairs: startup error vs valid; disconnected input vs working; floating object vs grounded; clipped text vs legible; prettier scene that breaks a control; identical builds (tie is right); missing camera or malformed reply (stays 'no evidence'); the asked change vs an attractive unrelated one; polish vs an unfinished new system. Run a new judge in shadow mode on them before it decides anything.",
+   "why": "Extends planted faults from geometry to behaviour, scope and regressions.",
+   "how_to_check": "Count false acceptance of broken builds; swapping A and B must not change the choice.",
+   "engines": "Any",
+   "file": "docs/judge-evaluation.md",
+   "line": 22,
+   "value": 4
+  },
+  {
+   "title": "Read the camera of a three.js game from outside",
+   "kind": "technique",
+   "text": "Wrap getUniformLocation and keep locations asked for the name 'viewMatrix', then copy what uniformMatrix4fv uploads to them. Camera position is -R^T t and forward is minus the third row of R. Guessing 'the matrix uploaded most often' failed: peak repeat was 1 across 87,876 uploads.",
+   "why": "Gives a probe camera position, heading and pitch with no help from the game.",
+   "how_to_check": "Turn the camera by a known angle and compare.",
+   "engines": "Web: three.js and renderers that name the uniform viewMatrix",
+   "file": "scripts/evals/prober/instrument.ts",
+   "line": 1011,
+   "value": 4
+  },
+  {
+   "title": "Headless browsers refuse pointer lock: shim it and then prove the mouse arrived",
+   "kind": "trap",
+   "text": "A probe cannot get past a click-to-lock door, so it wraps requestPointerLock and grants a synthetic lock if the real one fails. The shim alone proves nothing: count look input as delivered only if the heading swept 5 degrees or more in the time windows right after the probe's mouse deltas (keyboard turns and follow cameras also move it). Otherwise input FAILs become UNKNOWN.",
+   "why": "Shooters look dead to a probe, or a shim hides that look never worked.",
+   "how_to_check": "Disable the game's mousemove handler: verdict must be unknown, with the sweep numbers.",
+   "engines": "Web first-person games",
+   "file": "scripts/evals/prober/verdicts.ts",
+   "line": 298,
+   "value": 4
+  },
+  {
+   "title": "Seeded soak with a stillness floor and a heap rule",
+   "kind": "number",
+   "text": "5 minutes: keys 70%, pointer moves 20%, clicks 10%, seeded; a refused input still consumes its random draws. Cut into 20 s windows; change above a quarter of the idle p95 (not the input threshold) in at least 80% means no soft lock. Heap is unbounded only if slope over 100 KiB/s after dropping the first 25% AND end over 1.6x start. Chromium needs --enable-precise-memory-info or the value is quantised.",
+   "why": "Soak verdicts that are not noise.",
+   "how_to_check": "Plant a leak and a freeze at minute 2.",
+   "engines": "Web games",
+   "file": "scripts/evals/prober/phases/soak-rows.ts",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "A lost WebGL context is often not a failure",
+   "kind": "trap",
+   "text": "Libraries create a throwaway context to probe support and drop it, firing webglcontextlost. Counting it failed nearly half of a measured corpus of games that rendered fine. Fail only if no restore event follows and the page's animation-frame loop did not keep running 2 s or more after the loss.",
+   "why": "False 'renderer crashed' reports.",
+   "how_to_check": "Call loseContext on a spare canvas: no failure.",
+   "engines": "WebGL games",
+   "file": "scripts/evals/prober/context-loss.ts",
+   "line": 5,
+   "value": 4
+  },
+  {
+   "title": "A probe's own drag can leave the camera on the floor",
+   "kind": "trap",
+   "text": "Drag tests pitch a drag-to-look camera down and every later frame shows ground; the judge then scores the floor. Restore pitch to within 20 degrees with a closed loop (up to 3 drags, read the camera between). Withhold the judge if more than half of at least 8 camera samples are over 60 degrees off the horizon.",
+   "why": "Judges score the probe's damage as the game.",
+   "how_to_check": "Read pitch after the drag phase; it must be back.",
+   "engines": "Any 3D probe",
+   "file": "scripts/evals/prober/verdicts.ts",
+   "line": 517,
+   "value": 4
+  },
+  {
+   "title": "Refuse to judge frames that never show the game",
+   "kind": "check",
+   "text": "Need at least 3 page frames after the first animation frame (both times in one clock) or after the first non-flat render in a phase after the entry gesture; gameplay must have been reached; canvas-only captures do not count because they miss the HTML HUD. A frame is flat if it has 4 or fewer colours at 5 bits per channel, one colour over 99.5%, or luma deviation under 0.005 with range under 0.05.",
+   "why": "A judge given loading cards scored a game 0 of 9.",
+   "how_to_check": "Feed only loading-screen frames: output is 'insufficient', no model call.",
+   "engines": "Any",
+   "file": "scripts/evals/prober/verdicts.ts",
+   "line": 730,
+   "value": 4
+  },
+  {
+   "title": "Forbid the eval's wording inside prompts and templates",
+   "kind": "check",
+   "text": "A static check scans the agent's seed prompts, game template and skills for any 7-word run of a test brief or any 4-word or longer phrase traced by a checklist item; private holdout cases are added locally.",
+   "why": "Stops a kit from being tuned to its own tests without anyone noticing.",
+   "how_to_check": "Paste a brief sentence into a skill: the check must fail.",
+   "engines": "Any project with agent evals",
+   "file": "docs/evals.md",
+   "line": 199,
+   "value": 4
+  },
+  {
+   "title": "Attack your own remote events and read server state before and after",
+   "kind": "process",
+   "text": "List every remote the client can reach and send each: nothing, wrong types, negative, huge and broken numbers, a 50,000-character string, other players' and world objects, then a burst of 60. Read leaderstats, attributes and server storage before and after each. Stop after 2 minutes, and send nothing if the play can reach live saved data.",
+   "why": "Finds exploitable server handlers.",
+   "how_to_check": "Plant a remote that adds the sent number to coins.",
+   "engines": "Roblox (code); any client-server game",
+   "file": "docs/computer-use.md",
+   "line": 214,
+   "value": 4
+  },
+  {
+   "title": "Hold game inputs for game seconds, with a wall cap",
+   "kind": "technique",
+   "text": "Time every hold by the play world's clock, because a loaded editor at a few fps gave a wall-timed hold about 1 s of input. Release anyway after 4 x seconds + 10 s of wall time. A hold of 0.15 s or less is a one-tick tap, since a forced key re-fires every frame it stays forced. For mouse motion force the value for one frame, then zero for one frame: releasing a forced analog key injects its opposite.",
+   "why": "Agent input that does nothing, repeats, or moves the view back.",
+   "how_to_check": "Count key-press events per tap; yaw must not return after a look.",
+   "engines": "Unreal Enhanced Input console commands",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/play.py",
+   "line": 404,
+   "value": 4
+  },
+  {
+   "title": "A small step-locked protocol to drive any engine",
+   "kind": "technique",
+   "text": "JSON lines on stdin/stdout: hello with capability levels, screenshot, key, pointer, look, pause, step ms, reset seed, state, quit. State carries a checksum that changes only with the simulation, an echo of input received, and non-reproducible values under 'volatile'. Trap: a key down and up queued while paused apply in the same tick and are never seen; send a press that lasts one tick.",
+   "why": "Lets an agent play Godot, Unity or native games reproducibly.",
+   "how_to_check": "Same seed and inputs twice give equal states without 'volatile'.",
+   "engines": "Godot, Unity, Unreal, native",
+   "file": "docs/play-protocol.md",
+   "line": 150,
+   "value": 4
+  },
+  {
+   "title": "Catch montages cut, restarted or stuck",
+   "kind": "check",
+   "text": "Read the active montage and position each frame. Cut: ended under 80% of its length with over 0.3 s left, blend-out counted as played. Restarted: position back by more than 0.05 s to the start before its end. Stuck: active 0.5 s or longer and advanced under 20% of what its play rate allows (something replays it every frame). Two or more full loops then a stop is a loop let go, not a cut.",
+   "why": "Finds attacks that never finish, which stills cannot show.",
+   "how_to_check": "Call Play Montage every tick: 'stuck' must be reported.",
+   "engines": "Unreal",
+   "file": "src/plugins/unreal/GenexEditorHelper/Content/Python/genex_build/motion_check_math.py",
+   "line": 59,
+   "value": 3
+  },
+  {
+   "title": "Compare input response with what the screen did anyway",
+   "kind": "number",
+   "text": "Threshold = max(3 x p95 of the idle frame diffs, 0.004), from at least 5 samples; take a second idle baseline after entering, since a menu's drift is not gameplay's. A response must also exceed the largest diff in the equal 1.2 s window before the press. Audio must reach 2 x the p90 of recent RMS and 0.002.",
+   "why": "Weather, idle animation and follow cameras pass a fixed threshold with no input.",
+   "how_to_check": "Send no key in an animated scene: it must not count.",
+   "engines": "Any",
+   "file": "scripts/evals/prober/phases/baseline.ts",
+   "line": 15,
+   "value": 3
+  },
+  {
+   "title": "Latency: trust a fast pass, not a slow fail from a slow sampler",
+   "kind": "number",
+   "text": "Target 200 ms to first pixel or sound change. A measurement under 200 ms passes at any sampler resolution; a slower one fails only if the sampler resolved 100 ms or finer, else it is unknown. No response at all from guessed verbs is unknown.",
+   "why": "A slow screenshot loop is not a slow game.",
+   "how_to_check": "Throttle the sampler to 500 ms: no latency FAIL may appear.",
+   "engines": "Any",
+   "file": "scripts/evals/prober/phases/ack.ts",
+   "line": 97,
+   "value": 2
+  },
+  {
+   "title": "Direction keys: judge only strong, opposite readings",
+   "kind": "number",
+   "text": "Correlate column profiles on a 160x90 grid for translation. Opposite keys must give opposite signs; a same-sign result fails only if both shifts are 6 columns or more, else unknown. Forward motion is seen as expansion (scale search 0.88-1.12, step 0.005, both axes agreeing, correlation 0.55 or more); a top-down camera shows none, which means 'cannot tell', not 'backward'.",
+   "why": "Pixel motion analysis lies easily; this states its limits.",
+   "how_to_check": "Invert one axis in a test game.",
+   "engines": "Any",
+   "file": "scripts/evals/prober/verdicts.ts",
+   "line": 610,
+   "value": 3
+  },
+  {
+   "title": "Never let a random probe click page chrome or type into a field",
+   "kind": "trap",
+   "text": "A random soak click hit 'Sign in' and the run left the game. Before a click, read the accessible name of the nearest interactive ancestor at that point and refuse links and names matching sign in, account, settings, credits, privacy, close. Before a key, check what has focus. Any time off the game's origin fails the run.",
+   "why": "A run that measured another page reports on the wrong thing.",
+   "how_to_check": "Put a Sign in link over the canvas: the click must be refused and logged.",
+   "engines": "Web probes",
+   "file": "scripts/evals/prober/verdicts.ts",
+   "line": 28,
+   "value": 3
+  },
+  {
+   "title": "A final reviewer for 'done', fed only evidence",
+   "kind": "process",
+   "text": "On a claim, a read-only reviewer with no part in the work gets the person's own messages word for word, the claim and proof marked as data, captures, and the list of what the builder says is unfinished. It answers yes/no with done and not-done lists. A yes lapses if the build moved while it read.",
+   "why": "The builder approving itself, or relayed wording replacing the request.",
+   "how_to_check": "Edit the build during review: the yes must be discarded.",
+   "engines": "Any",
+   "file": "src/harness-seed/loop/finish-check-prompts.ts",
+   "line": 77,
+   "value": 3
+  },
+  {
+   "title": "Refuse biased wording in a pairwise rubric by script",
+   "kind": "check",
+   "text": "The rubric is fixed text, hashed, and refused if it matches incumbent, champion, challenger or 'keeps ties', contains a placeholder or a product-only contract. Five facets are asked separately (overall, works, visuals, feel, play). If one side has no build and the other has evidence, it forfeits with no model call.",
+   "why": "A rubric that names the old version biases the judge.",
+   "how_to_check": "Add 'the incumbent keeps ties': loading must fail.",
+   "engines": "Any",
+   "file": "scripts/evals/grade/pairwise.ts",
+   "line": 52,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "src/substrate/engines, plugins, mcp, bonsai, local-server",
+   "why": "model provider adapters and plugin loading; outside the wanted topics"
+  },
+  {
+   "what": "src/main/play, src/main/dev",
+   "why": "main/play is store, gallery, purchases and installs; main/dev not opened"
+  },
+  {
+   "what": "most of src/harness-seed/loop (director, workers, chat turns, verdict.ts, observers)",
+   "why": "orchestration; only finish check, proof head and judge frames read"
+  },
+  {
+   "what": "prober: instrument.ts (most), full-probe, playwright-driver, probe-budget, mobile, interact, legibility",
+   "why": "wiring and repeat of rows read"
+  },
+  {
+   "what": "scripts/evals report, campaign, collect, ledger, lanes, review, remote, watch, boot-scan",
+   "why": "run management and statistics"
+  },
+  {
+   "what": "Unreal: pilot.py, pilot_game.py, motion_strip callers, multiplayer C++ and its PIE tests, editor-log.ts, automation-tests.ts, playtest-record.ts",
+   "why": "budget; multiplayer PIE tests are the best next read"
+  },
+  {
+   "what": "Unity, Godot, Roblox plugin code; tests/; other docs and Genex skills",
+   "why": "budget or product specific"
+  }
+ ]
+}

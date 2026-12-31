@@ -1,0 +1,579 @@
+{
+ "source": "duolahypercho/earthonline",
+ "part": "drawing a whole city",
+ "commit": "cef5689ffbb83d37b1561b716a37f2ee19c49432",
+ "licence": "Apache-2.0 for independent code; Nanite pages, vegetation assembly and Lumen folders are under the Unreal EULA; map data ODbL; assets mixed",
+ "verdict": "learn",
+ "why": "Strong, measured GPU-driven city techniques; take the ideas, never the Unreal-derived folders.",
+ "read": {
+  "text_kb": 127063,
+  "read_kb": 570,
+  "files": 8322,
+  "opened": 52,
+  "whole": 27
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "cull",
+    "label": "GPU object cull",
+    "does": "chooses LOD, frustum and HZB test per object",
+    "file": "native/eo-render/src/lib.rs"
+   },
+   {
+    "id": "classes",
+    "label": "City class lists",
+    "does": "splits opaque city by surface class with one pipeline each",
+    "file": "native/README.md"
+   },
+   {
+    "id": "clusters",
+    "label": "City clusters",
+    "does": "128-triangle chunks, prefix-sum cull, late HZB",
+    "file": "native/eo-render/src/city_clusters.rs"
+   },
+   {
+    "id": "bins",
+    "label": "City material bins",
+    "does": "id pass then one shader per material",
+    "file": "native/eo-render/src/city_bins.rs"
+   },
+   {
+    "id": "hier",
+    "label": "Cluster hierarchy",
+    "does": "pages, parent fallback, error in metres",
+    "file": "native/eo-render/src/cluster_geometry.rs"
+   },
+   {
+    "id": "cdraw",
+    "label": "Cluster traversal",
+    "does": "projects error to pixels and requests pages",
+    "file": "native/eo-render/src/cluster_draw.wgsl"
+   },
+   {
+    "id": "vt",
+    "label": "Virtual texture cache",
+    "does": "page demand, replacement, uploads",
+    "file": "native/eo-render/src/virtual_texture.rs"
+   },
+   {
+    "id": "vtvis",
+    "label": "Visible page requests",
+    "does": "tallies one lookup per visible pixel",
+    "file": "native/eo-render/src/virtual_texture/visible.rs"
+   },
+   {
+    "id": "vttab",
+    "label": "Resolved page table",
+    "does": "one read per lookup",
+    "file": "native/eo-render/src/virtual_texture/resolved.rs"
+   },
+   {
+    "id": "sward",
+    "label": "Lawn sward cull",
+    "does": "places grass clumps on GPU",
+    "file": "native/eo-render/src/lawn_blades_sward_cull.wgsl"
+   },
+   {
+    "id": "reach",
+    "label": "Posed page cull",
+    "does": "bounds moved blades per shadow page",
+    "file": "native/eo-render/src/lawn_blades_reach.wgsl"
+   },
+   {
+    "id": "rock",
+    "label": "Scanned rock LOD",
+    "does": "per-piece level by projected radius",
+    "file": "native/eo-render/src/groundcover/rock_cull.wgsl"
+   },
+   {
+    "id": "imp",
+    "label": "Tree impostors",
+    "does": "octahedral cards past mesh range",
+    "file": "native/eo-render/src/tree_impostors.wgsl"
+   },
+   {
+    "id": "feed",
+    "label": "Light field feed",
+    "does": "indirect light for props from world cache",
+    "file": "native/eo-render/src/light_field.wgsl"
+   },
+   {
+    "id": "di",
+    "label": "ReSTIR many lights",
+    "does": "stochastic lamp shadows",
+    "file": "native/eo-render/src/restir_di.wgsl"
+   },
+   {
+    "id": "refl",
+    "label": "Traced reflections",
+    "does": "rays, cap and history clamp",
+    "file": "native/eo-render/src/rt_reflect.wgsl"
+   }
+  ],
+  "edges": [
+   {
+    "from": "cull",
+    "to": "classes",
+    "rel": "feeds",
+    "why": "sorted by class"
+   },
+   {
+    "from": "cull",
+    "to": "clusters",
+    "rel": "feeds",
+    "why": "commands cut to clusters"
+   },
+   {
+    "from": "clusters",
+    "to": "bins",
+    "rel": "feeds",
+    "why": "survivors reach the id pass"
+   },
+   {
+    "from": "bins",
+    "to": "vtvis",
+    "rel": "feeds",
+    "why": "shaders stop writing buffers"
+   },
+   {
+    "from": "vtvis",
+    "to": "vt",
+    "rel": "feeds",
+    "why": "demand per page"
+   },
+   {
+    "from": "vt",
+    "to": "vttab",
+    "rel": "configures",
+    "why": "publishes table"
+   },
+   {
+    "from": "vttab",
+    "to": "bins",
+    "rel": "feeds",
+    "why": "lookups"
+   },
+   {
+    "from": "hier",
+    "to": "cdraw",
+    "rel": "streams",
+    "why": "pages"
+   },
+   {
+    "from": "cdraw",
+    "to": "hier",
+    "rel": "feeds",
+    "why": "page requests"
+   },
+   {
+    "from": "sward",
+    "to": "reach",
+    "rel": "feeds",
+    "why": "clump list"
+   },
+   {
+    "from": "feed",
+    "to": "sward",
+    "rel": "configures",
+    "why": "ambient light"
+   },
+   {
+    "from": "cull",
+    "to": "rock",
+    "rel": "checks",
+    "why": "shares frustum and HZB"
+   },
+   {
+    "from": "cull",
+    "to": "imp",
+    "rel": "feeds",
+    "why": "handover by distance"
+   },
+   {
+    "from": "di",
+    "to": "refl",
+    "rel": "feeds",
+    "why": "lit hits and lamps"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "One shader per material in a heavy city: visibility first, then bins",
+   "kind": "technique",
+   "text": "Draw the opaque city to an id target (object+1, triangle) plus depth. A compute pass lists the on-screen triangles per shader (64 bins). Each list is drawn with a pipeline that has that one material built in, running the same vertex and fragment code, so interpolants and derivatives do not change. Cut-outs stay out and are drawn after. A material gets its own shader only above 0.2 % of city pixels, looked at every 16 frames, at most 4 builds at once; until it is ready its faces stay in the generic bin.",
+   "why": "Per the author, Apple's compiler reserves memory for the largest path of an uber-shader and every pixel pays for it. One draw per material would cost more than it saves.",
+   "how_to_check": "Time the city pass with the bins on and off. Two captures of one camera should match.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/city_bins.rs",
+   "line": 6,
+   "value": 5
+  },
+  {
+   "title": "Ask for texture pages from visible pixels only",
+   "kind": "technique",
+   "text": "A fragment shader that writes a feedback buffer cannot be skipped, so every hidden surface runs its full material. Instead each opaque pixel writes one of its page lookups to an R32Uint attachment (page, missing bit, count), a different one each frame over a cycle of 64. A compute pass tallies per 8x8 tile. Shaders then write no buffer and hidden-surface removal works again.",
+   "why": "One feedback write can undo early-Z for the whole city.",
+   "how_to_check": "GPU capture: count fragment invocations of the city pass with and without the buffer write.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/virtual_texture/visible.rs",
+   "line": 4,
+   "value": 5
+  },
+  {
+   "title": "Real lawn blades: world-locked clumps with rank-stable thinning",
+   "kind": "technique",
+   "text": "Clumps sit on a jittered world lattice (pitch 0.113 m, 2500 blades/m2 near). Blade i lives while i + h < n(d), h a per-clump hash; full density to 4.5 m, then n ~ (4.5/d)^1.6. Survivors widen by 1/sqrt(keep), never under 0.85 px. Blades fade from 14 to 21 m into a ground material carrying the same colour field. A thatch quad to 4.5 m, lit at about 0.3 of the top, fills the dark gaps.",
+   "why": "Density falls smoothly with no popping, and the last blade grows in instead of appearing.",
+   "how_to_check": "Move the camera back slowly and compare mean lawn colour and coverage at 3, 8, 14 and 25 m.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/lawn_blades_sward.rs",
+   "line": 15,
+   "value": 5
+  },
+  {
+   "title": "Cluster cull the city with prefix sums, not atomic append",
+   "kind": "technique",
+   "text": "Cut each draw into chunks of at most 128 triangles in the draw's own order. Each frame: sizes, a prefix-sum scan, hide the original command, expand, early test (frustum and last late pass's hidden bit), emit, one indirect draw per group, then a late HZB test of all candidates. A command whose clusters do not fit under the 131072 candidate limit stays in the old list whole.",
+   "why": "Each cluster's slot comes from the sizes before it, so the draw order is the same every frame and equal-depth faces keep the same winner. Atomic append would reshuffle them.",
+   "how_to_check": "Freeze the camera and diff two frames; any change on coplanar faces means the order is not stable.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/city_clusters.wgsl",
+   "line": 8,
+   "value": 4
+  },
+  {
+   "title": "A missing LOD page lowers detail but never opens a hole",
+   "kind": "technique",
+   "text": "Cluster hierarchy in pages of 4096 indices (16 KiB per GPU slot), clusters of at most 128 triangles, no cluster across a page. Root pages are pinned. A parent's children are one packet that fits one page, so a cut is never half resident; if a page is missing only the parent draws. Both sides of each cut evaluate the same predicate on the same page table.",
+   "why": "Streaming becomes a quality problem, not a crack or missing-building problem.",
+   "how_to_check": "Cap uploads to zero after load and orbit the camera: no holes, only coarse shapes.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/cluster_geometry.rs",
+   "line": 6,
+   "value": 4
+  },
+  {
+   "title": "Keep a virtual texture cache from swapping pages for ever",
+   "kind": "trap",
+   "text": "Two rules. A page replaces a resident one only if its mean request rate is 4 times higher with visible-pixel feedback (2 times otherwise). A parent that only stood in for a missing child, and gave its slot to that child, may not take a slot back from a page a pixel asks for. Also: pass a missing page's demand to coarser parents at half weight, keep the coarse tail pinned, and block a failed read for 120 cache epochs.",
+   "why": "Symptom: with too few slots a still camera keeps streaming and textures blink between two sharpness levels.",
+   "how_to_check": "Shrink the pool, hold the camera still: uploads must fall to zero.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/virtual_texture.rs",
+   "line": 947,
+   "value": 4
+  },
+  {
+   "title": "Waiting for a draw-count readback cost 4-5 ms",
+   "kind": "trap",
+   "text": "Without indirect-count draws (Metal through wgpu) the renderer reads draw counts back a few frames late and draws to a bound of peak plus half plus 256. An overflow that was recovered by waiting for a new cull held the render thread 4-5 ms, once per frame in flight. The fix: let the overflowing read-back itself raise the coming bounds; only a cold start or a camera cut waits.",
+   "why": "It pushed turn-arounds past the 10 ms budget.",
+   "how_to_check": "Log every frame the CPU waits on the GPU; do a fast 180 degree turn.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/README.md",
+   "line": 3702,
+   "value": 4
+  },
+  {
+   "title": "No multi-draw count on Metal: draw encoding alone can blow the budget",
+   "kind": "number",
+   "text": "On the author's M-series machine at 1080p the city overview costs about 4.8 ms of CPU draw encoding plus 3.9 ms of city draw, so the low tier cannot meet 8 ms there. Medians: street walk 3.2 (low), 6.0 (high), 7.9 ms (hyper); city overview 10.7, 15.1, 20.0 ms.",
+   "why": "The CPU cost of draws, not shading, sets the floor for a wide city view on this API.",
+   "how_to_check": "Time encode on the render thread separately from GPU passes on an overview camera.",
+   "engines": [
+    "wgpu",
+    "Metal"
+   ],
+   "file": "native/README.md",
+   "line": 2999,
+   "value": 4
+  },
+  {
+   "title": "Page feedback from hidden surfaces cost 51 ms for one probe face",
+   "kind": "trap",
+   "text": "Reflection probe faces that wrote texture page requests made the GPU shade every hidden layer of the city behind the face: 51 ms for one face in a saved underground frame against 1.5 ms without the requests. The fix is to draw probe faces with no feedback write.",
+   "why": "Any side view (probe, mirror, minimap) that writes feedback loses hidden-surface removal.",
+   "how_to_check": "GPU time per probe face with feedback on and off.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/README.md",
+   "line": 2817,
+   "value": 4
+  },
+  {
+   "title": "Ray structures far from the origin get very slow",
+   "kind": "trap",
+   "text": "Dense meshes stored in world coordinates far from the map origin made single rays take milliseconds, and a shop full of small goods more than doubled the frame. Build each acceleration structure round a whole-metre origin near its centre and let the instance transform put it back.",
+   "why": "It looks like a ray-count problem but is float precision in the tree.",
+   "how_to_check": "Time rays against the same interior near the origin and 5 km away.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/README.md",
+   "line": 2301,
+   "value": 4
+  },
+  {
+   "title": "Find the triangles on screen without one atomic per pixel",
+   "kind": "technique",
+   "text": "In the mark kernel a pixel skips its triangle if the left or upper neighbour shows the same one. The rest set one bit per triangle with atomicOr; only the pixel that set the bit first is counted. One pixel in 64 per frame is also sampled to estimate each material's share of the screen.",
+   "why": "Gives a duplicate-free triangle list and a cheap material histogram from the visibility buffer.",
+   "how_to_check": "Count list entries against unique triangle ids read back from the id target.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/city_bins.wgsl",
+   "line": 179,
+   "value": 3
+  },
+  {
+   "title": "Bake only whole-number material values into specialised shaders",
+   "kind": "trap",
+   "text": "When specialising a shader per material, write in as constants only values with no fraction (switches and codes that code branches on). Read fractions such as roughness or scale at run time. A folded fraction lets the compiler merge it with neighbours and round differently, so the specialised pass is not pixel-equal to the generic one.",
+   "why": "Without this the two paths differ, and materials switching between them can be seen.",
+   "how_to_check": "Diff a capture with specialised shaders against the generic ones.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/city_bins/signature.rs",
+   "line": 19,
+   "value": 3
+  },
+  {
+   "title": "Occlusion-test boxes need a centimetre of slack",
+   "kind": "trap",
+   "text": "The late pass tests each cluster box against the depth pyramid. A wall cluster's box is flat and lies in the wall's own depth, so it can be hidden by itself. Grow the box by 0.01 m before the HZB test. The frustum test also gets a margin of 1 NDC unit plus 8 pixels on screen.",
+   "why": "Symptom: flat walls flicker or vanish when the late occlusion pass is on.",
+   "how_to_check": "Render with occlusion on and off and count differing pixels on flat walls.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/city_clusters.wgsl",
+   "line": 261,
+   "value": 3
+  },
+  {
+   "title": "Protect the whole working set before evicting a page",
+   "kind": "trap",
+   "text": "In the residency update, first mark every page wanted this frame, then pick victims by least recent use among unmarked pages, then upload up to a per-frame cap. Doing both in one loop lets a late hit evict a page an early miss just asked for, or the reverse.",
+   "why": "Symptom: pages reload every frame although the pool is nearly large enough.",
+   "how_to_check": "Feed a fixed request set slightly under capacity twice; the second pass must upload nothing.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/cluster_geometry.rs",
+   "line": 141,
+   "value": 3
+  },
+  {
+   "title": "Cluster error to pixels, with a safe rounding direction",
+   "kind": "number",
+   "text": "pixels = error_m x focal_px / depth, depth being the nearest box corner along the view direction; refine while above the tolerance. Skip a cluster whose projected diameter is under 1.25 px. Simplification error adds up the hierarchy (inherited + step, rounded up), and a parent's error must exceed its child's. When errors are packed to 16-bit floats, round up: rounding down can reject a child while the full-precision parent asks to refine.",
+   "why": "Two tests that disagree by one rounding step drop or double a patch of surface.",
+   "how_to_check": "Unit test the packed predicate against the full-precision one around the threshold.",
+   "engines": [
+    "custom renderer",
+    "wgpu",
+    "any"
+   ],
+   "file": "native/eo-render/src/cluster_draw/traversal.rs",
+   "line": 131,
+   "value": 3
+  },
+  {
+   "title": "Simplifier guards for hard-surface city meshes",
+   "kind": "check",
+   "text": "Collapse only independent interior vertices onto existing corners. Require ring valence 3 to 32 and exactly 2 shared neighbours, reject any flipped face, and reject a UV collapse if a surviving face's area squared grows more than 4 times or its UV winding flips. Vertex identity includes all packed attributes, so seams lock. Open borders and non-manifold edges stay, checked by comparing directed edge balance before and after.",
+   "why": "These are the usual ways automatic LOD tears walls or smears textures.",
+   "how_to_check": "Compare the boundary edge multiset before and after; assert no degenerate or duplicate faces.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/cluster_geometry.rs",
+   "line": 341,
+   "value": 3
+  },
+  {
+   "title": "Virtual texture budget numbers that run in a city",
+   "kind": "number",
+   "text": "4096-texel virtual sets, 128-texel tiles with a 16-texel border; one page-table entry serves all three compressed maps. At most 24 reads in flight, 1 MiB uploaded and 350 microseconds of pump time per frame. Anisotropy is up to 16 taps along the major axis, and the footprint is clamped so it stays inside the 16-texel gutter.",
+   "why": "A starting point with a hard per-frame cost ceiling.",
+   "how_to_check": "Log upload bytes and pump time per frame during a fast turn.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/virtual_texture.rs",
+   "line": 54,
+   "value": 3
+  },
+  {
+   "title": "Resolve the page table on the CPU so a lookup is one read",
+   "kind": "technique",
+   "text": "At publish time the CPU finds, for every virtual page, the resident ancestor that serves it, and writes one word: column, row, slice, extra level, mip, resident bit. The shader does one table read in place of a walk up the mips, and can look up both mips and two anisotropic samples together. Off by default in the source.",
+   "why": "A walk is a chain of dependent reads, and a road pixel makes dozens of lookups.",
+   "how_to_check": "Compare samples and page requests with both tables; they should be equal.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/virtual_texture/resolved.rs",
+   "line": 4,
+   "value": 3
+  },
+  {
+   "title": "Place grass on the GPU from the drawn ground, with cheap rejects",
+   "kind": "technique",
+   "text": "A compute pass walks the lattice around the camera (jitter 0.1 + 0.8h of a cell), takes height from the same triangle that draws the ground, rejects lawn weight under 0.36, steep slopes and hard-surface cells, marches 8 directions up to 1.6 m to find kerb and path edges, drops the thatch quad within 0.25 m of them, and uses the depth pyramid only past 14 m. At most 98304 instances of 78 vertices (quad plus 4 blades of 3 Bezier segments).",
+   "why": "Grass never floats or sinks, and never covers a kerb.",
+   "how_to_check": "Sample random roots and compare their height with a ray cast on the ground mesh.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/lawn_blades_sward_cull.wgsl",
+   "line": 224,
+   "value": 3
+  },
+  {
+   "title": "Cull wind-moved casters with a bound built from the same terms",
+   "kind": "process",
+   "text": "To draw a grass clump only into the shadow pages it can reach, bound root offsets, height, lean, sway, trample and width plus 2 cm. The bound reads the same terms as the vertex pose function, and any term added to the pose must get its amplitude in the bound.",
+   "why": "A bound that lags behind the animation clips shadows of blades that moved further than expected.",
+   "how_to_check": "Test: evaluate the pose at extreme wind and assert every vertex is inside the bound.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/lawn_blades_reach.wgsl",
+   "line": 3,
+   "value": 3
+  },
+  {
+   "title": "Pick rock LOD edges from each level's measured error",
+   "kind": "number",
+   "text": "A level with error e (share of the extent) on a sphere projected to R pixels is off by at most 2eR pixels. So draw level l under R = 1.0 px / (2 e_l), each edge capped by the one before. The source simplifies to errors 0.01, 0.02, 0.04, 0.08 and draws nothing under 0.8 px.",
+   "why": "Gives LOD distances per asset from one pixel tolerance, not hand-set ranges.",
+   "how_to_check": "Overlay the two levels at the switch radius; outlines should differ by 1 px or less.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-landmarks/src/rocks/scan.rs",
+   "line": 107,
+   "value": 3
+  },
+  {
+   "title": "Decide which plants get an impostor by size, never by name",
+   "kind": "check",
+   "text": "A plant model without a card gets one if it still covers more than 8 screen pixels at the distance where its mesh stops drawing. The card's alpha is rescaled per view and per mip to the coverage of the mesh itself.",
+   "why": "A name list goes stale as assets are added; the rule catches every new plant.",
+   "how_to_check": "Script over the asset list: mesh end distance, projected size, has a card.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/tree_impostors/plant_pictures.rs",
+   "line": 8,
+   "value": 3
+  },
+  {
+   "title": "Reservoir light index must survive atomic reordering",
+   "kind": "trap",
+   "text": "Both light lists are filled by atomic append, so a light's slot changes between frames while a temporal reservoir remembers the slot. The source's variant sorts lights into a canonical order by their payload bits and compares the payload with last frame's before reusing a sample.",
+   "why": "Symptom: many-light (ReSTIR) history lights pixels with the wrong lamp, seen as noise or bias on a still view.",
+   "how_to_check": "Still camera, shuffle the light buffer each frame; the image must not change.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/restir_di.wgsl",
+   "line": 109,
+   "value": 3
+  },
+  {
+   "title": "GPU lists consumed next frame make shadow casters lag",
+   "kind": "trap",
+   "text": "Rock instance selection for shadows is read by the next frame's shadow passes, while cascades are fitted this frame. Grow the cascade test sphere by 2 m. Shadows cast to 450 m and use one level coarser than the camera.",
+   "why": "Symptom: shadows pop in one frame late at cascade edges during fast camera motion.",
+   "how_to_check": "Fly fast past the rocks and capture consecutive frames at a cascade border.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/groundcover/rock.rs",
+   "line": 63,
+   "value": 2
+  },
+  {
+   "title": "A 10 ms frame written as a line per system",
+   "kind": "number",
+   "text": "Target at 1080p: world culling 0.2, world draw 2.0, cars and props 0.6, people 0.8, sun shadows 1.5, sky and water 0.6, post 1.5, UI 0.2, encode 0.5, uploads 0.4, main thread 0.5, reserve 1.0 ms. The same file says the standard paths really run at 11 to 16 ms median on an M-series GPU.",
+   "why": "The honest gap matters: the budget was not met.",
+   "how_to_check": "Bench fixed camera paths and fail on median and worst frame.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/README.md",
+   "line": 4625,
+   "value": 2
+  },
+  {
+   "title": "Reuse cached visibility only when the point is the same point",
+   "kind": "technique",
+   "text": "The indirect-light feed keeps each half-resolution pixel's probe visibility bits. It accepts last frame's record only if depth agrees within 0.5 % plus 2 mm and the traced point reprojects within one full-resolution pixel, retraces one screen tile in eight each frame, drops records after 7 frames, and drops links that cross geometry that changed.",
+   "why": "Temporal reuse without these gates smears light across edges and moving doors.",
+   "how_to_check": "Open a door with a still camera and watch for trailing light.",
+   "engines": [
+    "any"
+   ],
+   "file": "native/eo-render/src/light_field/history.wgsl",
+   "line": 31,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "native/eo-render/src/cluster_geometry/nanite_pages/, native/eo-render/src/lumen/, native/eo-render/src/rigid_vegetation/assembly/",
+   "why": "Unreal EULA code; only recorded that it exists"
+  },
+  {
+   "what": "native/eo-render/src/rigid_vegetation (other files), light_field support/posed/sampling, rt_reflect.rs and waves, most of restir_di",
+   "why": "budget; sampled or unopened"
+  },
+  {
+   "what": "native/eo-render/src/lawn_blades.rs and older tuft shaders, cluster_draw brick/raster files, tests",
+   "why": "budget"
+  },
+  {
+   "what": "native/README.md outside the sections on switches, draw lists, tiers, budget and known issues",
+   "why": "budget"
+  }
+ ]
+}

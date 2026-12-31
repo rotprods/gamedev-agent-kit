@@ -1,0 +1,579 @@
+{
+ "source": "NVlabs/nanolize",
+ "commit": "7971439b6313599fa9c301d46d97ddc61fea6276",
+ "licence": "Apache-2.0 (LICENSE and SPDX headers); asset files may differ",
+ "verdict": "adopt",
+ "why": "Working Blender generators and numeric checks under a permissive licence; end-to-end quality is self-reported and marked research preview.",
+ "read": {
+  "text_kb": 61000,
+  "read_kb": 470,
+  "files": 2042,
+  "opened": 71,
+  "whole": 46
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "brief",
+    "label": "Scene brief and reference pack",
+    "does": "the scene text and researched photos",
+    "file": "nano-code2video/harness/roles/LEAD.md"
+   },
+   {
+    "id": "lead",
+    "label": "Lead session",
+    "does": "writes base.py, shot contracts and work packages",
+    "file": "nano-code2video/harness/roles/LEAD.md"
+   },
+   {
+    "id": "animatic",
+    "label": "Plan review",
+    "does": "box animatic read by someone who never saw the brief",
+    "file": "nano-code2video/harness/checks/animatic.py"
+   },
+   {
+    "id": "builders",
+    "label": "Package builders",
+    "does": "each writes one region module",
+    "file": "nano-code2video/harness/roles/R2.md"
+   },
+   {
+    "id": "cameras",
+    "label": "Camera proposals",
+    "does": "several camera setups compared blind",
+    "file": "nano-code2video/harness/roles/DP.md"
+   },
+   {
+    "id": "critic",
+    "label": "Reviewer",
+    "does": "per package notes on set crops",
+    "file": "nano-code2video/harness/roles/CRITIC.md"
+   },
+   {
+    "id": "shots",
+    "label": "Shot sessions",
+    "does": "camera, light and motion per shot",
+    "file": "nano-code2video/harness/roles/SHOT.md"
+   },
+   {
+    "id": "kit",
+    "label": "Generators",
+    "does": "flora, wear, panels, hands, sim, tremble",
+    "file": "nano-code2video/harness/kit/flora/trees.py"
+   },
+   {
+    "id": "lock",
+    "label": "Shot lock",
+    "does": "saves the file and checks contract rules and proofs",
+    "file": "nano-code2video/harness/kit/shotcheck.py"
+   },
+   {
+    "id": "compose",
+    "label": "Contact check",
+    "does": "measures declared relations on each merge",
+    "file": "nano-code2video/harness/kit/compose_scan.py"
+   },
+   {
+    "id": "judges",
+    "label": "Blind judges",
+    "does": "pair votes, line-ups and close checklists",
+    "file": "nano-code2video/harness/judge/PAIR.md"
+   },
+   {
+    "id": "real",
+    "label": "Photo comparison",
+    "does": "measure and judges against photographs",
+    "file": "nano-code2video/harness/checks/realcheck.py"
+   },
+   {
+    "id": "fix",
+    "label": "Fix session",
+    "does": "repairs the elected shot",
+    "file": "nano-code2video/harness/roles/FIX.md"
+   },
+   {
+    "id": "farm",
+    "label": "Render farm",
+    "does": "renders saved files with Python off",
+    "file": "nano-code2video/harness/docs/ARCHITECTURE.md"
+   },
+   {
+    "id": "qc",
+    "label": "Film QC",
+    "does": "finds temporal faults and encode faults",
+    "file": "nano-code2video/harness/kit/qc/qc.py"
+   },
+   {
+    "id": "editor",
+    "label": "Editor",
+    "does": "writes the cut list",
+    "file": "nano-code2video/harness/roles/EDITOR.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "brief",
+    "to": "lead",
+    "rel": "feeds",
+    "why": "facts and sizes"
+   },
+   {
+    "from": "lead",
+    "to": "animatic",
+    "rel": "feeds",
+    "why": "shot list"
+   },
+   {
+    "from": "lead",
+    "to": "builders",
+    "rel": "configures",
+    "why": "contracts and packages"
+   },
+   {
+    "from": "lead",
+    "to": "cameras",
+    "rel": "configures",
+    "why": "intent per shot"
+   },
+   {
+    "from": "kit",
+    "to": "builders",
+    "rel": "feeds",
+    "why": "generators"
+   },
+   {
+    "from": "builders",
+    "to": "critic",
+    "rel": "feeds",
+    "why": "crops"
+   },
+   {
+    "from": "critic",
+    "to": "builders",
+    "rel": "feeds",
+    "why": "notes"
+   },
+   {
+    "from": "cameras",
+    "to": "shots",
+    "rel": "feeds",
+    "why": "chosen camera"
+   },
+   {
+    "from": "builders",
+    "to": "shots",
+    "rel": "feeds",
+    "why": "assembled set"
+   },
+   {
+    "from": "builders",
+    "to": "compose",
+    "rel": "checks",
+    "why": "contacts after merge"
+   },
+   {
+    "from": "shots",
+    "to": "lock",
+    "rel": "feeds",
+    "why": "shot version"
+   },
+   {
+    "from": "lock",
+    "to": "judges",
+    "rel": "feeds",
+    "why": "proof stills"
+   },
+   {
+    "from": "real",
+    "to": "builders",
+    "rel": "feeds",
+    "why": "tells"
+   },
+   {
+    "from": "real",
+    "to": "fix",
+    "rel": "feeds",
+    "why": "tells"
+   },
+   {
+    "from": "judges",
+    "to": "fix",
+    "rel": "feeds",
+    "why": "findings"
+   },
+   {
+    "from": "fix",
+    "to": "farm",
+    "rel": "feeds",
+    "why": "final file"
+   },
+   {
+    "from": "farm",
+    "to": "qc",
+    "rel": "checks",
+    "why": "frames"
+   },
+   {
+    "from": "farm",
+    "to": "editor",
+    "rel": "feeds",
+    "why": "rendered shots"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Camera shake: build it from noise and measure that it is not a sine",
+   "kind": "check",
+   "text": "Take the camera path per frame and subtract a running mean of about 1 s (mirror the ends). Pass only if the strongest frequency of 2 Hz or more holds at most 1/3 of the fast power, the largest self-correlation within 12 frames (after it first turns negative) is at most 0.4, and std/mean of the RMS in quarter-second windows is at least 0.35. Reported: a sine scores 0.86-0.99 / 0.96 / 0.1; hand-written sums of sines 0.2-0.8 / 0.45-0.83 / 0.14.",
+   "why": "Agents asked for a slight tremble write sums of sines, which viewers read as a machine. A still cannot show it.",
+   "how_to_check": "Run it on a sine (must fail) and on low-passed noise with gusts (must pass). Trust it only from about 40 frames.",
+   "engines": "any engine; pure Python on a list of positions",
+   "file": "nano-code2video/harness/kit/tremble.py",
+   "line": 59,
+   "value": 5
+  },
+  {
+   "title": "Recipe for a believable tremble: slow wander, gusty fast part, rare bumps, operator",
+   "kind": "technique",
+   "text": "Slow part: Gaussian noise through two one-pole low-passes (about 0.35-0.8 Hz), which carries most of the size. Fast part: band noise 2-6 Hz under raised-cosine gusts about every 1.6 s, 0.25 of full strength between them. Bumps: damped sine 1.5-2.8 Hz, decay 0.12-0.2 s, about every 3.5 s. Handheld: an operator re-centres by subtracting a low-pass of the path delayed 0.2 s. Size is a share of frame width (handheld slow RMS 0.16 % pitch, 0.13 % yaw), bake at 4 samples per frame on a delta transform.",
+   "why": "Gives handheld, mounted, chase or vehicle motion that works with any lens and does not destroy the authored move.",
+   "how_to_check": "Pass the regularity check of the claim above; pitch and yaw must correlate below 0.5.",
+   "engines": "Blender delta_location/delta_rotation; a Three.js camera parent node",
+   "file": "nano-code2video/harness/kit/tremble.py",
+   "line": 48,
+   "value": 4
+  },
+  {
+   "title": "Tree wind from two vertex attributes and 4D noise",
+   "kind": "technique",
+   "text": "The tree generator stores per vertex the branch base (wind_pivot) and (lever = metres out on the branch squared over its length, phase per branch, flutter 0 wood to 1 leaf tip). Offset = trunk lean with rel_height^2 * height * 0.012, plus branch bob noise(t*0.9) * lever * 0.06 (vertical x1.6), plus flutter * (noise at 2.2 t x0.12 + noise at 6 t x0.03). A gust is noise at scale 0.04 sampled at position minus direction*speed*time, gain max(1+(n-0.5)*3.2*gust, 0.15). Instanced trees are tilted about their own foot.",
+   "why": "A stand answers a gust as a travelling wave; nothing loops; no script at render time.",
+   "how_to_check": "Play it: the gust front crosses the stand downwind, trunk bases do not move, neighbours are not in step.",
+   "engines": "Blender Geometry Nodes; Three.js or Godot vertex shader",
+   "file": "nano-code2video/harness/kit/flora/wind.py",
+   "line": 164,
+   "value": 4
+  },
+  {
+   "title": "Grow a tree as levels of noisy stems with droop, lift and kinks",
+   "kind": "technique",
+   "text": "Each stem is a polyline. Per segment the direction gets correlated noise w = 0.6w + 0.8n scaled by wander/sqrt(P-1), a downward term droop*(0.4+1.2s)/(P-1), an upturn lift*5.5*((s-0.45)/0.55)^2 on the last half, and random kinks. The trunk uses w = 0.75w + 0.65n plus a 0.02 up pull, radius top+(r0-top)*(1-t)^taper, r0 varied by exp(N(0,0.17)), one in ten leaning 0.06-0.2. A child is never thicker than 0.7 of its parent; limbs are shortened to stay inside a species crown outline; children sit at golden-angle-like 2.4 rad.",
+   "why": "A small rule set gives species habit and individuals without scans.",
+   "how_to_check": "Grow 8 seeds and overlay silhouettes; no two equal, no limb outside the crown envelope.",
+   "engines": "any (numpy)",
+   "file": "nano-code2video/harness/kit/flora/trees.py",
+   "line": 137,
+   "value": 4
+  },
+  {
+   "title": "Three knobs make one species fit its place: crowding, light side, health",
+   "kind": "technique",
+   "text": "In the spruce rules, crowding 0..1 moves the crown base from 0.08H to 0.62H, narrows the crown (R x (1-0.35cr) for spruce), thins the trunk (slenderness H/(2r0) 55 to 95) and keeps dead whorls low down. light_from lengthens branches on the open side by 1+0.35*lit*(0.4+cr), keeps lower limbs there and leans the trunk out. health kills low branches first (below 0.6 also the top) and cuts the ends off dead ones.",
+   "why": "Edge trees and forest-interior trees look different; one uniform tree shape reads as made.",
+   "how_to_check": "Make crowding 0 and 0.9 from one seed: bare trunk and narrow crown in the second.",
+   "engines": "any generator",
+   "file": "nano-code2video/harness/kit/flora/trees.py",
+   "line": 243,
+   "value": 3
+  },
+  {
+   "title": "Levels of detail by budget, with far cards painted from the tree itself",
+   "kind": "technique",
+   "text": "Budgets are 450,000 / 20,000 / 2,000 triangles, used up to 2 tree heights, 2-7 and beyond. Mid and far replace branches by two crossed flat cards cut to the box of what grows on the branch; the card picture is painted in code by projecting that branch's own twigs and leaves into its straight frame (side and top), back-to-front, older darker. Author reports screen coverage within 4 % for a tree in leaf, bare crowns a quarter denser far off.",
+   "why": "Far levels keep the silhouette of the near tree with no render-to-texture step.",
+   "how_to_check": "Render the three levels from one camera and compare covered pixel share and mean colour per channel.",
+   "engines": "Blender, Three.js",
+   "file": "nano-code2video/harness/kit/flora/trees.py",
+   "line": 40,
+   "value": 3
+  },
+  {
+   "title": "Cut-out mips by premultiplied averaging",
+   "kind": "trap",
+   "text": "Painted sprites are reduced by averaging premultiplied RGBA 2x2 and then dividing by alpha, so thin needles fade instead of vanishing. Straight averaging or threshold sampling loses thin parts when a sprite is painted small.",
+   "why": "Sprigs and needles disappear in small cards.",
+   "how_to_check": "Paint a needle sprite at 1/8 size: total alpha should stay close to the full-size total.",
+   "engines": "any",
+   "file": "nano-code2video/harness/kit/flora/trees.py",
+   "line": 895,
+   "value": 2
+  },
+  {
+   "title": "Cycles makes level of detail irrelevant for render time of leaf cut-outs",
+   "kind": "number",
+   "text": "Measured by the author on one H100: a road through spruce took 49 s all near level, 50 s by distance, 62 s all middle. Time goes into light crossing cut-outs. They recommend adaptive_threshold 0.05 and transparent_max_bounces 16-32; with 8, crowns go black.",
+   "why": "Agents lower triangle counts and gain nothing in a path tracer.",
+   "how_to_check": "Time one frame at each level; inspect crowns for black patches at 8 and 32 transparent bounces.",
+   "engines": "Blender Cycles only",
+   "file": "nano-code2video/harness/kit/flora/CARD_trees.md",
+   "line": 51,
+   "value": 3
+  },
+  {
+   "title": "Repeat control: deal individuals on a lattice and measure nearest twins",
+   "kind": "check",
+   "text": "Count as twins two things of the same individual turned within 12 degrees and sized within 10 % (compare |log ratio|). Report the nearest such pair per kind within 150 m. To prevent them, give grid cells a number ((ix + iy*q) mod n)*g mod n with q chosen so equal numbers lie about sqrt(n) cells apart and g about 0.618 n, and derive individual, turn and size from it.",
+   "why": "A viewer catches two equal trees side by side at once; random choice produces them often.",
+   "how_to_check": "Run on instance transforms; random placement gives near twins at a few metres.",
+   "engines": "any instancer",
+   "file": "nano-code2video/harness/kit/flora/scatter.py",
+   "line": 2874,
+   "value": 4
+  },
+  {
+   "title": "Spacing by priority rounds, so zones built apart agree",
+   "kind": "technique",
+   "text": "Each candidate has a radius and a random priority. A point stays when its priority is highest among undecided neighbours closer than the mean of the two radii; losers leave; repeat a fixed number of rounds and drop the rest. A decision depends only on points within 2*rounds*max_radius, so a zone computed with that margin gives the same result as the whole.",
+   "why": "Several builders (or streamed chunks) fill one forest with no seam and no duplicate.",
+   "how_to_check": "Build two halves with margin and the whole; point sets inside each half must be identical.",
+   "engines": "any",
+   "file": "nano-code2video/harness/kit/flora/scatter.py",
+   "line": 499,
+   "value": 3
+  },
+  {
+   "title": "How deep a wood must be to hide what is behind it",
+   "kind": "number",
+   "text": "A level sight line is stopped after 1/(density*stem_width) metres on average, and a share s of lines within -ln(1-s)/(density*width). The author's example: 480 stems per hectare 0.35 m wide stop the mean line at 60 m and 99 % at 275 m. A shallower wood needs a dark backing wall behind the last trunks.",
+   "why": "Sky between trunks gives away a shallow forest; adding more trees near the road does not fix it.",
+   "how_to_check": "Compute from density and trunk width, then render a level view and count sky pixels below the crowns.",
+   "engines": "any",
+   "file": "nano-code2video/harness/kit/flora/scatter.py",
+   "line": 2892,
+   "value": 3
+  },
+  {
+   "title": "Cull scatter to the camera path: size-scaled reach, thinning, ground occlusion, one LOD per shot",
+   "kind": "technique",
+   "text": "A thing counts up to 40 times its size from the path (longer for lenses over 35 mm), is thinned with a smooth curve from half of that, and dropped when a height-grid viewshed says the ground hides it (the hide test is checked on top and both sides). It keeps one level of detail for the whole take. Items are hidden, not deleted, so a new camera can be re-judged.",
+   "why": "Millions of instances fit a budget and nothing pops in the shot.",
+   "how_to_check": "Render first, middle and last frame with and without culling; images must match.",
+   "engines": "Blender; same test in Three.js",
+   "file": "nano-code2video/harness/kit/flora/scatter.py",
+   "line": 1567,
+   "value": 3
+  },
+  {
+   "title": "Wear masks from a bevel node and two ambient occlusion probes",
+   "kind": "technique",
+   "text": "In Cycles: Edge = 5*(1 - dot(BevelNormal, TrueNormal)) with bevel radius = wear reach, suppressed where cavity is high (inner corners are never rubbed). Cavity = 2*(1-AO) over a reach, ignored where a 0.3 mm AO probe shows a label or tape merely lying on the surface. Both nodes are switched off for diffuse and deep rays so they add no noise. Edge wear threshold = 1.6 - 1.45*amount, plus two noises; paint shows a primer rim before bare metal, and the bevel normal rounds the worn edge.",
+   "why": "Curvature wear without baking, correct on convex edges only.",
+   "how_to_check": "Show Edge and Cavity as emission on a box with a recess and a stuck label.",
+   "engines": "Blender Cycles (no baking)",
+   "file": "nano-code2video/harness/kit/fitout/wear.py",
+   "line": 331,
+   "value": 4
+  },
+  {
+   "title": "Age from years and care, not from six free sliders",
+   "kind": "process",
+   "text": "Each effect (fade, scratches, edges, grime, runs, dust) has a rate and a ceiling per care level (kept, working, neglected, abused): amount = ceiling*(1-exp(-years*rate)). Zones multiply by place (0.2 behind a cover, 2 by the door); hand, foot, tool and hinge marks are added by naming where use happens; then add a repair (tape, sealant, odd screw, newer panel).",
+   "why": "One uniform age reads as a filter; an agent can set two words instead of guessing amounts.",
+   "how_to_check": "years=0 must give the original picture; kept and abused at 10 years must differ in kind, not only strength.",
+   "engines": "any material system",
+   "file": "nano-code2video/harness/kit/fitout/wear.py",
+   "line": 2213,
+   "value": 3
+  },
+  {
+   "title": "Big wear materials render black in Cycles without an error",
+   "kind": "trap",
+   "text": "Cycles compiles a material into a stack of 255 values. When it does not fit it logs 'out of SVM stack space' and renders the material black. What counts is values alive at once, not node count. Keep few scratch or mark groups per material (the author: at most 2 of its own) and test with a tiny render or the log before saving.",
+   "why": "Agents stack procedural effects until surfaces go black with no failure.",
+   "how_to_check": "Grep the render log for 'out of SVM stack space' and assert on it.",
+   "engines": "Blender Cycles",
+   "file": "nano-code2video/harness/kit/fitout/wear.py",
+   "line": 350,
+   "value": 4
+  },
+  {
+   "title": "Judge a render against a set of real photos, only outside what photos span",
+   "kind": "check",
+   "text": "Resize both to 960 px long side and compute tone, three-scale contrast, edge width, grain in 8x8 blocks after removing the block plane, saturation, falloff, flat and clean shares. Speak only if a number is beyond all photos by max(3 x widen(n) x (p90-p10), a floor), with widen=(48/n)^1.5 and at least 16 photos; plus one combined test on razor edges, perfect gradients, highlight headroom and colourfulness that fires at a 5 % false rate (needs 19+). An empty result is not a pass.",
+   "why": "Turns 'looks like a render' into sentences with a place in the frame.",
+   "how_to_check": "Leave-one-out on the photos: about 5 % or fewer of real photos may be flagged by the combined rule.",
+   "engines": "any renderer (numpy + ffmpeg)",
+   "file": "nano-code2video/harness/kit/photostats.py",
+   "line": 140,
+   "value": 5
+  },
+  {
+   "title": "Blind line-up with all-photo controls, and a fixed form for 'tells'",
+   "kind": "process",
+   "text": "Show four square crops saved identically: three photos and one render, or four photos as a control; the judge picks one or 'none'. Report the pick rate beside the false pick rate. Separately show the render labelled beside three photos and ask for at most five tells: place, object, visible property (never 'looks artificial'), which photo shows it right and where, and kind (surface, wear, density, geometry, light, lens, motion).",
+   "why": "Gives a rate that can be compared between versions and notes a builder can act on.",
+   "how_to_check": "A judge that picks often in four-photo controls is not reliable.",
+   "engines": "any",
+   "file": "nano-code2video/harness/judge/TELLS.md",
+   "line": 32,
+   "value": 4
+  },
+  {
+   "title": "Checklists per kind of close-up element",
+   "kind": "check",
+   "text": "Crop the risky element at delivery size and ask fixed items. Hand: every digit nameable; thumb shorter, thicker, from a fleshy base with a web; nails only on the back; joints bend one way; pads press; placement readable. Contact: no gap, no crossing, soft gives, contact shadow, support, holds through frames. Reflection: reads as reflection, stays in the surface, dimmer and tinted, right way round, moves with source and camera, source exists.",
+   "why": "A whole-frame review misses bad hands, contacts and reflections.",
+   "how_to_check": "Run on a known-bad crop (missing thumb web, floating cup); the item must fail.",
+   "engines": "any",
+   "file": "nano-code2video/harness/judge/close/hand.json",
+   "line": 20,
+   "value": 4
+  },
+  {
+   "title": "Read the plan cold, on a box animatic, before building",
+   "kind": "process",
+   "text": "Make pictures from the shot list only: named boxes, three camera positions per shot and a top view, and each cut side by side. A reader who never saw the brief retells the film and lists what cannot be told, events with no visible cause, things unprepared or never paid off, cuts that are too alike or swap sides, and static stretches, with at most five changes. It is advice and blocks nothing.",
+   "why": "The maker knows the intent and cannot see what the picture does not say.",
+   "how_to_check": "Compare the retelling with the intent; each mismatch is a picture that must say more.",
+   "engines": "any",
+   "file": "nano-code2video/harness/judge/COLDREAD.md",
+   "line": 21,
+   "value": 4
+  },
+  {
+   "title": "Declare every reading that only runs one way",
+   "kind": "check",
+   "text": "Each shot lists things like a clock, counter or liquid level as {run, from, to}; a script checks across shots that none goes backwards (with slack and named resets), and the editor's cut is refused if it plays a later reading first. The shot module imports the same literal it declares.",
+   "why": "Separate agents build shots; clocks and levels jump on cuts.",
+   "how_to_check": "Reorder two shots: the script must name both and their values.",
+   "engines": "any",
+   "file": "nano-code2video/harness/roles/READINGS.md",
+   "line": 7,
+   "value": 4
+  },
+  {
+   "title": "must_see is judged over the shot, by ID pass, not at one frame",
+   "kind": "check",
+   "text": "Render a one-sample ID pass and count each package's share of pixels; seen from 0.001 of the frame; panes are looked through. Only for parts missing in the middle frame, look at up to 12 more frames (target windows first). Record at which frames a part was hidden.",
+   "why": "A single-frame visibility test fails parts that enter later or passes parts nobody can see.",
+   "how_to_check": "Put an object behind a wall only in the middle frame; the check passes and lists that frame.",
+   "engines": "Blender; Three.js with an ID render target",
+   "file": "nano-code2video/harness/kit/presence.py",
+   "line": 17,
+   "value": 3
+  },
+  {
+   "title": "Black-frame test that accepts designed darkness",
+   "kind": "check",
+   "text": "A still is lit if mean > 0.02 and std > 0.01. Otherwise it is 'sparse' and accepted if std > 0.01 and the brightness-weighted mean (std^2+mean^2)/mean >= 0.18. Frames inside passages the plan marks dark are exempt, but at least one still must be lit.",
+   "why": "A simple mean threshold rejects titles and candle scenes, or accepts failed renders.",
+   "how_to_check": "Test a black frame, a dim even frame and a small bright object on black.",
+   "engines": "any",
+   "file": "nano-code2video/harness/kit/dark.py",
+   "line": 35,
+   "value": 3
+  },
+  {
+   "title": "Film QC: find pops, steps and periodic steps by tile statistics",
+   "kind": "check",
+   "text": "Per tile compare each frame with the tile's own spread over the shot and with its local running median. Pop (1-2 frames out and back): z>=8, 4x local, 2 codes, return >=0.5, 3 touching tiles. Step that stays: z>=10, 6x local, 4 codes. Periodic steps: 4 events, weaker thresholds. A change is read as motion if the pattern changes by over half the level change or the same change shows next door a frame apart. Black: 99.9 % under code 8. Repeat: under 2 % of the usual change.",
+   "why": "Finds key pops, mixed renders and baked-grid stutter that nobody sees in stills.",
+   "how_to_check": "Inject a one-frame light off and a level step; both must be listed with place.",
+   "engines": "any video (numpy + ffmpeg)",
+   "file": "nano-code2video/harness/kit/qc/qc.py",
+   "line": 64,
+   "value": 4
+  },
+  {
+   "title": "Track scene points through every frame without rendering",
+   "kind": "technique",
+   "text": "At the middle frame cast 9 rays per cell of a 4x3 grid, keep the nearest hit (and farthest if 1.5x deeper) in object space, then project those points through the camera on every frame. The resulting screen paths feed the shake regularity test and show near against far motion.",
+   "why": "Motion over a whole take is checked in seconds with no GPU.",
+   "how_to_check": "Give the camera one sine: all paths report one frequency.",
+   "engines": "Blender; Three.js with Raycaster and project()",
+   "file": "nano-code2video/harness/kit/track.py",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Contact and clearance declared in the contract, measured on every merge",
+   "kind": "check",
+   "text": "The lead lists relations {a, b, window or event, kind: touch|clear|slide, gap_mm, depth_mm, source}. After each assembly, changed parts and neighbours (sorted bounding-box sweep) are measured; an old overlap may stay at its old depth, a new or deeper crossing is a finding; a slide follows one vertex pair in the frame of b. Unmeasurable counts as 'unobserved', not pass.",
+   "why": "Parallel builders break each other's joints; tolerances must come from a source, not from the candidate.",
+   "how_to_check": "Move one part 2 mm in a test scene and expect a lost_contact or deeper_crossing row.",
+   "engines": "Blender; any engine with mesh distance",
+   "file": "nano-code2video/harness/kit/compose_scan.py",
+   "line": 203,
+   "value": 4
+  },
+  {
+   "title": "Probe reach and hold clearance on proxy balls before anyone builds",
+   "kind": "check",
+   "text": "For each moving end the lead gives chain link lengths, width of the end effector, and balls [x,y,z,r] for holds and obstacles; a script tests reach to every hold and a ball of that width along the straight way between holds. A conflict without a written risk note sends the plan back.",
+   "why": "A scripted hand that cannot reach is found hours late, when the set is built around it.",
+   "how_to_check": "Put a hold 1 cm out of reach: the probe must refuse the plan.",
+   "engines": "any",
+   "file": "nano-code2video/harness/kit/cards/compose.md",
+   "line": 107,
+   "value": 3
+  },
+  {
+   "title": "Measure data fits separately from validation",
+   "kind": "principle",
+   "text": "Each simulation channel lists fit_sources. A measurement used to drive the motion cannot also validate it; hold-out measurements stay out of the brief and only the scheduler reads them. The proof runs the sim twice, at several step rates, and with a cause removed to see that the difference starts then and there.",
+   "why": "Agents tune to the reference and then report agreement as proof.",
+   "how_to_check": "Remove the input force: only the declared channels change, from the declared time.",
+   "engines": "any simulation",
+   "file": "nano-code2video/harness/roles/RANK.md",
+   "line": 12,
+   "value": 3
+  },
+  {
+   "title": "Recipe critics ask for numbers; outcome critics leave the method free",
+   "kind": "process",
+   "text": "The repo has two critic modes: RECIPE (per package: at most three visible faults, at most four instructions each with a number, editable in ten minutes) and OUTCOME (what a viewer must see for the fault to be gone, no means, no quantities). The outcome mode is off by default because its gain is unproven.",
+   "why": "Choose deliberately who decides the fix.",
+   "how_to_check": "Check the critic JSON: every RECIPE item contains a number; no OUTCOME item does.",
+   "engines": "any",
+   "file": "nano-code2video/harness/roles/CRITIC.md",
+   "line": 78,
+   "value": 2
+  },
+  {
+   "title": "A fix is kept only if it does not buy calm by removing things",
+   "kind": "principle",
+   "text": "A fix session's result is discarded if a rule that passed now fails, visible pieces in the middle frame drop by more than 10 % (in the gate mode), the frame renders slower, or blind judges do not prefer it. Judges are told never to propose removing, hiding, darkening or blurring.",
+   "why": "Agents satisfy a reviewer by dimming or deleting.",
+   "how_to_check": "Count visible IDs of at least 64 px before and after.",
+   "engines": "any",
+   "file": "nano-code2video/harness/roles/FIX.md",
+   "line": 97,
+   "value": 3
+  },
+  {
+   "title": "Render-time and file traps for Blender agents",
+   "kind": "trap",
+   "text": "Reported facts: GPU compositor can return black frames with no error (use CPU); with --factory-startup Cycles silently renders on CPU until a device is enabled; an instanced thing must not itself carry instances (100,000 trees x 200 leaf instances: 130 s first frame against 6 s with leaves joined); realizing 10,000 copies of a 10,000-triangle mesh needs 27 GB.",
+   "why": "Silent failures in headless agent runs.",
+   "how_to_check": "Assert a rendered frame is not black; print the device list; count nested instancers.",
+   "engines": "Blender 4.5",
+   "file": "nano-code2video/harness/kit/cards/density.md",
+   "line": 11,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "kit/closeup, kit/operate, kit/graphic, kit/people, kit/medium, sim.py, sky.py, wet.py, paving.py, course.py, camlike/lensfilm code",
+   "why": "only READMEs or cards read, or not opened; budget went to flora, wear, checks and roles"
+  },
+  {
+   "what": "flora/under.py, fitout/panels.py and parts.py, most of scatter.py, wear.py materials",
+   "why": "cards and key functions only"
+  },
+  {
+   "what": "filmwork (except editsafe header), lanework, drivers, most of checks (closure, pilots, qcact, owner)",
+   "why": "scheduling and film assembly; not opened or searched only"
+  },
+  {
+   "what": "harness tests, pool, node, common, tools",
+   "why": "tests and cluster plumbing"
+  },
+  {
+   "what": "nanolize/strategies and nanolize/skills",
+   "why": "not opened; they are not about building scenes (inferred from paths)"
+  }
+ ]
+}

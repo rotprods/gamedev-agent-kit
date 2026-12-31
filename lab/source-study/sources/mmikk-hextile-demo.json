@@ -1,0 +1,241 @@
+{
+ "source": "mmikk/hextile-demo",
+ "commit": "43c3ed7e18e1e4539fa9323f72d5e2a65147ebb3",
+ "licence": "MIT (illum.h carries its own zlib-style notice)",
+ "verdict": "adopt",
+ "why": "Cleanest and best explained hex tiling with correct normals",
+ "read": {
+  "text_kb": 2506,
+  "read_kb": 84,
+  "files": 89,
+  "opened": 15,
+  "whole": 15
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "lattice",
+    "label": "Triangle grid",
+    "does": "three vertices and weights",
+    "file": "hextile-demo/hextiling.h"
+   },
+   {
+    "id": "rot",
+    "label": "Per tile rotation",
+    "does": "angle from integer vertex",
+    "file": "hextile-demo/hextiling.h"
+   },
+   {
+    "id": "col",
+    "label": "Colour hex",
+    "does": "3 gradient samples, luminance weights",
+    "file": "hextile-demo/hextiling.h"
+   },
+   {
+    "id": "nrm",
+    "label": "Normal hex",
+    "does": "3 derivative samples, slope weights",
+    "file": "hextile-demo/hextiling.h"
+   },
+   {
+    "id": "rws",
+    "label": "Far world variant",
+    "does": "fraction-safe offsets",
+    "file": "hextile-demo/hextiling_rws.h"
+   },
+   {
+    "id": "sg",
+    "label": "Surface gradient",
+    "does": "converts and resolves normals",
+    "file": "hextile-demo/surfgrad_framework.h"
+   },
+   {
+    "id": "tri",
+    "label": "Triplanar",
+    "does": "three projections blended",
+    "file": "hextile-demo/shader_lighting.hlsl"
+   },
+   {
+    "id": "histo",
+    "label": "Histogram variant",
+    "does": "table based blend",
+    "file": "hextile-demo/shader_lighting.hlsl"
+   },
+   {
+    "id": "light",
+    "label": "Lighting",
+    "does": "GGX plus sky",
+    "file": "hextile-demo/shader_lighting.hlsl"
+   }
+  ],
+  "edges": [
+   {
+    "from": "lattice",
+    "to": "col",
+    "rel": "feeds",
+    "why": "cells"
+   },
+   {
+    "from": "lattice",
+    "to": "nrm",
+    "rel": "feeds",
+    "why": "cells"
+   },
+   {
+    "from": "rot",
+    "to": "col",
+    "rel": "configures",
+    "why": "UV and gradients"
+   },
+   {
+    "from": "rot",
+    "to": "nrm",
+    "rel": "configures",
+    "why": "UV and derivative"
+   },
+   {
+    "from": "nrm",
+    "to": "sg",
+    "rel": "feeds",
+    "why": "derivative"
+   },
+   {
+    "from": "sg",
+    "to": "tri",
+    "rel": "feeds",
+    "why": "per plane"
+   },
+   {
+    "from": "col",
+    "to": "light",
+    "rel": "feeds",
+    "why": "albedo"
+   },
+   {
+    "from": "tri",
+    "to": "light",
+    "rel": "feeds",
+    "why": "normal"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Hex tiling weights: brightness or slope, then power 7",
+   "kind": "technique",
+   "text": "Lattice: st*2*sqrt(3), skewed to triangles, giving three vertices and barycentric weights w. Final weight = lerp(1, D, 0.6) * w^7, normalised. For colour D is luminance (0.299, 0.587, 0.114); for normals D is the sine of the slope, sqrt(d/(1+d)) with d = |derivative|^2. Bright or bumpy tiles win, so no histogram tables are needed.",
+   "why": "Plain blends lose contrast and flatten normals.",
+   "how_to_check": "Show weights as colour; compare contrast with the source.",
+   "engines": "Any engine",
+   "file": "hextile-demo/hextiling.h",
+   "line": 97,
+   "value": 4
+  },
+  {
+   "title": "Blend hex normals as derivatives, rotated back",
+   "kind": "technique",
+   "text": "Turn each sample into a height derivative, rotate that 2D vector by the tile rotation, blend the three, then apply once: n = normalize(N - surfaceGradient). Never average rotated RGB normals.",
+   "why": "Correct normals with rotated tiles and on triplanar.",
+   "how_to_check": "Rotate a tile with one ridge under a side light: the lit side must stay the same side.",
+   "engines": "Any engine",
+   "file": "hextile-demo/hextiling.h",
+   "line": 89,
+   "value": 4
+  },
+  {
+   "title": "Rotate the sample gradients with the UV",
+   "kind": "trap",
+   "text": "Each tile rotates st around the tile centre and adds a hashed offset. Pass ddx and ddy multiplied by the same rotation to SampleGrad. Automatic derivatives across tile borders pick a wrong mip and draw seams.",
+   "why": "Seam lines and wrong sharpness at hex borders.",
+   "how_to_check": "Show the mip level used; no thin lines on tile borders.",
+   "engines": "Any engine",
+   "file": "hextile-demo/hextiling.h",
+   "line": 135,
+   "value": 3
+  },
+  {
+   "title": "A normal map whose mean is not flat shows tilt under rotation",
+   "kind": "trap",
+   "text": "When tiles rotate, any average tilt in the normal map turns with each tile and shows as patches in light. A tiling normal map is not always a tiling height map. Fix by rebuilding it from a fitted height map with slopes allowed over 45 degrees.",
+   "why": "Blotchy lighting on hex tiled ground.",
+   "how_to_check": "Script: mean of decoded X and Y over the map must be near 0.",
+   "engines": "Any engine",
+   "file": "README.md",
+   "line": 30,
+   "value": 4
+  },
+  {
+   "title": "Optional gain curve on hex weights",
+   "kind": "number",
+   "text": "A gain step with parameter r raises border contrast when r > 0.5 (k = log(1-r)/log(0.5)). Demo starts colour at 0.7, normals at 0.5 (off), rotation strength 0, with the slider up to about 25.",
+   "why": "Start values for tuning.",
+   "how_to_check": "Sweep r and look at hex edges.",
+   "engines": "Any engine",
+   "file": "hextile-demo/hextiling.h",
+   "line": 201,
+   "value": 2
+  },
+  {
+   "title": "Keep precision far from the origin",
+   "kind": "technique",
+   "text": "For world-projected tiling, sample with camera-relative coordinates and pass the offset to absolute space as a constant. Split that offset into integer and fraction for the lattice, and apply frac to the rotated offset term.",
+   "why": "Textures swim or block kilometres from the origin.",
+   "how_to_check": "Teleport 100 km and compare a close-up.",
+   "engines": "Any engine",
+   "file": "hextile-demo/hextiling_rws.h",
+   "line": 71,
+   "value": 3
+  },
+  {
+   "title": "Tangent normal to derivative with a safe clamp",
+   "kind": "number",
+   "text": "deriv = -(x, -y)/max(|z|, max(|x|,|y|)/128), so slopes stay within 128. The sign flip is for a texture origin at top left.",
+   "why": "Divide by zero and flipped Y when porting.",
+   "how_to_check": "A dome normal map lit from above must be bright on top.",
+   "engines": "Any engine",
+   "file": "hextile-demo/surfgrad_framework.h",
+   "line": 32,
+   "value": 2
+  },
+  {
+   "title": "Surface gradient lets UV, triplanar and volume normals add up",
+   "kind": "technique",
+   "text": "Every bump source becomes a gradient lying in the surface plane; add them with weights and resolve once by n = normalize(N - sum). Triplanar weights are max(|n|-0.2, 0)^3, normalised. No per-projection tangent frame is needed.",
+   "why": "Mixing a base normal map with tiled detail without wrong tangents.",
+   "how_to_check": "Detail on a sphere: no seams where projections change.",
+   "engines": "Any engine",
+   "file": "hextile-demo/surfgrad_framework.h",
+   "line": 141,
+   "value": 3
+  },
+  {
+   "title": "Histogram preserving variant, if tables are acceptable",
+   "kind": "technique",
+   "text": "Blend in a gaussianised space: subtract 0.5 from the weighted sum, divide by sqrt(sum of squared weights), add 0.5, then look up the inverse table by mip level. Needs a precompute step per texture.",
+   "why": "Best contrast for colour when a build step exists.",
+   "how_to_check": "Compare histograms of output and source.",
+   "engines": "Any engine",
+   "file": "hextile-demo/shader_lighting.hlsl",
+   "line": 270,
+   "value": 2
+  },
+  {
+   "title": "Colour code the hex lattice to debug",
+   "kind": "process",
+   "text": "A debug mode maps each vertex's weight to red, green or blue by (x - y) mod 3, so neighbours never share a colour. Use it to see tile size and blend width before judging the texture.",
+   "why": "Tile rate and exponent are hard to tune by eye on the final image.",
+   "how_to_check": "Turn it on and count tiles across one texture repeat.",
+   "engines": "Any engine",
+   "file": "hextile-demo/hextiling.h",
+   "line": 182,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "DXUT, meshimport, geommath, C++ host code",
+   "why": "library and app code, as the packet says"
+  }
+ ]
+}

@@ -1,0 +1,500 @@
+{
+ "source": "Bndrwe/bob",
+ "commit": "7f6ec91789a6b6bdeeca2f5eba9dc5691e41cf2f",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "Young engine with copyable check maths and report design; verify its silent limits before relying on it.",
+ "read": {
+  "text_kb": 2453,
+  "read_kb": 228,
+  "files": 266,
+  "opened": 43,
+  "whole": 22
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "cli",
+    "label": "Command line",
+    "does": "runs a script, writes files, prints the report",
+    "file": "src/cli.rt"
+   },
+   {
+    "id": "lang",
+    "label": "Interpreter",
+    "does": "parses the script, runs ops, asserts and warnings",
+    "file": "src/lang.rt"
+   },
+   {
+    "id": "csg",
+    "label": "Booleans",
+    "does": "local exact boolean with BSP fallback and retries",
+    "file": "src/csg.rt"
+   },
+   {
+    "id": "mesh",
+    "label": "Mesh and report",
+    "does": "weld, watertight, genus, volume",
+    "file": "src/mesh.rt"
+   },
+   {
+    "id": "gauge",
+    "label": "Gap gauge",
+    "does": "distance between parts, also along a motion",
+    "file": "src/gauge.rt"
+   },
+   {
+    "id": "mend",
+    "label": "Repair",
+    "does": "weld, fins, winding, holes",
+    "file": "src/mend.rt"
+   },
+   {
+    "id": "rig",
+    "label": "Rig and weights",
+    "does": "skeletons and heat skin weights",
+    "file": "src/rig.rt"
+   },
+   {
+    "id": "render",
+    "label": "Renderer",
+    "does": "path tracer and visibility rays",
+    "file": "src/render.rt"
+   },
+   {
+    "id": "export",
+    "label": "Exporters",
+    "does": "GLB and other formats",
+    "file": "src/export.rt"
+   },
+   {
+    "id": "mcp",
+    "label": "MCP server",
+    "does": "keeps scripts, patches, folds and diffs reports",
+    "file": "tools/mcp/bob-mcp.py"
+   },
+   {
+    "id": "blender",
+    "label": "Blender add-on",
+    "does": "rebuilds materials and bakes maps",
+    "file": "tools/blender/bob_import.py"
+   },
+   {
+    "id": "glbtools",
+    "label": "GLB tools",
+    "does": "bake, UVs, merge, atlas",
+    "file": "tools/glb_bake.py"
+   },
+   {
+    "id": "fuzz",
+    "label": "Fuzzer",
+    "does": "volume identities and invariance checks",
+    "file": "bench/fuzz.py"
+   },
+   {
+    "id": "eqtime",
+    "label": "Equal-time compare",
+    "does": "noise against Cycles",
+    "file": "docs/render_compare/equal_time/equal_time.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "mcp",
+    "to": "cli",
+    "rel": "calls",
+    "why": "sends the script on stdin"
+   },
+   {
+    "from": "cli",
+    "to": "lang",
+    "rel": "calls",
+    "why": "evaluates the script"
+   },
+   {
+    "from": "lang",
+    "to": "csg",
+    "rel": "calls",
+    "why": "cut, add, intersect"
+   },
+   {
+    "from": "lang",
+    "to": "gauge",
+    "rel": "calls",
+    "why": "clearance and swing asserts"
+   },
+   {
+    "from": "gauge",
+    "to": "csg",
+    "rel": "calls",
+    "why": "intersect to find interference"
+   },
+   {
+    "from": "cli",
+    "to": "mesh",
+    "rel": "checks",
+    "why": "per-part report"
+   },
+   {
+    "from": "lang",
+    "to": "mend",
+    "rel": "calls",
+    "why": "repair()"
+   },
+   {
+    "from": "lang",
+    "to": "rig",
+    "rel": "calls",
+    "why": "bind()"
+   },
+   {
+    "from": "cli",
+    "to": "render",
+    "rel": "calls",
+    "why": "--render and --visibility"
+   },
+   {
+    "from": "cli",
+    "to": "export",
+    "rel": "calls",
+    "why": "--out"
+   },
+   {
+    "from": "export",
+    "to": "glbtools",
+    "rel": "feeds",
+    "why": "GLB is post processed"
+   },
+   {
+    "from": "export",
+    "to": "blender",
+    "rel": "feeds",
+    "why": "GLB with bob extras"
+   },
+   {
+    "from": "fuzz",
+    "to": "cli",
+    "rel": "checks",
+    "why": "random booleans"
+   },
+   {
+    "from": "eqtime",
+    "to": "render",
+    "rel": "checks",
+    "why": "noise at equal time"
+   },
+   {
+    "from": "export",
+    "to": "eqtime",
+    "rel": "feeds",
+    "why": "same GLB into Cycles"
+   },
+   {
+    "from": "cli",
+    "to": "mcp",
+    "rel": "feeds",
+    "why": "report and errors"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Blender bake path drops metallic and other inputs",
+   "kind": "trap",
+   "text": "Bob's Blender add-on with --bake bakes only DIFFUSE colour, roughness and normal, then clears the node tree and builds a new Principled BSDF with just those three links. Metallic, emission, coat and transmission fall back to defaults. By Blender's usual behaviour (our inference, not run) the diffuse colour pass of a metal is also black.",
+   "why": "A baked steel or gold part arrives in the engine as a dark non-metal. No bake test was found in test_import.py.",
+   "how_to_check": "Bake one metal=1 part and one emissive part, export GLB, read metallicFactor, emissiveFactor and the mean of the base colour image.",
+   "engines": "Blender bake to glTF, any script that bakes and rebuilds materials",
+   "file": "tools/blender/bob_import.py",
+   "line": 1199,
+   "value": 5
+  },
+  {
+   "title": "Three boolean oracles that need no reference shape",
+   "kind": "check",
+   "text": "For random pairs A, B export U, I and D. Require vol(U)+vol(I) = vol(A)+vol(B) and vol(D) = vol(A)-vol(I), within 1e-5 of the sum. Also build every part translated and rotated 90 degrees about z; volume, genus, pieces and watertight must not change (1e-5). Bob's fuzzer shrinks a failing case in up to 300 steps.",
+   "why": "Finds closed but wrong booleans and tolerance bugs that depend on position, which edge checks accept.",
+   "how_to_check": "Run on the kit's issue-928 style mesh: the identity must fail. Run translated copies far from the origin.",
+   "engines": "Any modeller with a script: Blender bmesh or boolean modifier",
+   "file": "bench/fuzz.py",
+   "line": 498,
+   "value": 5
+  },
+  {
+   "title": "Part gap: overlap test first, then exact distance",
+   "kind": "technique",
+   "text": "If the two boxes overlap, intersect the parts. An intersection volume above d^3 x 1e-12 (d = the smaller box diagonal) means interference and returns -1e-6. Otherwise the gap is the least vertex-to-triangle distance in both directions plus edge-to-edge distance between segment interiors. So 0 = touching, negative = shares room.",
+   "why": "Vertex distance misses crossed bars, and distance alone cannot tell contact from containment.",
+   "how_to_check": "clearance(box(10,1,1), box(1,10,1)) must be negative, the same pair 2 apart in z must give 1, and a small box inside a large one must be negative.",
+   "engines": "Python or Blender gap script (BVH plus boolean intersect)",
+   "file": "src/gauge.rt",
+   "line": 50,
+   "value": 5
+  },
+  {
+   "title": "Bob's automatic near-miss warning skips edge pairs",
+   "kind": "trap",
+   "text": "clearance() runs the edge-to-edge pass only when its stop value 'enough' is 0. The almost-touch warning passes enough = 1e-4 of its threshold, so it measures vertex to triangle only. Two parts that nearly cross edge to edge can get no warning, while assert clearance() sees them.",
+   "why": "A silent pass from the automatic check is not proof of contact or of clearance.",
+   "how_to_check": "Make two crossed bars with a 0.5 % gap; compare the warning with clearance().",
+   "engines": "Bob; same mistake is easy in any own gap script",
+   "file": "src/lang.rt",
+   "line": 4981,
+   "value": 4
+  },
+  {
+   "title": "Near-miss warning switches off above 8 parts",
+   "kind": "trap",
+   "text": "Bob warns that parts almost touch only when at most 8 parts are shown, and only for pairs whose vertex counts multiply to under 1,000,000. It names at most 3 pairs. Larger scenes get no warning and no note that the check was skipped.",
+   "why": "An agent reads 'no warnings' on a 20-part prop as 'all joints are fine'.",
+   "how_to_check": "Put two near-miss parts in a scene, then add 7 far-away cubes: the warning goes. Assert contacts from the part list instead.",
+   "engines": "Bob; any lint with a silent work budget",
+   "file": "src/lang.rt",
+   "line": 4850,
+   "value": 4
+  },
+  {
+   "title": "Almost-touch threshold that needs no numbers from the brief",
+   "kind": "number",
+   "text": "For each pair of parts, t = 2 % of the smaller box diagonal. Warn if the gap is above t/10,000 and below t and no vertex of either part lies inside the other. The message gives both names and the gap, and says: join with add() or move one.",
+   "why": "Catches the handle that misses the mug, without a written contact list.",
+   "how_to_check": "A mug with a handle moved out by 1 % of its diagonal must warn; welded or deeply overlapped must not.",
+   "engines": "Any scene-part lint",
+   "file": "src/lang.rt",
+   "line": 4864,
+   "value": 4
+  },
+  {
+   "title": "Swing and slide checks are samples, not a sweep",
+   "kind": "trap",
+   "text": "swing_clear and slide_clear move the part to 24 evenly spaced poses by default (up to 512), plus two extra places at distance tol beyond each end, and return the least gap, 0 on a hit. Nothing bounds what happens between poses. At 90 degrees and 24 steps one step is 3.75 degrees, so a tip 1 m from the hinge jumps 65 mm.",
+   "why": "A thin post or lip can be crossed between two samples and the assert still passes.",
+   "how_to_check": "Swing a long arm past a 5 mm plate; raise steps until the answer stops changing, or apply the r x angle bound from the kit.",
+   "engines": "Bob; any hinge clearance loop",
+   "file": "src/gauge.rt",
+   "line": 66,
+   "value": 4
+  },
+  {
+   "title": "'cut misses the part' only compares boxes",
+   "kind": "trap",
+   "text": "The warning fires only when no tool box overlaps the base box. A cutter inside the box but beside the material gives no warning, and one tool that overlaps hides all the others in the same list.",
+   "why": "A missing screw hole passes with no message.",
+   "how_to_check": "Cut the empty corner of an L bracket, or cut a list with one good and one far tool; compare volume before and after each tool.",
+   "engines": "Bob; any box-based no-effect check",
+   "file": "src/lang.rt",
+   "line": 3656,
+   "value": 4
+  },
+  {
+   "title": "Bake base colour from the GLB, with refusals",
+   "kind": "technique",
+   "text": "glb_bake rasterises each UV triangle at pixel centres, interpolates the 3D point and evaluates the noise there. It refuses when two triangles own one pixel, or when a whole UV island covers no pixel centre. It grows islands by pad pixels (default 4), fills the rest with the mean colour, not black, and sets sampler wrap to clamp (33071).",
+   "why": "Makes a procedural colour survive into any glTF viewer, and fails loudly on bad UVs.",
+   "how_to_check": "Feed overlapping UVs and a 16 px map with a tiny island: both must raise. Check no black seams at mip levels.",
+   "engines": "Python bake for glTF; NumPy and Pillow",
+   "file": "tools/glb_bake.py",
+   "line": 96,
+   "value": 4
+  },
+  {
+   "title": "Noise at equal render time, without a reference image",
+   "kind": "technique",
+   "text": "Render each engine twice with different seeds and no denoiser. RMSE = sqrt(mean((a-b)^2)/2) over 8-bit sRGB pixels. Give one engine spp from an 8 spp pilot and the other its time limit, then scale to the exact budget by sqrt(t/budget). Budgets 5, 15 and 45 s.",
+   "why": "Compares renderers or settings fairly when a converged reference is costly. It measures noise only, not bias.",
+   "how_to_check": "Two renders with the same seed give 0; four times the time should about halve the number.",
+   "engines": "Cycles, any path tracer",
+   "file": "docs/render_compare/equal_time/equal_time.py",
+   "line": 81,
+   "value": 4
+  },
+  {
+   "title": "Same geometry and settings for a renderer comparison",
+   "kind": "process",
+   "text": "Export one GLB from the engine under test and import that file into Cycles, so meshes and shading normals are identical. Override materials by name from one JSON, fix threads and bounces, use the Standard view transform, and for timed runs set samples to 65536 with time_limit.",
+   "why": "Differences then come from the renderer, not from modelling or tone mapping.",
+   "how_to_check": "Print the render time around render() and compare the two first images side by side.",
+   "engines": "Blender Cycles headless",
+   "file": "docs/render_compare/equal_time/cycles_scene.py",
+   "line": 107,
+   "value": 3
+  },
+  {
+   "title": "Automatic skin weights by heat on the surface",
+   "kind": "technique",
+   "text": "Each vertex starts with its nearest bone; cost = distance + max(normal.dot(to bone),0) + 0.01 x overshoot past the bone ends. Heat is (neighbour count)x h/d^2, h = 0.5, or 0.0005 for a same-bone patch whose best squared distance is over twice that bone's best. It spreads over mesh edges with weight 1/length^2 in up to 400 alternating sweeps, then shares under 1 % are dropped.",
+   "why": "Blend width follows limb thickness and weights never jump the air gap between limbs.",
+   "how_to_check": "Bend an arm held near the torso: torso vertices must not move.",
+   "engines": "Any rig script (Baran and Popovic 2007)",
+   "file": "src/rig.rt",
+   "line": 626,
+   "value": 4
+  },
+  {
+   "title": "Silent repairs that change the solid",
+   "kind": "trap",
+   "text": "A failed full boolean is retried with the tool nudged by 1e-5 of its size, and the fallback for self-passing inputs deletes every piece with under 1e-6 of the total volume. Neither adds a warning.",
+   "why": "A lid can stay paper-thin or a real tiny part (pin, rivet) can vanish.",
+   "how_to_check": "Union a large part with a detached 1 mm pin and count pieces; cut flush tools and measure wall thickness.",
+   "engines": "Bob csg; audit any auto-clean step",
+   "file": "src/csg.rt",
+   "line": 1080,
+   "value": 3
+  },
+  {
+   "title": "Quiet mode removes the geometry warnings",
+   "kind": "trap",
+   "text": "With -q the report skips warnings(), which holds the empty-part, doubled-face and almost-touch checks. The spec recommends -q for the final run.",
+   "why": "A last edit made on the final command is never checked.",
+   "how_to_check": "Run a near-miss scene with and without -q.",
+   "engines": "Bob; do a non-quiet pass before delivery",
+   "file": "src/cli.rt",
+   "line": 1365,
+   "value": 3
+  },
+  {
+   "title": "Name the place where an add failed to join",
+   "kind": "technique",
+   "text": "When an add leaves a part in more than one piece, the note gives the part, the piece count and the coordinates of the added piece that does not touch the rest.",
+   "why": "The agent moves the right piece instead of guessing.",
+   "how_to_check": "Add a sphere far from a box and read the coordinates.",
+   "engines": "Any scripted modeller",
+   "file": "src/lang.rt",
+   "line": 2636,
+   "value": 3
+  },
+  {
+   "title": "Edits to a kept script are exact-once and all or nothing",
+   "kind": "process",
+   "text": "The MCP tool keeps the script in a file and takes [old,new] pairs. An old text found twice or not at all is an error and the file is not written; when missing, the closest line (difflib, cutoff 0.4) is shown.",
+   "why": "Saves tokens and stops an edit from landing in the wrong place.",
+   "how_to_check": "Send a repeated old string: the file must be unchanged.",
+   "engines": "Any agent tool that patches scripts",
+   "file": "tools/mcp/bob-mcp.py",
+   "line": 707,
+   "value": 3
+  },
+  {
+   "title": "Report only what changed since the last run",
+   "kind": "technique",
+   "text": "After edits the report lists only parts whose exact numbers differ, plus leaky ones, then 'gone:' names and 'same checks as before: N parts'. Runs of 3 or more numbered copies fold to one line. Compare full precision, not the 4 printed digits, or a moved hole looks unchanged.",
+   "why": "Cuts tokens and makes an unintended change stand out.",
+   "how_to_check": "Move one hole in a plate without changing its volume: the part must still be listed.",
+   "engines": "Any agent-facing checker",
+   "file": "tools/mcp/bob-mcp.py",
+   "line": 654,
+   "value": 4
+  },
+  {
+   "title": "Assert errors show both measured values",
+   "kind": "technique",
+   "text": "assert x >= y is parsed into the two sides and the operator, so a failure prints the message plus both numbers, with line and column. Equality uses a relative 1e-9.",
+   "why": "The agent sees by how much it failed and repairs the right number.",
+   "how_to_check": "Fail a clearance assert and read the error.",
+   "engines": "Any script checker",
+   "file": "src/lang.rt",
+   "line": 5514,
+   "value": 2
+  },
+  {
+   "title": "Did-you-mean with a tight distance limit",
+   "kind": "technique",
+   "text": "Unknown names, keywords and bones get a suggestion only if edit distance is at most max(1, length/3), with a swapped letter pair counting 1. The list of valid keywords is printed when there is no suggestion or the list is short (<99 characters).",
+   "why": "A wrong guess costs one retry, not a read of the manual.",
+   "how_to_check": "Misspell a keyword by one swap.",
+   "engines": "Any agent-facing parser",
+   "file": "src/lang.rt",
+   "line": 1764,
+   "value": 2
+  },
+  {
+   "title": "Re-check the exported GLB in a second program",
+   "kind": "check",
+   "text": "The benchmark imports each GLB into Blender, welds at 1e-5, and counts non-contiguous edges, non-manifold vertices, pieces, genus and signed volume, then compares volume with what the engine reported. The authors report 32 of 32 agree within 0.1 %.",
+   "why": "A second kernel catches export and self-report mistakes.",
+   "how_to_check": "Run it on a file with one flipped face: bad_edges above 0.",
+   "engines": "Blender headless",
+   "file": "bench/blender_bench.py",
+   "line": 399,
+   "value": 3
+  },
+  {
+   "title": "Texture atlas merge: blend in linear light, keep tiles apart",
+   "kind": "technique",
+   "text": "glb_atlas takes the strongest factor of each kind, bakes each material's share into its tile (colour and light converted sRGB to linear and back, normals scaled about 0.5), pads each tile with its own repeat (--pad 8), packs into power-of-two sheets, and reverses triangle order for mirrored nodes. It skips and names see-through, skinned, moving, vertex-coloured and repeating-UV parts.",
+   "why": "One draw call without darkened colours, bleeding or inside-out mirrored parts.",
+   "how_to_check": "Merge a mirrored part and a 0.5 grey factor on a white map; compare pixel values and face normals.",
+   "engines": "Any glTF post process",
+   "file": "tools/glb_atlas.py",
+   "line": 214,
+   "value": 3
+  },
+  {
+   "title": "Order of a mesh repair pass",
+   "kind": "process",
+   "text": "repair(): weld (tolerance at least 1e-9 of the diagonal), remove duplicate faces, fix T-junctions, delete fin faces until none are left, turn each piece so the majority of faces keeps its direction, then close boundary loops, weld again and re-orient.",
+   "why": "Orienting by majority avoids turning a whole good shell because of a few bad faces.",
+   "how_to_check": "Flip 10 % of a sphere's faces and punch one hole; the result must be closed with positive volume.",
+   "engines": "Any mesh clean script",
+   "file": "src/mend.rt",
+   "line": 112,
+   "value": 3
+  },
+  {
+   "title": "Pixel count per part without rendering",
+   "kind": "check",
+   "text": "--visibility casts one ray through each pixel centre of the scene camera and reports for every part the visible pixel count and pixel box, or null.",
+   "why": "Tells an agent cheaply that a part is hidden or off screen.",
+   "how_to_check": "Hide a cube behind a wall: visible_pixels 0.",
+   "engines": "Bob; in Blender use an ID pass or scene.ray_cast",
+   "file": "src/render.rt",
+   "line": 4843,
+   "value": 2
+  },
+  {
+   "title": "Box-projected UVs added after export",
+   "kind": "technique",
+   "text": "Each vertex takes the plane its normal faces most, divided by a tile width in metres, v flipped for glTF; node transforms are applied first and shared meshes are split per place. Flat faces match the renderer; curved surfaces show a seam where the axis changes.",
+   "why": "Lets an engine texture a model that has no UVs. It is not a layout for baking, as UVs overlap.",
+   "how_to_check": "Put a checker on a cylinder and look for the seams.",
+   "engines": "glTF, Unity, Godot, Unreal",
+   "file": "tools/glb_uv.py",
+   "line": 112,
+   "value": 2
+  },
+  {
+   "title": "Engine render tests for resting contact",
+   "kind": "check",
+   "text": "A regression test renders a glass at 0, sunk 0.0005 and raised 0.0005 m above a table at three places. Touching must differ from sunk by less than 0.5 in mean pixel value and from raised by more than 5.",
+   "why": "Coplanar contact through glass can flip between contact and air gap by rounding.",
+   "how_to_check": "Run the same three renders in the target renderer.",
+   "engines": "Any ray tracer, Cycles included",
+   "file": "bench/test_contact.py",
+   "line": 58,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "The share leaves out the .rt files",
+   "why": "the map did not know that extension; eleven of them were opened in part"
+  },
+  {
+   "what": "src/csg.rt, mesh.rt, ops.rt, render.rt, lang.rt, cli.rt, export.rt",
+   "why": "very large; only the check, gap, boolean-retry and report parts were read"
+  },
+  {
+   "what": "src/blend, coat, decimate, export, fall, flat, inset, jpeg, merge, read, unwrap, num, text; kernel/; heap/",
+   "why": "outside the packet's questions or no budget"
+  },
+  {
+   "what": "tools/optix, gpu, metal, native, live, reel, macos, strip; tools/glb_shapes.py",
+   "why": "renderer ports and packaging"
+  },
+  {
+   "what": "most bench tests, bench/photoreal, docs/FBX.md, docs/FAQ.md after line 80",
+   "why": "tests repeat the code; FBX not asked"
+  }
+ ]
+}

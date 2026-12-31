@@ -1,0 +1,473 @@
+{
+ "source": "Donchitos/Claude-Code-Game-Studios",
+ "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "take the check-harness ideas and evidence gates, not the studio roles",
+ "read": {
+  "text_kb": 7011,
+  "read_kb": 495,
+  "files": 771,
+  "opened": 68,
+  "whole": 41
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "brief",
+    "label": "Game brief",
+    "does": "person's words, features, keep pins",
+    "file": ".claude/docs/templates/game-brief.md"
+   },
+   {
+    "id": "genres",
+    "label": "Genre sheets",
+    "does": "defaults and feel lines per genre",
+    "file": ".claude/genres/chipsets.yaml"
+   },
+   {
+    "id": "mashups",
+    "label": "System ownership",
+    "does": "which genre leads each system",
+    "file": ".claude/genres/mashups.md"
+   },
+   {
+    "id": "skills",
+    "label": "Skills",
+    "does": "slash workflows that drive the work",
+    "file": ".claude/skills"
+   },
+   {
+    "id": "agents",
+    "label": "Agents",
+    "does": "role files spawned by team skills",
+    "file": ".claude/agents"
+   },
+   {
+    "id": "game",
+    "label": "One-shot game",
+    "does": "index.html plus config.js with a test hook",
+    "file": ".claude/engines/web/scaffold/src/hook.ts"
+   },
+   {
+    "id": "driver",
+    "label": "Check driver",
+    "does": "fixes clock and chance, sends input, measures",
+    "file": ".claude/scripts/one-shot-driver.js"
+   },
+   {
+    "id": "runner",
+    "label": "Run script",
+    "does": "copies game, injects driver, TSV rows",
+    "file": ".claude/scripts/one-shot-run.sh"
+   },
+   {
+    "id": "shot",
+    "label": "Page shot",
+    "does": "headless browser screenshot",
+    "file": ".claude/scripts/page-shot.sh"
+   },
+   {
+    "id": "check",
+    "label": "Small check",
+    "does": "keys, text, brief items, record refusal",
+    "file": ".claude/scripts/one-shot-check.sh"
+   },
+   {
+    "id": "grow",
+    "label": "Grow replay",
+    "does": "before and after same-seed comparison",
+    "file": ".claude/scripts/one-shot-grow.sh"
+   },
+   {
+    "id": "hooks",
+    "label": "Hooks",
+    "does": "commit, push, read, write guards",
+    "file": ".claude/settings.json"
+   },
+   {
+    "id": "receipts",
+    "label": "Receipts",
+    "does": "content hashes of reviewed files",
+    "file": ".claude/scripts/review-receipts.sh"
+   },
+   {
+    "id": "tests",
+    "label": "Studio tests",
+    "does": "text-reading specs and rubric for skills",
+    "file": "studio-tests/README.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "genres",
+    "to": "brief",
+    "rel": "feeds",
+    "why": "data or control flow"
+   },
+   {
+    "from": "mashups",
+    "to": "brief",
+    "rel": "configures",
+    "why": "data or control flow"
+   },
+   {
+    "from": "skills",
+    "to": "agents",
+    "rel": "calls",
+    "why": "data or control flow"
+   },
+   {
+    "from": "brief",
+    "to": "game",
+    "rel": "feeds",
+    "why": "data or control flow"
+   },
+   {
+    "from": "check",
+    "to": "runner",
+    "rel": "calls",
+    "why": "data or control flow"
+   },
+   {
+    "from": "runner",
+    "to": "driver",
+    "rel": "configures",
+    "why": "data or control flow"
+   },
+   {
+    "from": "runner",
+    "to": "shot",
+    "rel": "calls",
+    "why": "data or control flow"
+   },
+   {
+    "from": "driver",
+    "to": "game",
+    "rel": "checks",
+    "why": "data or control flow"
+   },
+   {
+    "from": "brief",
+    "to": "check",
+    "rel": "feeds",
+    "why": "data or control flow"
+   },
+   {
+    "from": "grow",
+    "to": "runner",
+    "rel": "calls",
+    "why": "data or control flow"
+   },
+   {
+    "from": "hooks",
+    "to": "skills",
+    "rel": "checks",
+    "why": "data or control flow"
+   },
+   {
+    "from": "receipts",
+    "to": "skills",
+    "rel": "feeds",
+    "why": "data or control flow"
+   },
+   {
+    "from": "tests",
+    "to": "skills",
+    "rel": "checks",
+    "why": "data or control flow"
+   },
+   {
+    "from": "skills",
+    "to": "check",
+    "rel": "calls",
+    "why": "data or control flow"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Drive a web game on a check-owned clock",
+   "kind": "technique",
+   "text": "A driver script is injected before the game's first script, in a temp copy, so no test code enters the game. It replaces performance.now, Date.now (fixed epoch) and Math.random (mulberry32 from a seed), steps the game at 1/60 s through window.game.step(1,false), sends real keyboard, pointer, wheel and virtual gamepad events, and draws only once per simulated second. A game without that hook is still driven by taking over requestAnimationFrame and the timers (not covered: CSS animations, workers, pointer lock).",
+   "why": "Same inputs give the same game, and any moment can be reached again by replay.",
+   "how_to_check": "Run the same input log twice and compare the scene, state and screen-hash rows.",
+   "engines": "Browser games (Canvas, three.js, Phaser, Pixi)",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 4,
+   "value": 5
+  },
+  {
+   "title": "Prove the game answers the keys: replay with and without them",
+   "kind": "check",
+   "text": "Play the input log to the first key pressed in the play scene, run 60 more steps, and hash the screen. Run again from the same start with no input from that step on. Equal hashes mean the controls do nothing ('responds same'). If no key ever reached play, the row is not_assessed, not a pass.",
+   "why": "A screen that animates looks alive even when input is dead.",
+   "how_to_check": "Unplug the key listener and watch the row turn to 'same'.",
+   "engines": "Any engine with a seeded fixed step",
+   "file": ".claude/scripts/one-shot-check.sh",
+   "line": 439,
+   "value": 4
+  },
+  {
+   "title": "Render game audio offline and measure it",
+   "kind": "technique",
+   "text": "Replace AudioContext with an OfflineAudioContext (22,050 Hz, at most 120 s) whose currentTime is the check's clock and whose state reads 'running'. After the run, report peak dBFS, clipped samples (|a|>=1), RMS dBFS, silent share (100 ms windows below -60 dBFS) and a count of sound onsets: a 10 ms window above -40 dBFS, over twice the one before, at least 50 ms after the last.",
+   "why": "An agent cannot hear; this shows that sounds fired, and finds silence or clipping.",
+   "how_to_check": "Play a log that triggers three sounds; expect about 3 onsets and 0 clipped. Audio from <audio> elements is only reported as 'media', not rendered.",
+   "engines": "Web Audio",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 172,
+   "value": 4
+  },
+  {
+   "title": "Offline audio trap: param.value applies at time 0",
+   "kind": "trap",
+   "text": "In an offline render a plain `param.value = v` takes effect at the render's start, so a mute set at 30 s silences the whole recording. The fix is to override the AudioParam value setter to call setValueAtTime(v, clock) and to return the stored value on read.",
+   "why": "Otherwise the audio check reports silence for a game that sounds fine.",
+   "how_to_check": "Mute late in a run and check the earlier sounds still appear.",
+   "engines": "Web Audio offline tests",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 135,
+   "value": 3
+  },
+  {
+   "title": "Headless screenshots can freeze on the first frame",
+   "kind": "trap",
+   "text": "A headless browser on a virtual time budget runs timers but almost no animation frames, so a delayed screenshot shows the first frame. The loop keeps requestAnimationFrame and adds a 50 ms timer that ticks when no frame has come for 100 ms on a visible page. Frame time is clamped to 0.25 s so a stall does not fast-forward.",
+   "why": "Stops false 'the game is frozen' or wrong-moment shots.",
+   "how_to_check": "Screenshot after 2 s of virtual time and check the game has moved.",
+   "engines": "Browser games",
+   "file": ".claude/engines/web/scaffold/src/main.ts",
+   "line": 117,
+   "value": 4
+  },
+  {
+   "title": "Software WebGL in headless: cheap render, then a real-time retry",
+   "kind": "number",
+   "text": "Checks add render=cheap (half resolution, no shadows, antialias or post effects) because a three.js city took about 6 s a frame in software at full cost. If the virtual-time screenshot hits the cap with no picture, retry once with Chrome's --timeout at half the cap: one city gave no picture in 900 s with a time budget and gave one in 66 s this way (author's numbers). SwiftShader flags: --use-gl=angle --use-angle=swiftshader-webgl --enable-unsafe-swiftshader.",
+   "why": "3D screenshots on a machine without a GPU.",
+   "how_to_check": "Time one shot with and without render=cheap.",
+   "engines": "Headless Chrome, three.js",
+   "file": ".claude/scripts/page-shot.sh",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "Measure HUD text from the draw calls",
+   "kind": "check",
+   "text": "Wrap fillText and strokeText while one frame is recorded, map each box through buffer canvases to the window, take glyph height scaled to 1080p and WCAG contrast against the median-luminance pixel behind it. Flag text outside the window, under 14 px at 1080p or under 3:1, and pairs of different texts whose boxes overlap by a quarter of the smaller one.",
+   "why": "Clipped, tiny or unreadable UI that a picture glance misses.",
+   "how_to_check": "Draw a label half off screen and one grey on grey; both must be listed.",
+   "engines": "Canvas 2D and HTML overlays",
+   "file": ".claude/skills/prototype/references/one-shot-2c-self-check.md",
+   "line": 57,
+   "value": 4
+  },
+  {
+   "title": "Reference run twice before comparing anything",
+   "kind": "process",
+   "text": "Before a refactor or port, play the old build twice with the same log and seed. Only if the two runs' rows match exactly is it a reference; if not, the later comparison is NOT ASSESSED. Each step (copy into new tooling, then TypeScript split) must reproduce scene, state, screen and per-step frame hashes of the last 2 s of a 3600-step run; browser and timing rows are dropped before comparing.",
+   "why": "Proves a refactor changed nothing, and catches non-determinism that would make the proof meaningless.",
+   "how_to_check": "Change one constant and see 'match no' with the first differing row.",
+   "engines": "Any seeded fixed-step game",
+   "file": ".claude/scripts/one-shot-grow.sh",
+   "line": 389,
+   "value": 4
+  },
+  {
+   "title": "Stuck detector: input in, screen unchanged",
+   "kind": "check",
+   "text": "Once per 60 steps draw and hash the screen. Report 'stuck' when the hash has not changed for 600 steps (10 s) while new inputs were sent. A timer in the state does not count. The same pass walks the state (depth 4) for NaN or Infinity, and reports end screens that never leave and staged failures that never recover.",
+   "why": "Finds softlocks without knowing the game.",
+   "how_to_check": "Block the exit of an end screen and run the log.",
+   "engines": "Any engine that can hash a frame",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 686,
+   "value": 3
+  },
+  {
+   "title": "Pin the values the user loves",
+   "kind": "technique",
+   "text": "A 'Keep' line in the brief may end 'pins: key value, ...' naming entries of config.js. Before every check a script compares each pin with the file and prints same, changed or gone. Every tuning value must live in that file with value, min, max and step.",
+   "why": "A later tuning change silently undoes what the person liked.",
+   "how_to_check": "Edit a pinned value and run with --keep.",
+   "engines": "Any game with a data file for tuning",
+   "file": ".claude/scripts/one-shot-check.sh",
+   "line": 117,
+   "value": 4
+  },
+  {
+   "title": "A pass needs evidence on disk or a number",
+   "kind": "check",
+   "text": "Each Features item, First-minute and Challenge sentence and Look line of the brief gets an id. The record step refuses to write results while an item is unlisted, or a 'pass' has neither an existing file nor a number; 'not_assessed' needs a reason. It also refuses boots=pass if the rows show a crash or blank screen, and shot=pass with no screenshot.",
+   "why": "Stops an agent from marking work done that nobody looked at.",
+   "how_to_check": "Give a pass with evidence 'ok'; the script must refuse.",
+   "engines": "Any agent build loop",
+   "file": ".claude/scripts/one-shot-check.sh",
+   "line": 201,
+   "value": 4
+  },
+  {
+   "title": "The user's look words must be shown or declared missed",
+   "kind": "check",
+   "text": "A regex pulls view and style words from the user's own text (2.5D, isometric, low poly, cel shaded, 'like X' ...). Each must be in a table with how the game shows it and a screenshot that exists, or with 'miss: why'.",
+   "why": "Agents swap the asked look for an easier one without saying.",
+   "how_to_check": "Ask for 'isometric' and omit the row: record refuses.",
+   "engines": "Any",
+   "file": ".claude/scripts/one-shot-check.sh",
+   "line": 181,
+   "value": 3
+  },
+  {
+   "title": "Hard cap on check-and-fix rounds, enforced by the script",
+   "kind": "process",
+   "text": "The check script counts its played runs in a file and refuses a third run in a round (exit 2): one run, one fix round, one re-run, then the rest is reported as still broken. Recording the results resets the count.",
+   "why": "Stops endless polishing loops that prose limits do not stop.",
+   "how_to_check": "Call it three times in a round.",
+   "engines": "Any agent loop",
+   "file": ".claude/scripts/one-shot-check.sh",
+   "line": 381,
+   "value": 3
+  },
+  {
+   "title": "Content hashes show stale evidence and reviews",
+   "kind": "technique",
+   "text": "Each screenshot or review is stored with a SHA-1 line for every file it covers. A later check prints UNCHANGED, CHANGED, NEW or GONE per file (and per ## section for documents). mtime and git status are not used: restores and sync can keep old mtimes on new content.",
+   "why": "Evidence taken before an edit must not count for the edited code.",
+   "how_to_check": "Edit a stamped file and run check: CHANGED.",
+   "engines": "Any",
+   "file": ".claude/scripts/review-receipts.sh",
+   "line": 5,
+   "value": 4
+  },
+  {
+   "title": "Hook messages can reach nobody",
+   "kind": "trap",
+   "text": "PreToolUse/PostToolUse stderr with exit 0 goes only to the debug log, and exit 1 shows it to the user but not to Claude. Warnings must be sent as hook JSON (systemMessage for the person, additionalContext for Claude); errors for Claude need exit 2. PostToolUse cannot block: the file is already written. A hook's default on timeout or crash lets the call through.",
+   "why": "Guards that look installed but never inform the agent.",
+   "how_to_check": "Trigger each hook once and look for its text in the transcript.",
+   "engines": "Claude Code hooks",
+   "file": ".claude/hooks/validate-push.sh",
+   "line": 272,
+   "value": 3
+  },
+  {
+   "title": "Only one thing in the commit hook blocks",
+   "kind": "trap",
+   "text": "The pack's commit gate exits 2 only for data files that are not valid JSON (or cannot be checked). Missing design sections, hard-coded gameplay numbers and unowned TODOs are warnings; the push hook only warns on protected branches, with the blocking line commented out. All other 'gates' are prose or LLM verdicts.",
+   "why": "Shows which parts of a large studio pack really hold.",
+   "how_to_check": "Read the hooks for 'exit 2'.",
+   "engines": "This pack",
+   "file": ".claude/hooks/validate-commit.sh",
+   "line": 491,
+   "value": 2
+  },
+  {
+   "title": "Refuse a whole-file read of a big design doc",
+   "kind": "technique",
+   "text": "A PreToolUse hook on Read refuses a read with no offset or limit of files over 40 KB under design/, docs/architecture/ and session-state/, and answers with up to 40 headings and their line numbers, so the retry reads one section. A ranged read always passes; the bar and switch are settings.",
+   "why": "One whole read can cost tens of thousands of tokens.",
+   "how_to_check": "Read a 50 KB doc without offset.",
+   "engines": "Claude Code",
+   "file": ".claude/hooks/validate-read.sh",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Spec tests of skills read the files; they never run the skill",
+   "kind": "trap",
+   "text": "The pack has a catalog, a rubric per category and a spec per skill and agent (fixtures, cases, assertions), but all modes only judge the text of the skill with the model; skill-improve keeps a change if the count of static and category FAILs and WARNs drops, else offers restore. The files say this: behaviour shows only when a real request runs in a throwaway project, per model, with and without the skill.",
+   "why": "A green skill-test is not evidence that the skill works.",
+   "how_to_check": "Look for any step that executes a skill: there is none in skill-test.",
+   "engines": "Any skill pack",
+   "file": ".claude/skills/skill-test/SKILL.md",
+   "line": 33,
+   "value": 3
+  },
+  {
+   "title": "Gate authoring rules: derived coverage and unwritten keys",
+   "kind": "principle",
+   "text": "Before defaulting an absent setting, check that something writes it: a key with a reader and no writer takes the default branch on every project. A gate should derive the set it covers from the repo, not from a list, and must assert a token that cannot match by accident ('unity' also matches 'community').",
+   "why": "Common ways a check silently covers less than it claims.",
+   "how_to_check": "Add a new file of the class and see the gate include it.",
+   "engines": "Any",
+   "file": ".claude/rules/skill-authoring.md",
+   "line": 40,
+   "value": 3
+  },
+  {
+   "title": "Combine genres by giving each system one owner",
+   "kind": "process",
+   "text": "For a mashup, name for each system which parent leads it: input and camera go to the genre whose verb repeats most; death and saving to the one whose stakes are wanted; progression and economy to the one whose choices shape a run; rules, enemies and structure likewise; a theme decides none. Write the 'seam', the one moment where one parent's verb changes the other's system, end the first minute on it and build it first.",
+   "why": "Stops two half games glued together.",
+   "how_to_check": "Each system in the brief names one genre.",
+   "engines": "Any",
+   "file": ".claude/genres/mashups.md",
+   "line": 25,
+   "value": 4
+  },
+  {
+   "title": "Genre sheets give defaults with a reason and an exit, not numbers",
+   "kind": "principle",
+   "text": "69 one-page genre sheets list 'Card defaults' and 'Feel' lines, each 'what, Why, Break it when' (e.g. stealth: sight cones drawn, suspicion fills faster near and in light, guard searches last seen spot; idle: prestige shows the gain before reset). They give no timings or ranges and say they are the model's reading, not measured; some say the research is missing.",
+   "why": "A compact checklist of what players expect; no tuning data.",
+   "how_to_check": "Use a sheet to write the brief, then check each line in the built game.",
+   "engines": "Any",
+   "file": ".claude/genres/chipsets.yaml",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "Pressure number from the game itself",
+   "kind": "metric",
+   "text": "The game keeps state.margin in play: 1 safe, 0 lost (health left, food left, distance to the wall). The check reports the lowest value and its step, the mean and the share of play at or under 0.25. It gives numbers only and never judges difficulty.",
+   "why": "A cheap sign of a game that is never tense or always losing.",
+   "how_to_check": "Run an idle bot and an active one and compare the two rows.",
+   "engines": "Any",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 667,
+   "value": 3
+  },
+  {
+   "title": "Formula spec must give the output range and what causes each end",
+   "kind": "check",
+   "text": "Every formula needs: named expression, variable table with types and ranges, clamped or not with the minimum and maximum over those ranges and the inputs that give them, and a worked example. A reachable unusable value (negative damage, divide by zero) is flagged.",
+   "why": "Balance bugs hide at the ends of the variable ranges.",
+   "how_to_check": "Evaluate the formula at all range corners.",
+   "engines": "Any",
+   "file": ".claude/agents/systems-designer.md",
+   "line": 104,
+   "value": 3
+  },
+  {
+   "title": "Count sinks that run out",
+   "kind": "principle",
+   "text": "For each currency state faucet rate, sink capacity and projected surplus over time, including sinks that end, such as a shop catalogue the player can buy out. With the sink question open the design is not approved. The balance report says NOT ASSESSED for values with no stated target and calls an economy loop with no sink critical.",
+   "why": "Late-game inflation appears when one-off sinks are exhausted.",
+   "how_to_check": "Simulate until the shop is empty and watch the balance.",
+   "engines": "Any",
+   "file": ".claude/agents/economy-designer.md",
+   "line": 120,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "most of the 69 genre chipsets",
+   "why": "same form; 21 read"
+  },
+  {
+   "what": ".claude/docs (templates, effects-map, config docs), docs/, UPGRADING, CHANGELOG",
+   "why": "process and reference text"
+  },
+  {
+   "what": "most SKILL.md files, engine-specialist agents, studio-tests specs",
+   "why": "same pattern; samples read"
+  },
+  {
+   "what": "yaml-helper.sh, session hooks, config, test-scaffold and registry scripts; bot-player and tune.js templates",
+   "why": "plumbing, or outside the budget"
+  }
+ ]
+}

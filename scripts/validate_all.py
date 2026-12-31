@@ -165,7 +165,8 @@ def check_docs() -> list[str]:
     problems = []
     for path in sorted({p for g in DOC_GLOBS for p in ROOT.glob(g)}):
         name = path.relative_to(ROOT).as_posix()
-        if name == "docs/TOOL_REGISTRY.md":
+        # A page in docs/sources uses the names of the project that it is about
+        if name == "docs/TOOL_REGISTRY.md" or name.startswith("docs/sources/"):
             continue
         text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
         actions = set()
@@ -228,7 +229,9 @@ def check_paths() -> list[str]:
              "policies/", ".claude/", "lab/planner/", "lab/room-kit/", "upstream/", "plugins/", "learnings/")  # fmt: skip
     for path in sorted({p for g in DOC_GLOBS for p in ROOT.glob(g)}):
         name, text = path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
-        for ref in re.findall(r"`([^`\s]+/[^`\s]*)`", text):
+        # A page in docs/sources names files of the project that it is about, not of this one
+        theirs = name.startswith("docs/sources/")
+        for ref in [] if theirs else re.findall(r"`([^`\s]+/[^`\s]*)`", text):
             clean = re.sub(r":\d+$", "", ref)
             if not ref.startswith(roots) or re.search(r"[<>*{]", ref):
                 continue

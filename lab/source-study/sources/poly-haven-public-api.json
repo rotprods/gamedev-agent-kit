@@ -1,0 +1,275 @@
+{
+ "source": "Poly-Haven/Public-API",
+ "commit": "ff96508111013b5cf267c6aace12dc016510a39e",
+ "licence": "AGPL code, CC0 assets (ToS.md); API use under own terms",
+ "verdict": "link",
+ "why": "Use the service under its terms; learn API habits, do not copy the server code.",
+ "read": {
+  "text_kb": 580,
+  "read_kb": 101,
+  "files": 142,
+  "opened": 26,
+  "whole": 23
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "app",
+    "label": "App",
+    "does": "server, headers, docs routes",
+    "file": "app.ts"
+   },
+   {
+    "id": "assets",
+    "label": "Asset list",
+    "does": "lists assets with filters",
+    "file": "routes/assets.ts"
+   },
+   {
+    "id": "files",
+    "label": "Files",
+    "does": "file tree per asset",
+    "file": "routes/files.ts"
+   },
+   {
+    "id": "v2files",
+    "label": "v2 files",
+    "does": "gated files with early-access 403",
+    "file": "routes/v2/files.ts"
+   },
+   {
+    "id": "filters",
+    "label": "Filters",
+    "does": "category and attribute filtering, typo 400",
+    "file": "utils/assetFilters.ts"
+   },
+   {
+    "id": "search",
+    "label": "Search route",
+    "does": "hybrid search endpoint",
+    "file": "routes/v2/search.ts"
+   },
+   {
+    "id": "asearch",
+    "label": "Search core",
+    "does": "gates, fuses keyword and semantic",
+    "file": "utils/assetSearch.ts"
+   },
+   {
+    "id": "rate",
+    "label": "Rate limit",
+    "does": "per IP sliding window",
+    "file": "utils/rateLimit.ts"
+   },
+   {
+    "id": "keyrate",
+    "label": "Key limit",
+    "does": "token bucket per API key",
+    "file": "utils/keyRateLimit.ts"
+   },
+   {
+    "id": "cache",
+    "label": "v2 cache",
+    "does": "cache headers per status",
+    "file": "utils/v2Cache.ts"
+   },
+   {
+    "id": "img",
+    "label": "Image URLs",
+    "does": "versioned CDN thumbnails",
+    "file": "utils/imgUrl.ts"
+   },
+   {
+    "id": "terms",
+    "label": "Terms",
+    "does": "conditions of API use",
+    "file": "ToS.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "app",
+    "to": "assets",
+    "rel": "calls",
+    "why": "routes"
+   },
+   {
+    "from": "app",
+    "to": "files",
+    "rel": "calls",
+    "why": "routes"
+   },
+   {
+    "from": "app",
+    "to": "search",
+    "rel": "calls",
+    "why": "routes"
+   },
+   {
+    "from": "assets",
+    "to": "filters",
+    "rel": "calls",
+    "why": "filtering"
+   },
+   {
+    "from": "search",
+    "to": "rate",
+    "rel": "checks",
+    "why": "429 on excess"
+   },
+   {
+    "from": "search",
+    "to": "asearch",
+    "rel": "calls",
+    "why": "ranking"
+   },
+   {
+    "from": "v2files",
+    "to": "keyrate",
+    "rel": "checks",
+    "why": "per key"
+   },
+   {
+    "from": "v2files",
+    "to": "cache",
+    "rel": "configures",
+    "why": "max-age"
+   },
+   {
+    "from": "assets",
+    "to": "img",
+    "rel": "calls",
+    "why": "thumbnail URLs"
+   },
+   {
+    "from": "terms",
+    "to": "app",
+    "rel": "configures",
+    "why": "header on responses"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "One request per 'Referer' or user agent that names your software",
+   "kind": "process",
+   "text": "Poly Haven's terms require every live API call to carry a Referer or user agent unique to your software. No key is needed for v1. Credit is required only for live API use, not for CC0 files already downloaded or self-hosted. There is no uptime guarantee.",
+   "why": "An agent that downloads once and ships CC0 files owes no credit; a tool that calls the API does.",
+   "how_to_check": "Grep the fetch code for a custom User-Agent header.",
+   "engines": "any",
+   "file": "ToS.md",
+   "line": 17,
+   "value": 2
+  },
+  {
+   "title": "Search routes are limited per IP to 150 a minute per node",
+   "kind": "number",
+   "text": "The search limiter is a 150 per 60 s sliding window per IP, held per server node. Over it you get 429 with Retry-After. Text behind one carrier NAT shares the bucket. This limiter is used by the search routes read; it is not a published promise.",
+   "why": "An agent running many searches should pace itself and honour Retry-After.",
+   "how_to_check": "Read the constant; do not probe the live service.",
+   "engines": "any",
+   "file": "utils/rateLimit.ts",
+   "line": 40,
+   "value": 2
+  },
+  {
+   "title": "v2 files of early-access assets return 403 with a date",
+   "kind": "process",
+   "text": "On /v2/files/:id an early-access asset answers 403 and includes early_access_until. A failed database read answers 503, never a cached 404. Listings still include early-access metadata, so a listed asset is not always downloadable.",
+   "why": "A fetch script must treat 403 as 'not yet' and 503 as 'retry', not as 'missing'.",
+   "how_to_check": "Handle both codes in the download step and log the date.",
+   "engines": "any",
+   "file": "routes/v2/files.ts",
+   "line": 33,
+   "value": 2
+  },
+  {
+   "title": "An unknown filter value is a 400, not an empty page",
+   "kind": "technique",
+   "text": "The API keeps a list of accepted values per filter key and rejects others, so a typo fails loudly. Copy this in any asset search tool an agent calls.",
+   "why": "An empty result makes an agent conclude the asset does not exist.",
+   "how_to_check": "Call your own search with a misspelled filter; it must error and name the valid values.",
+   "engines": "any",
+   "file": "utils/assetFilters.ts",
+   "line": 103,
+   "value": 3
+  },
+  {
+   "title": "Thumbnail URLs should name the image format",
+   "kind": "trap",
+   "text": "Symptom: scripts get a PNG four times the size, or a browser gets it because a script asked first. Cause: the CDN chooses WebP or PNG from the Accept header without Vary, and a shared cache stores whichever came first. Fix: keep format=webp in the URL.",
+   "why": "Matters when an agent builds thumbnail URLs by hand.",
+   "how_to_check": "Request the given URL unchanged; do not strip its query parameters.",
+   "engines": "any",
+   "file": "utils/imgUrl.ts",
+   "line": 51,
+   "value": 1
+  },
+  {
+   "title": "v1 early-access listing is due to freeze",
+   "kind": "trap",
+   "text": "The code has a v1 freeze: once an allowlist file is filled, v1 with future=true hides early-access assets added later. The comment says it is switched on at year end. v2 lists them but gates the files behind a key.",
+   "why": "Once on, a script that relied on v1 future=true no longer sees newer early-access assets until their release date.",
+   "how_to_check": "constants/v1_ea_allowlist.json was null at the commit read, so not yet on there; the live service was not checked.",
+   "engines": "any",
+   "file": "utils/v1Freeze.ts",
+   "line": 8,
+   "value": 2
+  },
+  {
+   "title": "Cache API answers for 12 hours",
+   "kind": "number",
+   "text": "The files route sends max-age 43200 (12 h) with stale-while-revalidate 86400; errors are no-store. A client can safely keep file trees for 12 hours and need not refetch per asset use.",
+   "why": "Fewer calls for an agent that loops over the same assets.",
+   "how_to_check": "Read the Cache-Control header of one files response.",
+   "engines": "any",
+   "file": "routes/files.ts",
+   "line": 56,
+   "value": 2
+  },
+  {
+   "title": "Search queries are at most 100 characters",
+   "kind": "number",
+   "text": "Search normalises the query (spaces collapsed, lower case) and rejects more than 100 characters. Results under similarity 0.35 are cut, but the author says a score cannot tell 'not there' from 'there'.",
+   "why": "An agent should send short noun phrases and judge the hits itself, not trust a non-empty list.",
+   "how_to_check": "Search for a made-up object; hits may still come back.",
+   "engines": "any",
+   "file": "utils/assetSearch.ts",
+   "line": 25,
+   "value": 2
+  },
+  {
+   "title": "Keyed v2 limit: 300 burst, 60 a minute",
+   "kind": "number",
+   "text": "Each API key has a token bucket of 300 requests refilling at 60 per minute. It only logs unless an environment switch turns enforcement on. Failed key checks are always limited to 30 a minute per IP.",
+   "why": "Plan bulk file requests under one request per second.",
+   "how_to_check": "Constants only; do not test against the live service.",
+   "engines": "any",
+   "file": "utils/keyRateLimit.ts",
+   "line": 17,
+   "value": 1
+  },
+  {
+   "title": "Category filters include all subcategories",
+   "kind": "technique",
+   "text": "A category matches the node and every descendant. Unknown values are rejected instead of returning nothing.",
+   "why": "An agent need not enumerate leaf categories.",
+   "how_to_check": "Query a parent category and check a child's asset is listed.",
+   "engines": "any",
+   "file": "utils/assetFilters.ts",
+   "line": 52,
+   "value": 1
+  }
+ ],
+ "not_read": [
+  {
+   "what": "embedding, keyword index, rank fusion, similar assets, key auth, admin, stats, sponsor and webhook routes, tests",
+   "why": "server internals outside the packet"
+  },
+  {
+   "what": "utils/assetSearch.ts after line 143, routes/search.ts after line 46",
+   "why": "page limit; not needed for client rules"
+  }
+ ]
+}
