@@ -7,7 +7,7 @@ description: Use when a game, prototype or trailer needs sound effects, music, a
 
 ## 1. Write the event table first
 
-One row for each thing that sounds: id, kind, trigger, strength, loop or not, mono or stereo, number of takes, and most voices at once. The
+One row for each thing that sounds: id, kind, trigger (in a film, the second, read from the motion), strength, loop or not, mono or stereo, number of takes, and most voices at once. The
 game reads the same table.
 
 ## 2. Choose the source
@@ -38,7 +38,8 @@ imitate a real voice. Recording an actor needs written consent.
 - [ ] Decode each file that ships to 16 bit WAV (`ffmpeg -i x.ogg -c:a pcm_s16le x.wav`). `game-audio-check` passes on it, with
   `--loop --frames N` for loops
 - [ ] In the game, each event of the table makes a signal near its cause. Start with a window of 20 ms, and write the one you used
-- [ ] 100 sounds in one second: the important one is still there, with no crackle
+- [ ] 100 sounds in one second: record the **sum** that leaves the game. No sample is over full scale and the important one is still there.
+      Files that pass one by one can clip together: the first game made with this skill reached 1.25, and 0.85 after the fix
 - [ ] Each voice line, turned back into text, matches the script
 - [ ] A person listened on a phone speaker and on headphones
 

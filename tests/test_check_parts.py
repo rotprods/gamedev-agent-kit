@@ -89,6 +89,12 @@ class Bad(unittest.TestCase):
     def test_name_with_tool_suffix(self):
         self.assertIn("NAME", codes(changed(2, name="latch.001")))
 
+    def test_a_name_as_in_the_naming_rules_is_fine(self):
+        self.assertNotIn("NAME", codes(changed(2, name="SM_Latch_01")))
+
+    def test_a_bad_name_does_not_say_that_there_is_no_root(self):
+        self.assertEqual({"NAME", "PARENT"}, set(codes(changed(0, name="body.001"))))
+
     def test_missing_parent(self):
         self.assertIn("PARENT", codes(changed(1, parent="chassis")))
 

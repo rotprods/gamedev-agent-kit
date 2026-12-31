@@ -112,6 +112,25 @@ def test_one_dead_key_is_named_although_another_works(tmp_path):
     assert code == 1 and "key ArrowDown" in text and "key ArrowRight" not in text.split("FAULT")[1]
 
 
+@pytest.mark.parametrize("dead", [True, False])
+def test_a_key_that_only_starts_the_game_as_any_key_does_is_dead(tmp_path, dead):
+    """Without the first key the game starts later, so the two runs differ although the key is dead."""
+    html = GAME.replace(
+        "const s = window.__game;", "const s = window.__game; if (!s.on) return again();"
+    )
+    html = html.replace("/*DOWN*/", "window.__game.on = true;")
+    html = html.replace(
+        "function frame() {",
+        "const again = () => requestAnimationFrame(frame);\nfunction frame() {",
+    )
+    if dead:
+        html = html.replace("if (held.ArrowRight) s.x += 2;", "")
+    steps = [{"wait": 10}, {"key": "ArrowRight", "frames": 20}, {"key": "ArrowDown", "frames": 20}]
+    code, text, _ = drive(tmp_path, html, steps)
+    assert code == int(dead), text
+    assert ("key ArrowRight" in text.partition("FAULT")[2]) == dead, text
+
+
 def test_a_page_that_scrolls_does_not_make_a_dead_key_answer(tmp_path):
     """Arrow keys scroll a tall page, on the real clock. That is the browser, not the game."""
     html = faulty("/*SECOND*/", "") + "<div style='height:900px;background:#eee'></div>"

@@ -1,6 +1,6 @@
 ---
 title: Keep the whole name when you match by name
-programs: Blender 5.3, Python
+programs: Blender 5.0.1 (module bpy), Python
 evidence: measured
 date: 2026-12-31
 status: active

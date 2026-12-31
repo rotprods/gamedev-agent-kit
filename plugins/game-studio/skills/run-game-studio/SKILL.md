@@ -18,10 +18,10 @@ time in milliseconds, style in one line, what is out, and the limits of time, mo
 
 | Step | Do | Go on only if |
 |---|---|---|
-| 1 | Grey boxes and controls | A play is recorded: it starts and every control answers |
-| 2 | Rules and the end of the game | Doing nothing does not win. More than one action is useful |
+| 1 | Grey boxes and controls | It starts and every control answers, with pictures of a play |
+| 2 | Rules and the end of the game | Of 40 or more seeded plays by a script, doing nothing wins none, and a good player wins most. Without each action in turn it wins fewer, or you say why that action stays |
 | 3 | One finished corner: one room, one character, one sound of each kind | It looks as agreed, inside the frame time |
-| 4 | The rest, in batches of one kind | Each piece passes the same checks as the corner |
+| 4 | The rest, if there is more than that corner, in batches of one kind | Each piece passes the same checks as the corner |
 | 5 | Polish | The named faults are gone |
 | 6 | A new person plays, and you stay silent | You wrote down what they did |
 
@@ -34,6 +34,7 @@ Art before step 1 is waste. If step 1 is not fun as boxes, change the rule, not 
 
 | Job | Skill |
 |---|---|
+| Rules, controls, text on screen | No skill: write them yourself, and test with `playtest-probe` |
 | Prop from a photo or an idea | `picture-to-game-asset`, then `check-prop-geometry` |
 | Person | `make-a-game-person` |
 | Street or district | `build-city-block` |
@@ -58,6 +59,8 @@ Then follow this round:
 4. A refusal goes back as a list with evidence. Three rounds at most, unless the skill of that job
    gives its own limit. Two failed tries on one fault: change the method.
 
+With no other agent, play it from the words of the request alone, look at each screen, and write "reviewed by its maker". That is weaker.
+
 One writer for each file. Several agents in one scene: [many agents, one scene](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/many-agents-one-scene.md).
 
 ## 5. Keep a log of choices
@@ -73,5 +76,6 @@ undo it. If undoing is expensive, ask first. Show the five that matter most at t
 
 ## Status
 
-Written from the study of [studio templates and test tools](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/agent-roles.md) made by others. Nobody has made a
-whole game with this skill yet.
+Written from the study of [studio templates and test tools](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/agent-roles.md) made by others. One agent
+has made a game with it, alone: one screen, herd three sheep before dark, in about 16 minutes. It works and looks plain. Its first rules passed step 2 and
+almost could not be won, 4 plays of 40, so that step now asks for a good player. No person has played or heard it.

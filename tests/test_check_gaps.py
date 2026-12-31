@@ -18,5 +18,17 @@ def test_selftest_finds_each_fault():
     done = subprocess.run(
         [sys.executable, str(SCRIPT), "--", "--selftest"], capture_output=True, text=True
     )
-    assert "SELFTEST 13/13" in done.stdout, done.stdout + done.stderr
+    assert "SELFTEST 17/17" in done.stdout, done.stdout + done.stderr
     assert done.returncode == 0
+
+
+def test_a_list_or_a_model_that_cannot_be_read_is_not_a_fault_of_the_model(tmp_path):
+    (tmp_path / "parts.json").write_text('{"a": {"on": null}}')
+    (tmp_path / "bad.json").write_text("{")
+    for names in (("none.json", "x.blend"), ("bad.json", "x.blend"), ("parts.json", "none.blend")):
+        files = [str(tmp_path / name) for name in names]
+        done = subprocess.run(
+            [sys.executable, str(SCRIPT), "--", *files], capture_output=True, text=True
+        )
+        assert done.returncode == 2, names
+        assert "Traceback" not in done.stderr

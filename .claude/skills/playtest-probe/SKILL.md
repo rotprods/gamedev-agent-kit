@@ -15,6 +15,8 @@ menu. If you cannot get in (pointer lock, fullscreen), the game is not assessed;
 
 ## Level 1: it responds
 
+For a game that you cannot drive with the program below:
+
 - Record with no input first. A change counts only above that noise (start with 3 times its 95th percentile).
 - For each action: wait 0.9 s, press for 90 ms (hold movement keys 0.6 s), watch 1.2 s.
 - The change must also beat the largest change in the same length of time just before the press. Idle animation and
@@ -23,6 +25,8 @@ menu. If you cannot get in (pointer lock, fullscreen), the game is not assessed;
 - If you guessed the controls, silence means unknown.
 
 ## Level 2: it survives
+
+There is no program for this level: write a short one for your game.
 
 5 minutes of seeded random input: 70 % key presses (220 to 620 ms), 20 % mouse moves, 10 % clicks, 0.7 s pause after
 each. Do not click sign-in, settings, credits or close. Cut into 20 s windows: in at least 80 % the change must pass the noise of a still view.
@@ -37,12 +41,15 @@ node .claude/skills/playtest-probe/scripts/drive_game.cjs game.html plan.json -o
 
 The plan: `{"steps":[{"wait":60},{"click":[320,200]},{"key":"ArrowRight","frames":30},{"key":["ShiftLeft","KeyW"]}]}`. A step is
 `wait`, `key`, `click` or `move`; a frame is 1/60 s of a clock that the program owns, with its own random numbers. It plays the plan
-twice with the inputs, once without, and once with each input alone. It names page errors, blank or frozen pictures, a hung page,
+twice with the inputs, once without any, and once more for each input with that one left out. It names page errors, blank or frozen pictures, a hung page,
 dead keys, a state that stands still, two equal runs that differ, NaN and sound that never started.
 
 - Exit code 0: no fault found. It is not "the game is good": open the pictures. 1: read each FAULT and each `did not load`.
   2: it did not run, so the levels are **unknown**.
-- A key with no use at that moment (a menu, a dead player) is called dead. Check the plan and the pictures first.
+- A key with no use at that moment (a menu, a dead player) is called dead. Check the plan and the pictures first. A game that froze
+  makes every later key look dead: correct "stands still" first and run again.
+- It reads the state from `window.__game`. Set that in the game, or give `--state`.
+- It takes one run more for each input: 14 steps took about a minute.
 - An answer shorter than 0.1 s can be missed: set `"every": 1`. A drag, a gamepad and pointer lock are not covered.
 - It covers levels 0 and 1, and not the 5 minutes of level 2 unless the plan is that long.
 - It needs Playwright with Chromium, and the four `drive_*.cjs` files together.
@@ -75,5 +82,6 @@ Tried once in writing: how to test a small browser game. The two test plans made
 written before; the two made without it had about half. They lacked the measure with no input first, and the rule that
 "I could not test it" is not a pass. The numbers come from other people's code. `drive_game.cjs` was tried
 on a snake game, a Phaser platformer and a Three.js viewer, small and made by us or by this kit: it judged the three correctly and
-named each planted fault of a fourth. Nobody has used it on a finished game yet. In an older test, three agents without any skill found the three defects that we had hidden in a small game: what this one adds is
+named each planted fault of a fourth. An agent then used it on a one-screen game that it had just made: it named a planted freeze and a dead
+key, and missed a dead key that was also the first one pressed. That is corrected. Nobody has used it on a finished game yet. In an older test, three agents without any skill found the three defects that we had hidden in a small game: what this one adds is
 an honest report, not a sharper eye.

@@ -2,6 +2,16 @@
 
 What is missing, most useful first. Each line is done when somebody has run it and shown the result.
 
+## Version 0.8.0 is done when
+
+- [x] Two faults that no program saw are caught: faces in one plane, and faces on the same place of a UV map. An agent that did not write the
+  two programs has tried to break them.
+- [x] Every check runs in about a minute.
+- [x] Every skill of `game-studio` has been used once, and what its first user had to guess is written.
+- [ ] Two of them were compared with agents that did not have them, and what did not help is out.
+- [ ] Both plugins install from the public address.
+- [ ] It has a tag and a release.
+
 ## Version 0.7.0 is done when
 
 - [x] Agents that did not write them have checked the fifteen new guides against their sources, and what they found is corrected there, in
@@ -53,7 +63,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The skill `model-natural-place`, with a whole place modelled from start to end. Only plans were compared.
 - [ ] The skill `model-monument`, with a second monument from start to end, and its `horizon.py solve` with a real photo.
 - [ ] The water guide with steep waves, or in another engine.
-- [ ] The checks of UVs in the guide [geometry checks](docs/guides/geometry-checks.md). They are ideas: no code runs them.
+- [ ] The space between islands of a UV map, and normals on large flat faces. They are ideas: no code checks them.
 - [ ] The five subagents of `.claude/agents` and the [chains of work](docs/guides/chains-of-work.md), in a real project.
 - [ ] The skills `playtest-probe`, `make-a-game-person` and `game-audio-check`, on a real game. The first two were compared in
   writing only.
@@ -61,14 +71,17 @@ What is missing, most useful first. Each line is done when somebody has run it a
   nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
 - [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion and `check_captures.py` on captures of a real game.
-- [ ] The skills of `game-studio` against an agent without them. Four were used once, on a 40 m street in Blender. `run-game-studio`,
-  `picture-to-game-asset` and `make-first-person-film` have not been used.
-- [ ] The fifteen guides of version 0.7.0, followed in an engine.
+- [ ] The skills of `game-studio` against an agent without them, and in a real game. Each of the seven was used once, on something invented for
+  the test.
 - [ ] `drive_game.cjs` on a commercial game, `check_grain.py` on the textures of a real project and `check_streets.py` on a whole city.
-- [ ] The fourteen guides of version 0.6.0, followed in an engine. Most of them were read, not run.
-- [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion, and `check_blend.py` in Blender itself and not in its module.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.
 - [ ] The rock method and `rock_from_photos.py`, with a new real place.
+
+## Waits for a closed world
+
+Nothing here is tested until there is a finished place to test it in.
+
+- [ ] The guides of versions 0.6.0 and 0.7.0, followed in an engine. Most of them were read, not run.
 - [ ] The Unreal plugin of [`lab/room-kit`](lab/room-kit/README.md), compiled and run with the real engine.
 - [ ] The guide for [Unreal with agents](docs/guides/unreal-with-agents.md), followed step by step in the editor.
 - [ ] `lab/room-kit` on Windows with MSVC.

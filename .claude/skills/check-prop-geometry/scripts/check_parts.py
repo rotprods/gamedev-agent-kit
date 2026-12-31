@@ -30,7 +30,7 @@ PART = {
 HINGE = {"point", "axis", "limits_deg", "from", "off_body"}
 SLIDE = {"axis", "limits", "from"}
 FROM = {"observed", "inferred", "unknown"}
-NAME = re.compile(r"[a-z][a-z0-9_]*")
+NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 DEFAULT_GAP = {"mm": 1.0, "cm": 0.1, "m": 0.001}  # always one millimetre
 LARGEST = 1e12  # above this, the squares of the distances overflow
 
@@ -121,7 +121,7 @@ def check(data):
             fault(
                 "NAME",
                 f"parts[{index}]",
-                "name must be lower case letters, digits and '_', starting with a letter",
+                "name must be letters, digits and '_', starting with a letter",
             )
             continue
         if name in by_name:
@@ -162,7 +162,7 @@ def check(data):
             fault("GAP", name, "max_gap must be a number, 0 or more")
 
     roots = [n for n, p in by_name.items() if p.get("parent") is None]
-    if len(roots) != 1:
+    if len(roots) != 1 and len(by_name) == len(parts):  # a part left out above may be the root
         fault("ROOT", "file", f"need exactly one part with parent null, found {len(roots)}")
     for name, part in by_name.items():
         parent = part.get("parent")

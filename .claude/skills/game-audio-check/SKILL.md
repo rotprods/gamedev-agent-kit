@@ -8,7 +8,8 @@ description: Use when a sound effect, a music loop or a voice line is about to b
 You cannot hear. A file that exists is not a sound that works. Guide with the method:
 `docs/guides/game-audio.md`.
 
-1. Decode the file that ships to PCM WAV: `ffmpeg -i x.ogg -c:a pcm_s16le x.wav`.
+1. Decode the file that ships to PCM WAV: `ffmpeg -i x.ogg -c:a pcm_s16le x.wav`. If the game makes its sounds while it runs, write each one to a
+   16 bit WAV with the same code that the game uses.
 2. Measure it. The program needs only Python. `$SKILL` is the folder of this file:
 
    ```bash
@@ -19,9 +20,11 @@ You cannot hear. A file that exists is not a sound that works. Guide with the me
    For a loop, `--frames` is `bars * beats * 60 * rate / bpm`. **Never test a loop without it**: without it, the
    program caught 20 of 100 bad cuts of a drum loop.
 3. Read the exit code and each FAIL line. `--lufs` is a target for the whole mix, not for one effect.
-4. Record the output of the engine too. Its decoder can add silence that the file does not have.
+4. Record the output of the engine too. Its decoder can add silence that the file does not have, and sounds that pass alone can clip
+   together. In a browser, replace `AudioNode.prototype.connect` before the page loads, so that what goes to the destination also goes to a
+   node that records. Measure the delay of that recorder first, with a sound whose start you know: ours added 29 ms.
 5. Say what you measured, and that nobody has listened until a person has. Ask a person to listen, in the game.
-6. Keep one line for each file: source, licence, date. Do not imitate the voice of a real person.
+6. Keep one line for each file, or one for the code that makes them: source, licence, date. Do not imitate the voice of a real person.
 
 ## Limits
 

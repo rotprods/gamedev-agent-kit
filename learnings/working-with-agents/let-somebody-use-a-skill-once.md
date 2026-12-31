@@ -1,6 +1,6 @@
 ---
 title: Let somebody use a skill once before you call it reviewed
-programs: Claude Code, Blender 5.3
+programs: Claude Code, Blender 5.0.1 (module bpy)
 evidence: measured
 date: 2026-12-31
 status: active

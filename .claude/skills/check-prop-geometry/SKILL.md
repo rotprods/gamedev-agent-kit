@@ -8,7 +8,8 @@ description: Use when a prop made by a script, a CAD-like tool, a boolean operat
 A closed mesh can still be the wrong mesh. Check the exported file with a second program, against numbers that
 you worked out before you built it.
 
-1. From the brief, write the size, volume, number of pieces and number of holes through the solid.
+1. From the brief, write the size, volume, number of pieces and number of holes through the solid. With only a picture,
+   take the size from your list of parts. A number that you copy from the exported file checks nothing.
 2. Export. Then run, with `$SKILL` as the folder of this skill:
 
 ```bash
@@ -70,8 +71,23 @@ blender -b --factory-startup --python-exit-code 2 --python "$SKILL/scripts/check
 ```
 
 `check_gaps.py` also reads the shorter form with `on`. It allows 0.05 mm, or the max_gap of the part, and it reports a mesh
-that is not in the list as `EXTRA`. Hide helpers from the render. **Both compare boxes, not surfaces:** a ring and the peg that misses it
-can pass. Exit code 0 means no fault, 1 means faults, and 2 means that it could not run.
+that is not in the list as `EXTRA`: hide helpers from the render. If the list has `size` and `at`, it compares them with what you
+built, and allows 1 % of the longest side. **Both compare boxes, not surfaces:** a ring and the peg that misses it can pass. Exit code
+0 means no fault, 1 means faults, and 2 means that it could not run. With the Python module `bpy` and no Blender, write
+`python "$SKILL/scripts/check_gaps.py" -- parts.json model.blend`.
+
+## Two faces in one plane
+
+A bar that crosses another, a sill level with the pavement, a decal on another decal: both faces are at the same depth. Cycles draws them
+black or speckled and an engine flickers, while every other check passes.
+
+```bash
+blender -b --factory-startup --python-exit-code 2 -P "$SKILL/scripts/check_planes.py" -- scene.blend
+```
+
+It reads a prop or a whole scene, copies made by nodes too, and gives the place of each pair. `SAME_PLANE` fails: under 0.1 mm between them
+and over 1 cm² (`--least`; use `1e-6` for a small prop). Up to 2.2 mm it only gives a note. Raise or shorten one of the two faces. It took
+20 seconds for 156,000 triangles on 4 busy cores.
 
 ## Limits
 
@@ -88,7 +104,7 @@ can pass. Exit code 0 means no fault, 1 means faults, and 2 means that it could 
   know the real polygon, give a smaller `--vtol`.
 - The diameter and the place of each hole are not checked. Measure them if the brief gives them.
 - Values that you leave out are printed, not checked. Open or badly joined edges always fail without `--open`.
-- Two faces that lie in the same plane, one over the other, are not found.
+- `check_prop.py` does not find two faces in one plane. Use `check_planes.py`.
 - Things that only touch are not reported. Where an edge ends exactly on another surface, the script looks at up to 12 places
   for each two pieces to tell touching from crossing, and only between closed pieces.
 - A very small part far from the origin (1 cm at 20 m) always ends in exit code 3. Move it to the origin to check it.
@@ -104,8 +120,13 @@ before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. In tests wit
 pairs of boxes, on a grid or turned and up to 100 m from the origin, it found the 291 that overlap and gave no false alarm in
 the 575 that only touch. Files exported by other programs were not tried.
 
-`check_parts.py` has 27 tests on written examples. `check_gaps.py --selftest` has 13 cases, and ran in Blender 5.3.1 on macOS. Neither was used
-yet in a whole job.
+`check_parts.py` has 29 tests on written examples. `check_gaps.py --selftest` has 17 cases, and ran with `bpy` 5.0.1; the first
+13 also ran in Blender 5.3.1 on macOS. An agent used both for a wheelbarrow made from a photo. Its handles were 21 mm off the list and
+everything passed, so now sizes and places are compared.
+
+`check_planes.py` has 46 tests. An agent that did not write it tried to break it with 28 scenes: 12 went wrong, one with a crash, and all
+are right now. It ran with `bpy` 5.0.1 only. On 12 published models it found no fault. On a street made by an agent, which had passed the other programs, it
+found overlapped bars in all six houses: small black squares that nobody had noticed in the pictures.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
 was only too shallow.

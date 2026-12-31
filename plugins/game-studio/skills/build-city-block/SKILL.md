@@ -32,7 +32,9 @@ the furthest point from the start. Past 2 to 4 km in first person, plan an origi
 - [`check_blend.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/blender-mcp/scripts/check_blend.py) finds hidden faults of the file. Hide that ground in the viewport and in the render.
 
 The first looks for doubled surfaces only among roads and walks, the second not at all. A door sill level with the pavement draws as a black
-slot or flickers, and both pass it. Look low at every door, and raise one face by a few millimetres.
+slot or flickers, and both pass it. So do window bars that cross. Run
+[`check_planes.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/check-prop-geometry/scripts/check_planes.py) on the
+scene, and move one face of each pair by a few millimetres.
 
 ## 3. Rules that change most
 
