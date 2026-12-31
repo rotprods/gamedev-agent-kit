@@ -5,7 +5,8 @@
 > projects. Epic calls its connector experimental.
 
 There are two different connectors. This page is about the one that Epic ships with the engine. For the
-server in this repository, use the skill `unreal-mcp`.
+server in this repository, use the skill `unreal-mcp`. How to limit what any of these servers can do:
+[editor servers](editor-servers.md).
 
 ## Connect the one from Epic
 

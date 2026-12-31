@@ -1,0 +1,630 @@
+{
+ "topic": "agent-teams",
+ "guide": "agent-roles.md",
+ "nodes": [
+  {
+   "id": "principle:builder-does-not-approve",
+   "type": "principle",
+   "label": "The builder does not approve",
+   "summary": "Whoever built the work reports what is done and not done; a fresh reviewer or a script decides. The builder's claims are data, not proof.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "self approval",
+    "independent review",
+    "quien construye no aprueba"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:not-evaluated-verdict",
+   "type": "principle",
+   "label": "NOT EVALUATED is a valid verdict",
+   "summary": "A missing input, absent tool or timeout gives NOT EVALUATED, never a pass. A real failure still wins over it.",
+   "tags": [
+    "verdict"
+   ],
+   "aliases": [
+    "not assessed",
+    "unknown result",
+    "no evaluado"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:veto-needs-code",
+   "type": "principle",
+   "label": "A veto holds only if a tool, permission or script enforces it",
+   "summary": "A sentence in an agent file or a warning hook does not stop anything. A missing tool, a denied call or a failing script does.",
+   "tags": [
+    "permissions"
+   ],
+   "aliases": [
+    "agent guardrails",
+    "veto real"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:role-adds-something",
+   "type": "principle",
+   "label": "A separate agent needs a different input, tool or power",
+   "summary": "Keep a role as a separate agent only if it has a different input, a different tool or a refusal the builder cannot take back.",
+   "tags": [
+    "roles"
+   ],
+   "aliases": [
+    "agent roles",
+    "multi agent",
+    "roles de agentes"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:see-check-fail",
+   "type": "principle",
+   "label": "See each check fail once",
+   "summary": "Break the work on purpose and see which check goes red before trusting it.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "mutation test",
+    "ver fallar la prueba"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:blind-visual-judge",
+   "type": "technique",
+   "label": "Blind visual judge",
+   "summary": "A read-only agent gets request items, references and neutrally named candidates, answers YES, NO or NOT EVALUATED per item and adds an absurd control item.",
+   "tags": [
+    "visual-qa",
+    "subagent"
+   ],
+   "aliases": [
+    "visual review",
+    "juez ciego",
+    "comparar render con foto"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:control-item",
+   "type": "technique",
+   "label": "Absurd control item",
+   "summary": "Ask the judge one thing nobody requested and the build lacks. A YES voids the run.",
+   "tags": [
+    "evaluation"
+   ],
+   "aliases": [
+    "canary question",
+    "pregunta control"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "technique:second-program-geometry-check",
+   "type": "technique",
+   "label": "Check the exported mesh with a second program",
+   "summary": "Write size, volume, pieces and holes from the brief first, then check the exported file; only exit code 0 passes.",
+   "tags": [
+    "geometry"
+   ],
+   "aliases": [
+    "mesh audit",
+    "revisar geometria"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:measure-before-optimising",
+   "type": "technique",
+   "label": "Measure before optimising",
+   "summary": "Three runs of one route, median and p95/p99 frame time in ms, find the CPU or GPU limit, change one thing and measure again.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "profiling",
+    "frame time",
+    "rendimiento",
+    "lag"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:check-at-source",
+   "type": "technique",
+   "label": "Check licences and claims at the source",
+   "summary": "Open the licence file or the deciding line or page for the exact item; a badge, snippet or summary is not enough.",
+   "tags": [
+    "licence",
+    "research"
+   ],
+   "aliases": [
+    "fact check",
+    "verificar fuentes",
+    "comprobar licencia"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:input-probe-baseline",
+   "type": "technique",
+   "label": "Input probe against an idle baseline",
+   "summary": "A control responds only if the change beats an idle recording and an equal window just before the press; guessed controls with no response are unknown.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "smoke test game",
+    "automated playtest",
+    "probar controles"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "technique:planted-faults",
+   "type": "technique",
+   "label": "Plant faults to test the reviewers",
+   "summary": "Copy a good build, add one known fault per copy and check that none is accepted and the good one is. It finds a broken judge; it does not certify a good one.",
+   "tags": [
+    "evaluation"
+   ],
+   "aliases": [
+    "calibration set",
+    "fallos sembrados"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:two-reviewers-different-material",
+   "type": "technique",
+   "label": "One reviewer looks, another reads",
+   "summary": "Give two reviewers different material, pictures for one and code and numbers for the other; most defects show up in only one list.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "dos revisores"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:single-skill-intake",
+   "type": "technique",
+   "label": "Take single skills from a pack",
+   "summary": "Copy one skill folder at a fixed commit, read all its files, settings and hooks, and do not install the whole pack.",
+   "tags": [
+    "security",
+    "skills"
+   ],
+   "aliases": [
+    "install skill safely",
+    "instalar skills"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:one-review-round",
+   "type": "workflow",
+   "label": "One review round",
+   "summary": "Frozen request items, build and claim, script checks, blind judge, list of failed items back, confirm the judged build, then a person plays.",
+   "tags": [
+    "workflow"
+   ],
+   "aliases": [
+    "review loop",
+    "ciclo de revision"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:prop-from-brief",
+   "type": "workflow",
+   "label": "Prop from brief to engine",
+   "summary": "Rights, parts or generated mesh, build, geometry check, materials, blind judge in the engine. Not run from start to end.",
+   "tags": [
+    "workflow",
+    "asset"
+   ],
+   "aliases": [
+    "prop pipeline",
+    "crear objeto 3d"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:improve-working-scene",
+   "type": "workflow",
+   "label": "Improve a scene that works",
+   "summary": "Measure the complaint, change one thing with the same camera, compare blind in both orders, check cost and controls. Not run from start to end.",
+   "tags": [
+    "workflow"
+   ],
+   "aliases": [
+    "polish game",
+    "mejorar escena"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:hooks-run-commands",
+   "type": "risk",
+   "label": "Hooks and allow rules of a downloaded template",
+   "summary": "A hook is a command that runs without asking and an allow rule removes a prompt; an allowed test runner runs any project code.",
+   "tags": [
+    "security"
+   ],
+   "aliases": [
+    "malicious hooks",
+    "permisos",
+    "supply chain"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:hook-background-network",
+   "type": "risk",
+   "label": "Session hook with a background network call",
+   "summary": "The Claude-Code-Game-Studios session-start hook can ask the GitHub releases API once a day in the background; updates.check: false turns it off.",
+   "tags": [
+    "security",
+    "privacy"
+   ],
+   "aliases": [
+    "update check",
+    "telemetry"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/Donchitos/Claude-Code-Game-Studios"
+  },
+  {
+   "id": "risk:bash-is-not-read-only",
+   "type": "risk",
+   "label": "An agent with a shell is not read only",
+   "summary": "Instructions that say not to write do not stop a subagent with Bash. Use a copy or a sandbox.",
+   "tags": [
+    "security",
+    "subagent"
+   ],
+   "aliases": [
+    "read only agent",
+    "solo lectura"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:judge-context-leak",
+   "type": "risk",
+   "label": "The judge can learn who built what",
+   "summary": "A subagent gets CLAUDE.md files unless omitClaudeMd is set, and a git status snapshot; file names and notes can reveal which candidate is new.",
+   "tags": [
+    "evaluation"
+   ],
+   "aliases": [
+    "bias",
+    "juez sesgado"
+   ],
+   "evidence": "read",
+   "url": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+   "id": "symptom:review-always-ready",
+   "type": "symptom",
+   "label": "Every review says ready",
+   "summary": "The same context writes and judges, or no minimum evidence is required. Use a fresh context and a control item.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "rubber stamp",
+    "siempre aprueba"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:loop-never-ends",
+   "type": "symptom",
+   "label": "Build and review loop does not end",
+   "summary": "No round or repeat limit. Start with 3 rounds and stop after two tries at the same defect.",
+   "tags": [
+    "limits"
+   ],
+   "aliases": [
+    "infinite loop",
+    "bucle sin fin"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:limits-before-start",
+   "type": "principle",
+   "label": "Limits before an agent starts",
+   "summary": "Write limits for rounds, turns, money or tokens and writers per folder, plus a lower point where it stops and asks.",
+   "tags": [
+    "limits",
+    "cost"
+   ],
+   "aliases": [
+    "token budget",
+    "presupuesto de agentes"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:agent-cannot-judge-fun",
+   "type": "principle",
+   "label": "An agent cannot judge fun",
+   "summary": "Scripts and bots can raise warning flags but cannot clear a game of boredom; a new person who plays without explanations can.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "is it fun",
+    "es divertido",
+    "boring game"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "tool:claude-code-subagents",
+   "type": "tool",
+   "label": "Claude Code subagents",
+   "summary": "Markdown files with YAML frontmatter; name and description required; tools limits access; omitting tools inherits the main conversation's tools.",
+   "tags": [
+    "subagent",
+    "claude-code"
+   ],
+   "aliases": [
+    "subagentes",
+    ".claude/agents"
+   ],
+   "evidence": "read",
+   "url": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+   "id": "tool:claude-code-game-studios",
+   "type": "tool",
+   "label": "Claude-Code-Game-Studios",
+   "summary": "MIT studio template with 49 agent files that all list Write and Edit, 15 without Bash; director gates are off in its default solo mode.",
+   "tags": [
+    "template"
+   ],
+   "aliases": [
+    "CCGS",
+    "game studio agents"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/Donchitos/Claude-Code-Game-Studios"
+  },
+  {
+   "id": "tool:awesome-gamedev-agent-skills",
+   "type": "tool",
+   "label": "awesome-gamedev-agent-skills",
+   "summary": "Apache-2.0 skill pack for game engines; 2 of its 12 plugin entries add a SessionStart hook that tells the agent to load a router.",
+   "tags": [
+    "skills"
+   ],
+   "aliases": [
+    "gamedev skills"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
+  },
+  {
+   "id": "tool:genex-desktop",
+   "type": "tool",
+   "label": "genex-desktop",
+   "summary": "MIT agent app whose code has a game input prober, a soak test and a checklist judge limited to 8 frames with a control item.",
+   "tags": [
+    "evaluation"
+   ],
+   "aliases": [
+    "genex"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "skill:check-prop-geometry",
+   "type": "skill",
+   "label": "check-prop-geometry",
+   "summary": "Kit skill that checks an exported mesh for size, volume, pieces, holes and faults with Blender or bpy.",
+   "tags": [
+    "geometry"
+   ],
+   "aliases": [
+    "mesh check"
+   ],
+   "evidence": "measured"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:blind-visual-judge",
+   "to": "principle:builder-does-not-approve",
+   "rel": "implements",
+   "why": "The judge did not build and gets no explanation."
+  },
+  {
+   "from": "technique:second-program-geometry-check",
+   "to": "principle:builder-does-not-approve",
+   "rel": "implements",
+   "why": "A script, not the builder, decides."
+  },
+  {
+   "from": "technique:control-item",
+   "to": "technique:blind-visual-judge",
+   "rel": "part_of",
+   "why": "Every judging run includes one."
+  },
+  {
+   "from": "technique:control-item",
+   "to": "symptom:review-always-ready",
+   "rel": "fixes",
+   "why": "A yes-to-anything judge is detected."
+  },
+  {
+   "from": "technique:blind-visual-judge",
+   "to": "symptom:review-always-ready",
+   "rel": "fixes",
+   "why": "Fresh context."
+  },
+  {
+   "from": "risk:judge-context-leak",
+   "to": "technique:blind-visual-judge",
+   "rel": "conflicts_with",
+   "why": "Leaked context breaks blindness."
+  },
+  {
+   "from": "skill:check-prop-geometry",
+   "to": "technique:second-program-geometry-check",
+   "rel": "implements",
+   "why": "The skill is that check."
+  },
+  {
+   "from": "principle:not-evaluated-verdict",
+   "to": "symptom:review-always-ready",
+   "rel": "fixes",
+   "why": "Missing evidence cannot pass."
+  },
+  {
+   "from": "principle:see-check-fail",
+   "to": "principle:veto-needs-code",
+   "rel": "improves",
+   "why": "Shows that the veto really refuses."
+  },
+  {
+   "from": "technique:planted-faults",
+   "to": "principle:see-check-fail",
+   "rel": "implements",
+   "why": "Applies it to reviewers."
+  },
+  {
+   "from": "technique:blind-visual-judge",
+   "to": "technique:planted-faults",
+   "rel": "measured_by",
+   "why": "Tests whether the judge can refuse."
+  },
+  {
+   "from": "technique:two-reviewers-different-material",
+   "to": "principle:role-adds-something",
+   "rel": "implements",
+   "why": "The second reviewer has a different input."
+  },
+  {
+   "from": "technique:blind-visual-judge",
+   "to": "tool:claude-code-subagents",
+   "rel": "works_in",
+   "why": "Delivered as a subagent file."
+  },
+  {
+   "from": "technique:second-program-geometry-check",
+   "to": "tool:claude-code-subagents",
+   "rel": "works_in",
+   "why": "Delivered as a subagent file."
+  },
+  {
+   "from": "technique:measure-before-optimising",
+   "to": "tool:claude-code-subagents",
+   "rel": "works_in",
+   "why": "Delivered as a subagent file."
+  },
+  {
+   "from": "technique:check-at-source",
+   "to": "tool:claude-code-subagents",
+   "rel": "works_in",
+   "why": "Delivered as a subagent file."
+  },
+  {
+   "from": "technique:input-probe-baseline",
+   "to": "tool:claude-code-subagents",
+   "rel": "works_in",
+   "why": "Delivered as a subagent file."
+  },
+  {
+   "from": "technique:input-probe-baseline",
+   "to": "tool:genex-desktop",
+   "rel": "part_of",
+   "why": "Timings read in its prober."
+  },
+  {
+   "from": "technique:control-item",
+   "to": "tool:genex-desktop",
+   "rel": "part_of",
+   "why": "Its checklist grader uses one."
+  },
+  {
+   "from": "risk:bash-is-not-read-only",
+   "to": "principle:veto-needs-code",
+   "rel": "part_of",
+   "why": "Text rules do not restrict a shell."
+  },
+  {
+   "from": "technique:single-skill-intake",
+   "to": "risk:hooks-run-commands",
+   "rel": "fixes",
+   "why": "Hooks are read and left out."
+  },
+  {
+   "from": "risk:hooks-run-commands",
+   "to": "tool:claude-code-game-studios",
+   "rel": "part_of",
+   "why": "It ships hooks and allow rules."
+  },
+  {
+   "from": "risk:hook-background-network",
+   "to": "tool:claude-code-game-studios",
+   "rel": "part_of",
+   "why": "Its session-start hook."
+  },
+  {
+   "from": "risk:hooks-run-commands",
+   "to": "tool:awesome-gamedev-agent-skills",
+   "rel": "part_of",
+   "why": "Two plugin entries add a hook."
+  },
+  {
+   "from": "principle:limits-before-start",
+   "to": "symptom:loop-never-ends",
+   "rel": "fixes",
+   "why": "Round and repeat limits."
+  },
+  {
+   "from": "principle:builder-does-not-approve",
+   "to": "workflow:one-review-round",
+   "rel": "part_of",
+   "why": "Core rule of the round."
+  },
+  {
+   "from": "workflow:one-review-round",
+   "to": "workflow:improve-working-scene",
+   "rel": "part_of",
+   "why": "Each change is reviewed."
+  },
+  {
+   "from": "technique:second-program-geometry-check",
+   "to": "workflow:prop-from-brief",
+   "rel": "part_of",
+   "why": "Gate after export."
+  },
+  {
+   "from": "technique:check-at-source",
+   "to": "workflow:prop-from-brief",
+   "rel": "part_of",
+   "why": "Rights gate first."
+  },
+  {
+   "from": "technique:measure-before-optimising",
+   "to": "workflow:improve-working-scene",
+   "rel": "part_of",
+   "why": "Cost gate."
+  }
+ ]
+}

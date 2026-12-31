@@ -55,6 +55,12 @@ Then `manage_asset` (`get_info`) on the path it returns, and `read_console`.
 | `.glb` | needs the glTFast package (`com.unity.cloud.gltfast`) |
 | `.gltf` or `.obj` with extra files | zip them and pass the `.zip` |
 
+## Tools that run code
+
+`execute_code` is on in the editor even when its group is not active. Untick it in the list of tools of the MCP for Unity
+window if you do not want it. Script edits, `manage_packages` and `execute_menu_item` also run code. Prefer stdio to local
+HTTP. Its port, 6400, still has no login.
+
 ## Common mistakes
 
 | Symptom | Cause |

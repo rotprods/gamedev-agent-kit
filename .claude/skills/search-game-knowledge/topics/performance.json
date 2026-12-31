@@ -522,6 +522,22 @@
    "evidence": "idea"
   },
   {
+   "id": "skill:performance-triage",
+   "type": "skill",
+   "label": "Performance triage skill",
+   "summary": "Agent steps: fix the route, measure twice, name CPU, GPU, memory or load as the limit, apply one change, compare.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "juego lento",
+    "slow game",
+    "tirones",
+    "va lento"
+   ],
+   "evidence": "idea"
+  },
+  {
    "id": "symptom:gpu-vertex-limited",
    "type": "symptom",
    "label": "GPU limited by triangles",
@@ -549,6 +565,12 @@
    "to": "metric:timing-noise",
    "rel": "requires",
    "why": "A gain smaller than the noise proves nothing."
+  },
+  {
+   "from": "skill:performance-triage",
+   "to": "principle:measure-first",
+   "rel": "implements",
+   "why": "It runs these steps."
   },
   {
    "from": "workflow:small-window-test",

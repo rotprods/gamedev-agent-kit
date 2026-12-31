@@ -1,0 +1,647 @@
+{
+ "topic": "assets-licences",
+ "guide": "where-to-get-assets.md",
+ "nodes": [
+  {
+   "id": "principle:destination-first",
+   "type": "principle",
+   "label": "Decide the destination first",
+   "summary": "Write whether a file will ship, sit in a public repository, reach a web build, train a model or be read by an AI tool before searching for it.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "destino",
+    "where will it ship"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:item-not-site",
+   "type": "principle",
+   "label": "Read the licence of the item",
+   "summary": "Many sites mix licences. Read the panel and AI flag of the exact asset, not the label of the site.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "licencia por asset",
+    "per item licence"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "workflow:provenance-record",
+   "type": "workflow",
+   "label": "Provenance record beside each asset",
+   "summary": "MANIFEST.json with licence, address, dates, five permissions, credit text, file hashes and a saved copy of the licence page. Extends the kit skill format.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "manifest",
+    "procedencia",
+    "SOURCES"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:release-check",
+   "type": "workflow",
+   "label": "Release check of third-party files",
+   "summary": "Match each tracked and built third-party file to a record that allows the destination; open the network tab of your own web build.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "auditoria de assets",
+    "asset audit"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "license:cc0",
+   "type": "license",
+   "label": "CC0 1.0",
+   "summary": "Public domain dedication: ship, share and modify with no credit. It gives no right over trademarks or people that appear in the asset.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "public domain",
+    "dominio publico"
+   ],
+   "evidence": "reported",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "id": "license:cc-by",
+   "type": "license",
+   "label": "CC BY 4.0",
+   "summary": "Commercial use and sharing allowed with author, source, licence link and note of changes.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "attribution",
+    "atribucion"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "license:nc",
+   "type": "license",
+   "label": "Non-commercial Creative Commons",
+   "summary": "NC licences block use in a game that makes money. LAFAN1 and Bandai Namco motion sets carry one.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "CC BY-NC",
+    "no comercial"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "license:fab-standard",
+   "type": "license",
+   "label": "Fab Standard License",
+   "summary": "Commercial use; no standalone redistribution; sharing only with project collaborators; NoAI items excluded from generative AI.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "Fab EULA",
+    "licencia Fab"
+   ],
+   "evidence": "reported",
+   "url": "https://www.fab.com/eula"
+  },
+  {
+   "id": "license:store-royalty-free",
+   "type": "license",
+   "label": "Store royalty-free licences",
+   "summary": "Sketchfab Standard, BlendKit, Superhive, CGTrader, TurboSquid and others let you ship but not share the files. Each adds its own web and AI limits.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "royalty free",
+    "libre de regalias"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "license:smpl-amass",
+   "type": "license",
+   "label": "SMPL-X and AMASS licences",
+   "summary": "Non-commercial research, education and art only. Commercial products and commercial model training are barred.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "SMPL",
+    "AMASS"
+   ],
+   "evidence": "reported",
+   "url": "https://amass.is.tue.mpg.de/license.html"
+  },
+  {
+   "id": "asset:poly-haven",
+   "type": "asset",
+   "label": "Poly Haven",
+   "summary": "CC0 scanned textures, HDRI skies and models. API needs a unique user agent or Referer and a visible credit when you show content through it.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "HDRI",
+    "texturas PBR gratis",
+    "cielo"
+   ],
+   "evidence": "read",
+   "url": "https://polyhaven.com"
+  },
+  {
+   "id": "asset:ambientcg",
+   "type": "asset",
+   "label": "ambientCG",
+   "summary": "Free CC0 PBR materials and HDRIs. First place for tiling materials together with Poly Haven.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "materiales",
+    "PBR"
+   ],
+   "evidence": "reported",
+   "url": "https://ambientcg.com"
+  },
+  {
+   "id": "asset:cgbookcase",
+   "type": "asset",
+   "label": "cgbookcase",
+   "summary": "Free CC0 scanned PBR textures.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "texturas escaneadas"
+   ],
+   "evidence": "reported",
+   "url": "https://www.cgbookcase.com/textures"
+  },
+  {
+   "id": "asset:kenney",
+   "type": "asset",
+   "label": "Kenney",
+   "summary": "CC0 low poly kits, 2D art and audio for games.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "low poly",
+    "kits"
+   ],
+   "evidence": "reported",
+   "url": "https://kenney.nl"
+  },
+  {
+   "id": "asset:quaternius",
+   "type": "asset",
+   "label": "Quaternius",
+   "summary": "Free low poly kits including nature. Each kit is CC0 or QAL, and QAL restricts redistribution.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "nature kit",
+    "plantas estilizadas"
+   ],
+   "evidence": "reported",
+   "url": "https://quaternius.com"
+  },
+  {
+   "id": "asset:megascans",
+   "type": "asset",
+   "label": "Quixel Megascans and Megaplants",
+   "summary": "Scanned surfaces, props and plants, free on Fab since 5 November 2026 with AI training allowed. Files cannot be published alone.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "Quixel",
+    "plantas",
+    "surfaces"
+   ],
+   "evidence": "reported",
+   "url": "https://www.fab.com"
+  },
+  {
+   "id": "asset:sketchfab",
+   "type": "asset",
+   "label": "Sketchfab",
+   "summary": "Models under mixed licences: Creative Commons, Standard and Editorial. NoAI items bar AI datasets and inputs.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "modelos 3d"
+   ],
+   "evidence": "reported",
+   "url": "https://sketchfab.com"
+  },
+  {
+   "id": "asset:mixamo",
+   "type": "asset",
+   "label": "Mixamo",
+   "summary": "Free humanoid characters and animations, royalty free in games; raw files not to be shared; model training reported as excluded.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "animaciones",
+    "mocap",
+    "rigging"
+   ],
+   "evidence": "reported",
+   "url": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html"
+  },
+  {
+   "id": "asset:100style",
+   "type": "asset",
+   "label": "100STYLE",
+   "summary": "Locomotion capture in 100 styles, BVH, CC BY 4.0. Credit the author.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "walk cycles",
+    "captura de movimiento"
+   ],
+   "evidence": "reported",
+   "url": "https://ianxmason.github.io/100style"
+  },
+  {
+   "id": "asset:sonniss",
+   "type": "asset",
+   "label": "Sonniss GDC audio bundle",
+   "summary": "Free game sound effects, royalty free, with AI training forbidden.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "sfx",
+    "sonido",
+    "audio"
+   ],
+   "evidence": "reported",
+   "url": "https://sonniss.com/gdc-bundle-license/"
+  },
+  {
+   "id": "asset:freesound",
+   "type": "asset",
+   "label": "Freesound",
+   "summary": "Sounds under CC0, CC BY or CC BY-NC per file, with an optional generative AI preference per uploader.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "efectos de sonido",
+    "sound effects"
+   ],
+   "evidence": "read",
+   "url": "https://freesound.org"
+  },
+  {
+   "id": "asset:blendkit",
+   "type": "asset",
+   "label": "BlendKit",
+   "summary": "Blender library. Royalty Free items cannot be redistributed or embedded in open formats; few are CC0.",
+   "tags": [
+    "assets",
+    "licence",
+    "source"
+   ],
+   "aliases": [
+    "BlenderKit"
+   ],
+   "evidence": "reported",
+   "url": "https://www.blendkit.com"
+  },
+  {
+   "id": "asset:cmu-mocap",
+   "type": "asset",
+   "label": "CMU motion capture",
+   "summary": "Large old capture library. A public conversion quotes it as free for research and commercial projects; other copies say research only.",
+   "tags": [
+    "mocap",
+    "BVH"
+   ],
+   "aliases": [
+    "CMU",
+    "captura"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:public-repo-leak",
+   "type": "risk",
+   "label": "Store files in a public repository",
+   "summary": "Committing store assets to a public repository redistributes them. Commit the listing link and record instead.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "github assets",
+    "repositorio publico"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:web-extraction",
+   "type": "risk",
+   "label": "Files taken out of a web build",
+   "summary": "A browser downloads models and textures. Some store licences require protection or forbid open formats.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "glTF download",
+    "web export"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:ai-clause",
+   "type": "risk",
+   "label": "AI clause broken",
+   "summary": "Training and use as input are different rights. Many sellers bar training; some bar giving the asset to an AI tool.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "NoAI",
+    "entrenar IA"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:engine-limit",
+   "type": "risk",
+   "label": "Engine named in the licence",
+   "summary": "Some rights depend on the engine, such as TurboSquid browser games limited to named WebGL exports.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "Unity Unreal only",
+    "motor"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:mirror-terms",
+   "type": "risk",
+   "label": "Trusting a mirror or excerpt",
+   "summary": "A search excerpt or a copy of a licence may be old or wrong. Open the current page of the owner before shipping.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "licencia desactualizada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:dent-bumps",
+   "type": "symptom",
+   "label": "Bumps look like dents",
+   "summary": "A DirectX normal map in an OpenGL engine inverts the relief. Flip green or take the other map.",
+   "tags": [
+    "import"
+   ],
+   "aliases": [
+    "normal invertida",
+    "flipped normals"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:pack-assets",
+   "type": "technique",
+   "label": "Pack files in the build",
+   "summary": "Ship store assets packed so that players cannot easily open or export them. Needed where a licence asks for protection; CC0 does not need it.",
+   "tags": [
+    "assets",
+    "licence"
+   ],
+   "aliases": [
+    "encrypt",
+    "empaquetar"
+   ],
+   "evidence": "reported"
+  }
+ ],
+ "edges": [
+  {
+   "from": "asset:poly-haven",
+   "to": "license:cc0",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:ambientcg",
+   "to": "license:cc0",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:cgbookcase",
+   "to": "license:cc0",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:kenney",
+   "to": "license:cc0",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:megascans",
+   "to": "license:fab-standard",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:mixamo",
+   "to": "license:store-royalty-free",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:100style",
+   "to": "license:cc-by",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:sonniss",
+   "to": "license:store-royalty-free",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "asset:blendkit",
+   "to": "license:store-royalty-free",
+   "rel": "licensed_under",
+   "why": "Main licence of the source; check the item."
+  },
+  {
+   "from": "principle:destination-first",
+   "to": "workflow:provenance-record",
+   "rel": "precedes",
+   "why": "The record stores the answers per destination."
+  },
+  {
+   "from": "workflow:provenance-record",
+   "to": "workflow:release-check",
+   "rel": "precedes",
+   "why": "The check reads the records."
+  },
+  {
+   "from": "workflow:release-check",
+   "to": "risk:public-repo-leak",
+   "rel": "fixes",
+   "why": "Finds tracked files without permission."
+  },
+  {
+   "from": "workflow:release-check",
+   "to": "risk:web-extraction",
+   "rel": "fixes",
+   "why": "Shows which files download as plain files."
+  },
+  {
+   "from": "technique:pack-assets",
+   "to": "risk:web-extraction",
+   "rel": "improves",
+   "why": "Meets packing clauses; it does not make sharing legal elsewhere."
+  },
+  {
+   "from": "license:cc0",
+   "to": "risk:public-repo-leak",
+   "rel": "fixes",
+   "why": "CC0 files may be shared."
+  },
+  {
+   "from": "license:cc0",
+   "to": "risk:web-extraction",
+   "rel": "fixes",
+   "why": "Extraction breaks no term of CC0."
+  },
+  {
+   "from": "license:store-royalty-free",
+   "to": "risk:public-repo-leak",
+   "rel": "causes",
+   "why": "The files must not be shared."
+  },
+  {
+   "from": "license:store-royalty-free",
+   "to": "risk:web-extraction",
+   "rel": "causes",
+   "why": "Open files in a browser build can be taken."
+  },
+  {
+   "from": "license:store-royalty-free",
+   "to": "risk:ai-clause",
+   "rel": "causes",
+   "why": "Terms differ by seller and variant."
+  },
+  {
+   "from": "license:store-royalty-free",
+   "to": "risk:engine-limit",
+   "rel": "causes",
+   "why": "Some name permitted engines."
+  },
+  {
+   "from": "license:smpl-amass",
+   "to": "license:nc",
+   "rel": "alternative_to",
+   "why": "Different licence, same effect: not for a sold game."
+  },
+  {
+   "from": "principle:item-not-site",
+   "to": "risk:mirror-terms",
+   "rel": "fixes",
+   "why": "Reading the current item page replaces second-hand claims."
+  },
+  {
+   "from": "asset:ambientcg",
+   "to": "asset:poly-haven",
+   "rel": "alternative_to",
+   "why": "Both give CC0 materials and skies."
+  },
+  {
+   "from": "asset:megascans",
+   "to": "asset:poly-haven",
+   "rel": "alternative_to",
+   "why": "Larger scanned library with sharing limits."
+  },
+  {
+   "from": "asset:100style",
+   "to": "asset:mixamo",
+   "rel": "alternative_to",
+   "why": "Credit licence instead of Adobe terms."
+  },
+  {
+   "from": "asset:cmu-mocap",
+   "to": "asset:mixamo",
+   "rel": "alternative_to",
+   "why": "Raw capture that needs cleanup."
+  },
+  {
+   "from": "asset:sonniss",
+   "to": "asset:freesound",
+   "rel": "alternative_to",
+   "why": "One licence for the bundle instead of one per file."
+  }
+ ]
+}

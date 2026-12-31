@@ -1,0 +1,595 @@
+{
+ "note": "An answer is verified only if its key is in verified_answers. Treat every other answer as unknown. names_engine yes means the licence limits engines.",
+ "sites": [
+  {
+   "name": "Poly Haven",
+   "url": "https://polyhaven.com/license",
+   "needs": [
+    "material",
+    "plant",
+    "model",
+    "sky"
+   ],
+   "price": "free",
+   "licence": "CC0",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "yes",
+   "may_use_with_ai_tool": "yes",
+   "names_engine": "no",
+   "verified_answers": [
+    "may_ship_in_game",
+    "files_in_public_repo",
+    "web_build_extractable",
+    "may_train_model",
+    "may_use_with_ai_tool",
+    "names_engine"
+   ],
+   "state": "opened",
+   "evidence": "Licence page text in the site source, Poly-Haven/polyhaven.com @0d6a4c7; API terms Poly-Haven/Public-API @ff96508.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "ambientCG",
+   "url": "https://docs.ambientcg.com/license/",
+   "needs": [
+    "material",
+    "sky",
+    "imperfection"
+   ],
+   "price": "free",
+   "licence": "CC0",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "yes",
+   "may_use_with_ai_tool": "yes",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt: CC0 1.0, raw files may be included in a project.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "cgbookcase",
+   "url": "https://www.cgbookcase.com/textures",
+   "needs": [
+    "material"
+   ],
+   "price": "free",
+   "licence": "CC0",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "yes",
+   "may_use_with_ai_tool": "yes",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt: CC0 1.0.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Kenney",
+   "url": "https://kenney.nl/support",
+   "needs": [
+    "model",
+    "plant",
+    "sound"
+   ],
+   "price": "free",
+   "licence": "CC0",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "yes",
+   "may_use_with_ai_tool": "yes",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt: asset pages are CC0.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Quaternius, CC0 kits",
+   "url": "https://quaternius.com/faq.html",
+   "needs": [
+    "model",
+    "plant",
+    "motion"
+   ],
+   "price": "free",
+   "licence": "CC0",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "yes",
+   "may_use_with_ai_tool": "yes",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt: each kit is CC0 or QAL.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Quaternius, QAL kits",
+   "url": "https://quaternius.com/license.html",
+   "needs": [
+    "model"
+   ],
+   "price": "free",
+   "licence": "QAL",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Older reading: no redistribution as asset, pack or template.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Megascans, Megaplants (Fab)",
+   "url": "https://www.fab.com/eula",
+   "needs": [
+    "material",
+    "plant",
+    "model",
+    "imperfection"
+   ],
+   "price": "free",
+   "licence": "Fab Standard",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "yes",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts of the EULA and of news about the 5 November 2026 announcement.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Fab, other sellers",
+   "url": "https://www.fab.com/eula",
+   "needs": [
+    "model",
+    "plant",
+    "motion",
+    "sound"
+   ],
+   "price": "mixed",
+   "licence": "Standard or CC BY",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "conditions",
+   "web_build_extractable": "conditions",
+   "may_train_model": "conditions",
+   "may_use_with_ai_tool": "conditions",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt and older reading.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Sketchfab, CC BY",
+   "url": "https://sketchfab.com/licenses",
+   "needs": [
+    "model"
+   ],
+   "price": "free",
+   "licence": "CC BY",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Older reading and search excerpts.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Sketchfab, Standard",
+   "url": "https://sketchfab.com/licenses",
+   "needs": [
+    "model"
+   ],
+   "price": "mixed",
+   "licence": "own",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "conditions",
+   "may_use_with_ai_tool": "conditions",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts: no stand-alone access for third parties; NoAI tag.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "BlendKit Royalty Free",
+   "url": "https://www.blendkit.com/docs/licenses/",
+   "needs": [
+    "model",
+    "material",
+    "sky"
+   ],
+   "price": "mixed",
+   "licence": "own",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "no",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts: games if assets not extractable; no stand-alone redistribution.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Superhive",
+   "url": "https://superhivemarket.com/page/royalty-free-license",
+   "needs": [
+    "model",
+    "material"
+   ],
+   "price": "paid",
+   "licence": "own, per product",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "unknown",
+   "may_train_model": "conditions",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts: default royalty free; sellers may add terms.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "CGTrader",
+   "url": "https://www.cgtrader.com/pages/terms-and-conditions",
+   "needs": [
+    "model"
+   ],
+   "price": "mixed",
+   "licence": "own, two AI variants",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "conditions",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts and older reading. Search excerpt of the help centre: no AI training for standard listings since 15 May 2026.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "TurboSquid",
+   "url": "https://blog.turbosquid.com/turbosquid-3d-model-license/",
+   "needs": [
+    "model"
+   ],
+   "price": "mostly paid",
+   "licence": "own",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "yes",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts and older reading. The machine learning clause found is about imagery.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Unity Asset Store",
+   "url": "https://unity.com/legal/as-terms",
+   "needs": [
+    "model",
+    "material",
+    "sound",
+    "motion"
+   ],
+   "price": "mixed",
+   "licence": "Asset Store EULA",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts. Scope of the AI input ban is disputed.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Poliigon",
+   "url": "https://www.poliigon.com/terms",
+   "needs": [
+    "material",
+    "model",
+    "sky"
+   ],
+   "price": "mixed",
+   "licence": "own",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "yes",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts: AI agents allowed, model training forbidden.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Textures.com",
+   "url": "https://www.textures.com/about/terms-of-use",
+   "needs": [
+    "material",
+    "imperfection"
+   ],
+   "price": "credits",
+   "licence": "own",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "unknown",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "conditions",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts, possibly of old copies.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Surface Imperfections",
+   "url": "https://www.surfaceimperfections.com/license/",
+   "needs": [
+    "imperfection"
+   ],
+   "price": "paid",
+   "licence": "own",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "conditions",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts: no redistribution, files not readily accessible.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Mixamo",
+   "url": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html",
+   "needs": [
+    "motion",
+    "model"
+   ],
+   "price": "free",
+   "licence": "Adobe terms",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "unknown",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts of the FAQ and Adobe forum.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "100STYLE",
+   "url": "https://ianxmason.github.io/100style",
+   "needs": [
+    "motion"
+   ],
+   "price": "free",
+   "licence": "CC BY 4.0",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "yes",
+   "web_build_extractable": "yes",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt: CC BY 4.0.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "CMU mocap",
+   "url": "http://mocap.cs.cmu.edu/",
+   "needs": [
+    "motion"
+   ],
+   "price": "free",
+   "licence": "own",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "unknown",
+   "web_build_extractable": "unknown",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Third-party quote in meshula/cmu-mocap @09a07f5, READMEFIRST.txt.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "AMASS",
+   "url": "https://amass.is.tue.mpg.de/license.html",
+   "needs": [
+    "motion"
+   ],
+   "price": "free",
+   "licence": "research only",
+   "may_ship_in_game": "no",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "no",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt and older reading: non-commercial only.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "LAFAN1",
+   "url": "https://github.com/ubisoft/ubisoft-laforge-animation-dataset",
+   "needs": [
+    "motion"
+   ],
+   "price": "free",
+   "licence": "CC BY-NC-ND 4.0",
+   "may_ship_in_game": "no",
+   "files_in_public_repo": "conditions",
+   "web_build_extractable": "no",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [
+    "may_ship_in_game",
+    "names_engine"
+   ],
+   "state": "opened",
+   "evidence": "license.txt opened @9408460: CC BY-NC-ND 4.0.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Bandai Namco motion",
+   "url": "https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset",
+   "needs": [
+    "motion"
+   ],
+   "price": "free",
+   "licence": "CC BY-NC 4.0",
+   "may_ship_in_game": "no",
+   "files_in_public_repo": "conditions",
+   "web_build_extractable": "no",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [
+    "may_ship_in_game"
+   ],
+   "state": "opened",
+   "evidence": "README opened @74ead3b: CC BY-NC 4.0.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Sonniss GDC bundle",
+   "url": "https://sonniss.com/gdc-bundle-license/",
+   "needs": [
+    "sound"
+   ],
+   "price": "free",
+   "licence": "own",
+   "may_ship_in_game": "yes",
+   "files_in_public_repo": "no",
+   "web_build_extractable": "unknown",
+   "may_train_model": "no",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts: AI training forbidden.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Freesound",
+   "url": "https://freesound.org/help/faq/",
+   "needs": [
+    "sound"
+   ],
+   "price": "free",
+   "licence": "CC0, BY or BY-NC per sound",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "conditions",
+   "web_build_extractable": "conditions",
+   "may_train_model": "conditions",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpt for licences; AI preference read in MTG/freesound @bf6809c.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "OpenGameArt",
+   "url": "https://opengameart.org/content/faq",
+   "needs": [
+    "sound",
+    "model"
+   ],
+   "price": "free",
+   "licence": "per file",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "conditions",
+   "web_build_extractable": "conditions",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "no",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts of the FAQ.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "Godot Asset Store",
+   "url": "https://store.godotengine.org/terms/",
+   "needs": [
+    "model"
+   ],
+   "price": "mixed",
+   "licence": "per asset",
+   "may_ship_in_game": "conditions",
+   "files_in_public_repo": "conditions",
+   "web_build_extractable": "conditions",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "only read by others",
+   "evidence": "Search excerpts.",
+   "checked_on": "2026-12-30"
+  },
+  {
+   "name": "ArtStation, ShaderToy",
+   "url": "https://www.artstation.com/marketplace",
+   "needs": [
+    "material",
+    "model"
+   ],
+   "price": "mixed",
+   "licence": "not read",
+   "may_ship_in_game": "unknown",
+   "files_in_public_repo": "unknown",
+   "web_build_extractable": "unknown",
+   "may_train_model": "unknown",
+   "may_use_with_ai_tool": "unknown",
+   "names_engine": "unknown",
+   "verified_answers": [],
+   "state": "not opened",
+   "evidence": "Nothing read.",
+   "checked_on": "2026-12-30"
+  }
+ ]
+}

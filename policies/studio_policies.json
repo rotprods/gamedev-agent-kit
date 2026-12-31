@@ -88,6 +88,20 @@
         "public_tunnels"
       ]
     },
+    "third_party_assets": {
+      "level": "supervised",
+      "description": "Adding a model, texture, sound, font or plugin made by someone else",
+      "requires": [
+        "the destinations of the project are written: compiled game, web page, public repository",
+        "the licence of the item was read on its own page, with the date",
+        "a MANIFEST.json and a copy of the licence sit beside the files"
+      ],
+      "forbidden": [
+        "using an unknown answer as a yes",
+        "accepting terms, creating accounts or paying for a person",
+        "files with a store licence in a public repository"
+      ]
+    },
     "credentials": {
       "level": "forbidden",
       "forbidden_actions": [

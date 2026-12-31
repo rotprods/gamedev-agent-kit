@@ -67,7 +67,7 @@
    "id": "tool:metahuman",
    "type": "tool",
    "label": "MetaHuman",
-   "summary": "Unreal character creator with face rig, hair, clothes and levels of detail. Use outside Unreal is not settled; get a written answer from Epic first.",
+   "summary": "Unreal character creator with face rig, hair, clothes and levels of detail. Since Unreal 5.6 its characters are reported as allowed in other engines: read the licence of the version that you use.",
    "tags": [
     "unreal",
     "face"
@@ -391,7 +391,7 @@
    "id": "risk:metahuman-outside-unreal",
    "type": "risk",
    "label": "MetaHuman outside Unreal",
-   "summary": "No explicit yes was found for Unity, Godot or web. Ask Epic in writing whether royalty applies and whether the mesh may reach players.",
+   "summary": "Reported as allowed since Unreal 5.6, and not before. Check which version made the character and whether your company needs paid seats.",
    "tags": [
     "licence",
     "risk"
@@ -603,7 +603,7 @@
    "from": "risk:metahuman-outside-unreal",
    "to": "tool:metahuman",
    "rel": "part_of",
-   "why": "Open licence question"
+   "why": "The answer depends on the version of the engine"
   },
   {
    "from": "license:metahuman-dna-calibration",

@@ -20,6 +20,8 @@ is a git submodule in `upstream/`.
 | Find a free asset for a scene | `docs/asset-graph.md` |
 | Keep game rules out of the engine, in C++ | `lab/room-kit/README.md` |
 | Has this gone wrong before | `learnings/README.md`, by topic and by program |
+| Have your work checked by a fresh agent | `.claude/agents`, and `docs/guides/agent-roles.md` for when it is worth it |
+| The steps from a brief to an accepted result | `docs/guides/chains-of-work.md` |
 | May I install or run this | `policies/studio_policies.json` and `scripts/policy_guard.py` |
 
 ## What is where

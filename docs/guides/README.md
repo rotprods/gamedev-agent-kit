@@ -12,12 +12,14 @@ once. A guide says in which order to work.
 - [An open world city and a street that looks alive](cities-and-streets.md)
 - [Art direction with agents](art-direction-with-agents.md)
 - [Car paint and sun shadows](car-paint-and-sun-shadows.md)
+- [Chains of work, from input to result](chains-of-work.md)
 - [Find wrong geometry before you render it](geometry-checks.md)
 - [From a generated mesh to a game asset](ai-meshes.md)
 - [From one picture to named parts that move](from-picture-to-parts.md)
 - [Ground and wear](ground-and-wear.md)
 - [Hands, first person and characters](first-person-and-characters.md)
 - [Keep the rules of the game out of the engine](game-rules-in-cpp.md)
+- [Letting an agent drive an editor without giving it the whole computer](editor-servers.md)
 - [Light and materials in real time](light-and-materials.md)
 - [Make it look real](make-it-look-real.md)
 - [Model an asset with code](model-an-asset.md)
@@ -32,6 +34,8 @@ once. A guide says in which order to work.
 - [Unreal Engine with agents](unreal-with-agents.md)
 - [Water that the camera can cross](water.md)
 - [When something goes wrong](troubleshooting.md)
+- [Where to get game assets, and what you may do with them](where-to-get-assets.md)
+- [Which jobs deserve a separate agent in a small game project](agent-roles.md)
 <!-- /auto:guides-list -->
 
 To model a real place, start with [Model a real place](../real-places.md) and its plugin.

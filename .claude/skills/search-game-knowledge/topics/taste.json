@@ -303,6 +303,22 @@
    "url": "https://github.com/genex-games/genex-desktop/blob/main/LICENSE"
   },
   {
+   "id": "skill:playtest-probe",
+   "type": "skill",
+   "label": "playtest-probe",
+   "summary": "Skill that tests a game in levels: enter, respond, survive, choices matter, a new person. Tried in writing, not on a game.",
+   "tags": [
+    "skill",
+    "playtest"
+   ],
+   "aliases": [
+    "es divertido",
+    "is it fun",
+    "probar el juego"
+   ],
+   "evidence": "idea"
+  },
+  {
    "id": "skill:game-visual-qa",
    "type": "skill",
    "label": "game-visual-qa",
@@ -583,6 +599,18 @@
    "to": "tool:genex-desktop",
    "rel": "part_of",
    "why": "Soak phase of the prober."
+  },
+  {
+   "from": "technique:response-control-window",
+   "to": "skill:playtest-probe",
+   "rel": "part_of",
+   "why": "Level 1."
+  },
+  {
+   "from": "technique:seeded-random-soak",
+   "to": "skill:playtest-probe",
+   "rel": "part_of",
+   "why": "Level 2."
   }
  ]
 }
