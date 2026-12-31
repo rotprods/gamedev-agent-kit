@@ -1,0 +1,440 @@
+{
+ "topic": "localisation",
+ "guide": "localisation.md",
+ "nodes": [
+  {
+   "id": "workflow:localisation-order",
+   "type": "workflow",
+   "label": "Order of localisation work",
+   "summary": "Keys and message format first, pseudo-localisation in the daily build, then fonts, then real translations.",
+   "tags": [
+    "localisation"
+   ],
+   "aliases": [
+    "traducir el juego",
+    "internacionalización",
+    "i18n"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:whole-sentence-keys",
+   "type": "technique",
+   "label": "One key per whole sentence",
+   "summary": "Named placeholders that translators can move; add a context when one English word needs two translations.",
+   "tags": [
+    "localisation",
+    "strings"
+   ],
+   "aliases": [
+    "claves de texto",
+    "cadenas traducibles",
+    "marcadores de posición"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:concatenated-sentence-wrong",
+   "type": "symptom",
+   "label": "Sentences built from parts read wrong",
+   "summary": "Agreement and word order differ; Unciv, which joins parts, needs per-language switches for cause order, condition place and spaces.",
+   "tags": [
+    "localisation",
+    "strings"
+   ],
+   "aliases": [
+    "concatenar cadenas",
+    "frases mal construidas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:icu-message-format",
+   "type": "technique",
+   "label": "ICU MessageFormat",
+   "summary": "plural and select as the outer structure with full sentences, select outside plural, other required, apostrophes quote syntax.",
+   "tags": [
+    "localisation",
+    "plurals"
+   ],
+   "aliases": [
+    "MessageFormat",
+    "plurales y género"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:cldr-plural-category",
+   "type": "metric",
+   "label": "CLDR plural category",
+   "summary": "zero, one, two, few, many, other by language; Intl.PluralRules gives it. Russian 21 is one, French 0 is one, Latvian 0 is zero, English 1.0 is other.",
+   "tags": [
+    "localisation",
+    "plurals"
+   ],
+   "aliases": [
+    "categorías de plural",
+    "reglas de plural"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:two-form-plural-wrong",
+   "type": "symptom",
+   "label": "Two-form plural code is wrong",
+   "summary": "Even with the best string per slot, count == 1 gives the wrong form for 35 percent of 0..100 in Russian, 27 in Polish, 48 percent of 0..20 in Arabic.",
+   "tags": [
+    "localisation",
+    "plurals"
+   ],
+   "aliases": [
+    "plurales mal",
+    "1 manzanas",
+    "plural en ruso"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:translated-text-growth",
+   "type": "metric",
+   "label": "Text growth over English",
+   "summary": "6348 strings of one game: median 1.00 to 1.07 and p90 about 1.5 in German, French, Russian; English strings up to 10 characters averaged 1.12 to 1.26 in four European languages, with a 1 percent tail near 3.",
+   "tags": [
+    "localisation",
+    "ui"
+   ],
+   "aliases": [
+    "expansión del texto",
+    "el texto traducido no cabe"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:character-count-hides-width",
+   "type": "risk",
+   "label": "Character counts hide width",
+   "summary": "Russian over 1.3 times English: 17 percent in characters, 34 in pixels. Japanese: 0.3 percent in characters, 26 counting wide characters as 2.",
+   "tags": [
+    "localisation",
+    "ui",
+    "fonts"
+   ],
+   "aliases": [
+    "ancho del texto en píxeles",
+    "cirílico ocupa más"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:pseudo-localisation",
+   "type": "technique",
+   "label": "Pseudo-localisation",
+   "summary": "Accents, end brackets, expansion and fake bidi. Godot has project settings for them; Unity has a Pseudo-Locale asset.",
+   "tags": [
+    "localisation",
+    "testing"
+   ],
+   "aliases": [
+    "pseudolocalización",
+    "probar sin traducciones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:clipped-translated-text",
+   "type": "symptom",
+   "label": "Translated text clipped or overlapping",
+   "summary": "Fixed-width boxes fail; let containers grow and labels wrap, then run every language.",
+   "tags": [
+    "localisation",
+    "ui"
+   ],
+   "aliases": [
+    "texto cortado",
+    "texto que se sale del botón"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:font-fallback-chain",
+   "type": "technique",
+   "label": "Fallback fonts",
+   "summary": "Godot's default font covers only part of Latin-1 by its page; fallbacks work whatever the current language. Ask the chain for every character used.",
+   "tags": [
+    "localisation",
+    "fonts"
+   ],
+   "aliases": [
+    "fuentes de reserva",
+    "faltan caracteres"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:missing-glyph-boxes",
+   "type": "symptom",
+   "label": "Boxes instead of letters",
+   "summary": "The font chain has no glyph for a character in a string table.",
+   "tags": [
+    "localisation",
+    "fonts"
+   ],
+   "aliases": [
+    "cuadraditos en vez de letras",
+    "tofu"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:han-shapes-differ-by-region",
+   "type": "risk",
+   "label": "Same code point, different CJK shapes",
+   "summary": "Chinese, Japanese and Korean share code points with different forms; pick the region font or tag the language (locl).",
+   "tags": [
+    "localisation",
+    "fonts",
+    "cjk"
+   ],
+   "aliases": [
+    "unificación Han",
+    "fuente japonesa o china"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:mirrored-rtl-layout",
+   "type": "technique",
+   "label": "Mirror the layout for right to left",
+   "summary": "Godot mirrors anchors, containers and some controls, not coordinates; layout_direction overrides.",
+   "tags": [
+    "localisation",
+    "rtl"
+   ],
+   "aliases": [
+    "árabe",
+    "hebreo",
+    "derecha a izquierda",
+    "espejar la interfaz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bidi-isolate-inserted-text",
+   "type": "technique",
+   "label": "Isolate inserted text",
+   "summary": "Wrap inserted names in bdi or dir=auto in HTML, U+2068 and U+2069 in plain text. RLM and LRM can patch spill-over but do not set the inserted text's own direction.",
+   "tags": [
+    "localisation",
+    "rtl"
+   ],
+   "aliases": [
+    "texto bidireccional",
+    "nombre inglés dentro de árabe"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:dictionary-word-breaking",
+   "type": "technique",
+   "label": "Break Thai by dictionary",
+   "summary": "Thai has no spaces; per-character wrap landed inside a word at 72 percent of positions. Intl.Segmenter and ICU use a dictionary.",
+   "tags": [
+    "localisation",
+    "linebreak"
+   ],
+   "aliases": [
+    "tailandés sin espacios",
+    "salto de línea en tailandés"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:cjk-banned-break-positions",
+   "type": "risk",
+   "label": "Banned line starts in Chinese and Japanese",
+   "summary": "Breaking at any character hit a banned place at 9.5 percent of Japanese positions under a strict list (3.9 without small kana and long mark) and 5.7 percent of Chinese ones.",
+   "tags": [
+    "localisation",
+    "linebreak"
+   ],
+   "aliases": [
+    "kinsoku",
+    "salto de línea en japonés"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:reveal-by-grapheme",
+   "type": "technique",
+   "label": "Cut and reveal text by grapheme",
+   "summary": "Cutting by UTF-16 unit split a Thai character at 23 percent of positions; typewriter effects and truncation must use graphemes.",
+   "tags": [
+    "localisation",
+    "strings"
+   ],
+   "aliases": [
+    "efecto máquina de escribir",
+    "truncar texto",
+    "grafemas"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:locale-number-date-format",
+   "type": "technique",
+   "label": "Format numbers and dates by locale",
+   "summary": "1234567.5 is 12,34,567.5 in hi-IN; es-ES writes 1234 with no separator; th-TH shows year 2569. Keep saves in one fixed format.",
+   "tags": [
+    "localisation",
+    "formats"
+   ],
+   "aliases": [
+    "formato de números",
+    "formato de fecha",
+    "separador decimal"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:voice-line-same-key",
+   "type": "technique",
+   "label": "One key for voice and subtitle",
+   "summary": "Audio and subtitle share the key; drive timing from the audio length of each language.",
+   "tags": [
+    "localisation",
+    "audio"
+   ],
+   "aliases": [
+    "doblaje",
+    "voces por idioma"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:safe-area-and-screen-sweep",
+   "type": "technique",
+   "label": "Safe area and screen sweep",
+   "summary": "Fit the interface to the display safe area (Godot margins; Unity anchors from Screen.safeArea) and capture every screen at 1280x720, 2560x1080 and 1080x2340; fail a screen where no control has focus.",
+   "tags": [
+    "ui",
+    "mobile"
+   ],
+   "aliases": [
+    "el notch tapa la interfaz",
+    "interfaz cortada en móvil",
+    "interfaz cortada en movil",
+    "pantalla ultrapanorámica"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:localisation-order",
+   "rel": "requires",
+   "to": "technique:whole-sentence-keys"
+  },
+  {
+   "from": "technique:whole-sentence-keys",
+   "rel": "fixes",
+   "to": "symptom:concatenated-sentence-wrong"
+  },
+  {
+   "from": "technique:icu-message-format",
+   "rel": "improves",
+   "to": "technique:whole-sentence-keys"
+  },
+  {
+   "from": "technique:icu-message-format",
+   "rel": "requires",
+   "to": "metric:cldr-plural-category"
+  },
+  {
+   "from": "technique:icu-message-format",
+   "rel": "fixes",
+   "to": "symptom:two-form-plural-wrong"
+  },
+  {
+   "from": "symptom:two-form-plural-wrong",
+   "rel": "measured_by",
+   "to": "metric:cldr-plural-category"
+  },
+  {
+   "from": "technique:pseudo-localisation",
+   "rel": "part_of",
+   "to": "workflow:localisation-order"
+  },
+  {
+   "from": "technique:pseudo-localisation",
+   "rel": "fixes",
+   "to": "symptom:clipped-translated-text"
+  },
+  {
+   "from": "symptom:clipped-translated-text",
+   "rel": "measured_by",
+   "to": "metric:translated-text-growth"
+  },
+  {
+   "from": "risk:character-count-hides-width",
+   "rel": "conflicts_with",
+   "to": "metric:translated-text-growth"
+  },
+  {
+   "from": "metric:translated-text-growth",
+   "rel": "improves",
+   "to": "technique:pseudo-localisation",
+   "note": "gives the expansion to test"
+  },
+  {
+   "from": "technique:font-fallback-chain",
+   "rel": "fixes",
+   "to": "symptom:missing-glyph-boxes"
+  },
+  {
+   "from": "risk:han-shapes-differ-by-region",
+   "rel": "conflicts_with",
+   "to": "technique:font-fallback-chain",
+   "note": "fallback order picks the shapes"
+  },
+  {
+   "from": "technique:mirrored-rtl-layout",
+   "rel": "part_of",
+   "to": "workflow:localisation-order"
+  },
+  {
+   "from": "technique:bidi-isolate-inserted-text",
+   "rel": "improves",
+   "to": "technique:mirrored-rtl-layout"
+  },
+  {
+   "from": "technique:dictionary-word-breaking",
+   "rel": "part_of",
+   "to": "workflow:localisation-order"
+  },
+  {
+   "from": "risk:cjk-banned-break-positions",
+   "rel": "part_of",
+   "to": "workflow:localisation-order"
+  },
+  {
+   "from": "technique:reveal-by-grapheme",
+   "rel": "improves",
+   "to": "technique:dictionary-word-breaking"
+  },
+  {
+   "from": "technique:locale-number-date-format",
+   "rel": "part_of",
+   "to": "workflow:localisation-order"
+  },
+  {
+   "from": "technique:voice-line-same-key",
+   "rel": "requires",
+   "to": "technique:whole-sentence-keys"
+  },
+  {
+   "from": "symptom:clipped-translated-text",
+   "rel": "measured_by",
+   "to": "technique:safe-area-and-screen-sweep"
+  }
+ ]
+}

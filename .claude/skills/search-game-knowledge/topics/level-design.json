@@ -1,0 +1,478 @@
+{
+ "topic": "level-design",
+ "guide": "level-design.md",
+ "nodes": [
+  {
+   "id": "workflow:metrics-first-blockout",
+   "type": "workflow",
+   "label": "Metrics, metrics room, graph, blockout, reach check",
+   "summary": "Freeze the character numbers, test each standard piece, draw the level as a graph, block out the main route, then check reach.",
+   "tags": [
+    "level-design",
+    "blockout"
+   ],
+   "aliases": [
+    "orden para disenar un nivel",
+    "blockout",
+    "greybox"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:character-metrics-file",
+   "type": "technique",
+   "label": "One file with the character's numbers",
+   "summary": "Capsule, eye heights, step, slope, speed, jump and crouch, read by the level tools.",
+   "tags": [
+    "level-design",
+    "settings"
+   ],
+   "aliases": [
+    "metricas del personaje",
+    "medidas del jugador"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:metrics-room",
+   "type": "technique",
+   "label": "A room with every standard piece",
+   "summary": "Walk and jump it before building levels and after any change to the character.",
+   "tags": [
+    "level-design",
+    "testing"
+   ],
+   "aliases": [
+    "sala de metricas",
+    "metrics zoo",
+    "gimnasio de pruebas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:source-body-proportions",
+   "type": "technique",
+   "label": "A real set of body proportions",
+   "summary": "Source SDK: hull 32x72, duck 36, eyes 64 and 28, step 18, jump about 21, floor normal 0.7.",
+   "tags": [
+    "level-design",
+    "settings"
+   ],
+   "aliases": [
+    "medidas de Source",
+    "altura de escalon",
+    "proporciones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cover-height-from-eye",
+   "type": "technique",
+   "label": "Cover between crouched height and standing eye",
+   "summary": "Low cover hides a crouched body and lets a standing one see over.",
+   "tags": [
+    "level-design",
+    "combat"
+   ],
+   "aliases": [
+    "altura de cobertura",
+    "cover height",
+    "parapeto"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:jump-envelope-from-controller",
+   "type": "technique",
+   "label": "Take the jump from the controller, not the formula",
+   "summary": "Run (our rewrite of Celeste's constants): held jump 28.5 px against 6.1 px from v^2/(2g).",
+   "tags": [
+    "level-design",
+    "jump"
+   ],
+   "aliases": [
+    "medir el salto",
+    "arco de salto",
+    "altura real del salto"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:designed-jump-impossible",
+   "type": "symptom",
+   "label": "A gap or ledge the design allows cannot be made",
+   "summary": "The controller, tick rate or a tuning change gives less than the design number. Run: 300 levels at fill 1.0 with the jump 10 % low were all unfinishable.",
+   "tags": [
+    "level-design",
+    "jump"
+   ],
+   "aliases": [
+    "no llego al salto",
+    "plataforma inalcanzable",
+    "nivel imposible"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:integrator-and-tick-change-height",
+   "type": "risk",
+   "label": "Tick rate changes the jump",
+   "summary": "Run: speed 160 gravity 600, all gravity then move: 18.7 at 30 Hz, 20.7 at 120 Hz; split gravity 21.3.",
+   "tags": [
+    "level-design",
+    "jump"
+   ],
+   "aliases": [
+    "el salto cambia con los fps",
+    "salto distinto a 30 hz"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:jump-margin",
+   "type": "technique",
+   "label": "Use at most 0.8 to 0.9 of the jump",
+   "summary": "Run, 300 levels: fill 0.9 with height 10 % low left 38 % unfinishable; fill 0.8 left 0 %. The 0.8 to 0.9 rule is a suggestion from this.",
+   "tags": [
+    "level-design",
+    "jump"
+   ],
+   "aliases": [
+    "margen de salto",
+    "cuanto hueco dejar"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:unfinishable-share",
+   "type": "metric",
+   "label": "Share of levels the goal cannot be reached",
+   "summary": "Counted over many generated or real levels after a change to the character. Run: 38 % of 300 levels at fill 0.9 with the jump 10 % low.",
+   "tags": [
+    "level-design",
+    "testing"
+   ],
+   "aliases": [
+    "porcentaje de niveles imposibles"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:reach-graph-search",
+   "type": "technique",
+   "label": "Search a graph of walk, jump and drop links",
+   "summary": "From the start, with keys and abilities in the state; report the places lost. Run: it lost a mean 8.5 of 40 platforms at fill 0.9 with the jump 10 % low.",
+   "tags": [
+    "level-design",
+    "testing"
+   ],
+   "aliases": [
+    "comprobar que el nivel se puede terminar",
+    "alcanzabilidad",
+    "BFS del nivel"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:reverse-search-softlock",
+   "type": "technique",
+   "label": "Search back from the goal",
+   "summary": "Places reachable from the start that cannot reach goal or checkpoint are soft locks.",
+   "tags": [
+    "level-design",
+    "testing"
+   ],
+   "aliases": [
+    "softlock",
+    "te quedas atrapado",
+    "sin salida"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:soft-lock-pit",
+   "type": "symptom",
+   "label": "The player is stuck with no way on",
+   "summary": "A one way drop or spent item leaves no route to the goal.",
+   "tags": [
+    "level-design"
+   ],
+   "aliases": [
+    "el jugador se queda encerrado"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:arc-clearance-check",
+   "type": "technique",
+   "label": "Check body clearance along the arc",
+   "summary": "A jump can fit the ends and hit a ceiling in the middle.",
+   "tags": [
+    "level-design",
+    "testing"
+   ],
+   "aliases": [
+    "me doy con el techo al saltar"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:landmark-ray-sweep",
+   "type": "technique",
+   "label": "Ray sweep for landmarks along the route",
+   "summary": "Every 2 m cast from eye height to the landmark and report the longest blind stretch.",
+   "tags": [
+    "level-design",
+    "sight"
+   ],
+   "aliases": [
+    "lineas de vision",
+    "sight lines",
+    "no veo el objetivo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:guidance-cues",
+   "type": "technique",
+   "label": "Light, one colour, landmark, floor lines",
+   "summary": "Pull the eye to the way on and keep the climbable marking consistent.",
+   "tags": [
+    "level-design",
+    "guidance"
+   ],
+   "aliases": [
+    "guiar al jugador",
+    "wayfinding",
+    "no se por donde ir"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:player-lost",
+   "type": "symptom",
+   "label": "The player does not find the way",
+   "summary": "A route can be valid and still not be found.",
+   "tags": [
+    "level-design",
+    "guidance"
+   ],
+   "aliases": [
+    "el jugador se pierde",
+    "no encuentra la salida"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:pacing-segment-table",
+   "type": "technique",
+   "label": "Segments with kind, time and intensity",
+   "summary": "Teach safe, then under risk, then combined; flag two peaks without rest.",
+   "tags": [
+    "level-design",
+    "pacing"
+   ],
+   "aliases": [
+    "ritmo del nivel",
+    "pacing",
+    "curva de intensidad"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:bot-proves-route-not-discovery",
+   "type": "principle",
+   "label": "A bot proves a route, a person finds it",
+   "summary": "Automatic reach says nothing about whether players understand where to go.",
+   "tags": [
+    "level-design",
+    "playtest"
+   ],
+   "aliases": [
+    "probar con personas",
+    "el bot no basta"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:forgiveness-windows",
+   "type": "technique",
+   "label": "Coyote time and corner correction widen reach",
+   "summary": "Celeste: 0.1 s grace and 4 px corner correction; decide whether levels may rely on them.",
+   "tags": [
+    "level-design",
+    "jump"
+   ],
+   "aliases": [
+    "coyote time",
+    "margen de perdon"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:half-step-gravity",
+   "type": "technique",
+   "label": "Half gravity before the move, half after",
+   "summary": "Gives the designed apex at any fixed tick rate for constant gravity.",
+   "tags": [
+    "gameplay",
+    "physics"
+   ],
+   "aliases": [
+    "integración de medio paso"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:level-cannot-be-cleared",
+   "type": "symptom",
+   "label": "A level cannot be finished",
+   "summary": "A gap too wide, a blocked goal or a generated board with no solution. Keep a proof of clearing per level and replay it on every change.",
+   "tags": [
+    "levels",
+    "balance"
+   ],
+   "aliases": [
+    "nivel imposible",
+    "no se puede pasar el nivel",
+    "nivel generado sin solución",
+    "nivel generado sin solucion"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:character-metrics-file",
+   "rel": "part_of",
+   "to": "workflow:metrics-first-blockout",
+   "why": "step one"
+  },
+  {
+   "from": "technique:metrics-room",
+   "rel": "part_of",
+   "to": "workflow:metrics-first-blockout",
+   "why": "step two"
+  },
+  {
+   "from": "technique:reach-graph-search",
+   "rel": "part_of",
+   "to": "workflow:metrics-first-blockout",
+   "why": "the gate after blockout"
+  },
+  {
+   "from": "technique:metrics-room",
+   "rel": "requires",
+   "to": "technique:character-metrics-file",
+   "why": "builds from the numbers"
+  },
+  {
+   "from": "technique:source-body-proportions",
+   "rel": "improves",
+   "to": "technique:character-metrics-file",
+   "why": "a starting set"
+  },
+  {
+   "from": "technique:cover-height-from-eye",
+   "rel": "requires",
+   "to": "technique:character-metrics-file",
+   "why": "eye and crouch heights"
+  },
+  {
+   "from": "technique:jump-envelope-from-controller",
+   "rel": "improves",
+   "to": "technique:character-metrics-file",
+   "why": "measured, not assumed"
+  },
+  {
+   "from": "technique:jump-envelope-from-controller",
+   "rel": "fixes",
+   "to": "symptom:designed-jump-impossible",
+   "why": "design numbers match the game"
+  },
+  {
+   "from": "risk:integrator-and-tick-change-height",
+   "rel": "causes",
+   "to": "symptom:designed-jump-impossible",
+   "why": "less height at low tick rates"
+  },
+  {
+   "from": "technique:half-step-gravity",
+   "rel": "fixes",
+   "to": "risk:integrator-and-tick-change-height",
+   "why": "same height at any tick"
+  },
+  {
+   "from": "technique:jump-margin",
+   "rel": "fixes",
+   "to": "symptom:designed-jump-impossible",
+   "why": "absorbs part of an error"
+  },
+  {
+   "from": "symptom:designed-jump-impossible",
+   "rel": "measured_by",
+   "to": "metric:unfinishable-share",
+   "why": "count over levels"
+  },
+  {
+   "from": "technique:reach-graph-search",
+   "rel": "fixes",
+   "to": "symptom:level-cannot-be-cleared",
+   "why": "fails the build"
+  },
+  {
+   "from": "technique:reach-graph-search",
+   "rel": "requires",
+   "to": "technique:jump-envelope-from-controller",
+   "why": "links come from the arc"
+  },
+  {
+   "from": "technique:reverse-search-softlock",
+   "rel": "fixes",
+   "to": "symptom:soft-lock-pit",
+   "why": "finds them"
+  },
+  {
+   "from": "technique:reverse-search-softlock",
+   "rel": "improves",
+   "to": "technique:reach-graph-search",
+   "why": "two directions"
+  },
+  {
+   "from": "technique:arc-clearance-check",
+   "rel": "improves",
+   "to": "technique:reach-graph-search",
+   "why": "removes false links"
+  },
+  {
+   "from": "technique:forgiveness-windows",
+   "rel": "improves",
+   "to": "technique:jump-envelope-from-controller",
+   "why": "part of the real envelope"
+  },
+  {
+   "from": "technique:landmark-ray-sweep",
+   "rel": "fixes",
+   "to": "symptom:player-lost",
+   "why": "keeps the goal visible"
+  },
+  {
+   "from": "technique:guidance-cues",
+   "rel": "fixes",
+   "to": "symptom:player-lost",
+   "why": "pulls the eye"
+  },
+  {
+   "from": "principle:bot-proves-route-not-discovery",
+   "rel": "conflicts_with",
+   "to": "technique:reach-graph-search",
+   "why": "limits what a pass means"
+  },
+  {
+   "from": "technique:pacing-segment-table",
+   "rel": "part_of",
+   "to": "workflow:metrics-first-blockout",
+   "why": "after the route"
+  }
+ ]
+}
