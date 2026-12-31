@@ -25,6 +25,9 @@ time in milliseconds, style in one line, what is out, and the limits of time, mo
 | 5 | Polish | The named faults are gone |
 | 6 | A new person plays, and you stay silent | You wrote down what they did |
 
+More on steps 1, 2 and 6: [cameras](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/game-cameras.md), [rules and balance](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/rules-balance-and-levels.md) and
+[shipping](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/ship-a-game.md).
+
 Art before step 1 is waste. If step 1 is not fun as boxes, change the rule, not the picture.
 
 ## 3. Send each job to its skill
@@ -38,7 +41,7 @@ Art before step 1 is waste. If step 1 is not fun as boxes, change the rule, not 
 | Sound, music, voice | `make-game-audio`, then `game-audio-check` |
 | Looks flat, fake or unfinished | `polish-game-visuals` |
 | Downloaded asset | `third-party-game-assets` |
-| Does it work? | `playtest-probe` |
+| Does it work? | `playtest-probe`. For a browser game it has a program that plays it, `drive_game.cjs` |
 | Trailer in first person | `make-first-person-film` |
 
 If one is not installed, use its guide in the [list of guides](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/README.md).
