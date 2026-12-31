@@ -8,7 +8,8 @@
   proof, test a viewer by changing its state, light versions that are missing, map data that expires, map readers tried in one place only, and
   searches that the network refuses. Two older lessons have a new case.
 - `model-real-place`: `check_copies.py` compares what was exported with the scene, copy by copy: place, turn, size and kind. It finds plants
-  that changed kind while every total stayed right. Tried on small scenes and on an invented list of 150,000 copies, not in an engine.
+  that changed kind while every total stayed right. Tried on small scenes and on an invented list of 150,000 copies, not in an engine. Meshes called `Plane` and
+  `Plane.001` count as two kinds.
 - `game-studio`: an agent that did not write the seven skills compared them with the guides. Sixteen corrections, three of them serious: a
   sound check that could not read the files that ship, a limit of time with no source, and a test result told wrongly.
 - Nine guides for areas that the kit hardly covered: finding a way and avoiding others, how characters decide, levels measured from the

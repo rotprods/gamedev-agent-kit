@@ -68,6 +68,19 @@ def test_self_test_notices_every_fault():
     assert cc.self_test(kinds, mats, 0.002, 0.002) == (5, 5)
 
 
+def test_two_shapes_with_the_name_that_blender_gives_them():
+    """Plane and Plane.001 are two plants here, not two copies of one."""
+    scene, export = cc.same_names(["Plane", "Plane.001"], ["Plane.001", "Plane"])
+    mats = np.tile(np.eye(4), (2, 1, 1))
+    mats[1, 0, 3] = 5
+    assert bad(cc.compare(scene, mats, export, mats)) == {"other kind": 2}
+
+
+def test_a_suffix_that_only_the_import_added_is_not_a_kind():
+    assert cc.same_names(["pine", "pine"], ["pine", "pine.001"]) == (["pine"] * 2, ["pine"] * 2)
+    assert cc.same_names(["pine.001"], ["pine"]) == (["pine"], ["pine"])
+
+
 SCENE = """
 import re, sys, bpy
 blend, glb, order = sys.argv[1:4]

@@ -8,6 +8,7 @@
 
 For each copy it looks for one in the export at the same place, and compares the kind (the name of
 the mesh), the turn and the size. A total can be right while one kind stands where another should.
+Meshes called Plane and Plane.001 are two kinds: the export has to keep the whole name.
 
   --move 0.002    metres that a copy may be away
   --turn 0.002    largest difference in a cell of the 3x3 matrix (turn and size)
@@ -29,6 +30,22 @@ from pathlib import Path
 import numpy as np
 
 SUFFIX = re.compile(r"\.\d{3,}$")  # Blender adds .001 to a name that is taken
+
+
+def same_names(scene: list[str], export: list[str]) -> tuple[list[str], list[str]]:
+    """Drop the .001 that an import adds, but only where the scene has one mesh with that name.
+
+    Plane and Plane.001 in the scene are two shapes: without the ending, one passes for the other.
+    """
+    shapes: dict[str, set[str]] = {}
+    for kind in scene:
+        shapes.setdefault(SUFFIX.sub("", kind), set()).add(kind)
+
+    def name(kind: str) -> str:
+        short = SUFFIX.sub("", kind)
+        return short if len(shapes.get(short, ())) == 1 else kind
+
+    return [name(k) for k in scene], [name(k) for k in export]
 
 
 def compare(kinds_a, mats_a, kinds_b, mats_b, move=0.002, turn=0.002) -> dict:
@@ -107,7 +124,6 @@ def read(path: Path, only: str = "") -> tuple[list[str], np.ndarray]:
             if thing.type == "MESH" and item.show_self and len(thing.data.polygons):
                 kinds.append(thing.original.data.name)
                 mats.append([list(row) for row in item.matrix_world])
-    kinds = [SUFFIX.sub("", k) for k in kinds]
     keep = [i for i, k in enumerate(kinds) if only.lower() in k.lower()]
     return [kinds[i] for i in keep], np.asarray(mats, float).reshape(-1, 4, 4)[keep]
 
@@ -128,11 +144,14 @@ def main(argv: list[str]) -> int:
         print("FAIL - no mesh to compare in the scene")
         return 1
     if args.write:
+        kinds, _ = same_names(kinds, [])
         rows = [{"kind": k, "matrix": m.tolist()} for k, m in zip(kinds, mats, strict=True)]
         args.write.write_text(json.dumps({"copies": rows}))
         print(f"wrote {len(rows)} copies of {len(set(kinds))} kinds")
         return 0
-    result = compare(kinds, mats, *read(args.export, args.only), args.move, args.turn)
+    export, placed = read(args.export, args.only)
+    kinds, export = same_names(kinds, export)
+    result = compare(kinds, mats, export, placed, args.move, args.turn)
     for name, counts in result.items():
         for kind, number in counts.most_common(12):
             print(f"ERROR  {name}: {number} x {kind}")
