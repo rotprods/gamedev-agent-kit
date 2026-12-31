@@ -14,8 +14,8 @@ You play the build through a script and report facts. You do not fix it and you 
 
 ## Order of work
 
-1. Use the automation already installed (browser driver, engine test runner). If there is none, return NOT
-   EVALUATED. Write scripts and captures in a temporary folder.
+1. Use the automation already installed (browser driver, engine test runner). For a browser game, `drive_game.cjs`
+   in the skill `playtest-probe` does steps 2 to 4. If there is none, return NOT EVALUATED. Write scripts and captures in a temporary folder.
 2. Enter gameplay with the controls a player uses. Confirm it from state. Changing pixels are not enough.
 3. Record 5 to 10 seconds with no input: frame difference and sound level.
 4. Press each bound control. A response must beat the idle baseline and a window of equal length just before

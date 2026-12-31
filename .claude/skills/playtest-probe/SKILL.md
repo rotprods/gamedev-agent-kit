@@ -29,6 +29,24 @@ each. Do not click sign-in, settings, credits or close. Cut into 20 s windows: i
 Fail on a hung main thread or memory that keeps growing. A shorter run is unknown. A JavaScript heap does not show GPU
 leaks.
 
+## A browser game: let the program press the keys
+
+```bash
+node .claude/skills/playtest-probe/scripts/drive_game.cjs game.html plan.json -o drive-out --state window.G
+```
+
+The plan: `{"steps":[{"wait":60},{"click":[320,200]},{"key":"ArrowRight","frames":30},{"key":["ShiftLeft","KeyW"]}]}`. A step is
+`wait`, `key`, `click` or `move`; a frame is 1/60 s of a clock that the program owns, with its own random numbers. It plays the plan
+twice with the inputs, once without, and once with each input alone. It names page errors, blank or frozen pictures, a hung page,
+dead keys, a state that stands still, two equal runs that differ, NaN and sound that never started.
+
+- Exit code 0: no fault found. It is not "the game is good": open the pictures. 1: read each FAULT and each `did not load`.
+  2: it did not run, so the levels are **unknown**.
+- A key with no use at that moment (a menu, a dead player) is called dead. Check the plan and the pictures first.
+- An answer shorter than 0.1 s can be missed: set `"every": 1`. A drag, a gamepad and pointer lock are not covered.
+- It covers levels 0 and 1, and not the 5 minutes of level 2 unless the plan is that long.
+- It needs Playwright with Chromium, and the four `drive_*.cjs` files together.
+
 ## Level 3: choices matter (our proposal)
 
 Same seed, several runs each: idle, random, one action only, a competent player. Warning signs: idle gets far; one
@@ -55,6 +73,7 @@ Never write "fun" from bot runs. List the levels run and not run.
 
 Tried once in writing: how to test a small browser game. The two test plans made with this skill had all nine points of a list
 written before; the two made without it had about half. They lacked the measure with no input first, and the rule that
-"I could not test it" is not a pass. The numbers come from other people's code. Nobody has tested a game with
-it yet. In an older test, three agents without any skill found the three defects that we had hidden in a small game: what this one adds is
+"I could not test it" is not a pass. The numbers come from other people's code. `drive_game.cjs` was tried
+on a snake game, a Phaser platformer and a Three.js viewer, small and made by us or by this kit: it judged the three correctly and
+named each planted fault of a fourth. Nobody has used it on a finished game yet. In an older test, three agents without any skill found the three defects that we had hidden in a small game: what this one adds is
 an honest report, not a sharper eye.

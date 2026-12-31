@@ -11,6 +11,9 @@ this guide says how to build the run behind it.
 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills). We ran none of it.
 **Reported** marks an author's own measurement, **idea** something nobody tried.
 
+**For a browser game** the skill has a program that does steps 1, 3 and 4: `drive_game.cjs`. That one we wrote and ran, on three small
+games.
+
 ## Decide first
 
 | Question | Choice |
