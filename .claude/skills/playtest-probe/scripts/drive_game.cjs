@@ -31,8 +31,12 @@ const { Usage, readPlan, serve } = require("./drive_plan.cjs");
 
 class Hung extends Error {}
 const NAVIGATED = /context was destroyed|because of a navigation/, NAN = "__NaN__";
+// A key that games do not use. It answers for "any key".
+const NO_USE = "ScrollLock";
+
 // One play of the plan. Inputs whose label `skip` accepts are left out, the time still passes.
-async function play(browser, url, plan, opts, skip, saveAs) {
+// With `instead`, a key that is left out becomes a key that games do not use.
+async function play(browser, url, plan, opts, skip, saveAs, instead) {
   const [width, height] = plan.size;
   const view = { viewport: { width, height }, locale: "en-US", timezoneId: "UTC" };
   const context = await browser.newContext(view);
@@ -103,9 +107,11 @@ async function play(browser, url, plan, opts, skip, saveAs) {
   for (const s of plan.steps) {
     step += 1;
     label = s.label || "wait";
-    const on = s.label && !skip(s.label);
+    const other = instead && s.kind === "key" && skip(s.label);
+    const on = s.label && (other || !skip(s.label));
+    const keys = other ? [NO_USE] : s.keys;
     try {
-      if (on && s.kind === "key") for (const k of s.keys) await limit(page.keyboard.down(k));
+      if (on && s.kind === "key") for (const k of keys) await limit(page.keyboard.down(k));
       if (on && s.kind === "move") await limit(page.mouse.move(...s.value));
       if (on && s.kind === "click") {
         await limit(page.mouse.move(...s.value));
@@ -117,7 +123,7 @@ async function play(browser, url, plan, opts, skip, saveAs) {
     }
     await run(1); // a one-frame answer to the press must be seen
     if (s.frames > 1) await run(s.frames - 1);
-    if (on && s.kind === "key") for (const k of s.keys) await limit(page.keyboard.up(k));
+    if (on && s.kind === "key") for (const k of keys) await limit(page.keyboard.up(k));
     if (on && s.kind === "click") await limit(page.mouse.up());
     await run(1);
     const name = `${saveAs}-${String(step).padStart(2, "0")}.png`;
@@ -129,7 +135,7 @@ async function play(browser, url, plan, opts, skip, saveAs) {
 }
 
 async function judge(browser, url, plan, opts) {
-  const runIt = (skip, saveAs) => play(browser, url, plan, opts, skip, saveAs);
+  const runIt = (skip, saveAs, instead) => play(browser, url, plan, opts, skip, saveAs, instead);
   const full = await runIt(() => false, "keys");
   const again = await runIt(() => false);
   const idle = await runIt(() => true, "nokeys");
@@ -168,6 +174,11 @@ async function judge(browser, url, plan, opts) {
       for (const label of labels.slice(0, 12)) {
         const what = effect(await runIt((l) => l === label));
         if (what) report(label, what);
+        // Without the first key the game may only start later, which hides that the key is dead.
+        else if (label === labels[0] && label.startsWith("key ")
+          && effect(await runIt((l) => l === label, undefined, true))) {
+          faults.push(`dead controls: ${label} only does what any other key does, such as start`);
+        }
       }
       if (labels.length > 12) notes.push("only the first 12 different inputs were tried alone");
     }

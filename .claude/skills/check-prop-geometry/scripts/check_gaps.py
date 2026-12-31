@@ -9,6 +9,9 @@ is the support. The part name is the object name in Blender. Other keys are igno
 of a part, in the "unit" of the file (mm, cm or m), replaces the 0.05 mm allowed. The floor is
 Z = 0. A mesh that is shown in the render and is not in the list is a problem too: EXTRA.
 
+A part of the list that has "size" and "at", with a "unit" in the file, is also compared with its
+world box: SIZE and PLACE when they differ by over 1 % of its longest side, and by over 1 mm.
+
 It compares world bounding boxes, not surfaces: a round or L-shaped part can pass and still show a
 gap. Exit code 0 = no problems, 1 = problems found, 2 = it could not run.
 """
@@ -37,6 +40,10 @@ def supports_by_name(data):
         if gap is not None and unit not in UNIT_MM:
             raise ValueError("max_gap needs a unit in the file: mm, cm or m")
         part["gap"] = TOLERANCE_MM if gap is None else gap * UNIT_MM[unit]
+        if unit in UNIT_MM:
+            part["mm"] = {
+                key: [v * UNIT_MM[unit] for v in part[key]] for key in ("size", "at") if key in part
+            }
     return found
 
 
@@ -78,6 +85,20 @@ def inspect(parts):
         if obj.name not in parts and not obj.hide_render and world_box(obj, depsgraph):
             problems.append(f"EXTRA {obj.name}: a mesh that is not in the list")
 
+    for name, (low, high, _) in boxes.items():
+        wanted = parts[name].get("mm", {})
+        real = {
+            "size": [b - a for a, b in zip(low, high, strict=True)],
+            "at": [(a + b) / 2 for a, b in zip(low, high, strict=True)],
+        }
+        limit = max(1, 0.01 * max(wanted.get("size", real["size"])))
+        for key, word in (("size", "SIZE"), ("at", "PLACE")):
+            if key in wanted:
+                off = max(abs(a - b) for a, b in zip(real[key], wanted[key], strict=True))
+                if off > limit:
+                    is_, was = ([round(v, 1) for v in row] for row in (real[key], wanted[key]))
+                    problems.append(f"{word} {name}: {is_} mm, and the list says {was}")
+
     neighbours = {name: set() for name in boxes}
     for name, part in parts.items():
         supports = part.get("on") or []
@@ -112,6 +133,20 @@ def hanging(listed):
     """The same list, where the last part says why it does not touch."""
     *rest, last = listed["parts"]
     return {"parts": [*rest, {**last, "no_touch": "it hangs from a cable"}]}
+
+
+def sized(listed, table, unit="mm", **change):
+    """The same list with the size and the place of each part, or those in `change`."""
+    by = {"mm": 1, "cm": 10, "m": 1000}[unit]
+    parts = [
+        {
+            **part,
+            "size": [v / by for v in change.get(part["name"], table[part["name"]])[0]],
+            "at": [v / by for v in change.get(part["name"], table[part["name"]])[1]],
+        }
+        for part in listed["parts"]
+    ]
+    return {"unit": unit, "parts": parts}
 
 
 def spaced(listed, unit, gap):
@@ -167,6 +202,25 @@ def selftest():
         ("list, gap allowed in metres", moved("lamp", 5), None, spaced(listed, "m", 0.006)),
         ("list, gap over what is allowed", moved("lamp", 5), "GAP lamp", spaced(listed, "mm", 4)),
         ("a unit beside the parts", table, None, {"unit": "mm", **short}),
+        ("sizes and places that agree", table, None, sized(listed, table, "m")),
+        (
+            "a leg 21 mm shorter than the list",
+            table,
+            "SIZE leg_l",
+            sized(listed, table, leg_l=((40, 400, 721), (-300, 0, 350))),
+        ),
+        (
+            "a leg that is not where the list says",
+            table,
+            "PLACE leg_l",
+            sized(listed, table, "cm", leg_l=((40, 400, 700), (-330, 0, 350))),
+        ),
+        (
+            "a difference under 1 %",
+            table,
+            None,
+            sized(listed, table, leg_l=((40, 400, 704), (-300, 0, 352))),
+        ),
     ]
     passed = 0
     for title, model, expected, *written in cases:
@@ -193,13 +247,17 @@ def main():
     if len(args) != 2:
         print(__doc__)
         return 2
-    with open(args[0], encoding="utf-8") as file:
-        parts = supports_by_name(json.load(file))
-    if not parts:
-        print("the list has no parts: nothing was checked")
+    try:
+        with open(args[0], encoding="utf-8") as file:
+            parts = supports_by_name(json.load(file))
+        if not parts:
+            print("the list has no parts: nothing was checked")
+            return 2
+        bpy.ops.wm.open_mainfile(filepath=args[1], use_scripts=False)
+        problems, triangles = inspect(parts)
+    except (OSError, LookupError, TypeError, ValueError, AttributeError, RuntimeError) as error:
+        print(f"it could not run: {type(error).__name__}: {str(error).strip()}")
         return 2
-    bpy.ops.wm.open_mainfile(filepath=args[1], use_scripts=False)
-    problems, triangles = inspect(parts)
     print(*problems, sep="\n")
     print(f"PARTS {len(parts)} PROBLEMS {len(problems)} TRIANGLES {triangles}")
     return 1 if problems else 0

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `check-prop-geometry`: `check_planes.py` finds faces that lie in one plane, in a prop or in a whole scene. Cycles draws them black and engines
+  flicker. On its first scene it found window bars that nobody had noticed in the pictures.
+- `game-asset-conventions`: `check_uv.py` measures the UV map of an exported model: overlap, stretch, mirrored triangles and even density.
+- An agent that did not write those two programs tried 62 scenes and models on them and found 15 faults, such as a crash with copies placed by
+  nodes. All are corrected, each with a test.
+- `game-studio`: the three skills that nobody had used were used once each, to make a small game, a film of 20 seconds and a wheelbarrow from a
+  museum photo. What each agent had to guess is now written in the skill.
+- `drive_game.cjs` reports a first key that does nothing by itself. `check_gaps.py` compares the size and the place of each part with the list, and
+  `check_parts.py` accepts capital letters in names.
+- `scripts/ci_local.sh` runs its checks at the same time, in about a minute instead of more than two. `--one-by-one` keeps the old way.
 - This repository does not accept contributions from outside. The licence does not change.
 - `check_public.py` also looks at the author, committer, message and files of each commit before it is pushed, and finds email
   addresses, more kinds of keys, links to private storage and chat sessions, and GPS positions in photos and videos. Your own list

@@ -135,7 +135,7 @@ Write each contact in the list of parts: resting, clear, pressed or welded, with
 | A part floats | follow the written contacts from the base. Each gap must be under its limit |
 | Two parts almost touch | a gap over 0 and under 2 % of the diagonal of the smaller part, that nobody wrote down |
 | One part inside another | triangles that cross, **or** a point of one inside the other |
-| Two faces in the same plane | sample points of one lie on the other, with the same normal. It flickers in an engine, and Cycles draws it black: 95 % of the pixels in our test, and none with 0.1 mm between them |
+| Two faces in the same plane | `check_planes.py` compares every pair of triangles with one normal, across the whole scene. It flickers in an engine, and Cycles draws it black: 95 % of the pixels in our test, and none with 0.1 mm between them |
 | It hits while it moves | measure the gap at steps along the motion |
 
 - **Vertices are not enough.** Two crossed bars have no vertex near each other. Put points along the edges and face centres
@@ -156,15 +156,17 @@ Write each contact in the list of parts: resting, clear, pressed or welded, with
 | Every face has area in the UV map, and no two share a place unless wanted | none | idea |
 | Space between islands | at least 4 pixels, more with small mips | idea |
 | Normals on a large flat face agree with the face | or it shows a dark gradient | idea |
-| Overlapping UV area | over 0.1 % fails, unless the material declares sharing | read (Earth Online) |
+| Overlapping UV area | over 0.1 % fails, unless the material declares sharing. 29 of 41 published models have less | tested, `check_uv.py` |
 | Normals that point against their face | over 0.5 % fails | read (Earth Online) |
-| Stretch and density report | below | read (Sculta) |
+| Stretch, mirror and density report | below | tested, `check_uv.py` |
 
 For an agent, numbers say more than a picture of a UV map. With `q = (a² + b² + c²) / (4 * sqrt(3) * area)` for a triangle
 with sides `a, b, c`, Sculta's stretch compares `q` in UV with `q` in 3D (1 to 20; report mean and worst). Density spread is
 the area-weighted standard deviation of `sqrt(uv_area / area_3d)` over its mean. A cube should give stretch 1 and spread near 0.
 Also count triangles with negative UV area. Computed: two different triangle shapes can have the same `q`, so a stretch of 1
-does not prove that nothing is skewed. Look at a checker texture too.
+does not prove that nothing is skewed. So `check_uv.py`, of the skill `game-asset-conventions`, uses the longest side over the shortest of a small
+square of the map laid on the model: 1 only if nothing is stretched or skewed. It counts the overlap on a grid of 2048 cells. Look at a checker
+texture too.
 
 ## The file
 

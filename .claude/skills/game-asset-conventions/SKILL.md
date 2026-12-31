@@ -48,7 +48,7 @@ python3 $SKILL/scripts/check_texture.py T_Wood_N.png --kind normal --height heig
 ```
 
 It finds a wrong size, flat or swapped channels, a data map tagged as colour, a visible seam in any channel, normals that are not of
-length 1, the green direction, and sprite cells that touch. `--flat B` says that a blue channel with one value is meant: wood has no metal.
+length 1, the green direction, and sprite cells that touch. `--flat B` (or `--flat RB` for two) says that a blue channel with one value is meant: wood has no metal.
 With `--tile`, a strong line exactly on the border looks like a seam: it fails until you look and pass `--line-at-edge`. A seam
 can still pass if more than one row or column in ten has a strong step, as with small bricks. Its self-test has 23 cases. It was not tried on the export of a real
 project.
@@ -97,6 +97,17 @@ python3 $SKILL/scripts/check_glb.py SK_Guard.glb --skin --animation --textured -
 missing UVs or pictures, faces against their normals, broken weights and an animation where nothing moves. On 82 published models it
 refuses three, for bad triangles or UVs. Draco and meshopt cannot be read: export without them. It does not see holes, overlapping UVs or
 a mesh turned inside out together with its normals.
+
+For a texture that is painted or baked for one model, measure the map too (needs numpy):
+
+```bash
+python3 $SKILL/scripts/check_uv.py SM_Crate_01.glb        # --layer 1 for baked light
+```
+
+It fails if over 0.1 % of the map is used by two faces, and prints stretch, mirrored triangles and how even the pixel density is. Use
+`--allow-overlap` when parts share a texture on purpose. On 41 published models of VR controllers it refused 12, with 0.2 to 100 % of the map
+of a part used twice. Shared places are common on purpose, so look before you call it a fault. Of the 29 good ones, 27 have a mean stretch of
+1.08 to 1.47.
 
 ## Git LFS
 

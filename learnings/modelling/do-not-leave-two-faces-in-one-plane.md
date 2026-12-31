@@ -1,6 +1,6 @@
 ---
 title: Do not leave two faces in one plane
-programs: Blender 5.3 (Cycles)
+programs: Blender 5.0.1 (module bpy, Cycles)
 evidence: measured
 date: 2026-12-31
 status: active
@@ -13,6 +13,9 @@ status: active
 In a street made by a script, each door had a black slot at its foot. The door sill was a block whose top was level with the
 pavement. A program that measures streets and another that looks for faults in the file had both passed it. The slot was seen in the
 picture of the lowest camera.
+
+The same scene had another case, which nobody saw until a program looked for it: in every window, each crossing of two bars was a small black
+square. In the pictures it looked like part of the frame.
 
 We repeated it with two boxes, 200 x 200 pixels and 16 samples:
 
@@ -37,4 +40,5 @@ flickers when the camera moves.
 
 ## How to notice it
 
-A black or speckled patch with clean, straight edges, where two pieces meet.
+A black or speckled patch with clean, straight edges, where two pieces meet. Small ones escape the eye, so run
+[`check_planes.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/check-prop-geometry/scripts/check_planes.py).
