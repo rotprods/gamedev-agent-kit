@@ -46,17 +46,19 @@ out(u, v) = input((u, v) + amount * offset)
 
 The source uses `e = 0.1` in UV units and amounts near 0.1. It tiles if the inputs do.
 
-**Slope blur**, the main shaper of chips and drips: smear a mask along the slope of a height or noise map.
+**Slope blur**, the main shaper of chips and drips: smear a mask along the slope of a height or noise map. In
+[Material Maker](https://github.com/RodZill4/material-maker):
 
 ```
-g     = slope of the guide map at pixel p (with wrapping)
+g     = (h(x+1, y) - h(x, y),  h(x, y+1) - h(x, y)) * size_px      h from 0 to 1, with wrapping
 dir   = g / |g|                      no change where |g| = 0
-sigma = s * |g|                      s = 0.5 by default
+sigma = s * |g|                      in pixels; the node ships with s = 20
 out(p) = sum(w_i * mask(p + i * dir)) / sum(w_i)
-w_i   = exp(-i^2 / (2 * sigma^2)),   i = -25 .. 25, in pixels (51 samples)
+w_i   = exp(-i^2 / (2 * sigma^2)),   i = 0 .. 50, in pixels, to one side only
 ```
 
-The centring on `p` is our reading. No unit is known for `|g|`: scale it so that `sigma` is a few pixels on steep places (idea).
+**Keep it one-sided.** Each pixel reads towards higher ground, so the mask runs downhill. Centred on `p` it only blurs: on a straight edge
+with `sigma` 5 px, one side moves the edge 3 px and centred moves it 0 (computed).
 
 ## 3. Normal and occlusion from height
 

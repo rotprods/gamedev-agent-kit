@@ -168,7 +168,7 @@ Trauma 0..1 decays 1.25/s; shake = trauma^2; max yaw and pitch 2.5 deg, roll 3.5
 
 ### Target speed is the minimum of sqrt(2*a*d) caps
 
-Each tick an AI car takes the minimum of caps sqrt(2*decel*distance) for the leader (decel 4.2, plus creep 0.4 m/s), crossing conflicts, keep-clear box and people (decel 3.0, stop margin 1.6 m), then limits the change by accel or decel. ABS 9.0 m/s2 is used only if a person is already inside the normal braking distance. [`vehicles.rs:4606`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-sim/src/vehicles.rs#L4606)
+Each tick an AI car takes the minimum of caps sqrt(2*decel*distance) for the leader (decel 4.2, plus creep 0.4 m/s), crossing conflicts (4.2), keep-clear box (5.2) and people (decel 3.0, stop margin 1.6 m), then limits the change by accel or decel. ABS 9.0 m/s2 is used only if a person is already inside the normal braking distance. [`vehicles.rs:4606`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-sim/src/vehicles.rs#L4606)
 
 - Solves: Smooth, explainable following and yielding with no teleport stops.
 - Check: Log speed; no step change larger than decel*dt, no contact with a pedestrian placed at braking distance.

@@ -82,7 +82,8 @@ body groups, then check thin parts (fingers, ears): the last matching step ignor
 3. Find the best rigid turn of the patch from source to target (Horn's quaternion method). Turn the cloth offset from the
    patch centre by it, and add the new patch centre.
 4. Down-weight skin more than 6 bones away from the vertex's own joints, so an arm does not drag the shirt.
-5. Loose hems have no useful skin. Set `t = smoothstep` from 0 at 8 cm from skin to 1 at 1 cm, and use
+5. Loose hems have no useful skin. Set `t = smoothstep` from 1 at 10 cm or less from the skin of its own part to 0 at
+   about 27 cm, the end of the source's search, and use
    `t * patch result + (1 - t) * mean shift of its joints`.
 
 Then repair, in this order:

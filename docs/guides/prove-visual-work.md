@@ -57,6 +57,8 @@ Expect low rungs: that project had 345 of 351 steps at the lowest (reported).
 **After the picture**, run the checker of the skill
 [game-visual-qa](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/game-visual-qa/SKILL.md):
 
+`$SKILL` is the folder of that skill. The program needs `numpy` and `pillow`.
+
 ```bash
 python3 $SKILL/scripts/check_captures.py gate shots/*.png --size 1920x1080 --log run.log
 ```
@@ -170,7 +172,7 @@ also mislead (measured,
 
 ```text
 margin = max(3 * w * (p90 - p10), floor)
-w      = (48 / n) ^ 1.5        n = number of photos, n >= 16
+w      = max(1, 48 / n) ^ 1.5  n = number of photos, n >= 16
 p90, p10 = 90th and 10th percentile of the measure over the photos
 floor  = a smallest margin, chosen for each measure, in its units
 ```

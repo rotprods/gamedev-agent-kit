@@ -166,8 +166,8 @@ cap    = sqrt(2 * decel * distance)           # one for each reason to stop
 target = min(wanted speed, all caps)          # then change speed by at most accel or decel times dt
 ```
 
-The source's `decel`: 4.2 m/s2 behind a car (plus 0.4 m/s of creep); 3.0 for a crossing conflict, a box to keep clear and
-people, stopping 1.6 m short. It uses full ABS, 9.0, only if a person is already inside the normal braking distance.
+The source's `decel`: 4.2 m/s2 behind a car (plus 0.4 m/s of creep) and for a crossing conflict; 5.2 for a box to keep
+clear; 3.0 for people, stopping 1.6 m short. It uses full ABS, 9.0, only if a person is already inside the normal braking distance.
 
 **Audit without graphics.** Run the real step at 60 Hz, save a top view replay of every 12th step, and flag any car that jumps
 more than 1 m in a step. List roads with no lanes, one direction only, traffic against the one way tag, unreachable or dead end
@@ -187,7 +187,14 @@ k = exp(-omega * dt)                c = dx + omega * x        # x: offset from t
 x_new  = (x + c * dt) * k           dx_new = (dx - omega * c * dt) * k
 ```
 
-Pick `omega` from the lag you accept: a turn at rate `r` trails by `2 * r / omega`, an acceleration `a` by `a / omega^2`.
+When the goal moves, choose one of these before each step. They do not mix:
+
+| You change | Goal at steady speed or turn rate `r` | Goal that accelerates at `a` |
+|---|---|---|
+| `x`, by minus what the goal moved | trails by `2 * r / omega` | trails more and more |
+| `dx`, by minus the change of the goal's speed | no lag | trails by `a / omega^2` |
+
+Both were computed at 30 and 144 fps. Pick `omega` from the lag you accept.
 With `omega` 6 a step settles to 2 % in 0.97 s (computed). **Check:** one long step and many short ones give the same result.
 
 **Boom.** Probe with 5 rays offset by the camera radius and one sphere sweep. Leaves and people shorten it less than walls. If

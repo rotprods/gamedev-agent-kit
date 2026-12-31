@@ -162,7 +162,7 @@ Each handle has a compact kernel f(d) = (1-d)^4 (4d+1) with d = distance/radius 
 
 ### Far cloth falls back to joint motion by a trust value
 
-Trust = smoothstep from 8 cm (reach) down to 1 cm (close) on the distance to the closest skin of the vertex's own body part. The result is trust * patch transform + (1-trust) * mean joint shift of the skinning. Vertices with no skin nearby follow joints only. [`wearer-fit.js:431`](https://github.com/azakhary/humanoit/blob/959065747c8c8a414a30b73dd648870ffa357086/src/clothing/wearer-fit.js#L431)
+Trust = smoothstep from 0 at the end of the search (about 27 cm) to 1 at 10 cm (close) on the distance to the closest skin of the vertex's own body part. The result is trust * patch transform + (1-trust) * mean joint shift of the skinning. Vertices with no skin nearby follow joints only. [`wearer-fit.js:431`](https://github.com/azakhary/humanoit/blob/959065747c8c8a414a30b73dd648870ffa357086/src/clothing/wearer-fit.js#L431)
 
 - Solves: Loose hems and brims have no meaningful nearest skin; forcing a surface fit folds them.
 - Check: Refit a wide skirt: the hem must move smoothly, with no spikes where the nearest skin jumps leg.

@@ -96,7 +96,7 @@ if angle < 60 degrees:  r = max(r * (angle / 60)^2, 2 * kerb_height)
 
 | Limit on the cut | Usual | Acute fork |
 |---|---|---|
-| Widest half width, times (plus the largest radius) | 2.2 | 5 |
+| Widest half width, times | 2.2, plus the largest radius | 5, plus twice the largest radius |
 | Lane widths | 8 | 18 |
 | Share of the street's length, at each end | 42 % | 45 % |
 

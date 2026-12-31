@@ -2,36 +2,58 @@
 
 ## Unreleased
 
-- **Installing the plugin could fail:** Claude Code also downloaded the eight submodules and stopped after 120 seconds. The command now
-  has `--sparse .claude-plugin plugins`.
-- Three agents that had not written this version reviewed its guides and checks. Corrected: checks that passed broken files
-  (a floating mesh outside the list, a seam between planks, `--frames` without `--loop`), a shader line that did not
-  compile and was up to twice too strong, the width of Burley's profile, and the terms of Unity Asset Store and of two sets of motion.
-- `fetch_polyhaven.py` refuses a folder with the licence of somebody else. `local_ci.py` accepts a push of `HEAD~1` or of a hash.
-- Corrected: `check_parts.py` allowed a gap of 1 in any unit, so a list in metres passed with a part 93 cm away. Now it is 1 mm.
-- `docs/sources`: one page for each open source project that was studied, with its graph, what is worth taking from it with the file and
-  the line, how much was read and what nobody has read yet.
-- `lab/source-study`: the program and the contract used to read them with several agents. Nothing is cloned or run.
-- `game-visual-qa`: `check_captures.py` refuses captures that prove nothing, and tells a change from the noise between two captures.
+Not reviewed yet by an agent that did not write it.
 
-- Fourteen guides from what the sources teach: surf and shore, streets on real terrain, large worlds, sky and weather, likeness and
-  soft parts, clothes and rigs, walking and crowds, vehicles and traffic, rooms and interface, buildings by script, textures from
-  formulas, proof of visual work, playing a game with an agent, and editors that say success. Most of it was read, not run: each one says so.
 - Fifteen guides from the second readings: effects by formula, game cameras, steady and cheap pictures, rain and old paving, rivers,
   roads and boats, several players, many agents in one scene, a person up close, stairs and shop fronts, light meshes from heavy ones,
   bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not
   run, except the sums and the small tests that each one names.
   Extended with them: foliage, clothes and rigs, from a picture to parts, and editors that say success.
-- Extended guides: water, foliage, digital people, AI meshes, game audio and geometry checks. Corrected in them: what ACE-Step does
-  with a repainted join, the `--rmbg` flag of PartCrafter and the bone names of UniRig.
-- `search-game-knowledge`: about 550 new pieces and 430 relations, from water to the replies of an editor that hide a failure.
+- `search-game-knowledge`: about 250 more pieces and 230 relations.
 - `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
 - Three lessons: try a new check on files known to be good, follow the ground between the points of a road, and test the colour of a video
   with colours instead of grey.
 - `model-real-place`: `check_streets.py` measures streets on real ground: road off the ground, cracks, steps, doubled surfaces, slopes.
-- Five checking programs and one that makes textures, each announced in its skill: `check_glb.py` (an exported model), `make_texture.py`
-  (tiling maps from a seed), `check_motion.py` (sliding feet, bad loops, machine-like shake), `check_clothes.py` (skin through cloth),
-  `check_blend.py` (what a picture of a `.blend` hides) and `check_elevation.py` (roofs that a public grid kept as ground).
+
+## 0.6.0 (2026-12-31)
+
+More to read and more to check with. Fourteen guides come from reading other projects, six new programs find faults that a picture hides, and
+an outside review corrected what 0.5.0 got wrong. If you have 0.5.0, update: some of its checks passed broken files.
+
+**Corrected from 0.5.0**
+
+- **Installing the plugin could fail:** Claude Code also downloaded the eight submodules and stopped after 120 seconds. The command now
+  has `--sparse .claude-plugin plugins`.
+- Three agents that had not written that version reviewed its guides and checks. Corrected: checks that passed broken files
+  (a floating mesh outside the list, a seam between planks, `--frames` without `--loop`), a shader line that did not
+  compile and was up to twice too strong, the width of Burley's profile, and the terms of Unity Asset Store and of two sets of motion.
+- `check_parts.py` allowed a gap of 1 in any unit, so a list in metres passed with a part 93 cm away. Now it is 1 mm.
+- `fetch_polyhaven.py` refuses a folder with the licence of somebody else. `local_ci.py` accepts a push of `HEAD~1` or of a hash.
+
+**New programs**
+
+- `game-asset-conventions`: `check_glb.py` checks an exported model without an engine, and `make_texture.py` makes tiling maps from a seed.
+- `make-a-game-person`: `check_motion.py` finds sliding feet, bad loops and machine-like shake. `check_clothes.py` finds skin through cloth.
+- `blender-mcp`: `check_blend.py` finds what a picture of a `.blend` hides.
+- `model-real-place`: `check_elevation.py` finds roofs that a public grid kept as ground.
+- `game-visual-qa`: `check_captures.py` refuses captures that prove nothing, and tells a change from the noise between two captures.
+
+**New guides**
+
+- Fourteen, from what the sources teach: surf and shore, streets on real terrain, large worlds, sky and weather, likeness and
+  soft parts, clothes and rigs, walking and crowds, vehicles and traffic, rooms and interface, buildings by script, textures from
+  formulas, proof of visual work, playing a game with an agent, and editors that say success. Most of it was read, not run: each one says so.
+- Two agents that had not written these guides checked about 120 of their claims against the source. Fifteen were wrong and are
+  corrected: the worst were the distance at which cloth stops following skin, a foot lock that never held, and a slope blur without direction.
+- Extended guides: water, foliage, digital people, AI meshes, game audio and geometry checks. Corrected in them: what ACE-Step does
+  with a repainted join, the `--rmbg` flag of PartCrafter and the bone names of UniRig.
+- `search-game-knowledge`: about 300 new pieces and 200 relations, from water to the replies of an editor that hide a failure.
+
+**New sources**
+
+- `docs/sources`: one page for each open source project that was studied, with its graph, what is worth taking from it with the file and
+  the line, how much was read and what nobody has read yet.
+- `lab/source-study`: the program and the contract used to read them with several agents. Nothing is cloned or run.
 
 ## 0.5.0 (2026-12-31)
 

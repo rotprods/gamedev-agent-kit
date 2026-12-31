@@ -83,7 +83,7 @@ Blur the height (Gaussian, sigma given at 2048 px and scaled by size/2048). Take
 
 ### Slope blur: smear a mask along the downhill direction
 
-At each pixel take the gradient of a height or noise map, normalise it, and average 51 taps of the input along it, one texel apart, with Gaussian weight. The sigma is the user sigma (default 0.5) times gradient strength, so flat places are not blurred. [`slope_blur2.mmg:200`](https://github.com/RodZill4/material-maker/blob/bc8ed144edba4229d50913ad485664b7bc40b6af/addons/material_maker/nodes/slope_blur2.mmg#L200)
+At each pixel take the gradient of a height or noise map, normalise it, and average 51 taps of the input along it, one texel apart, to one side only, with Gaussian weight. The sigma is the user sigma (20 in the node) times gradient strength, so flat places are not blurred. [`slope_blur2.mmg:200`](https://github.com/RodZill4/material-maker/blob/bc8ed144edba4229d50913ad485664b7bc40b6af/addons/material_maker/nodes/slope_blur2.mmg#L200)
 
 - Solves: Turns clean shape edges into broken, chipped or drip-like ones; the main wear shaper.
 - Check: A square warped by noise gets ragged edges; with a flat height map it is unchanged.

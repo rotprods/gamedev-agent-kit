@@ -24,12 +24,13 @@ to one head.
 **Do not ask a face recognition network alone.** Its author reports faces 12 or 25 % wider, with a bigger nose, smaller eyes,
 green or much lighter or darker skin, or strong blur, still at 99 to 100 % on three networks. They are built to ignore that.
 
-Make a score with two fixed points: **100 %** = a second photo from the same occasion, **0 %** = the average other person.
+Make a score with two fixed points. **0 %** = the average other person. **100 %** = for the face match, a second photo from the
+same occasion; for the other parts, the best that careful measuring reached.
 Set the weights before the first run and never move them.
 
 | Part | Weight | At 0 % | At 100 % |
 |---|---|---|---|
-| Face match by three networks | 43 | not recorded | not recorded |
+| Face match by three networks | 43 | this photo against other people, on average | SFace 0.75, AuraFace 0.72 (cosine), dlib 0.63 (1 - distance) |
 | Shape, point distances (mm) | 11 | 2.57 | 0.6 |
 | Eyes, brows, nose, mouth (mm) | 16 | 2.2 | 0.5 |
 | Hair outline (mismatch) | 15 | 0.23 | 0.05 |
@@ -37,9 +38,12 @@ Set the weights before the first run and never move them.
 | Lines of the face (match) | 8 | 0.29 | 0.9 |
 
 ```
-part = clamp((value - value_at_0) / (value_at_100 - value_at_0), 0, 1)     our reading of the two ends
-score = sum(weight × part)                                                 weights add to 100
+part  = max((value - value_at_0) / (value_at_100 - value_at_0), -0.6)     our reading of the two ends
+score = clamp(sum(weight × part), 0, 100)                                  weights add to 100
 ```
+
+A part goes below 0 on purpose, down to -60 % in the source: what is plainly wrong must cost more than what is only not right. The lists of numbers that
+face networks give are biometric data of a real person: ask before you make them, and do not publish them.
 
 1. **Try wrong people.** Its author reports: a stranger 6 %, one with the right hair, beard and glasses 22 % (max 41), the
    right person 46 to 78 %. The right one must win every pair.
@@ -103,8 +107,8 @@ drains in seconds.
 | Drop slides when | `weight × sin(a) > 0.072 × 2r × dcos` (N); wet tracks lower it, hair × `(1 + 1.6·hair)` |
 
 `weight` is `1000 × 1.136 r³ × 9.81`, r in metres. `dcos` is the cosine of the receding contact angle minus that of the
-advancing one; we do not have the source's value. With `dcos = 0.5` (idea), a drop slides above r = 2.5 mm on a vertical
-(computed).
+advancing one; the source uses 0.25 times noise from 0.75 to 1.35, and less on wet tracks. With 0.25, a drop slides above
+r = 1.8 mm on a vertical (computed).
 
 - **Cheap running drops:** draw paths once in texture space. A drop stops every 8 to 23 mm for 0.18 to 0.93 s, grows while
   it waits, runs at 11 to 37 mm/s; at most 6 at once.

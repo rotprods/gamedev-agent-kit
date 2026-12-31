@@ -470,7 +470,7 @@
   {
    "title": "Target speed is the minimum of sqrt(2*a*d) caps",
    "kind": "technique",
-   "text": "Each tick an AI car takes the minimum of caps sqrt(2*decel*distance) for the leader (decel 4.2, plus creep 0.4 m/s), crossing conflicts, keep-clear box and people (decel 3.0, stop margin 1.6 m), then limits the change by accel or decel. ABS 9.0 m/s2 is used only if a person is already inside the normal braking distance.",
+   "text": "Each tick an AI car takes the minimum of caps sqrt(2*decel*distance) for the leader (decel 4.2, plus creep 0.4 m/s), crossing conflicts (4.2), keep-clear box (5.2) and people (decel 3.0, stop margin 1.6 m), then limits the change by accel or decel. ABS 9.0 m/s2 is used only if a person is already inside the normal braking distance.",
    "why": "Smooth, explainable following and yielding with no teleport stops.",
    "how_to_check": "Log speed; no step change larger than decel*dt, no contact with a pedestrian placed at braking distance.",
    "engines": "Any traffic AI.",

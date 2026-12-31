@@ -138,7 +138,8 @@ phase  = e^-tau * HG(g) + tau * e^-tau * HG(g^2) + (1 - e^-tau - tau * e^-tau) *
 T_lamp = exp(-sigma * d_lamp_to_point * (1 - g)) // weaker than full extinction
 ```
 
-The halo widens as fog thickens. Plain single scattering gives weak, tight halos.
+The cosine is of the angle between the way the light travels and the way it leaves towards the eye: 1 is straight on, looking at the lamp. With the
+opposite sign there is no halo. The halo widens as fog thickens. Plain single scattering gives weak, tight halos.
 
 **Shafts without a fog grid** ([three-good-godrays](https://github.com/Ameobea/three-good-godrays), Three.js):
 

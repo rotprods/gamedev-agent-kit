@@ -121,7 +121,7 @@ Doors and gates that open on approach:
 | Rule | Value |
 |---|---|
 | Opens when the feet are within | 1.95 m (gate 1.85 m) |
-| and within this height of the handle | 1.35 m |
+| and a point 1.0 m above the feet is within this height of the handle | 1.35 m |
 | Starts to close beyond | 2.40 m |
 
 - Close by itself only what opened by approach, never what the player opened.
@@ -137,9 +137,11 @@ Doors, seats, lamps and people do not each listen for the key. They send candida
    have a reach of 2.15 m.
 2. Keep a candidate only if both the hand and the camera have a clear ray to it. Stop each ray 0.16 m short of the target, so
    the object does not block itself.
-3. Keep it only if the aim misses it by no more than its radius on screen: 0.31, 0.25 or 0.18 screen heights, by object size.
-4. Score it, and take the lowest: `score = miss + 0.008 * hand distance` (miss in screen heights, distance in m).
-5. Show a prompt for the winner only, plus at most 3 small dots for other things to discover.
+3. It is aimed at if the ray through the centre of the screen hits it, or if the aim misses its centre by no more than its radius:
+   0.31, 0.25 or 0.18 screen heights, by kind of object. What is not aimed at gets no prompt, and stays only as a possible dot.
+4. Score it, and take the lowest: `score = miss + 0.008 * hand distance` (miss in screen heights, distance in m). A direct hit
+   scores `-1 + 0.01 * ray distance`, so it always wins: without this, aiming at the edge of a large object finds nothing.
+5. Show a prompt for the winner only, if it is aimed at, plus at most 3 small dots for other things to discover.
 
 **Fails without it:** prompts through walls, actions from a far camera, two prompts fighting.
 **Check:** a test with a wall between hand and lamp removes both action and dot. Pulling the camera closer adds no reach.

@@ -50,7 +50,8 @@ These traps come from [Unreal_mcp](https://github.com/ChiR24/Unreal_mcp). Pass e
 1. Spawn it and set scale 100, 100, 100. A spawned actor keeps 128, 128, 256.
 2. Set quads per component, subsections and the material.
 3. Call `Import()` with a flat `uint16` height array, every value 32768, with this many vertices on each side:
-   `components_per_side * quads_per_component + 1`.
+   `components_per_side * quads_per_component + 1`. `Import()` asks for the quads of a **subsection**, which are
+   `quads_per_component / subsections`.
 4. On 5.5 and later, do not create the GUID or LandscapeInfo first. Before 5.5, do, and add the default edit layer after.
 5. Set the label last.
 

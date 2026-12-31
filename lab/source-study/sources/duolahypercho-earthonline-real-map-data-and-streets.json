@@ -263,7 +263,7 @@
   {
    "title": "How far to cut each street back at a junction",
    "kind": "technique",
-   "text": "For each neighbouring pair of legs, intersect their outer kerb lines and add the fillet tangent r / tan(angle/2). Below 60 degrees scale the radius by (angle/60)^2, not under twice the kerb height. Cap the cut at 2.2 x widest half width + maximum radius and 8 lane widths (acute: 5 x and 18), and at 42 % of the street length (acute 45 %).",
+   "text": "For each neighbouring pair of legs, intersect their outer kerb lines and add the fillet tangent r / tan(angle/2). Below 60 degrees scale the radius by (angle/60)^2, not under twice the kerb height. Cap the cut at 2.2 x widest half width + maximum radius and 8 lane widths (acute: 5 x plus twice the radius, and 18), and at 42 % of the street length (acute 45 %).",
    "why": "Acute forks otherwise push the cut tens of metres back or make streets overlap.",
    "how_to_check": "No two junction polygons overlap; no street is left shorter than 15 % of its length.",
    "engines": "Any road generator",
