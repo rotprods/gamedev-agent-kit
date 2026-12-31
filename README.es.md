@@ -33,6 +33,10 @@ El plugin trae cuatro skills:
 La primera se probó con dos lugares reales. Las otras tres y el método de la roca salen de trabajo real, pero nadie ha
 hecho todavía un segundo lugar con ellos.
 
+Hay otro plugin, [game-studio](plugins/game-studio/README.md), con siete skills para hacer un juego con agentes: el proyecto entero, el
+aspecto, de foto a modelo, calles, plantas, sonido y un corto en primera persona. Salen de leer proyectos de otros y nadie las ha
+probado todavía en un trabajo real. Se instala con `claude plugin install game-studio@gamedev-agent-kit`.
+
 ## Usar las skills
 
 ```bash

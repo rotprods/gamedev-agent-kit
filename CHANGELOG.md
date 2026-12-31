@@ -3,7 +3,9 @@
 ## Unreleased
 
 Five agents that had not written the new guides compared them with the source: of 469 claims, 89 were wrong and are corrected, also in
-`docs/sources` and in the graph. The three new programs have tests and were tried on real files, but no outside review yet.
+`docs/sources` and in the graph. Another agent tried to break the three new programs and found 20 faults,
+8 of them serious. They are corrected, with a test for each fault in the code, and so is one more that we found
+ourselves.
 
 - **A second plugin, `game-studio`,** with seven skills that turn the guides into work to follow: `run-game-studio`, `polish-game-visuals`,
   `picture-to-game-asset`, `build-city-block`, `make-game-plants`, `make-game-audio` and `make-first-person-film`. They come from
