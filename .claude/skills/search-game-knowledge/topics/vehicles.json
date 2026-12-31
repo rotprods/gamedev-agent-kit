@@ -1,0 +1,195 @@
+{
+ "topic": "vehicles",
+ "guide": "vehicles-and-traffic.md",
+ "nodes": [
+  {
+   "id": "technique:contact-crumple-zone",
+   "type": "technique",
+   "label": "Crumple by contact gap",
+   "summary": "Let rigid chassis overlap by a crush distance under a Campbell force line in the contact-modification hook, so a crash lasts many steps without deforming collision.",
+   "tags": [
+    "vehicle",
+    "physics",
+    "crash"
+   ],
+   "aliases": [
+    "zona de deformación",
+    "choque de coche"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:impulse-crash-energy",
+   "type": "technique",
+   "label": "Crash energy from impulses",
+   "summary": "Energy lost per contact is P*u - k*P^2/2 from the solver impulse. One number drives dents, sound and shake; pressing contacts are filtered out.",
+   "tags": [
+    "physics",
+    "damage"
+   ],
+   "aliases": [
+    "energía del choque",
+    "daño por impacto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:raycast-tyre-ellipse",
+   "type": "technique",
+   "label": "Slip tyre with friction ellipse",
+   "summary": "One slip state per wheel, load sensitivity, tanh lateral curve, combined demand limited by an ellipse, brake never reverses the wheel.",
+   "tags": [
+    "vehicle",
+    "physics"
+   ],
+   "aliases": [
+    "modelo de neumático",
+    "física de coche"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:raycast-kerb-kick",
+   "type": "risk",
+   "label": "Suspension kick on kerb faces",
+   "summary": "A raycast wheel hitting a near-vertical face divides the spring impulse by a small cosine and launches the car unless the impulse is rescaled.",
+   "tags": [
+    "vehicle",
+    "physics"
+   ],
+   "aliases": [
+    "salto en bordillo",
+    "rebote de suspensión"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:audio-virtual-voices",
+   "type": "technique",
+   "label": "Virtual voices by audibility",
+   "summary": "Score sources by level times priority weight, mix the top N with hysteresis, keep the others advancing silently and fade changes.",
+   "tags": [
+    "audio",
+    "performance"
+   ],
+   "aliases": [
+    "voces virtuales",
+    "límite de sonidos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:procedural-crash-audio",
+   "type": "technique",
+   "label": "Procedural crash sound",
+   "summary": "Modal knock, shell, panel and glass layers with loudness from impulse energy and brightness from closing speed.",
+   "tags": [
+    "audio",
+    "vehicle"
+   ],
+   "aliases": [
+    "sonido de choque",
+    "audio procedural"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:trauma-camera-shake",
+   "type": "technique",
+   "label": "Trauma camera shake",
+   "summary": "Trauma decays linearly, shake is its square, noise is sampled from the clock so frame rate does not change it.",
+   "tags": [
+    "camera"
+   ],
+   "aliases": [
+    "vibración de cámara",
+    "temblor de cámara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:braking-distance-following",
+   "type": "technique",
+   "label": "Following by braking distance",
+   "summary": "AI car target speed is the least of sqrt(2*a*d) caps for leader, conflicts and people, then rate limited.",
+   "tags": [
+    "traffic",
+    "ai"
+   ],
+   "aliases": [
+    "seguimiento de coches",
+    "tráfico",
+    "frenada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:headless-traffic-audit",
+   "type": "technique",
+   "label": "Headless traffic replay and audit",
+   "summary": "Run the real traffic step without rendering, write a 2D replay, flag position jumps and audit lane connectivity against map tags.",
+   "tags": [
+    "traffic",
+    "testing"
+   ],
+   "aliases": [
+    "auditoría de carriles",
+    "repetición de tráfico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:dent-cage",
+   "type": "technique",
+   "label": "Dents by a coarse cage",
+   "summary": "Collision stays rigid; inward-only offsets of a coarse point cage move the drawn mesh, with normals turned by the offset gradient.",
+   "evidence": "read"
+  },
+  {
+   "id": "risk:damage-accumulation",
+   "type": "risk",
+   "label": "Small knocks crush the car",
+   "summary": "Without an energy threshold, kerbs and nudges add up to dents.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:voice-limits",
+   "type": "technique",
+   "label": "Voice limits",
+   "summary": "Cap simultaneous sounds per category. A Godot audio player plays one at a time by default.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:impulse-crash-energy",
+   "to": "technique:dent-cage",
+   "rel": "improves",
+   "why": "gives the energy that sets dent depth"
+  },
+  {
+   "from": "technique:impulse-crash-energy",
+   "to": "technique:procedural-crash-audio",
+   "rel": "improves",
+   "why": "gives loudness"
+  },
+  {
+   "from": "technique:impulse-crash-energy",
+   "to": "risk:damage-accumulation",
+   "rel": "fixes",
+   "why": "press filter and thresholds"
+  },
+  {
+   "from": "technique:contact-crumple-zone",
+   "to": "technique:impulse-crash-energy",
+   "rel": "precedes",
+   "why": "the crush spreads the impulse over steps"
+  },
+  {
+   "from": "technique:audio-virtual-voices",
+   "to": "technique:voice-limits",
+   "rel": "improves",
+   "why": "chooses which voices stay"
+  }
+ ]
+}

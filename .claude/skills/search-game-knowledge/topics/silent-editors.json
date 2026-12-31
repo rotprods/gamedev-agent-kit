@@ -1,0 +1,344 @@
+{
+ "topic": "silent-editors",
+ "guide": "editors-that-say-success.md",
+ "nodes": [
+  {
+   "id": "technique:unreal-look-regression",
+   "type": "technique",
+   "label": "Picture regression for editor agents",
+   "summary": "Stored EXR view, settled captures, perceptual error map; fail on high mean or one large changed region.",
+   "tags": [
+    "unreal",
+    "qa"
+   ],
+   "aliases": [
+    "regresión visual",
+    "comparar capturas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:half-built-capture",
+   "type": "symptom",
+   "label": "Screenshot taken before the editor finished",
+   "summary": "Default material, blurry textures or missing objects in a capture while shaders, streaming or PSOs are pending.",
+   "tags": [
+    "unreal",
+    "qa"
+   ],
+   "aliases": [
+    "captura con material por defecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:grid-only-when-cooked",
+   "type": "symptom",
+   "label": "Grid material only in play or cooked build",
+   "summary": "Editor sets missing material usage flags without saving them.",
+   "tags": [
+    "unreal",
+    "materials"
+   ],
+   "aliases": [
+    "material gris al empaquetar",
+    "cuadrícula"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:unreal-landscape-import",
+   "type": "technique",
+   "label": "Create a landscape by script",
+   "summary": "Scale 100, then Import with flat 32768 heights; version-dependent GUID and layer steps.",
+   "tags": [
+    "unreal",
+    "landscape"
+   ],
+   "aliases": [
+    "terreno",
+    "paisaje por script"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:success-nothing-changed-unreal",
+   "type": "symptom",
+   "label": "Editor call succeeds and nothing changes",
+   "summary": "Missing upload, override flag, section range, brush or usage flag.",
+   "tags": [
+    "unreal"
+   ],
+   "aliases": [
+    "no cambia nada",
+    "éxito sin efecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:sky-light-bootstrap",
+   "type": "technique",
+   "label": "Light an empty Unreal level",
+   "summary": "Sun as atmosphere light, one atmosphere, one real-time sky light.",
+   "tags": [
+    "unreal",
+    "lighting"
+   ],
+   "aliases": [
+    "cielo",
+    "iluminación inicial"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:time-of-day-presets",
+   "type": "metric",
+   "label": "Mood presets in numbers",
+   "summary": "Sun elevation, exposure key, lighting ratio and haze per time of day.",
+   "tags": [
+    "lighting"
+   ],
+   "aliases": [
+    "hora dorada",
+    "hora azul",
+    "niebla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:deterministic-tool-search-eval",
+   "type": "principle",
+   "label": "Evaluate tool choice without a model",
+   "summary": "Golden intents, recall floors that only rise, precision of confident picks, destructive false picks at zero.",
+   "tags": [
+    "agents",
+    "qa"
+   ],
+   "aliases": [
+    "evaluación de agentes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:washed-screenshot",
+   "type": "symptom",
+   "label": "Editor screenshot looks pale",
+   "summary": "A Linear project capture is encoded to sRGB twice, so the picture the agent judges is paler than the screen.",
+   "tags": [
+    "unity",
+    "verification",
+    "colour"
+   ],
+   "aliases": [
+    "captura lavada",
+    "colores pálidos en la captura"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:linear-grab-target",
+   "type": "technique",
+   "label": "Grab into a linear render texture",
+   "summary": "Copy already-encoded backbuffer pixels into a RenderTextureReadWrite.Linear target, and keep the source's mode when downscaling.",
+   "tags": [
+    "unity"
+   ],
+   "aliases": [
+    "textura de render lineal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:quick-preview-render",
+   "type": "technique",
+   "label": "Capped preview render that restores settings",
+   "summary": "Render with 8 to 16 samples, denoise and a 3 to 8 s limit into its own slot, then restore every changed setting.",
+   "tags": [
+    "blender",
+    "verification"
+   ],
+   "aliases": [
+    "render rápido de comprobación",
+    "vista previa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:framed-multiview-sheet",
+   "type": "technique",
+   "label": "Auto-framed views in one sheet",
+   "summary": "Frame the target from front, right, top and three quarter from its world bounds and tile them with labels.",
+   "tags": [
+    "verification"
+   ],
+   "aliases": [
+    "hoja de vistas",
+    "varios ángulos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ground-contact-check",
+   "type": "technique",
+   "label": "Ground contact check by bounding box",
+   "summary": "From world bounds print on ground, below ground or floating for each object.",
+   "tags": [
+    "scene",
+    "check"
+   ],
+   "aliases": [
+    "objeto flotando",
+    "apoyado en el suelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:weight-coverage-check",
+   "type": "technique",
+   "label": "Unweighted vertex and empty bone check",
+   "summary": "Count vertices with no deform weight and deform bones with no vertex group; both should be zero.",
+   "tags": [
+    "rigging",
+    "check"
+   ],
+   "aliases": [
+    "vértices sin peso",
+    "comprobar pesos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:stale-evaluated-data",
+   "type": "risk",
+   "label": "Reading Blender state before it is evaluated",
+   "summary": "Dimensions, matrices and new custom properties are old until the depsgraph runs; drivers can stay invalid.",
+   "tags": [
+    "blender"
+   ],
+   "aliases": [
+    "depsgraph",
+    "datos desactualizados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:silent-success",
+   "type": "risk",
+   "label": "Tool says success and nothing changed",
+   "summary": "Unknown arguments, unpersisted references or refused importer settings give no exception; read the result back.",
+   "tags": [
+    "agents",
+    "tools"
+   ],
+   "aliases": [
+    "éxito falso",
+    "no cambió nada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:read-back-after-write",
+   "type": "technique",
+   "label": "Read back what was written",
+   "summary": "After a change, query the object or asset itself and compare with what was asked; roll back if it differs.",
+   "tags": [
+    "agents",
+    "check"
+   ],
+   "aliases": [
+    "releer el resultado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:sprite-import-size",
+   "type": "risk",
+   "label": "Sprite grid cut from the imported size",
+   "summary": "Max Size or NPOT scaling changes the imported texture; sprite rects use source pixels.",
+   "tags": [
+    "unity",
+    "2d"
+   ],
+   "aliases": [
+    "hoja de sprites cortada mal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "engine:blender",
+   "type": "engine",
+   "label": "Blender",
+   "summary": "3D editor. Editor servers run Python or typed tools inside it with the rights of the logged-in account.",
+   "evidence": "read"
+  },
+  {
+   "id": "engine:unity",
+   "type": "engine",
+   "label": "Unity Editor",
+   "summary": "Game editor. Project C# compiles and runs in the editor, so writing a script file is a way to run code.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:unreal-look-regression",
+   "to": "symptom:success-nothing-changed-unreal",
+   "rel": "fixes",
+   "why": "a picture or read-back exposes the silent no-op"
+  },
+  {
+   "from": "symptom:half-built-capture",
+   "to": "technique:unreal-look-regression",
+   "rel": "conflicts_with",
+   "why": "wait for builds before comparing"
+  },
+  {
+   "from": "technique:sky-light-bootstrap",
+   "to": "technique:unreal-look-regression",
+   "rel": "precedes",
+   "why": "light first, then store looks"
+  },
+  {
+   "from": "technique:linear-grab-target",
+   "to": "symptom:washed-screenshot",
+   "rel": "fixes",
+   "why": "Stops the second encode"
+  },
+  {
+   "from": "technique:quick-preview-render",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "Blender script"
+  },
+  {
+   "from": "technique:ground-contact-check",
+   "to": "technique:framed-multiview-sheet",
+   "rel": "precedes",
+   "why": "Numbers first, then the picture"
+  },
+  {
+   "from": "technique:read-back-after-write",
+   "to": "risk:silent-success",
+   "rel": "fixes",
+   "why": "Finds changes that did not happen"
+  },
+  {
+   "from": "risk:sprite-import-size",
+   "to": "risk:silent-success",
+   "rel": "causes",
+   "why": "Slicing reports success with wrong frames"
+  },
+  {
+   "from": "risk:stale-evaluated-data",
+   "to": "risk:silent-success",
+   "rel": "causes",
+   "why": "Old values are reported as current"
+  },
+  {
+   "from": "risk:sprite-import-size",
+   "to": "engine:unity",
+   "rel": "works_in",
+   "why": "Unity importer"
+  }
+ ]
+}

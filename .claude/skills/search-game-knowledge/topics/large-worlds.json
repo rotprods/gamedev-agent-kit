@@ -1,0 +1,658 @@
+{
+ "topic": "large-worlds",
+ "guide": "large-worlds.md",
+ "nodes": [
+  {
+   "id": "technique:visibility-material-bins",
+   "type": "technique",
+   "label": "Visibility pass then material bins",
+   "summary": "Draw ids and depth first, list visible triangles per material in compute, then shade each list with a shader specialised for that material.",
+   "tags": [
+    "rendering",
+    "city"
+   ],
+   "aliases": [
+    "visibility buffer",
+    "contenedores por material",
+    "buffer de visibilidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cluster-culling",
+   "type": "technique",
+   "label": "GPU cluster culling",
+   "summary": "Cut draws into chunks of about 128 triangles and cull each on the GPU against frustum and depth pyramid, with stable output order from prefix sums.",
+   "tags": [
+    "rendering",
+    "culling"
+   ],
+   "aliases": [
+    "meshlet culling",
+    "descarte por clústeres",
+    "meshlets"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cluster-page-streaming",
+   "type": "technique",
+   "label": "Cluster LOD pages with parent fallback",
+   "summary": "Streamed cluster hierarchy where roots are pinned and siblings share a page, so a missing page lowers detail but never leaves a hole.",
+   "tags": [
+    "lod",
+    "streaming"
+   ],
+   "aliases": [
+    "virtual geometry",
+    "geometría virtual",
+    "páginas de geometría"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:visible-only-texture-feedback",
+   "type": "technique",
+   "label": "Texture feedback from visible pixels",
+   "summary": "Virtual texture requests written to an attachment by visible pixels and tallied in compute, so shaders write no buffer and hidden surfaces are skipped.",
+   "tags": [
+    "streaming",
+    "textures"
+   ],
+   "aliases": [
+    "sampler feedback",
+    "peticiones de página visibles",
+    "texturas virtuales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:texture-cache-thrash",
+   "type": "symptom",
+   "label": "Streaming never settles on a still view",
+   "summary": "Uploads continue with a still camera and surfaces alternate between sharp and blurry because two pages keep taking each other's slot.",
+   "tags": [
+    "streaming"
+   ],
+   "aliases": [
+    "cache thrashing",
+    "las texturas parpadean",
+    "intercambio de páginas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:rank-stable-grass-thinning",
+   "type": "technique",
+   "label": "Rank-stable grass thinning",
+   "summary": "Each blade has a fixed rank in its clump; distance removes the highest ranks and widens the survivors, so density falls without popping.",
+   "tags": [
+    "vegetation",
+    "lod"
+   ],
+   "aliases": [
+    "grass LOD",
+    "reducción estable de hierba",
+    "césped"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:feedback-defeats-early-z",
+   "type": "risk",
+   "label": "Buffer writes in fragment shaders defeat hidden-surface removal",
+   "summary": "A fragment shader that writes a storage buffer must run for hidden fragments too, so the whole material of every layer is shaded.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "early-Z",
+    "sobredibujado oculto",
+    "escritura en búfer"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:queue-wait-resolution",
+   "type": "technique",
+   "label": "Resolution from GPU queue waits",
+   "summary": "Change render scale from the share of time blocked on a full submission queue, not from frame time, with slow recovery and a pixel floor.",
+   "tags": [
+    "performance",
+    "webgpu"
+   ],
+   "aliases": [
+    "dynamic resolution",
+    "resolucion dinamica",
+    "cola de gpu"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:scoped-gpu-admission",
+   "type": "technique",
+   "label": "Admit GPU resources under error scopes",
+   "summary": "Allocate a whole job inside out-of-memory and validation scopes, publish it only when all succeed, then evict and retry once.",
+   "tags": [
+    "streaming",
+    "webgpu"
+   ],
+   "aliases": [
+    "out of memory",
+    "memoria de video",
+    "sin memoria"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:learned-memory-limit",
+   "type": "technique",
+   "label": "Learn the cache limit from failure",
+   "summary": "Keep no fixed video memory budget; after a real allocation failure cap the caches at what was resident, evicting far and unused first.",
+   "tags": [
+    "streaming",
+    "memory"
+   ],
+   "aliases": [
+    "presupuesto de memoria",
+    "memory budget",
+    "vram"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:reversed-depth",
+   "type": "technique",
+   "label": "Reversed floating point depth",
+   "summary": "depth32float cleared to 0 with greater compare keeps millimetre layers apart at hundreds of metres; bias sign, matrix and depth readers change with it.",
+   "tags": [
+    "rendering"
+   ],
+   "aliases": [
+    "reversed z",
+    "z fighting",
+    "profundidad invertida",
+    "parpadeo de capas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:parent-until-drawn",
+   "type": "technique",
+   "label": "Keep the parent level until the child drew",
+   "summary": "Swap detail levels only after the child has drawn opaque pixels or has all inputs, so streaming never shows a hole.",
+   "tags": [
+    "streaming",
+    "lod"
+   ],
+   "aliases": [
+    "huecos al cargar",
+    "lod pop",
+    "nivel de detalle"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:headless-wgsl-check",
+   "type": "technique",
+   "label": "Validate shaders without a GPU",
+   "summary": "Run the renderer setup against a recording stand-in device and validate every shader module with naga and tint.",
+   "tags": [
+    "testing",
+    "webgpu"
+   ],
+   "aliases": [
+    "shader sin gpu",
+    "validar shaders",
+    "ci"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:phase-as-turn-fraction",
+   "type": "technique",
+   "label": "Integer wave phase",
+   "summary": "Store wave phase as a fixed point fraction of a turn per step so long sessions do not lose precision.",
+   "tags": [
+    "water",
+    "precision"
+   ],
+   "aliases": [
+    "fase de olas",
+    "ondas",
+    "wave time precision"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:self-rejecting-benchmark",
+   "type": "workflow",
+   "label": "Benchmark that rejects its own bad runs",
+   "summary": "Fixed motion per submission, warm route, both build orders, adapter and thread checks, and failure on missing frames or queue drift.",
+   "tags": [
+    "performance",
+    "agents"
+   ],
+   "aliases": [
+    "benchmark",
+    "medir rendimiento",
+    "prueba de rendimiento"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:geometry-clipmap",
+   "type": "technique",
+   "label": "Geometry clipmap terrain",
+   "summary": "Nested flat grid rings follow the camera and read heights in the vertex shader. Each ring snaps to twice its spacing and morphs into the next.",
+   "tags": [
+    "terrain",
+    "lod"
+   ],
+   "aliases": [
+    "clipmap",
+    "mapa de recorte",
+    "anillos de terreno",
+    "geomorph"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ao-in-normal-length",
+   "type": "technique",
+   "label": "Ambient occlusion in normal length",
+   "summary": "Scale the packed normal by sqrt(AO)*0.5+0.5 and recover AO from its length in the shader, so five maps fit in two textures.",
+   "tags": [
+    "texture",
+    "packing"
+   ],
+   "aliases": [
+    "oclusion ambiental",
+    "empaquetar canales",
+    "AO"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:tilted-normal-map",
+   "type": "risk",
+   "label": "Tilted average normal breaks detiling",
+   "summary": "A normal map whose mean is not straight up shows checkerboard shine once tiles are turned. Rotate all normals until the mean z is at least 0.999.",
+   "tags": [
+    "texture",
+    "terrain"
+   ],
+   "aliases": [
+    "mapa de normales inclinado",
+    "damero",
+    "repeticion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:height-query-vs-triangles",
+   "type": "risk",
+   "label": "Bilinear height differs from the drawn triangles",
+   "summary": "On twisted grid cells a bilinear height query differs from the triangle mesh by up to a quarter of h00+h11-h10-h01.",
+   "tags": [
+    "terrain",
+    "placement"
+   ],
+   "aliases": [
+    "altura bilineal",
+    "objetos flotando"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:dynamic-heightfield-collision",
+   "type": "technique",
+   "label": "Collision tiles only near the player",
+   "summary": "A reused pool of small heightfield shapes is moved as the target crosses grid lines; diagonals are matched to the mesh.",
+   "tags": [
+    "terrain",
+    "physics"
+   ],
+   "aliases": [
+    "colision dinamica",
+    "colisiones de terreno"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hierarchical-lod",
+   "type": "technique",
+   "label": "hierarchical LOD swap",
+   "summary": "Replace a parent with its children only when all children are loaded and in range; a parent link must be reachable and the child count exact.",
+   "tags": [
+    "lod",
+    "streaming"
+   ],
+   "aliases": [
+    "LOD jerarquico",
+    "HLOD"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:streaming-extents",
+   "type": "technique",
+   "label": "streaming extents per section",
+   "summary": "Each map section keeps a tight content box and a larger streaming box grown by every object's LOD distance.",
+   "tags": [
+    "streaming"
+   ],
+   "aliases": [
+    "cajas de streaming",
+    "extensiones de carga"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:portal-culling",
+   "type": "technique",
+   "label": "rooms and portals",
+   "summary": "Interiors as rooms joined by four-corner portals; visibility, lighting mood and sound follow the graph.",
+   "tags": [
+    "interiors",
+    "culling"
+   ],
+   "aliases": [
+    "portales",
+    "habitaciones y portales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:time-of-day-table",
+   "type": "technique",
+   "label": "time of day keyframe table",
+   "summary": "One value per time sample per weather, held for a duration then blended; weather change is a second blend on top.",
+   "tags": [
+    "lighting",
+    "weather"
+   ],
+   "aliases": [
+    "ciclo dia noche",
+    "tabla horaria",
+    "clima"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:far-light-lod",
+   "type": "technique",
+   "label": "far light system",
+   "summary": "Distant lamps are separate tiny sprites and light volumes that switch off when the real lamp streams in, linked by a hash of the quantised box.",
+   "tags": [
+    "lighting",
+    "lod"
+   ],
+   "aliases": [
+    "luces lejanas",
+    "luces LOD"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:vertex-colour-data",
+   "type": "technique",
+   "label": "vertex colour as data channels",
+   "summary": "Vertex colour channels carry wind amount and phase, baked sky and artificial ambient, tint palette column and terrain layer weights.",
+   "tags": [
+    "shader",
+    "authoring"
+   ],
+   "aliases": [
+    "color de vertice",
+    "canales de vertice"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:collision-material-bits",
+   "type": "technique",
+   "label": "collision material bitfield",
+   "summary": "Each collision polygon stores surface type, scatter id, room, crowd density and behaviour flags, read by audio, AI, camera and effects.",
+   "tags": [
+    "physics",
+    "gameplay"
+   ],
+   "aliases": [
+    "material de colision",
+    "superficie"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:broken-lod-links",
+   "type": "risk",
+   "label": "broken LOD links",
+   "summary": "A parent in an unreachable section or a wrong child count leaves the coarse model on screen or removes it too early.",
+   "tags": [
+    "lod"
+   ],
+   "aliases": [
+    "enlaces LOD rotos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:pass-frame-time",
+   "type": "metric",
+   "label": "Milliseconds per effect",
+   "summary": "GPU time with the effect on minus off, same camera path and device. A 60 fps frame has 16.7 ms in total.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:occlusion-culling",
+   "type": "technique",
+   "label": "Occlusion culling",
+   "summary": "Skips objects hidden behind others. Pays in rooms and streets; can cost more than it saves in open ground.",
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:hidden-geometry-drawn",
+   "type": "symptom",
+   "label": "Turning away does not help",
+   "summary": "Triangles do not fall when the camera looks away: groups are too large or bounds are wrong.",
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:lod-flicker",
+   "type": "symptom",
+   "label": "Level of detail flicker",
+   "summary": "A model jumps back and forth between levels at a switch distance.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:clumped-lawn",
+   "type": "technique",
+   "label": "Clumped lawn over a real floor",
+   "summary": "Blades grouped in clumps with shared height and colour, straw mixed in, over a floor material of thatch and soil.",
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:gpu-pixel-limited",
+   "type": "symptom",
+   "label": "Slow at high resolution",
+   "summary": "Much faster in a small window: overdraw, shadows, post effects or heavy shaders are the limit.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:metric-tile-streaming",
+   "type": "technique",
+   "label": "Metric tiles with load and drop radii",
+   "summary": "Cut the city in metre tiles; load within one radius, drop past a larger one, build on workers, upload under a byte budget.",
+   "evidence": "read"
+  },
+  {
+   "id": "principle:measure-first",
+   "type": "principle",
+   "label": "Measure before optimizing",
+   "summary": "Fix device, build and camera route, record median and slowest 1 % in milliseconds, then change one thing and compare numbers and pictures.",
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:frame-time",
+   "type": "metric",
+   "label": "Frame time",
+   "summary": "Milliseconds per frame. 60 fps is 16.7 ms and 30 fps is 33.3 ms. Report the median and the slowest 1 %, not average frames per second.",
+   "evidence": "idea"
+  },
+  {
+   "id": "tool:terrain3d",
+   "type": "tool",
+   "label": "Terrain3D",
+   "summary": "MIT terrain add-on for Godot with control map, height blend, detiling, macro variation, dual scaling and slope projection.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:control-map",
+   "type": "technique",
+   "label": "Few-channel control map",
+   "summary": "Each terrain point stores a base texture number, an overlay number and a blend value instead of one weight per layer. Terrain3D uses 5 + 5 + 8 bits.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:visibility-material-bins",
+   "to": "metric:pass-frame-time",
+   "rel": "improves",
+   "why": "a pixel runs only its material's code"
+  },
+  {
+   "from": "technique:cluster-culling",
+   "to": "technique:occlusion-culling",
+   "rel": "improves",
+   "why": "finer grain than whole objects"
+  },
+  {
+   "from": "technique:cluster-page-streaming",
+   "to": "technique:hierarchical-lod",
+   "rel": "alternative_to",
+   "why": "per-cluster cut instead of per-tile proxy"
+  },
+  {
+   "from": "technique:visible-only-texture-feedback",
+   "to": "risk:feedback-defeats-early-z",
+   "rel": "fixes",
+   "why": "no buffer writes in material shaders"
+  },
+  {
+   "from": "risk:feedback-defeats-early-z",
+   "to": "symptom:hidden-geometry-drawn",
+   "rel": "causes",
+   "why": "hidden layers are shaded"
+  },
+  {
+   "from": "technique:rank-stable-grass-thinning",
+   "to": "symptom:lod-flicker",
+   "rel": "fixes",
+   "why": "ranks are stable and the last blade grows in"
+  },
+  {
+   "from": "technique:rank-stable-grass-thinning",
+   "to": "technique:clumped-lawn",
+   "rel": "improves",
+   "why": "adds a distance law to clumps"
+  },
+  {
+   "from": "technique:queue-wait-resolution",
+   "to": "symptom:gpu-pixel-limited",
+   "rel": "fixes",
+   "why": "fewer pixels only when the GPU blocks"
+  },
+  {
+   "from": "technique:learned-memory-limit",
+   "to": "technique:scoped-gpu-admission",
+   "rel": "requires",
+   "why": "failures must be caught to learn from"
+  },
+  {
+   "from": "technique:scoped-gpu-admission",
+   "to": "technique:metric-tile-streaming",
+   "rel": "part_of",
+   "why": "safe tile upload"
+  },
+  {
+   "from": "technique:parent-until-drawn",
+   "to": "technique:metric-tile-streaming",
+   "rel": "part_of",
+   "why": "no holes while streaming"
+  },
+  {
+   "from": "workflow:self-rejecting-benchmark",
+   "to": "principle:measure-first",
+   "rel": "improves",
+   "why": "a scripted form of the rule"
+  },
+  {
+   "from": "workflow:self-rejecting-benchmark",
+   "to": "metric:frame-time",
+   "rel": "measured_by",
+   "why": "p95 and p99 intervals"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:geometry-clipmap",
+   "rel": "implements",
+   "why": "mesher and vertex shader"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:ao-in-normal-length",
+   "rel": "implements",
+   "why": "channel packer and shader"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:dynamic-heightfield-collision",
+   "rel": "implements",
+   "why": "dynamic collision mode"
+  },
+  {
+   "from": "risk:tilted-normal-map",
+   "to": "technique:control-map",
+   "rel": "conflicts_with",
+   "why": "turned tiles show the tilt"
+  },
+  {
+   "from": "technique:streaming-extents",
+   "to": "technique:metric-tile-streaming",
+   "rel": "improves",
+   "why": "radius follows object size"
+  },
+  {
+   "from": "technique:hierarchical-lod",
+   "to": "technique:streaming-extents",
+   "rel": "requires",
+   "why": "children must be asked for in time"
+  },
+  {
+   "from": "risk:broken-lod-links",
+   "to": "technique:hierarchical-lod",
+   "rel": "conflicts_with",
+   "why": "swap never completes"
+  },
+  {
+   "from": "technique:portal-culling",
+   "to": "technique:occlusion-culling",
+   "rel": "alternative_to",
+   "why": "authored visibility for interiors"
+  },
+  {
+   "from": "technique:far-light-lod",
+   "to": "technique:hierarchical-lod",
+   "rel": "part_of",
+   "why": "lights follow the same parent and child files"
+  },
+  {
+   "from": "technique:collision-material-bits",
+   "to": "technique:portal-culling",
+   "rel": "improves",
+   "why": "room id found by raycast"
+  }
+ ]
+}

@@ -1,0 +1,548 @@
+{
+ "topic": "texture-formulas",
+ "guide": "textures-from-formulas.md",
+ "nodes": [
+  {
+   "id": "technique:height-cavity-ao",
+   "type": "technique",
+   "label": "Occlusion from height by blur",
+   "summary": "AO = (1 - clamp(blur(h) - h, 0, 1)) ^ 1.5. One-sided, so only low places darken. Blur radius scales with texture size.",
+   "tags": [
+    "texture",
+    "occlusion"
+   ],
+   "aliases": [
+    "oclusion desde altura",
+    "suciedad en juntas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:slope-blur",
+   "type": "technique",
+   "label": "Slope blur",
+   "summary": "Average a mask along the downhill direction of a noise map; blur grows with gradient. Makes ragged, chipped and dripped edges.",
+   "tags": [
+    "texture",
+    "wear"
+   ],
+   "aliases": [
+    "desgaste de bordes",
+    "desenfoque por pendiente"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:periodic-noise",
+   "type": "technique",
+   "label": "Noise that tiles by construction",
+   "summary": "Whole-number cell counts, lattice index taken mod the count, octaves double the count. Applies to value, Perlin and Voronoi.",
+   "tags": [
+    "texture",
+    "noise"
+   ],
+   "aliases": [
+    "ruido sin costura",
+    "textura repetible"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:mesh-curvature-mask",
+   "type": "technique",
+   "label": "Curvature masks from a mesh",
+   "summary": "Welded vertex mean and Gaussian curvature give k1, k2. Cavity where both <= 0, pointiness where both >= 0; units 1/length, vertex resolution.",
+   "tags": [
+    "mesh",
+    "wear"
+   ],
+   "aliases": [
+    "curvatura",
+    "aristas y cavidades"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:uv-seam-dilation",
+   "type": "technique",
+   "label": "Dilate UV islands",
+   "summary": "Build one map of source UVs with a horizontal then a vertical nearest search, and remap every baked map through it.",
+   "tags": [
+    "bake",
+    "uv"
+   ],
+   "aliases": [
+    "dilatar costuras",
+    "margen de horneado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:mm-meshmap-headless",
+   "type": "risk",
+   "label": "Mesh maps need the window",
+   "summary": "Material Maker's command line has no mesh option, so mesh-map nodes get no mesh. Read from code, not run.",
+   "tags": [
+    "material-maker"
+   ],
+   "aliases": [
+    "horneado sin interfaz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:alpha-autorig",
+   "type": "technique",
+   "label": "Auto-rig from alpha and layer names",
+   "summary": "Role and side from the layer name, principal axis from opaque pixels, joints inset from the ends, IK for two-bone limbs.",
+   "tags": [
+    "2d",
+    "rig"
+   ],
+   "aliases": [
+    "rig automatico 2D",
+    "huesos por capas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:motion-lint",
+   "type": "metric",
+   "label": "Frame jump and loop seam limits",
+   "summary": "At 30 fps warn above 80 units or 45 degrees per frame; loop ends must match within 0.5.",
+   "tags": [
+    "animation",
+    "check"
+   ],
+   "aliases": [
+    "saltos de animacion",
+    "costura del bucle"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:share-based-wear-mask",
+   "type": "technique",
+   "label": "Wear mask by share of surface",
+   "summary": "Score noise plus weighted drivers per texel and cut at the quantile 1-share, so the asked share of surface gets the mark on any mesh.",
+   "tags": [
+    "texturing",
+    "masks"
+   ],
+   "aliases": [
+    "desgaste por porcentaje de superficie",
+    "máscara por cuantil"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ao-pair-curvature",
+   "type": "technique",
+   "label": "Curvature from two AO bakes",
+   "summary": "In Cycles, concave AO minus inside AO, times 3 plus 0.5, gives signed curvature; keep distance 4-10 texels and under wall thickness.",
+   "tags": [
+    "baking",
+    "blender"
+   ],
+   "aliases": [
+    "curvatura",
+    "horneado de curvatura"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:torn-mask-fade",
+   "type": "technique",
+   "label": "Torn fade for dirt edges",
+   "summary": "Mix a soft ramp with crumbs from uniform noise thresholded by that ramp, so a fade keeps grain that a blur would remove.",
+   "tags": [
+    "texturing",
+    "dirt"
+   ],
+   "aliases": [
+    "borde roto",
+    "degradado con grumos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:soft-blurred-dirt",
+   "type": "symptom",
+   "label": "Dirt looks soft or low resolution",
+   "summary": "Blurred masks leave almost no fine detail inside the fade and read as orange peel or a low resolution texture.",
+   "tags": [
+    "texturing"
+   ],
+   "aliases": [
+    "suciedad borrosa",
+    "textura de baja resolución"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:clipped-curvature",
+   "type": "symptom",
+   "label": "Edge wear covers whole thin panels",
+   "summary": "Curvature bake distance larger than thin walls makes large areas read as edge or crease; probe and divide the distance.",
+   "tags": [
+    "baking"
+   ],
+   "aliases": [
+    "desgaste en toda la pieza",
+    "paredes finas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:tiling-autocorrelation-check",
+   "type": "technique",
+   "label": "Repetition check by autocorrelation",
+   "summary": "FFT autocorrelation of high-passed luma; peak prominence over 0.25 means visible repetition, under 0.12 none.",
+   "tags": [
+    "checks",
+    "tiling"
+   ],
+   "aliases": [
+    "repetición visible",
+    "detección de mosaico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:truncated-asset-download",
+   "type": "risk",
+   "label": "Truncated asset download cached",
+   "summary": "A dropped connection ends a read without error; compare byte count and checksum before publishing the file.",
+   "tags": [
+    "assets",
+    "download"
+   ],
+   "aliases": [
+    "descarga incompleta",
+    "archivo cortado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:kit-unit-calibration",
+   "type": "technique",
+   "label": "Calibrate asset kit units",
+   "summary": "Scale a kit by real size over the median measured size of one known object; confirm with a second or leave it uncalibrated.",
+   "tags": [
+    "assets",
+    "scale"
+   ],
+   "aliases": [
+    "calibrar escala",
+    "unidades de un kit"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hex-tiling",
+   "type": "technique",
+   "label": "Hex tiling",
+   "summary": "Three offset samples on a triangle lattice. Weights w^7 times luminance or slope (mix 0.6). Normals blend as rotated derivatives. Gradients rotate with the UV.",
+   "tags": [
+    "texture",
+    "ground",
+    "shader"
+   ],
+   "aliases": [
+    "mosaico hexagonal",
+    "romper repeticion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:hex-normal-mean-tilt",
+   "type": "risk",
+   "label": "Tilted normal map under hex rotation",
+   "summary": "A normal map whose average is not flat shows patchy lighting when hex tiles rotate. Check the mean X and Y before use.",
+   "tags": [
+    "normal",
+    "texture"
+   ],
+   "aliases": [
+    "mapa de normales inclinado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shadowmap-godrays",
+   "type": "technique",
+   "label": "God rays from the shadow map",
+   "summary": "Clip each view ray to the light volume, sample the shadow map along it at half resolution, then upsample by depth. 60 steps, density 1/128, cap 0.5.",
+   "tags": [
+    "light",
+    "volumetric",
+    "three.js"
+   ],
+   "aliases": [
+    "rayos de luz",
+    "rayos crepusculares"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:depth-aware-upsample",
+   "type": "technique",
+   "label": "Depth aware upsample",
+   "summary": "Raise a low resolution effect with weights from texel distance (sigma 1) and relative depth difference (sigma 0.02).",
+   "tags": [
+    "performance",
+    "postprocessing"
+   ],
+   "aliases": [
+    "reescalado por profundidad",
+    "filtro bilateral"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:octahedral-impostors",
+   "type": "technique",
+   "label": "Octahedral impostors",
+   "summary": "Atlas of views on an octahedral grid; blend 3 by barycentric weights, with a parallax step from depth. Bake and draw must share one view basis.",
+   "tags": [
+    "lod",
+    "foliage"
+   ],
+   "aliases": [
+    "impostores octaedricos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:impostor-wrong-view",
+   "type": "symptom",
+   "label": "Impostor shows the wrong side",
+   "summary": "Views do not match the mesh: camera taken into local space with matrices in the wrong order, or bake and draw use different up vectors.",
+   "tags": [
+    "impostor"
+   ],
+   "aliases": [
+    "impostor girado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:cube-shadow-corner-error",
+   "type": "symptom",
+   "label": "Point light shadow wrong in corners",
+   "summary": "Custom code compared radial distance with cube depth that stores depth along the major axis.",
+   "tags": [
+    "shadow",
+    "light"
+   ],
+   "aliases": [
+    "sombra de luz puntual mal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:small-contrast-chips",
+   "type": "technique",
+   "label": "Small contrasting chips on visible faces",
+   "summary": "Chips with strong contrast on every face the camera sees, top included, with calm areas between. Best result at 200 pixels in our box test.",
+   "evidence": "measured"
+  },
+  {
+   "id": "tool:material-maker",
+   "type": "tool",
+   "label": "Material Maker",
+   "summary": "MIT node-based material tool. Its mwf_mix and mwf_mix_smooth nodes blend materials by height; scratches2 draws a scratch mask.",
+   "evidence": "read"
+  },
+  {
+   "id": "tool:rigby2d",
+   "type": "tool",
+   "label": "Rigby2D",
+   "summary": "2D skeletal animation with command line, MCP server, text work file and own engine runtimes. Needs art in separate layers. Read, not run.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:one-mask-wear",
+   "type": "technique",
+   "label": "One mask drives all maps",
+   "summary": "One grey mask blends colour, roughness and metal between clean and damaged values. Run with numpy at 1024 px; the files passed the check, look not judged.",
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:wear-looks-like-sticker",
+   "type": "symptom",
+   "label": "Wear looks like a sticker",
+   "summary": "Only the colour changes where paint is damaged; metal and roughness stay the same.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:edge-mask-ao",
+   "type": "technique",
+   "label": "Edge mask from inside occlusion",
+   "summary": "In Blender Cycles, one minus Ambient Occlusion with Inside gave 0.00 on flat faces and 0.49 to 0.61 on bevels of a test cube.",
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:visible-repetition",
+   "type": "symptom",
+   "label": "Ground shows a grid",
+   "summary": "Seen from above, the same stones or stains repeat in a regular pattern.",
+   "evidence": "reported"
+  },
+  {
+   "id": "asset:poly-haven",
+   "type": "asset",
+   "label": "Poly Haven",
+   "summary": "CC0 scanned textures, HDRI skies and models. API needs a unique user agent or Referer and a visible credit when you show content through it.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:volumetric-light",
+   "type": "technique",
+   "label": "Volumetric light",
+   "summary": "Beams in fog or dust. Shorten range before adding steps, dither the ray start. Cost grows with pixels times steps.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:impostors",
+   "type": "technique",
+   "label": "Impostors",
+   "summary": "Pictures that replace far objects; views from many directions if the camera moves around. Check that crowns keep their covered area.",
+   "evidence": "idea"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:height-cavity-ao",
+   "to": "technique:small-contrast-chips",
+   "rel": "improves",
+   "why": "places grime in cavities"
+  },
+  {
+   "from": "technique:slope-blur",
+   "to": "technique:small-contrast-chips",
+   "rel": "improves",
+   "why": "ragged chip outlines"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "technique:periodic-noise",
+   "rel": "implements",
+   "why": "noise nodes"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "technique:mesh-curvature-mask",
+   "rel": "implements",
+   "why": "Mesh Map node"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "risk:mm-meshmap-headless",
+   "rel": "causes",
+   "why": "CLI has no mesh"
+  },
+  {
+   "from": "technique:uv-seam-dilation",
+   "to": "tool:material-maker",
+   "rel": "part_of",
+   "why": "mesh map postprocess"
+  },
+  {
+   "from": "tool:rigby2d",
+   "to": "technique:alpha-autorig",
+   "rel": "implements",
+   "why": "AutoRig"
+  },
+  {
+   "from": "tool:rigby2d",
+   "to": "metric:motion-lint",
+   "rel": "implements",
+   "why": "lint_animations"
+  },
+  {
+   "from": "technique:share-based-wear-mask",
+   "to": "technique:one-mask-wear",
+   "rel": "part_of",
+   "why": "sets how much the single mask covers"
+  },
+  {
+   "from": "technique:share-based-wear-mask",
+   "to": "symptom:wear-looks-like-sticker",
+   "rel": "fixes",
+   "why": "amount and placement follow form"
+  },
+  {
+   "from": "technique:ao-pair-curvature",
+   "to": "technique:edge-mask-ao",
+   "rel": "alternative_to",
+   "why": "also gives creases, signed"
+  },
+  {
+   "from": "technique:torn-mask-fade",
+   "to": "symptom:soft-blurred-dirt",
+   "rel": "fixes",
+   "why": "keeps grain"
+  },
+  {
+   "from": "technique:ao-pair-curvature",
+   "to": "symptom:clipped-curvature",
+   "rel": "causes",
+   "why": "when the distance exceeds wall thickness"
+  },
+  {
+   "from": "symptom:visible-repetition",
+   "to": "technique:tiling-autocorrelation-check",
+   "rel": "measured_by",
+   "why": "gives a score for it"
+  },
+  {
+   "from": "technique:kit-unit-calibration",
+   "to": "asset:poly-haven",
+   "rel": "alternative_to",
+   "why": "Poly Haven states sizes; kits do not"
+  },
+  {
+   "from": "asset:poly-haven",
+   "to": "risk:truncated-asset-download",
+   "rel": "causes",
+   "why": "large files fetched unattended can be cut"
+  },
+  {
+   "from": "risk:hex-normal-mean-tilt",
+   "to": "technique:hex-tiling",
+   "rel": "conflicts_with",
+   "why": "rotation turns the tilt per tile"
+  },
+  {
+   "from": "technique:hex-tiling",
+   "to": "symptom:visible-repetition",
+   "rel": "fixes",
+   "why": "random offsets"
+  },
+  {
+   "from": "technique:shadowmap-godrays",
+   "to": "technique:volumetric-light",
+   "rel": "part_of",
+   "why": "shadow map form of beams"
+  },
+  {
+   "from": "technique:depth-aware-upsample",
+   "to": "technique:shadowmap-godrays",
+   "rel": "improves",
+   "why": "no haloes at half resolution"
+  },
+  {
+   "from": "technique:octahedral-impostors",
+   "to": "technique:impostors",
+   "rel": "part_of",
+   "why": "many view form"
+  },
+  {
+   "from": "technique:octahedral-impostors",
+   "to": "symptom:impostor-wrong-view",
+   "rel": "causes",
+   "why": "when transforms or bases disagree"
+  }
+ ]
+}

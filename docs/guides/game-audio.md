@@ -49,15 +49,19 @@ All **read** in `sfxr.js`.
 
 - **Set `sample_size` to 16.** The default is 8, in the library (line 66), in `sfxr.generate` and in the
   `sfxr-to-wav` command.
-- **Keep `sample_rate` at 44100 or lower.** The code divides by `floor(44100 / sample_rate)` (lines 646 and 776).
-  At 48000 that is zero. Render at 44100 and resample after.
+- **Use `sample_rate` 44100, 22050, 14700 or 11025.** It renders at 44100, averages `floor(44100 / rate)` samples into one
+  and writes your rate in the header (lines 646 and 776). So 32000 plays 5.5 semitones flat and 38 % longer (computed), and
+  48000 divides by zero.
 - Presets: `pickupCoin`, `laserShoot`, `explosion`, `powerUp`, `hitHurt`, `jump`, `blipSelect`, `synth`, `tone`,
   `click`, `random`. `mutate` moves some values a little.
-- Presets and noise use `Math.random` with no seed. Save the JSON **and** the rendered WAV. The same call will not
-  give the same sound.
-- Length in seconds is about `(a² + s² + d²) * 100000 / 44100`, where `a`, `s`, `d` are `p_env_attack`,
-  `p_env_sustain`, `p_env_decay` (from the envelope lines).
-- The renderer counts clipped samples in `clipping`. Require 0.
+- Presets and noise use `Math.random` with no seed. Save the JSON **and** the rendered WAV.
+- **The short share string drops volume, rate and bit depth.** The library loads it at `sound_vol` 0.5 and `sfxr-to-wav` at
+  0.25, about 7 dB apart, both 8 bit. Keep the JSON.
+- For takes, do not use `mutate` (no limits, can write a NaN): jitter pitch and decay yourself, seeded.
+- Length is **at most** `(a² + s² + d²) * 100000 / 44100` seconds (`p_env_attack`, `p_env_sustain`, `p_env_decay`). A
+  `p_freq_limit` above 0 can end it sooner. Pitch: `Hz = 3528 * (p_base_freq² + 0.001)`.
+- The renderer counts clipped samples in `clipping`. Require 0. Peak of a sine is about
+  `2 * (exp(sound_vol) - 1) * (1 + 2 * p_env_punch)` (computed), half for a square wave.
 
 In your own synth code: seed every random source, guard buffer writes, assert finite, not silent and exact length,
 then scale to about 0.88 of full scale (**read**: nanolize `references/audio.md`).
@@ -76,17 +80,43 @@ then scale to about 0.88 of full scale (**read**: nanolize `references/audio.md`
 - Give each category a cap and a rule for who loses. Start (idea): steps 4, impacts 8, voice lines 1, music 1.
 - Test the busiest moment. Limits of other engines were not read.
 
+With many sources in your own mixer, use virtual voices (**read**:
+[Earth Online](https://github.com/duolahypercho/earthonline)):
+
+- Every 4 steps, score each source as `level * 4^priority`, with its own priority number. Multiply the score of a playing
+  voice by 1.5, so voices do not swap back and forth. Mix the best 64 of up to 384.
+- The others stay **virtual**: their playhead moves on. Fade changes over 12 ms. The audio thread never allocates or locks.
+- Start and stop at two distances (110 m in, 130 m out for its traffic).
+- One loop on two sources in step sounds hollow. Offset each by its id and vary pitch by ±8 %.
+- **Check:** among 150 loud priority 1 sources, one quiet priority 7 source is heard.
+
+Engine and crash sound are in [vehicles and traffic](vehicles-and-traffic.md).
+
 ## Music: ACE-Step 1.5
 
 All **read** in the code unless marked.
 
-- Settings: `instrumental` true for beds; `bpm` 30 to 300; `keyscale`; `timesignature`; `duration` 10 to 600 s.
-- Repeatable runs: `use_random_seed` false and a fixed `seed`. Keep both with the file.
-- Turbo models use 8 `inference_steps`.
-- Ask for `wav32` or `flac`. Output is 48 kHz.
-- `enable_normalization` is on and sets the **peak** to -1 dBFS (`audio_utils.py:72`). Its docstring says
-  loudness. It is not. Set loudness after.
-- `repaint_wav_crossfade_sec` is 0.0 by default: a repainted region is spliced with a hard cut.
+- **Beds: pass `lyrics="[Instrumental]"`.** `generate_music` never reads the `instrumental` field.
+- `bpm` (30 to 300), `keyscale` and `timesignature` are fields; style and instruments go in the caption; sections go in the
+  lyrics as tags. `duration` 10 to 600 s.
+- **Keep the caption short.** The prompt is cut at 256 tokens, and tempo and key come last.
+- Repeatable runs: `use_random_seed` false and **one seed per item**: the default batch is 2 and one seed fixes only the
+  first. A `reference_audio` file is sliced at random, outside the seed.
+- Turbo models use 8 `inference_steps`. Set `shift` 3.0 yourself (the docs recommend it; the default is 1.0).
+- Ask for `wav32` or `flac` (48 kHz). `enable_normalization` is on and sets the **peak** of the whole file to -1 dBFS. Its docstring says
+  loudness. It is not. For patches and stems turn it off, or the kept audio changes level. Set loudness after.
+- Variants: keep `seed`, change `retake_seed`, raise `retake_variance` from 0 (the same take) to 1.
+- **BPM is a hint:** its authors say 120 may come out as 118 or 122. Measure the beats before you cut a loop.
+
+**Repaint** (redo or extend a part):
+
+- `repaint_wav_crossfade_sec` and `repaint_latent_crossfade_frames` are accepted and **ignored**. `repaint_mode` and
+  `repaint_strength` (`s`) decide. Balanced mode fades the waveform over `0.05 * (1 - s)` s: 25 ms at the default 0.5, a
+  hard cut at 1.0. Conservative mode fades 50 ms.
+- `s` 0 keeps most and 1.0 keeps nothing. The comment in the code says the reverse.
+- In a script set `chunk_mask_mode` to `explicit` (the default `auto` does not mark the interval), and set `instruction`
+  from `constants.TASK_INSTRUCTIONS`: it stays the text-to-music one. Region edges land on 40 ms steps.
+- To extend, start the region below 0 or end it past the file. Stems and added layers need a base model, not turbo.
 
 **Before you install or start it**
 
@@ -94,13 +124,13 @@ All **read** in the code unless marked.
 |---|---|---|
 | macOS scripts run `git fetch` at launch | `CHECK_UPDATE` | set `false` |
 | If `uv` is missing they ask, then pipe a download into a shell | `install_uv.sh:58` | install `uv` first |
-| Portable build may `pip install` MLX packages unasked | `start_gradio_ui_macos.sh:269` | treat as unpinned |
+| Portable build may `pip install` MLX unasked | `start_gradio_ui_macos.sh:269` | treat as unpinned |
 | Models load with `trust_remote_code=True` | `llm_inference.py:404` | pin revision, read its `.py` |
 | No API key, no authentication | `api/http/auth.py:67` | keep `127.0.0.1` or set `ACESTEP_API_KEY` |
 | Bundled agent skills can send data to outside APIs | `.claude/skills/` | decide before opening the clone in an agent |
 
 On a Mac the memory budget is `torch.mps.recommended_max_memory()`, less than the RAM (`gpu_config.py:595`).
-The model download is about 10 GB (reported).
+The download is about 10 GB (reported).
 
 **Rights.** Code: MIT (`LICENSE`). Weights and training data: the model cards are reported to say MIT, and licensed,
 royalty-free or synthetic data. We could not open them. The README asks you to check originality and disclose AI use.
@@ -111,8 +141,15 @@ royalty-free or synthetic data. We could not open them. The README asks you to c
   `pipeline.py`, `kokoro.js/voices/`). The voice list in `kokoro.js/src/voices.js` grades all three **D**, with
   target quality C. Audition them before you plan a Spanish game around them. The accent was not checked.
 - **JavaScript is English only.** `kokoro.js` comments out the other voices and its phonemiser knows `a` and `b`.
-- Spanish text goes through eSpeak NG and is split at sentence ends into chunks of about 400 characters. Over 510
-  phonemes it is cut off with only a warning (**read**). Keep one sentence per line.
+- Spanish text goes through eSpeak NG and is split only at sentence ends, into chunks of up to about 400 characters. A
+  longer sentence stays whole. Over 510 phonemes it is cut off, **silently**: the package disables its own log messages at
+  import (**read**). Call `logger.enable("kokoro")` and keep lines short, about 300 characters at most (idea).
+- **Dry run the whole script:** `KPipeline(lang_code='e', model=False)` gives phonemes and no audio. Check the length and
+  names, and check that every symbol is in `model.vocab`: unknown ones are dropped without a word.
+- Fix a name by editing its phoneme string and passing it to `generate_from_tokens`.
+- `"ef_dora,em_alex"` averages two voices. Audition short barks too: the style depends on line length (inferred).
+- Lip sync: `result.pred_dur` counts frames of 25 ms per phoneme, plus start and end markers.
+- eSpeak `es` is Spain; `es-419` in `pipeline.g2p` may give Latin American phonemes (idea).
 - Output is 24 kHz mono. Resample on export.
 - English may download a spaCy model at first run (**read**: `misaki/en.py:527`). Do the first run on purpose.
 - Mac GPU: `PYTORCH_ENABLE_MPS_FALLBACK=1` (reported by its README).
@@ -126,9 +163,11 @@ needs written consent that names the game and the use.
 
 ## Loops that close
 
-1. Choose tempo so the loop is a whole number of samples: `N = bars * beats * 60 * rate / bpm`.
+1. Choose tempo so the loop is a whole number of samples (generated music: the measured one):
+   `N = bars * beats * 60 * rate / bpm`.
    At 120 BPM, 4/4, 8 bars, 48 kHz: `N = 768000`.
-2. Render `N` plus a tail. Cross-fade the tail into the head, equal power, 50 to 200 ms (idea). Cut to `N`.
+2. In your own synth, run filters round the buffer twice and use whole tone cycles. Else render `N` plus a tail,
+   cross-fade the tail into the head, equal power, 50 to 200 ms (idea), and cut to `N`.
 3. Master in WAV. Test what you ship, after decoding it.
 4. Loop with the engine's loop flag, never by playing again when a sound ends.
 
@@ -184,6 +223,9 @@ An engine's decoder may differ. Trust no format by name. Record the engine outpu
 | one onset near each event (6 dB rise, 20 ms window, **read**: nanolize `soundcheck.py`) | the mix in the game, on a phone speaker and on headphones |
 | two synth runs give equal bytes | whether repetition tires, whether a voice acts |
 
+Also without ears (not run): equal hashes for one request twice; after a repaint with normalization off, no change outside the
+region and its fade.
+
 A click test misses cuts. In our sweep **without** the expected length, it caught 100 of 100 random
 cuts of steady tones, but 20 of 100 cuts of a drum loop and 35 of 100 of a noise bed (**measured**). Noise hides a
 cut from the waveform. **Always pass the expected length**: a bad cut almost always changes it.
@@ -233,7 +275,7 @@ they run with no fence (lines 281, 557): **on a Mac, never set that**. Its captu
 | Impacts cut off | voice limit of 1 | raise `max_polyphony` |
 | Buried effects | music peak normalized | set loudness and bus levels |
 | Loop clicks | codec length, import trim | check length, Trim off |
-| Line ends early | over 510 phonemes | one sentence per line |
+| Line ends early, no message | over 510 phonemes | short lines, dry run |
 
 ## Not done
 
@@ -242,14 +284,17 @@ the Sony loudness document were not opened. Nothing here is legal advice.
 
 ## Sources
 
-Read on 2026-12-30.
+Read on 2026-12-30 and 2026-12-31.
 
 | Source | Commit | Licence |
 |---|---|---|
 | [chr15m/jsfxr](https://github.com/chr15m/jsfxr) | `b7b6aa27` | Unlicense (`UNLICENSE`) |
-| [ace-step/ACE-Step-1.5](https://github.com/ace-step/ACE-Step-1.5) | `2e59c9d0` | MIT (`LICENSE`), code |
+| [ACE-Music/ACE-Step-1.5](https://github.com/ACE-Music/ACE-Step-1.5) | `2e59c9d0` | MIT (`LICENSE`), code |
 | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) | `dfb907a0` | Apache-2.0 (`LICENSE`), code |
 | [hexgrad/misaki](https://github.com/hexgrad/misaki) | `fba12365` | Apache-2.0 (`LICENSE`) |
+| Earth Online, linked above | `cef5689f` | Apache-2.0 for its own code; only the ideas |
 | [NVlabs/nanolize](https://github.com/NVlabs/nanolize) | `7971439b` | Apache-2.0; harness lists third-party files with their own terms |
 | [godot-docs](https://github.com/godotengine/godot-docs), [godot](https://github.com/godotengine/godot) | `c8f23328`, `b729a56c` | not checked |
 | [FFmpeg](https://github.com/FFmpeg/FFmpeg), [Web Audio spec](https://github.com/WebAudio/web-audio-api) | `cf5d3bd7`, `f0d739d8` | not checked |
+
+[Sources, one by one](../sources/README.md).

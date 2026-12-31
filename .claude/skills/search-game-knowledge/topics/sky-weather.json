@@ -1,0 +1,197 @@
+{
+ "topic": "sky-weather",
+ "guide": "sky-light-and-weather.md",
+ "nodes": [
+  {
+   "id": "workflow:light-ledger",
+   "type": "workflow",
+   "label": "Light ledger",
+   "summary": "One row per light term with no source, lifted shade or capped darkness, tagged in code and tested, with a switch that turns all of them off.",
+   "tags": [
+    "light",
+    "qa"
+   ],
+   "aliases": [
+    "registro de luces",
+    "luz falsa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:two-light-scales",
+   "type": "risk",
+   "label": "Day and night light scales differ",
+   "summary": "Emitters calibrated on a night rig can be hundreds of times too strong by day; compare units per lux of sun and lamps.",
+   "tags": [
+    "light",
+    "units"
+   ],
+   "aliases": [
+    "lux",
+    "unidades de luz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:night-street-exposure",
+   "type": "technique",
+   "label": "Night exposure on the lit street",
+   "summary": "Meter an 18% card at street lux (9 lx), then use Krawczyk's adapted key (about 0.11) so lamps carry the frame.",
+   "tags": [
+    "night",
+    "exposure"
+   ],
+   "aliases": [
+    "exposicion nocturna"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:lamp-photocell",
+   "type": "technique",
+   "label": "Lamps switch one by one",
+   "summary": "Each lamp has its own turn-on lux (ANSI C136.10, 11 to 22 lx), output spread, colour bin and fault rate from a stable seed.",
+   "tags": [
+    "night",
+    "city"
+   ],
+   "aliases": [
+    "farolas",
+    "encendido de farolas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:nearest-caster-penumbra",
+   "type": "technique",
+   "label": "Penumbra from the nearest caster",
+   "summary": "Width 0.0093 per metre of beam distance; take the nearest caster, not the mean, then filter with a Vogel disc.",
+   "tags": [
+    "shadow"
+   ],
+   "aliases": [
+    "penumbra",
+    "sombras suaves"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:sun-wall-bounce",
+   "type": "technique",
+   "label": "Sunlit wall bounce from the sun map",
+   "summary": "Sample the far sun depth map as small lit patches to add the first bounce from sunlit walls into shade.",
+   "tags": [
+    "gi",
+    "city"
+   ],
+   "aliases": [
+    "rebote de luz",
+    "luz indirecta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:shade-too-blue",
+   "type": "symptom",
+   "label": "Shade looks too blue",
+   "summary": "Sky-lit shade with a sun white balance reads bluer than in photos; remove about half the cast in shaded pixels only.",
+   "tags": [
+    "color"
+   ],
+   "aliases": [
+    "sombra azul"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:muddy-hazy-horizon",
+   "type": "symptom",
+   "label": "Haze turns the horizon grey",
+   "summary": "Aerosol extinction used as absorption gives albedo near 0.5, so more haze darkens the sky.",
+   "tags": [
+    "sky"
+   ],
+   "aliases": [
+    "horizonte gris",
+    "bruma"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:wet-street-streaks",
+   "type": "technique",
+   "label": "Wet street streaks",
+   "summary": "Darken albedo, lower roughness and add an anisotropic GGX lobe (0.14 along, 0.02 across) for lamp streaks.",
+   "tags": [
+    "weather",
+    "materials"
+   ],
+   "aliases": [
+    "suelo mojado",
+    "reflejos de lluvia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:fog-lamp-glow",
+   "type": "technique",
+   "label": "Lamp glow in fog",
+   "summary": "Henyey-Greenstein lobes broadened by optical depth, with reduced extinction on the lamp's path.",
+   "tags": [
+    "fog",
+    "night"
+   ],
+   "aliases": [
+    "niebla",
+    "halo de farola"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:contact-hardening",
+   "type": "technique",
+   "label": "Contact-hardening shadows",
+   "summary": "Edge sharp at the contact and softer far away, about 9 mm per metre for the sun. Three.js PCFShadowMap does not do it.",
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:ambient-occlusion",
+   "type": "technique",
+   "label": "Ambient occlusion",
+   "summary": "Dims indirect light only. Three.js r188 has GTAONode for WebGPU, default radius 0.25, no temporal filter.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:light-ledger",
+   "to": "risk:two-light-scales",
+   "rel": "fixes",
+   "why": "finds unsourced and mis-scaled light"
+  },
+  {
+   "from": "risk:two-light-scales",
+   "to": "technique:night-street-exposure",
+   "rel": "conflicts_with",
+   "why": "the meter needs one lamp scale"
+  },
+  {
+   "from": "technique:nearest-caster-penumbra",
+   "to": "technique:contact-hardening",
+   "rel": "implements",
+   "why": "contact-hardening for a shadow map"
+  },
+  {
+   "from": "technique:sun-wall-bounce",
+   "to": "technique:ambient-occlusion",
+   "rel": "improves",
+   "why": "adds back light where occlusion only removes it"
+  },
+  {
+   "from": "technique:lamp-photocell",
+   "to": "technique:night-street-exposure",
+   "rel": "precedes",
+   "why": "decides which lamps are lit"
+  }
+ ]
+}

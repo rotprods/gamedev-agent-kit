@@ -1,0 +1,343 @@
+{
+ "topic": "water-and-shore",
+ "guide": "surf-and-shore.md",
+ "nodes": [
+  {
+   "id": "technique:ocean-camera-lod",
+   "type": "technique",
+   "label": "Camera-centred ocean LODs",
+   "summary": "Ring patches that double in size, morph by square distance and snap to their grid; scale follows camera height in powers of two.",
+   "tags": [
+    "water",
+    "lod"
+   ],
+   "aliases": [
+    "clipmap de océano",
+    "niveles de detalle del mar",
+    "ocean clipmap"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:jacobian-foam-sim",
+   "type": "technique",
+   "label": "Persistent foam from wave pinching",
+   "summary": "Foam born where the displacement determinant drops, plus shore depth; advected, faded and drawn by eroding a texture.",
+   "tags": [
+    "water",
+    "foam"
+   ],
+   "aliases": [
+    "espuma del mar",
+    "simulación de espuma",
+    "whitecaps"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shallow-wave-damping",
+   "type": "technique",
+   "label": "Depth damping of waves",
+   "summary": "Scale each wavelength band by saturate(2*depth/wavelength) using a depth map cleared to deep water.",
+   "tags": [
+    "water",
+    "coast"
+   ],
+   "aliases": [
+    "atenuación en aguas someras",
+    "oleaje en la orilla",
+    "shoaling"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ocean-height-query",
+   "type": "technique",
+   "label": "Water height queries for physics",
+   "summary": "Invert horizontal displacement by four iterations, pick LOD by object size, read back GPU results asynchronously.",
+   "tags": [
+    "water",
+    "physics"
+   ],
+   "aliases": [
+    "flotabilidad",
+    "altura del agua",
+    "buoyancy query"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:water-ripple-sim",
+   "type": "technique",
+   "label": "Camera-following ripple simulation",
+   "summary": "Height and velocity field with clamped wave speed, damping, land boundary and NaN reset, fed by band-limited sphere forces.",
+   "tags": [
+    "water",
+    "physics"
+   ],
+   "aliases": [
+    "estelas",
+    "ondas dinámicas",
+    "wakes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:underwater-mask",
+   "type": "technique",
+   "label": "Underwater mask and meniscus",
+   "summary": "Redraw the surface into a front/back mask, fill holes, fog only under it and darken the line by steps of ten percent.",
+   "tags": [
+    "water",
+    "underwater"
+   ],
+   "aliases": [
+    "línea de flotación",
+    "bajo el agua",
+    "waterline"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:terrain-depth-bake",
+   "type": "technique",
+   "label": "Top-down seabed depth bake",
+   "summary": "Render terrain once from above with LOD forced to full and shadows off, then use it for damping and shore foam.",
+   "tags": [
+    "water",
+    "terrain"
+   ],
+   "aliases": [
+    "mapa de profundidad del fondo",
+    "batimetría",
+    "depth cache"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:water-inverted-patches",
+   "type": "symptom",
+   "label": "Underwater patches on rough sea",
+   "summary": "Folded waves flip the front-face flag and draw patches as if seen from below when viewed from above.",
+   "tags": [
+    "water"
+   ],
+   "aliases": [
+    "manchas invertidas en el mar",
+    "artefactos de oleaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:analytic-surf",
+   "type": "technique",
+   "label": "Analytic breaking surf",
+   "summary": "Surf as a function of shore distance, along-shore position and time: closed-form travel time, breaking depth and a cross-section that turns into a bore. No simulation state.",
+   "tags": [
+    "water",
+    "coast",
+    "shader"
+   ],
+   "aliases": [
+    "surf",
+    "breaking wave",
+    "rompiente",
+    "olas rompiendo",
+    "playa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:swell-arrival-cook",
+   "type": "technique",
+   "label": "Cook swell crests from bathymetry",
+   "summary": "Fast marching gives wave arrival time over measured depth, energy flux along rays gives sheltering. Stored in one texture and read by the surf shader.",
+   "tags": [
+    "water",
+    "coast",
+    "data"
+   ],
+   "aliases": [
+    "bathymetry",
+    "refraction",
+    "batimetria",
+    "refraccion del oleaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shallow-water-window",
+   "type": "technique",
+   "label": "Camera-following shallow water solver",
+   "summary": "A 256 cell grid near the player with hydrostatic reconstruction runs up the beach, keeps still water still and remembers wetness, film and foam.",
+   "tags": [
+    "water",
+    "simulation",
+    "gpu"
+   ],
+   "aliases": [
+    "beach fluid",
+    "swash",
+    "aguas someras",
+    "resaca"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:wet-sand-memory",
+   "type": "technique",
+   "label": "Wet sand with separate decays",
+   "summary": "Darkness, mirror film, foam and strand line each decay at their own rate: film in seconds, darkness in tens of seconds.",
+   "tags": [
+    "water",
+    "material",
+    "coast"
+   ],
+   "aliases": [
+    "wet sand",
+    "arena mojada",
+    "linea de marea"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:underwater-meter",
+   "type": "technique",
+   "label": "Underwater exposure meter",
+   "summary": "Meter the modelled water at the eye, open at most five stops and remove only half the colour cast. Use still-water depth so crests do not pump it.",
+   "tags": [
+    "water",
+    "light",
+    "camera"
+   ],
+   "aliases": [
+    "underwater exposure",
+    "exposicion bajo el agua",
+    "submarino"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:water-from-absorption",
+   "type": "technique",
+   "label": "Water colour from absorption and backscatter",
+   "summary": "Published formulas turn a and bb per channel into reflectance and daylight loss, and a plus b into visibility. Mix waters by mixing these, then solve.",
+   "tags": [
+    "water",
+    "light"
+   ],
+   "aliases": [
+    "water colour",
+    "color del agua",
+    "turbidity",
+    "turbidez"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:curvature-caustics",
+   "type": "technique",
+   "label": "Caustics from wave curvature",
+   "summary": "Brightness is the inverse determinant of identity plus depth times refraction times the surface Hessian, clamped, blurred with depth and summed over two turned reads.",
+   "tags": [
+    "water",
+    "light",
+    "shader"
+   ],
+   "aliases": [
+    "caustics",
+    "causticas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:wind-foam-threshold",
+   "type": "technique",
+   "label": "Foam threshold from wind",
+   "summary": "Monahan whitecap cover sets the Jacobian threshold of each FFT cascade, divided by the trail each breaking crest leaves.",
+   "tags": [
+    "water",
+    "fft"
+   ],
+   "aliases": [
+    "foam",
+    "espuma",
+    "whitecaps",
+    "borreguillos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:wet-edge-sawtooth",
+   "type": "symptom",
+   "label": "Saw teeth on the shore",
+   "summary": "The wet band or the water edge zigzags along the terrain triangles on a flat beach. Key bands to an analytic foreshore and fade swash lift on coarse grids.",
+   "tags": [
+    "water",
+    "coast"
+   ],
+   "aliases": [
+    "sawtooth waterline",
+    "borde en dientes de sierra"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:sand-wet-line",
+   "type": "technique",
+   "label": "Wandering wet sand line",
+   "summary": "Switch from dry to damp sand below a height near the water, with noise on the line.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:jacobian-foam-sim",
+   "to": "technique:ocean-camera-lod",
+   "rel": "requires",
+   "why": "foam is stored per LOD"
+  },
+  {
+   "from": "technique:shallow-wave-damping",
+   "to": "technique:terrain-depth-bake",
+   "rel": "requires",
+   "why": "needs water depth"
+  },
+  {
+   "from": "technique:water-ripple-sim",
+   "to": "technique:ocean-camera-lod",
+   "rel": "part_of",
+   "why": "one sim per LOD"
+  },
+  {
+   "from": "technique:underwater-mask",
+   "to": "symptom:water-inverted-patches",
+   "rel": "conflicts_with",
+   "why": "mask relies on the front-face side"
+  },
+  {
+   "from": "technique:swell-arrival-cook",
+   "to": "technique:analytic-surf",
+   "rel": "improves",
+   "why": "crests and height follow the real bed"
+  },
+  {
+   "from": "technique:shallow-water-window",
+   "to": "technique:wet-sand-memory",
+   "rel": "implements",
+   "why": "stores wetness per cell"
+  },
+  {
+   "from": "technique:wet-sand-memory",
+   "to": "technique:sand-wet-line",
+   "rel": "improves",
+   "why": "moving and fading instead of a fixed height"
+  },
+  {
+   "from": "technique:wet-sand-memory",
+   "to": "symptom:wet-edge-sawtooth",
+   "rel": "fixes",
+   "why": "bands not keyed to triangle height"
+  }
+ ]
+}

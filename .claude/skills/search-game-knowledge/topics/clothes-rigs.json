@@ -1,0 +1,767 @@
+{
+ "topic": "clothes-rigs",
+ "guide": "clothes-and-rigs.md",
+ "nodes": [
+  {
+   "id": "technique:pose-aware-body-hiding",
+   "type": "technique",
+   "label": "Pose-aware body hiding under clothes",
+   "summary": "Hide skin covered by cloth, then unhide vertices greedily while doing so removes more visible hole than it adds poke-through, over all check poses.",
+   "tags": [
+    "character",
+    "clothing"
+   ],
+   "aliases": [
+    "ocultar cuerpo bajo la ropa",
+    "mascara de cuerpo",
+    "agujeros en la ropa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:skin-patch-refit",
+   "type": "technique",
+   "label": "Garment refit by skin patches",
+   "summary": "Move each cloth vertex with the best rigid turn of a weighted skin patch from source to target body; fall back to joint motion when far from skin.",
+   "tags": [
+    "character",
+    "clothing"
+   ],
+   "aliases": [
+    "reajustar ropa",
+    "transferir prenda",
+    "ropa a otro cuerpo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:raise-driver-skin",
+   "type": "technique",
+   "label": "Raise the driver skin, not the cloth",
+   "summary": "To restore clearance after a refit, move the hidden skin that steers the cloth so all layers move together, within a small cap.",
+   "tags": [
+    "clothing"
+   ],
+   "aliases": [
+    "holgura de la ropa",
+    "ropa atravesando la piel"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:rig-finite-difference-fit",
+   "type": "technique",
+   "label": "Fit through the live rig by finite differences",
+   "summary": "Probe each rig control, solve a damped least-squares step, line search, keep only valid improvements. No differentiable model needed.",
+   "tags": [
+    "character",
+    "fitting"
+   ],
+   "aliases": [
+    "ajuste a foto",
+    "alinear retrato",
+    "encaje automatico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:regional-regression-floors",
+   "type": "principle",
+   "label": "Per-region no-regression floors",
+   "summary": "An iteration is rejected if any already good region loses more than a small margin, whatever the total score gains.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "no empeorar zonas",
+    "control por regiones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hair-distance-field",
+   "type": "technique",
+   "label": "Shared distance field for hair contact",
+   "summary": "A small signed grid of the dressed torso used by CPU guides and the GPU follower shader, so simulation and drawing agree.",
+   "tags": [
+    "hair",
+    "web"
+   ],
+   "aliases": [
+    "colision de pelo",
+    "pelo sobre los hombros",
+    "campo de distancia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:contact-adds-velocity",
+   "type": "symptom",
+   "label": "Hair jumps after touching the body",
+   "summary": "In Verlet solvers a position correction becomes velocity. Apply the same correction to the previous position.",
+   "tags": [
+    "hair",
+    "physics"
+   ],
+   "aliases": [
+    "pelo salta",
+    "el cabello sale disparado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:godot-white-hair",
+   "type": "symptom",
+   "label": "Hair imports white in Godot",
+   "summary": "glTF vertex colour is imported but not used as albedo until vertex_color_use_as_albedo is enabled on the material.",
+   "tags": [
+    "godot",
+    "import"
+   ],
+   "aliases": [
+    "pelo blanco",
+    "color de vertice"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:fold-crushing",
+   "type": "symptom",
+   "label": "Folds flattened after push-out",
+   "summary": "Projecting each buried vertex on its own crushes folds; move the patch together first.",
+   "tags": [
+    "clothing"
+   ],
+   "aliases": [
+    "pliegues aplastados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:metamorphic-asset-test",
+   "type": "technique",
+   "label": "Metamorphic tests for asset code",
+   "summary": "Reorder parts, add a root joint, shift the origin and resample, then require the same physical result within stated tolerances.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "pruebas metamorficas",
+    "test sin verdad de referencia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:round-trip-conform",
+   "type": "metric",
+   "label": "Round-trip deviation",
+   "summary": "Export and re-import a template; maximum vertex deviation should be near zero (under 0.02 mm). It does not judge looks.",
+   "tags": [
+    "qa",
+    "import"
+   ],
+   "aliases": [
+    "ida y vuelta",
+    "desviacion de vertices"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:mhclo-fitting",
+   "type": "technique",
+   "label": "Barycentric clothes binding (mhclo)",
+   "summary": "Each garment vertex = three weighted body vertices plus an offset scaled by body part size. The same binding transfers skin weights and face shapes.",
+   "tags": [
+    "characters",
+    "clothes"
+   ],
+   "aliases": [
+    "ajuste de ropa",
+    "vestir personaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:mpfb-scripted-character",
+   "type": "workflow",
+   "label": "Character by script with MPFB",
+   "summary": "Macros, targets, feet on ground, rig, body parts, proxy, clothes, skin. Verify every named part afterwards.",
+   "tags": [
+    "characters",
+    "blender"
+   ],
+   "aliases": [
+    "personaje por script",
+    "generar persona"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:mpfb-game-export",
+   "type": "workflow",
+   "label": "Game export order for MPFB",
+   "summary": "Copy, bake body keys, add face keys, interpolate them to children, then bake masks and delete helpers last.",
+   "tags": [
+    "characters",
+    "export"
+   ],
+   "aliases": [
+    "exportar personaje",
+    "blendshapes ARKit"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:garment-does-not-follow",
+   "type": "symptom",
+   "label": "Part of a garment does not follow the body",
+   "summary": "Refit after helper geometry was deleted leaves bound vertices where they were, with no error.",
+   "tags": [
+    "clothes"
+   ],
+   "aliases": [
+    "la ropa no sigue al cuerpo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:conservative-body-mask",
+   "type": "technique",
+   "label": "Shrunk hide mask under clothes",
+   "summary": "Hide body vertices under a garment only where every touching face is fully covered, so no edge holes appear.",
+   "tags": [
+    "clothes"
+   ],
+   "aliases": [
+    "mascara bajo la ropa",
+    "piel atraviesa la ropa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:strand-cluster-hair-cards",
+   "type": "technique",
+   "label": "Hair cards from strand clusters",
+   "summary": "K-means on strand roots, then PCA per cluster gives one oriented card with UVs.",
+   "tags": [
+    "hair",
+    "lod"
+   ],
+   "aliases": [
+    "tarjetas de pelo",
+    "cabello en cards"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ray-portal-hair-bake",
+   "type": "technique",
+   "label": "Ray portal hair bake",
+   "summary": "A card with a Ray Portal material sends bake rays into the strands behind it, limited by ray length.",
+   "tags": [
+    "hair",
+    "baking"
+   ],
+   "aliases": [
+    "hornear pelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:interior-difference",
+   "type": "technique",
+   "label": "Interior difference score",
+   "summary": "Mean grey difference over cells that are figure in both aligned images; sees faces and panels that outline IoU cannot.",
+   "tags": [
+    "review",
+    "metric"
+   ],
+   "aliases": [
+    "diferencia interior"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:self-fold-closed-mesh",
+   "type": "symptom",
+   "label": "Closed mesh folds through itself",
+   "summary": "Edge counts report zero defects while one surface has been pushed through another and left a visible hole.",
+   "tags": [
+    "geometry"
+   ],
+   "aliases": [
+    "malla que se atraviesa",
+    "autointersección"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ray-parity-self-intersection",
+   "type": "technique",
+   "label": "Ray parity self-intersection test",
+   "summary": "Step sampled vertices outward and count ray hits with three skew rays; odd majority means the vertex is inside the mesh.",
+   "tags": [
+    "geometry",
+    "check"
+   ],
+   "aliases": [
+    "prueba de paridad de rayos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:turntable-hole-fill",
+   "type": "technique",
+   "label": "Turntable hole flood fill",
+   "summary": "Flood the background from the image border at four angles; unreached background inside the figure is a hole.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "agujeros en giro",
+    "relleno por inundación"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bake-bind-identity",
+   "type": "technique",
+   "label": "Bake world transform then bind with identity",
+   "summary": "For code-built skinned meshes: bake, identity mesh, update bone matrices, make skeleton, bind, then pose.",
+   "tags": [
+    "rig",
+    "threejs"
+   ],
+   "aliases": [
+    "enlazar esqueleto",
+    "matriz identidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:voxel-geodesic-weights",
+   "type": "technique",
+   "label": "Voxel geodesic skin weights",
+   "summary": "Distances through the solid voxelised body with weight 1/d^3 and four influences; limbs stop pulling across gaps.",
+   "tags": [
+    "rig",
+    "skinning"
+   ],
+   "aliases": [
+    "pesos geodésicos",
+    "skinning por vóxeles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:proximity-weight-blend",
+   "type": "technique",
+   "label": "Proximity weight blending across parts",
+   "summary": "Blend weights of nearby vertices from all parts within 0.006 of height to close posed cracks without welding.",
+   "tags": [
+    "rig",
+    "skinning"
+   ],
+   "aliases": [
+    "mezcla de pesos por cercanía",
+    "costuras"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:coverage-is-failure",
+   "type": "principle",
+   "label": "Unsampled means failed",
+   "summary": "A test that did not reach a clip, mesh or angle must report unevaluated or fail, never pass.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "cobertura obligatoria",
+    "sin evaluar no es aprobado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:flash-meter",
+   "type": "technique",
+   "label": "Flash and flicker meter",
+   "summary": "Per-block opposing changes over captured frames at 24 Hz or more, flagging more than three flashes per second.",
+   "tags": [
+    "vfx",
+    "safety"
+   ],
+   "aliases": [
+    "destellos",
+    "parpadeo",
+    "fotosensibilidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:material-rebuild-hitch",
+   "type": "symptom",
+   "label": "Hitch when an effect light appears",
+   "summary": "Changing the number of visible lights makes three.js rebuild lit materials at the moment of impact.",
+   "tags": [
+    "threejs",
+    "performance",
+    "vfx"
+   ],
+   "aliases": [
+    "tirón al encender una luz",
+    "recompilación de materiales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:geodesic-voxel-skinning",
+   "type": "technique",
+   "label": "Geodesic voxel skin weights",
+   "summary": "Solid voxels plus mesh edges as one graph; Dijkstra from each joint; weight 1/(0.5d+0.5d^2)^2. No network, works on meshes with holes.",
+   "tags": [
+    "rig",
+    "skinning"
+   ],
+   "aliases": [
+    "voxel binding",
+    "pesos de piel",
+    "skinning geodesico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:six-view-solid-voxels",
+   "type": "technique",
+   "label": "Solid voxels from six depth views",
+   "summary": "Six orthographic depth renders; inside if between front and back on at least 2 of 3 axes. Tolerates non-watertight meshes.",
+   "tags": [
+    "voxel",
+    "mesh"
+   ],
+   "aliases": [
+    "voxelizar solido",
+    "malla no estanca"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:closest-point-bake",
+   "type": "technique",
+   "label": "Bake by closest point on the source",
+   "summary": "Texel position on the new mesh is projected to the nearest point of the dense mesh before sampling, then empty texels are inpainted.",
+   "tags": [
+    "bake",
+    "uv"
+   ],
+   "aliases": [
+    "horneado de texturas",
+    "bake"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:vroid-class-bone-names",
+   "type": "technique",
+   "label": "UniRig VRoid class for humanoid bone names",
+   "summary": "Setting assign_cls to vroid makes UniRig name bones J_Bip_* by order; the shipped setting gives bone_0, bone_1. Verify positions.",
+   "tags": [
+    "rig",
+    "naming"
+   ],
+   "aliases": [
+    "nombres de huesos",
+    "esqueleto humanoide"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:unirig-merge-frame",
+   "type": "risk",
+   "label": "UniRig merge can misplace weights",
+   "summary": "Joints outside the mesh box, parented meshes with transforms, or a mirrored orientation match break the alignment in merge. Apply transforms and check joints first.",
+   "tags": [
+    "rig",
+    "merge"
+   ],
+   "aliases": [
+    "pesos en el hueso equivocado",
+    "transformaciones sin aplicar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:unirig-stale-extract",
+   "type": "risk",
+   "label": "UniRig reuses an old extracted mesh",
+   "summary": "The skeleton script does not re-read a mesh if tmp/<name>/raw_data.npz exists. Rename the file or force override.",
+   "tags": [
+    "rig",
+    "cache"
+   ],
+   "aliases": [
+    "cache antigua",
+    "esqueleto viejo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:texturing-loses-scale",
+   "type": "risk",
+   "label": "TRELLIS.2 texturing returns a unit-size mesh",
+   "summary": "The mesh is recentred and scaled to a unit cube and is not scaled back. Record centre and extent first.",
+   "tags": [
+    "scale",
+    "texture"
+   ],
+   "aliases": [
+    "escala perdida",
+    "texturizar malla propia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:part-overlap-iou",
+   "type": "technique",
+   "label": "Pairwise part IoU check",
+   "summary": "Fill-voxelise parts at 64 cells across the object and compare pairs; flag high overlap as duplicate or nested parts.",
+   "tags": [
+    "parts",
+    "check"
+   ],
+   "aliases": [
+    "solape de piezas",
+    "partes duplicadas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:holes-under-clothes",
+   "type": "symptom",
+   "label": "Holes when clothes change",
+   "summary": "Some exports have no skin under garments. Choose clothes before export or use a full body.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:parametric-face-fit",
+   "type": "technique",
+   "label": "Fit a parametric head to a photo",
+   "summary": "Solve identity, expression, pose and lens of a known head on detected points. Topology stays known; depth from one view leans to the average.",
+   "evidence": "reported"
+  },
+  {
+   "id": "metric:silhouette-iou",
+   "type": "metric",
+   "label": "Silhouette overlap (IoU)",
+   "summary": "Shared outline area divided by combined area. Blind inside the outline; losing a part with 14 percent of the area can still score 0.86.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hair-cards",
+   "type": "technique",
+   "label": "Hair cards by default",
+   "summary": "Use cards for groups, web and mobile; strands only for close PC shots. Decide before modelling the hair.",
+   "evidence": "idea"
+  },
+  {
+   "id": "tool:mpfb",
+   "type": "tool",
+   "label": "MPFB (MakeHuman for Blender)",
+   "summary": "Human generator add-on for Blender 4.2 or newer. Code is GPL v3, bundled assets CC0, and its authors say output carries no limitation.",
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:wrong-bone-follows",
+   "type": "symptom",
+   "label": "Mesh follows the wrong bone",
+   "summary": "UniRig copies weights from the nearest point, so surfaces that are close can take each other's bones.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:high-to-low-bake",
+   "type": "technique",
+   "label": "Bake from source to game mesh",
+   "summary": "Keep the generated mesh as source and bake colour, roughness, metallic, normal and occlusion onto a lighter copy with new UVs.",
+   "evidence": "idea"
+  },
+  {
+   "id": "tool:unirig",
+   "type": "tool",
+   "label": "UniRig",
+   "summary": "Predicts skeleton and skin weights for humans, animals and objects. MIT, with a GPL-3.0 folder. Public checkpoint trained on Articulation-XL2.0.",
+   "evidence": "read"
+  },
+  {
+   "id": "tool:trellis2",
+   "type": "tool",
+   "label": "TRELLIS.2",
+   "summary": "Image to textured GLB with base colour, metallic and roughness. No normal map, collision or rig. Stated need: Linux and an NVIDIA GPU with 24 GB.",
+   "evidence": "read"
+  },
+  {
+   "id": "tool:partcrafter",
+   "type": "tool",
+   "label": "PartCrafter",
+   "summary": "One image to 1-16 separate untextured marching-cubes meshes. Its MIT repository holds a file under a Tencent licence that excludes the EU.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:pose-aware-body-hiding",
+   "to": "symptom:holes-under-clothes",
+   "rel": "fixes",
+   "why": "Restores skin where hiding leaves a hole"
+  },
+  {
+   "from": "technique:skin-patch-refit",
+   "to": "technique:raise-driver-skin",
+   "rel": "precedes",
+   "why": "Refit first, then restore clearance"
+  },
+  {
+   "from": "technique:raise-driver-skin",
+   "to": "technique:skin-patch-refit",
+   "rel": "improves",
+   "why": "Keeps layers together"
+  },
+  {
+   "from": "technique:rig-finite-difference-fit",
+   "to": "technique:parametric-face-fit",
+   "rel": "alternative_to",
+   "why": "Works through any editable rig"
+  },
+  {
+   "from": "principle:regional-regression-floors",
+   "to": "technique:rig-finite-difference-fit",
+   "rel": "improves",
+   "why": "Stops local regressions"
+  },
+  {
+   "from": "principle:regional-regression-floors",
+   "to": "metric:silhouette-iou",
+   "rel": "improves",
+   "why": "Small parts cannot be lost in the total"
+  },
+  {
+   "from": "technique:hair-distance-field",
+   "to": "technique:hair-cards",
+   "rel": "part_of",
+   "why": "Contact for hair built from cards or strands"
+  },
+  {
+   "from": "technique:mhclo-fitting",
+   "to": "workflow:mpfb-scripted-character",
+   "rel": "part_of",
+   "why": "dresses the body"
+  },
+  {
+   "from": "workflow:mpfb-scripted-character",
+   "to": "workflow:mpfb-game-export",
+   "rel": "precedes",
+   "why": "export works on a built character"
+  },
+  {
+   "from": "workflow:mpfb-scripted-character",
+   "to": "tool:mpfb",
+   "rel": "requires",
+   "why": "services of the add-on"
+  },
+  {
+   "from": "technique:conservative-body-mask",
+   "to": "workflow:mpfb-scripted-character",
+   "rel": "part_of",
+   "why": "stops poke-through"
+  },
+  {
+   "from": "technique:conservative-body-mask",
+   "to": "symptom:holes-under-clothes",
+   "rel": "causes",
+   "why": "hidden body is gone once masks are baked"
+  },
+  {
+   "from": "technique:mhclo-fitting",
+   "to": "symptom:garment-does-not-follow",
+   "rel": "causes",
+   "why": "when bound helpers are deleted first"
+  },
+  {
+   "from": "technique:ray-portal-hair-bake",
+   "to": "technique:strand-cluster-hair-cards",
+   "rel": "requires",
+   "why": "cards are the bake target"
+  },
+  {
+   "from": "technique:ray-parity-self-intersection",
+   "to": "symptom:self-fold-closed-mesh",
+   "rel": "fixes",
+   "why": "finds the fold that edge counts miss"
+  },
+  {
+   "from": "symptom:self-fold-closed-mesh",
+   "to": "technique:turntable-hole-fill",
+   "rel": "measured_by",
+   "why": "the hole shows in turntable renders"
+  },
+  {
+   "from": "technique:voxel-geodesic-weights",
+   "to": "technique:bake-bind-identity",
+   "rel": "requires",
+   "why": "weights need a correctly bound mesh"
+  },
+  {
+   "from": "technique:proximity-weight-blend",
+   "to": "technique:voxel-geodesic-weights",
+   "rel": "improves",
+   "why": "closes cracks left at part joins"
+  },
+  {
+   "from": "technique:geodesic-voxel-skinning",
+   "to": "symptom:wrong-bone-follows",
+   "rel": "fixes",
+   "why": "distance through the volume does not jump across gaps"
+  },
+  {
+   "from": "technique:geodesic-voxel-skinning",
+   "to": "technique:six-view-solid-voxels",
+   "rel": "requires",
+   "why": "needs interior voxels"
+  },
+  {
+   "from": "technique:closest-point-bake",
+   "to": "technique:high-to-low-bake",
+   "rel": "part_of",
+   "why": "how the sample point is chosen"
+  },
+  {
+   "from": "tool:unirig",
+   "to": "technique:vroid-class-bone-names",
+   "rel": "implements",
+   "why": "class token in the config"
+  },
+  {
+   "from": "tool:unirig",
+   "to": "risk:unirig-merge-frame",
+   "rel": "causes",
+   "why": "merge.py and normalisation"
+  },
+  {
+   "from": "tool:unirig",
+   "to": "risk:unirig-stale-extract",
+   "rel": "causes",
+   "why": "force_override false"
+  },
+  {
+   "from": "tool:trellis2",
+   "to": "risk:texturing-loses-scale",
+   "rel": "causes",
+   "why": "preprocess_mesh"
+  },
+  {
+   "from": "technique:part-overlap-iou",
+   "to": "tool:partcrafter",
+   "rel": "works_in",
+   "why": "same score the training filter used"
+  }
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "topic": "walking-crowds",
+ "guide": "walking-and-crowds.md",
+ "nodes": [
+  {
+   "id": "technique:distance-driven-gait",
+   "type": "technique",
+   "label": "Drive the walk cycle by distance",
+   "summary": "Phase advances by distance moved over the stride measured from the baked clip for each body, so planted feet do not skate at any speed.",
+   "tags": [
+    "animation",
+    "crowd"
+   ],
+   "aliases": [
+    "marcha por distancia",
+    "distance matching",
+    "ciclo de caminar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:foot-sliding",
+   "type": "symptom",
+   "label": "Feet slide on the ground",
+   "summary": "A planted foot drifts while the body moves. Common causes: clip rate tied to time, stride not matched to speed, anchors kept across a snap.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "pies que patinan",
+    "foot skating",
+    "deslizamiento de pies"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:foot-lock",
+   "type": "technique",
+   "label": "World-space foot lock",
+   "summary": "Store a world anchor at touchdown, hold the foot there with IK, and release on lift, drift, reach or a root snap, with hysteresis.",
+   "tags": [
+    "animation",
+    "ik"
+   ],
+   "aliases": [
+    "anclar el pie",
+    "foot planting",
+    "fijar pies al suelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:foot-slide-cm",
+   "type": "metric",
+   "label": "Planted foot slide in centimetres",
+   "summary": "Horizontal drift of a planted ankle from its touchdown point. The source gates at 1.5 cm maximum and also reports the 95th percentile.",
+   "tags": [
+    "animation",
+    "qa"
+   ],
+   "aliases": [
+    "deslizamiento del pie",
+    "foot slide"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:inertialization",
+   "type": "technique",
+   "label": "Inertialization instead of cross-fade",
+   "summary": "On a clip switch keep the joint offsets and velocities and decay them with a critically damped spring while playing only the new clip.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "mezcla de poses",
+    "pose blending",
+    "inercializacion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bind-align-retarget",
+   "type": "technique",
+   "label": "Retarget with bind direction alignment",
+   "summary": "Correct each joint by the rotation between source and target bind bone directions, scale hips by leg length, set the floor by a percentile.",
+   "tags": [
+    "animation",
+    "mocap"
+   ],
+   "aliases": [
+    "retargeting de captura",
+    "adaptar mocap",
+    "A-pose T-pose"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:gait-cycle-closure",
+   "type": "technique",
+   "label": "Close a mocap cycle exactly",
+   "summary": "Spread the difference between first and last frame over all frames with weight 0.5 - u, so position and velocity both loop.",
+   "tags": [
+    "animation",
+    "mocap"
+   ],
+   "aliases": [
+    "cerrar el bucle",
+    "seamless loop",
+    "ciclo sin salto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:crowd-reaction-damping",
+   "type": "technique",
+   "label": "Peer penalty on crowd reactions",
+   "summary": "Softmax over reaction utilities, with each nearby person already reacting the same way lowering that utility, so crowds do not act as one.",
+   "tags": [
+    "crowd",
+    "behaviour"
+   ],
+   "aliases": [
+    "reacciones de la multitud",
+    "crowd reactions"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pavement-passing",
+   "type": "technique",
+   "label": "Passing on a narrow pavement",
+   "summary": "Give walkers lateral targets before they meet, score a row of slots, then squeeze and creep after long blocking.",
+   "tags": [
+    "crowd",
+    "navigation"
+   ],
+   "aliases": [
+    "esquivar peatones",
+    "acera",
+    "pedestrian avoidance"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:distance-driven-gait",
+   "to": "symptom:foot-sliding",
+   "rel": "fixes",
+   "why": "feet move with the ground"
+  },
+  {
+   "from": "technique:foot-lock",
+   "to": "symptom:foot-sliding",
+   "rel": "fixes",
+   "why": "the planted foot is held in the world"
+  },
+  {
+   "from": "symptom:foot-sliding",
+   "to": "metric:foot-slide-cm",
+   "rel": "measured_by",
+   "why": "drift from touchdown"
+  },
+  {
+   "from": "technique:inertialization",
+   "to": "technique:foot-lock",
+   "rel": "improves",
+   "why": "only the new clip drives contacts"
+  },
+  {
+   "from": "technique:gait-cycle-closure",
+   "to": "technique:distance-driven-gait",
+   "rel": "precedes",
+   "why": "a closed loop is needed before the odometer"
+  },
+  {
+   "from": "technique:gait-cycle-closure",
+   "to": "technique:bind-align-retarget",
+   "rel": "precedes",
+   "why": "cycles are cut and closed, then put on each skeleton"
+  },
+  {
+   "from": "technique:foot-lock",
+   "to": "technique:distance-driven-gait",
+   "rel": "requires",
+   "why": "a lock cannot hide a large stride error"
+  }
+ ]
+}

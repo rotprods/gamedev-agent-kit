@@ -1,0 +1,186 @@
+# Clothes, skin weights and face shapes on a scripted character
+
+For people built in code: body, clothes, hidden skin, bones, export. Route and permission come first:
+[game characters](game-characters.md).
+
+**How far to trust it.** We ran none of these tools and built no character. Everything is **read**: seen in the source of
+open projects, not run by us. **Author** marks a number its author measured, **computed** our own arithmetic, **idea**
+something nobody tried. MPFB's code is GPL v3, so this page takes method only. Calling it from your scripts inside Blender
+is its normal use (idea; not legal advice).
+
+## Decide first
+
+| Question | Why it matters |
+|---|---|
+| Parametric body, a mesh made by your own code, or a generated mesh? | Steps 1 to 3 need a parametric body. For a generated mesh, start at [AI meshes](ai-meshes.md) |
+| Which engine, and does it need A or T pose? | The rest pose must be set before face shapes are loaded |
+| Face capture or speech? | Then plan 52 ARKit shapes or visemes, and keep the helper geometry until they are copied |
+
+Short of time: a preset body, licensed garments, one outfit, two check poses (arms up, crouch).
+
+## 1. Build the person by script (MPFB)
+
+[MPFB](https://github.com/makehumancommunity/mpfb2) is MakeHuman for Blender.
+
+1. **Import.** An installed extension has a prefixed module name, so `import mpfb.services` fails. Enable the add-on, find the
+   module in `sys.modules` whose name ends with `mpfb`, then take each service from its
+   `MPFB_CONTEXTUAL_INFORMATION['SERVICES']`.
+2. **Keep this build order:** body with macros at scale 0.1 (metres), extra targets, feet back on the ground, rig, eyes and other
+   face parts and hair, expressions, body proxy, clothes, skin, eye material. Proxy before clothes, so it gets
+   the delete masks. `deserialize_from_dict` does all of it from one dictionary.
+3. **Start a preset from the full default dictionary.** Many keys are read without a default. A hand-written one without
+   `skin_mhmat` fails.
+4. **Set the macros.** All run from 0 to 1, default 0.5.
+
+| Macro | Meaning |
+|---|---|
+| `gender` | 0 female, 1 male |
+| `age` | 0 baby, 0.1875 child, 0.5 young, 0.75 middle age, 1.0 old |
+| `height`, `proportions` | 0.49 to 0.51 adds nothing for height. Not centimetres: measure the mesh |
+| `muscle`, `weight`, `cupsize`, `firmness` | relative |
+| `asian`, `caucasian`, `african` | plain multipliers, **not** rescaled to sum 1. Pass all three, divided by their sum |
+
+Three weights of 1.0 apply about three times the shape.
+
+5. **Check that every part arrived.** A missing asset only logs a warning, and two files with one name resolve by folder or
+   by first match. For each part, assert that its child object and `asset_source` match.
+
+## 2. Know the helper geometry
+
+The base mesh has 19,158 vertices. Only indices 0 to 13379 are the visible body. After them sit invisible cages for tongue,
+joints, eyes, lashes, teeth, genitals, tights, skirt and hair, hidden by a mask.
+
+- Measure height and bounds on the first 13,380 vertices only.
+- **Do every body change and every refit first. Delete helpers last, on a copy.** A vertex bound to a missing one
+  is skipped without an error and stays where its file put it. Before a refit, count vertices that point past the
+  end of the body: the count must be zero.
+- After a macro change call `HumanService.refit`. It refits the assets, then moves the bones to the new joints. Check knees and elbows.
+- Fit on the unposed body and let skin weights make the pose. Stored offsets are scaled but never turned with the surface,
+  so a sleeve fitted after a pose change drifts off the arm.
+
+## 3. Bind and refit clothes
+
+**MPFB garments (`.mhclo`).** Each garment vertex stores three body vertices, three weights and an offset:
+
+```
+p      = w1*v1 + w2*v2 + w3*v3 + offset * size        (per axis)
+size   = current distance between two named body vertices / the number stored for that axis
+file offset (x, y up, z)  ->  Blender (x, -z, y)
+```
+
+Read `v1..v3` from the body **with morphs applied**. To bind a garment you modelled, give its vertex groups the same names as
+body groups, then check thin parts (fingers, ears): the last matching step ignores which side a face points to.
+
+**Onto a different body.** [humanoit](https://github.com/azakhary/humanoit) moves cloth by a patch of skin, not one point:
+
+1. Take source skin within `r = 1.4 * d_near + 3 cm` (`d_near` = distance to the nearest skin).
+2. Weight each skin vertex by `(1 - (d/r)^2)^2 * area * (s^2 + 0.0001)`. `d` = its distance, `area` = the skin area it stands
+   for, `s` = share of skin weights it has in common with the cloth vertex.
+3. Find the best rigid turn of the patch from source to target (Horn's quaternion method). Turn the cloth offset from the
+   patch centre by it, and add the new patch centre.
+4. Down-weight skin more than 6 bones away from the vertex's own joints, so an arm does not drag the shirt.
+5. Loose hems have no useful skin. Set `t = smoothstep` from 0 at 8 cm from skin to 1 at 1 cm, and use
+   `t * patch result + (1 - t) * mean shift of its joints`.
+
+Then repair, in this order:
+
+- **Cloth that was outside and is now inside:** move the hidden skin that drives the fit, not the cloth, and refit. That keeps
+  layers and seams together. It caps the height to regain at 3 mm and the total skin move at 1 cm, in up to 5 rounds.
+- **A fold more than 12 mm deep in the skin:** lift the whole patch (4 cm radius) by one offset before moving single
+  vertices, or the folds collapse.
+- **"Is it inside?"** The sign from the closest face lies near open edges and between limbs. Count a point as buried only if
+  rays both ways in depth first hit a face that points outward.
+
+Check: a refit onto the source body moves nothing. On a larger body the skin gap stays close to the old one.
+
+## 4. Hide the skin under clothes, without holes
+
+**Simple and safe (MPFB).** For each face that touches the delete list but has a vertex outside it, drop all of that face's
+vertices from the list. The mask shrinks by one ring, so no hole opens at neck or cuff. Keep one mask per garment.
+
+**Posed characters (humanoit).**
+
+1. A vertex may be hidden if a ray from it meets the garment within 6 cm outward or 4 cm inward, the two normals have a dot
+   product of at least 0.3, and it is at least 1 cm from uncovered skin.
+2. In every check pose, sample 7 points per body triangle (centre, near each corner, near each edge middle) from 24 views:
+   8 azimuths at elevations -25, 0 and 40 degrees.
+3. Score area times view cosine: **plus** where hiding opens a hole, **minus** where shown skin draws a patch over the cloth.
+4. Show again the vertex with the largest positive gain, and repeat until none is left.
+
+A hidden point is no hole if the garment's inner face is within 4 cm behind it, or shown skin within 1.2 cm.
+
+**Check.** Render the dressed body over a bright colour in each pose, from several sides. Count background pixels inside the
+outline, and skin pixels over cloth. [img2threejs](https://github.com/img2threejs/img2threejs) flood fills the background from
+the image border; what it cannot reach is a hole. It fails when the largest is over 4 px and holes exceed 0.01 of the figure.
+It also fails when the figure was not separated from the background: a gradient once passed as a perfect figure (author).
+
+## 5. Bones and weights
+
+- **Clothes take their weights from the binding:** for each bone, `sum(w_k * body weight of v_k) / sum(w_k)`. No surface
+  transfer is needed, so cloth and body bend alike.
+- **Weld before weighting.** Open-edge vertices closer than 0.05 mm get the mean weights of their group, or seams crack.
+- **No binding: walk through the solid.** Voxelise the mesh, run shortest paths from each bone through solid
+  voxels, keep the top 4. The distance then cannot jump from arm to ribs. img2threejs uses `1/d^3`;
+  [UniRig](https://github.com/VAST-AI-Research/UniRig) uses `1/(0.5*d + 0.5*d^2)^2` from joints as a prior for its network.
+  In one test a far chest vertex took 8.6 % of the arm at power 2, 2.8 % at 3 and 0.9 % at 4 (author). Clamp `d` above zero.
+- **Keep hair, decals and panels rigid**, on one bone. A path from the neck runs through the skull, so hair took 8.1 % neck
+  weight and stretched (author).
+- **Clean noisy weights:** drop weights under 0.03, keep 4, normalise.
+- **A vertex with no weight** (outside every envelope) falls to the first bone in Three.js and makes a spike. Count them and
+  give each weight 1 on the nearest bone.
+- **Overlapping parts** crack at the shoulders, and welding does not help. To each vertex's weights add `w_q * (1 - d/R)^2`
+  for every vertex of another part within `R` = 0.006 of body height; keep 4, normalise, write after all reads. Holes fell from
+  974 to 287 pixels; dark creases rose 16 % (author).
+- **Give joints something to bend:** at least 3 separate edge rings within 0.35 of the bone length around each joint.
+
+## 6. Skin a mesh your own code made (Three.js)
+
+A wrong order looks plausible and deforms wrongly.
+
+1. Create bones parent first, each at `joint - parent joint`. Keep pose pivots at zero.
+2. `updateMatrixWorld(true)`, **then** `new Skeleton(bones)`.
+3. Bake each mesh's world matrix into its geometry. Put the mesh at identity under the root.
+4. `bind(skeleton, new Matrix4())`. Pose only after this. Mark the mesh so that the bake cannot run twice.
+5. Set `frustumCulled = false` or update bounds. The bounding sphere is from the rest pose, so a raised limb can make the
+   whole mesh vanish at the screen edge.
+
+Check: at rest every vertex matches the unskinned mesh. Turn one bone 90 degrees and compare one vertex with a hand calculation.
+For clips: every track must move its bone (a wrong name plays as stillness), and a planted foot slides at most 0.01 of height.
+
+## 7. Export face shapes
+
+On a copy, in order:
+
+1. Set the rest pose (for example T) **first**. Applying a pose as rest removes the shape keys of the body.
+2. Bake the body shape, then load visemes and the 52 ARKit shapes.
+3. Copy them to lashes, teeth, tongue and clothes through the binding: `child delta = w1*d1 + w2*d2 + w3*d3` of the body
+   deltas, keeping moves over 0.0001. This needs the helpers.
+4. Only now apply masks and subdivision, and delete helpers.
+5. Use the `GAMEENGINE` skin and clothes materials (colour with alpha, normal map, one roughness). The richer skins are Blender
+   node groups that do not export.
+
+Check after reimport: shape count per mesh, and `jawOpen` and `eyeBlink` present on lashes and teeth where they should be.
+
+## 8. Import faults
+
+| What you see | Cause and fix |
+|---|---|
+| Retargeted arms bent and low | MPFB's `game_engine` rig rests with arms lowered and bent. Apply its T pose file first. A pose made for another rig applies nothing, silently |
+| Joints fuller in Blender than in engine | Preserve Volume does not travel in FBX or glTF. Judge with it off (idea) |
+| A fur or hair shell stays still | Surface Deform does not export. Copy body weights to it and add an Armature modifier. |
+| White hair in Godot | colour is in `COLOR_0`: set `vertex_color_use_as_albedo` (seen with Godot 4.7.2) |
+| Thin hair cards with masked alpha | start the cutoff at 0.24 for cards, 0.47 for a hair volume, not 0.5 |
+| Relief inverted in Unreal | flip the green channel of the normal map; sRGB on for base colour only |
+| Fit slightly wrong everywhere | garment made for another body: compare joint positions first (humanoit refuses over 2 mm) |
+
+## Licences
+
+MPFB's bundled assets are CC0, and it claims nothing over your renders and exports. **Community asset packs are not covered.**
+MPFB guesses a licence by looking for text in a comment: a correct `AGPL3` line is reported as CC0. Read the raw `# license`
+lines of every garment, material and mesh file you use.
+
+## Not done
+
+- Distance limits are the authors' settings. Hair, cloth simulation and outfit swaps: not covered.
+
+[Sources, one by one](../sources/README.md)
