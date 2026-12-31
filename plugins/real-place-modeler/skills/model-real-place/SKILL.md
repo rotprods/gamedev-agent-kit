@@ -49,6 +49,16 @@ plans, a published figure, a photo with something of known size) and write where
 the map does not have, such as pools, steps or trees, is read from the aerial photo. Other countries, LiDAR and photo measuring:
 [references/data.md](references/data.md).
 
+Check the ground too, before anything stands on it. Public grids keep some roofs as ground (needs numpy):
+
+```bash
+python3 "$SKILL/scripts/check_elevation.py" my-place/data/terrain.json my-place/data/place.json --fix my-place/data/terrain-fixed.json
+```
+
+It finds roofs kept as ground, pits, spikes, missing cells and a turned grid. Compare each one with the aerial photo: a real mound looks
+like a roof, and in a steep old town one building in nine was reported. Name the right ones with `--keep`. To use the copy, keep the first
+file as `terrain-raw.json`, rename the fixed one to `terrain.json` and run `base_scene.py` again.
+
 With photos, solve where each one was taken from **before you model**. It gives the heights that the map does not have.
 Then a pixel of the photo is a place in metres, and a camera of the scene shows the same view:
 

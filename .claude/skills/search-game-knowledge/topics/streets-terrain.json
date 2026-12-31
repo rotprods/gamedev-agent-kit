@@ -167,6 +167,24 @@
     "nube de puntos"
    ],
    "evidence": "read"
+  },
+  {
+   "id": "tool:check-elevation",
+   "type": "tool",
+   "label": "check_elevation.py",
+   "summary": "Finds roofs kept as ground, pits, spikes, missing cells and a turned grid in public elevation data, against the footprints. In the skill model-real-place. In steep old towns many reports are real terraces.",
+   "tags": [
+    "terrain",
+    "lidar",
+    "checking"
+   ],
+   "aliases": [
+    "dtm check",
+    "comprobar terreno",
+    "tejado en el terreno",
+    "mdt"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -205,6 +223,12 @@
    "to": "technique:lidar-crown-segmentation",
    "rel": "improves",
    "why": "Removes estimator bias"
+  },
+  {
+   "from": "symptom:roads-float-or-sink",
+   "to": "tool:check-elevation",
+   "rel": "measured_by",
+   "why": "a roof kept as ground lifts the street beside it"
   }
  ]
 }

@@ -486,6 +486,24 @@
    "label": "State files do not hold the limits",
    "summary": "img2threejs orders steps but does not open evidence, counts only recorded refine reviews and lets the caps be set at start.",
    "evidence": "read"
+  },
+  {
+   "id": "tool:check-glb",
+   "type": "tool",
+   "label": "check_glb.py",
+   "summary": "Checks an exported .glb or .gltf without an engine: size, axes, origin, UVs, textures, weights, animation, faces against normals. In the skill game-asset-conventions. Tried on 82 published models.",
+   "tags": [
+    "gltf",
+    "export",
+    "checking"
+   ],
+   "aliases": [
+    "validate glb",
+    "comprobar glb",
+    "revisar exportacion",
+    "wrong size in engine"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -614,6 +632,12 @@
    "to": "metric:jump-apex-error",
    "rel": "measured_by",
    "why": "The log shows the apex"
+  },
+  {
+   "from": "symptom:unity-build-huge-from-glb",
+   "to": "tool:check-glb",
+   "rel": "measured_by",
+   "why": "adds up the memory of the textures"
   }
  ]
 }

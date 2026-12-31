@@ -44,6 +44,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The guides that come from reading source code: foliage, streets, light, performance, people, sound. Each says what
   nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
+- [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion, and `check_blend.py` in Blender itself and not in its module.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.
 - [ ] The rock method and `rock_from_photos.py`, with a new real place.
 - [ ] The Unreal plugin of [`lab/room-kit`](lab/room-kit/README.md), compiled and run with the real engine.

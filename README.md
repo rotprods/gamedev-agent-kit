@@ -81,11 +81,11 @@ content works without it.
 | [davinci-resolve-mcp](.claude/skills/davinci-resolve-mcp/SKILL.md) | cutting, grading and rendering |
 | [img2threejs-pipeline](.claude/skills/img2threejs-pipeline/SKILL.md) | image to Three.js, then to an engine |
 | [mcp-health](.claude/skills/mcp-health/SKILL.md) | connections that fail |
-| [game-asset-conventions](.claude/skills/game-asset-conventions/SKILL.md) | names, units and Git LFS |
+| [game-asset-conventions](.claude/skills/game-asset-conventions/SKILL.md) | names, units, Git LFS, and checks of exported models and textures |
 | [third-party-game-assets](.claude/skills/third-party-game-assets/SKILL.md) | licences of downloaded assets |
 | [game-visual-qa](.claude/skills/game-visual-qa/SKILL.md) | checking that a scene looks right |
 | [playtest-probe](.claude/skills/playtest-probe/SKILL.md) | testing that a game starts, responds and holds, without calling it fun |
-| [make-a-game-person](.claude/skills/make-a-game-person/SKILL.md) | a human character: permission, licences, route and how to accept it |
+| [make-a-game-person](.claude/skills/make-a-game-person/SKILL.md) | a human character: permission, licences, route, and checks of clothes and motion |
 | [game-audio-check](.claude/skills/game-audio-check/SKILL.md) | checking a sound effect, a loop or a voice before you call it done |
 | [search-game-knowledge](.claude/skills/search-game-knowledge/SKILL.md) | finding why something looks or runs wrong, and which technique, tool or licence fits |
 | [check-prop-geometry](.claude/skills/check-prop-geometry/SKILL.md) | size, holes, loose pieces and open edges of an exported model |
