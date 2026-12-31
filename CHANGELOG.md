@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Made, not only read**
+
+- `build-city-block`: `wall_wear.py` draws the marks of time on a flat wall, each from the sill, pipe, eaves or ground that causes it. Without the
+  sill, its streaks go and nothing else changes. Tried on one house.
+- "Cities and streets": an old house was made by following the guide. It now gives the size and the light of the room behind the glass, which
+  ledges count for soot, and where splash and damp end.
+
 ## 0.8.0 (2026-12-31)
 
 Two programs that find what nobody sees in a picture, ten more guides, and the first use of the seven `game-studio` workflows. Two of them were

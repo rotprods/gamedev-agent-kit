@@ -228,6 +228,6 @@ Scatter from the same maps.
 
 ## Not done
 
-Run-off on walls, snow that drifts, drops on glass and cost per frame are not covered.
+Run-off on walls (see [facades](cities-and-streets.md#facades-one-cause-for-each-mark)), snow that drifts, drops on glass and cost per frame are not covered.
 
 [Sources, one by one](../sources/README.md)
