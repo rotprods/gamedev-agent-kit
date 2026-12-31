@@ -13,9 +13,9 @@ step() {
   "$@"
 }
 
-step "Lint" uv run ruff check .
-step "Format" uv run ruff format --check lab scripts tests
-step "Tests" uv run pytest -q
+step "Lint" uv run --extra dev ruff check .
+step "Format" uv run --extra dev ruff format --check lab scripts tests
+step "Tests" uv run --extra dev pytest -q
 step "Registry is up to date" python3 scripts/extract_tools.py --check
 step "Documents are in sync" python3 scripts/sync_docs.py --check
 step "Names, paths and skills" python3 scripts/validate_all.py --strict
