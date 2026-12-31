@@ -1,6 +1,6 @@
 ---
 name: make-first-person-film
-description: Use when somebody wants a short film, trailer or shot made in Blender by code, in first person or in one take, or when a rendered clip flickers, slides, jumps or looks like 3D.
+description: Use when somebody wants a short film, trailer or shot made in Blender by code, in first person or in one take, or when a clip rendered in Blender flickers, slides, jumps or looks like 3D. For a trailer cut from game captures use davinci-resolve-mcp.
 ---
 
 # Make a first person film
@@ -14,10 +14,11 @@ what is missing, with sizes and official sources. Install nothing without a yes.
 
 ## 2. Plan before building
 
-1. A table with one row for each second: what is seen, the camera, and what each hand and foot does. Something new every 6 to 8 seconds.
+1. A table with one row for each second: what is seen, the camera, and what each hand and foot does. Something new every 6 to 8 seconds (idea).
 2. A contact table: which hand or foot holds what, from which frame to which.
 3. A grey version of the whole length.
-4. Three stills: the start, the most dangerous moment and the end. **Wait for the person to choose.**
+4. Three stills: the start, the most dangerous moment and the end. **Wait for the person to approve them.** If the style is open, first
+   show three looks of one moment to choose from.
 
 ## 3. Build in this order
 
@@ -36,8 +37,8 @@ of stills does not show it. For feet and loops, `make-a-game-person` has a progr
 
 1. Render one light and one heavy frame. Say how long the film will take, and wait for a yes.
 2. One file for each frame, so that a stopped render goes on where it was.
-3. Every second frame first: that is a complete film at half the rate. Then the rest.
-4. Flicker: compare neighbours after lining them up, and do the same with the reference. Raise the samples first. Averaging frames can leave
+3. Every second frame first (idea): that is a complete film at half the rate. Then the rest.
+4. Flicker: compare neighbours after lining them up (idea), and do the same with the reference. Raise the samples first. Averaging frames can leave
    ghosts on thin things. Do not hide it with grain.
 5. Sound: `make-game-audio`. Then check size, frame count and that the sound is as long as the picture.
 
@@ -50,6 +51,6 @@ At the end say what is still weak and what you did not check.
 
 ## Status
 
-The steps come from a public prompt, rewritten with our checks. We did not see the film of its author. We have not made a film with this skill.
+The steps come from a public prompt, rewritten with our checks. We had its text, and did not see the film of its author. We have not made a film with this skill.
 More: [art direction with agents](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/art-direction-with-agents.md) and
 [prove visual work](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/prove-visual-work.md).

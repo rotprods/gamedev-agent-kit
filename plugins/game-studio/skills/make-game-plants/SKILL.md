@@ -30,7 +30,7 @@ Path trace the same tree with the same light. If it looks real there, repair the
 2. Light and shade under the crowns.
 3. **One** good near tree: trunk that swells at the foot, forks, gaps, no leaf without a twig.
 4. Far levels made from that tree: near, cards, impostor.
-5. Three variants or more, with sizes from a survey or a photo.
+5. Several variants (start with three: idea), with sizes from a survey or a photo.
 6. Grass: fixed rank for each blade, so the same ones leave first; fade into ground of the same colour.
 7. Wind: one field for everything, with gusts that cross. The root stays still, shadows move too, and bounds include the largest movement.
 8. Cost along a whole row, then in cells by species.
