@@ -32,6 +32,7 @@ SLIDE = {"axis", "limits", "from"}
 FROM = {"observed", "inferred", "unknown"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 DEFAULT_GAP = {"mm": 1.0, "cm": 0.1, "m": 0.001}  # always one millimetre
+LARGEST = 1e12  # above this, the squares of the distances overflow
 
 
 def _no_duplicate_keys(pairs):
@@ -47,7 +48,7 @@ def number(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return False
     try:
-        return math.isfinite(value)
+        return abs(value) <= LARGEST  # false for NaN and infinity too
     except OverflowError:
         return False
 
@@ -136,6 +137,8 @@ def check(data):
             fault("AT", name, "at must be three numbers: the centre, in the object frame at rest")
         elif size_ok:
             good_box.add(name)
+        if "parent" not in part:
+            fault("PARENT", name, "write the parent, or null for the root")
         source = part.get("from")
         if not (
             isinstance(source, list)

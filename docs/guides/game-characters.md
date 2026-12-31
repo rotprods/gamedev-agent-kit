@@ -38,7 +38,7 @@ Check five layers for every tool: code, weights, body model, training or capture
 |---|---|
 | Code | MPFB's code is GPL v3, but its bundled assets are CC0 and its authors say its output is unrestricted (**read**) |
 | Weights | SAM 3D Body uses its own SAM License, with a trade-control clause that names military and weapons uses (**read**) |
-| Body model | SMPL and SMPL-X have their own licences. SMPL-X forbids commercial use (**reported**, page not opened) |
+| Body model | SMPL and SMPL-X have their own licences. SMPL-X forbids commercial use without a separate commercial licence (**read**, 2026-12-31) |
 | Download at run time | Anny's free install "may download non-commercial only assets when needed" (**read**) |
 | Data | UniRig's Rig-XL set is mostly picked from Objaverse, where terms differ per object (**read** for the source) |
 | Output | MetaHuman DNA Calibration: its characters may be used only with Unreal products (**read**) |
@@ -186,7 +186,7 @@ Read 2026-12-31, at the commit shown, with the licence named in its own file.
 - Apache-2.0: [google/GNM](https://github.com/google/GNM) `aa3c115`,
   [facebookresearch/MHR](https://github.com/facebookresearch/MHR) `f03a9bf`,
   [naver/anny](https://github.com/naver/anny) `8f35dc2`
-- MIT: [super3/photohuman](https://github.com/super3/photohuman) `34cb7cf` (data: its `CREDITS.md`),
+- MIT: [super3/photohuman](https://github.com/super3/photohuman) `34cb7cf` (data: CREDITS.md in its docs folder),
   [VAST-AI-Research/UniRig](https://github.com/VAST-AI-Research/UniRig) `6793c66` (one folder is GPL-3.0),
   [ICT-VGL/ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) `da5f95a`,
   [EpicGames/OpenRigLogic](https://github.com/EpicGames/OpenRigLogic) `994deb4`

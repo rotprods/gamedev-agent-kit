@@ -21,7 +21,7 @@ See [a monument from start to end](guides/real-place-example.md), with its measu
 ## Install it
 
 ```bash
-claude plugin marketplace add rotprods/gamedev-agent-kit
+claude plugin marketplace add rotprods/gamedev-agent-kit --sparse .claude-plugin plugins
 ```
 
 ```bash

@@ -59,9 +59,10 @@ EVIDENCE = {
     "reported": "its author says so, and we did not check it",
     "idea": "nobody here has tried it",
 }
+FIELDS = {"id", "type", "label", "summary", "evidence", "tags", "aliases", "url"}
 STOP = set(
-    "a an the of to in on is are for and or with my how do i it el la los las un una de del en es"
-    " y o con mi como que se por para al no".split()
+    "a an the of to in on like is are for and or with my how do i it el la los las un una de del"
+    " en es y o con mi como que se por para al no".split()
 )
 
 
@@ -72,11 +73,16 @@ def load(folder=HERE / "topics"):
 def problems(topic):
     """Mistakes of one topic, as texts."""
     out, ids = [], set()
+    for key in ("nodes", "edges"):
+        if not isinstance(topic.get(key), list):
+            return [f"no list of {key}"]
     for node in topic["nodes"]:
         name = node.get("id", "")
         if name in ids:
             out.append(f"{name} is there twice")
         ids.add(name)
+        for key in sorted(set(node) - FIELDS):
+            out.append(f"{name}: unknown field {key}")
         if node.get("type") not in TYPES or not re.fullmatch(node["type"] + ":[a-z0-9-]+", name):
             out.append(f"{name}: the type is wrong, or the id does not start with it")
         if not 30 <= len(node.get("summary", "")) <= 400:
@@ -175,6 +181,7 @@ def search(graph, text, count=8, kind=None):
     return [
         {
             "id": n,
+            "share": round(sum(w in weights[n] for w in asked) / len(asked), 2),
             "label": graph["nodes"][n]["label"],
             "summary": graph["nodes"][n]["summaries"][0],
             "evidence": graph["nodes"][n]["evidence"],
@@ -270,6 +277,8 @@ def main():
         found = search(graph, " ".join(a.words), a.n, a.type)
         if a.json:
             print(json.dumps(found, ensure_ascii=False, indent=1))
+        elif found and all(x["share"] <= 0.5 for x in found):
+            print("WEAK: no result has more than half of your words. Try others.\n")
         for x in [] if a.json else found:
             print(f"{x['id']}  ({x['evidence']})\n  {x['summary']}")
             print(

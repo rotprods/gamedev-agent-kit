@@ -41,7 +41,7 @@ Answer these before you search. They remove sites faster than price does.
 | Plants, stylised | Quaternius nature kits | Kenney | Read the licence of each kit |
 | Models, low poly | Kenney, Quaternius | OpenGameArt | QAL kits are not CC0 |
 | Models, realistic | Poly Haven, Megascans props | Sketchfab CC BY, then paid stores | Licence is per model |
-| Motion | Mixamo, 100STYLE | CMU | Never AMASS, LAFAN1 or Bandai Namco in a sold game |
+| Motion | Mixamo, 100STYLE | CMU | Never AMASS, LAFAN1 or Bandai Namco in a game that makes money. A free game is not safe either: LAFAN1 forbids sharing changed versions, and AMASS allows only non-commercial research, education or art |
 | Sky (HDRI) | Poly Haven | ambientCG | |
 | Sound | Sonniss GDC bundle, Kenney | Freesound CC0, OpenGameArt | Freesound has non-commercial sounds |
 | Surface imperfections | CC0 sites (check what they hold) | Megascans, Surface Imperfections (paid) | Paid maps: no public repo |
@@ -75,7 +75,7 @@ State: `opened` = we read the text. `others` = second hand only. `closed` = not 
 | Superhive | paid | own, per product | check: yes | check: no | check | check: cond | check | check | others |
 | CGTrader | mixed | own, two AI variants | check: cond | check: no | check: cond | check: no | check: cond | check | others |
 | TurboSquid | mostly paid | own | check: cond | check: no | check: cond | check: no | check | check: yes | others |
-| Unity Asset Store | mixed | Asset Store EULA | check: cond | check: no | check: cond | check: no | check | check | others |
+| Unity Asset Store | mixed | Asset Store EULA | check: cond | check: no | check: cond | no | no | check | opened |
 | Poliigon | mixed | own | check: yes | check: no | check: cond | check: no | check: yes | check: no | others |
 | Textures.com | credits | own | check: yes | check: no | check | check: no | check: cond | check | others |
 | Surface Imperfections | paid | own | check: yes | check: no | check: cond | check | check | check: no | others |
@@ -100,7 +100,7 @@ The machine-readable copy of this table is
   The API has its own terms: a unique `Referer` or user agent, and a visible credit if your product shows content
   through the live API. Downloaded files need no credit.
 - **Megascans (reported).** Free on Fab since 5 November 2026, with AI training now allowed. Fab forbids sharing content
-  on its own, except with project collaborators, also through a repository they use with you. A `NoAI` tag forbids
+  on its own, except with project collaborators, also through a private repository. A `NoAI` tag forbids
   generative AI use of that item. Read the licence panel of each listing.
 - **Mixamo (reported).** Royalty free in games. No sharing of the raw files as the product. The FAQ is reported to
   exclude machine learning training.
@@ -109,8 +109,8 @@ The machine-readable copy of this table is
 - **TurboSquid (reported).** Browser games only with Unity, Unreal or Lumberyard WebGL exports, unless approved.
 - **CGTrader (reported).** Games must take reasonable steps against extraction. Its help centre is reported
   to say that since 15 May 2026 standard listings are not eligible for AI training. Training needs an agreement through CGTrader.
-- **Unity Asset Store (reported).** Training needs consent. Whether giving an asset to an AI tool counts is disputed:
-  some terms say "inputs", and a staff reply on the forum reads it as training only. Ask before you do it.
+- **Unity Asset Store (read, that clause only).** Training, and use as input to an AI program, both need express consent:
+  [EULA](https://unity.com/legal/as-terms) 2.2.1.1(g), opened 2026-12-31. A reply on the forum does not change that.
 - **Sonniss (reported).** The bundle licence forbids AI training.
 - **Freesound (read, code).** An uploader can add a generative AI preference, down to "No generative AI". It is stated as
   a preference on top of the licence. The default adds nothing. Check it on each sound.
@@ -185,7 +185,8 @@ Keep a saved copy of the licence page as `proof`. The page can change later.
 
 ## Not done
 
-- The licence pages of all sites except Poly Haven were not opened.
+- Only the licences of Poly Haven, LAFAN1 and Bandai Namco were opened, and one clause of the Unity EULA. A later review looked at
+  some others through a tool that summarises.
 - The full Fab EULA, Mixamo terms and Unity EULA were not read.
 - No price was checked. No asset was downloaded, imported or measured.
 - Fonts, plugins and shader sites are not covered.

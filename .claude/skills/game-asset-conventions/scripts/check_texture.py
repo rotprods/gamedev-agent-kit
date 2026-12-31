@@ -34,10 +34,11 @@ def load(path):
 
 
 def declared_space(path):
-    """What a PNG says about its colour space: 'sRGB', 'gamma 1.00000', 'ICC' or None."""
+    """What the file says about its colour space: 'sRGB', 'gamma 1.00000', 'ICC' or None."""
     with open(path, "rb") as f:
         if f.read(8) != b"\x89PNG\r\n\x1a\n":
-            return None
+            with Image.open(path) as im:
+                return "ICC" if im.info.get("icc_profile") else None
         found = None
         while True:
             head = f.read(8)
@@ -57,10 +58,10 @@ def declared_space(path):
 
 
 def seam(a, axis):
-    """Step across the wrapped border, and the largest step between neighbours inside."""
+    """Step across the wrapped border; inside, the largest step and the 90th percentile."""
     b = np.moveaxis(a, axis, 0)
-    inside = np.abs(np.diff(b, axis=0)).mean(axis=(1, 2)).max()
-    return np.abs(b[0] - b[-1]).mean(), inside
+    inside = np.abs(np.diff(b, axis=0)).mean(axis=(1, 2))
+    return np.abs(b[0] - b[-1]).mean(), inside.max(), np.percentile(inside, 90)
 
 
 def check(o):
@@ -119,12 +120,18 @@ def check(o):
     if o.tile:
         for axis, name in ((1, "left/right"), (0, "top/bottom")):
             for c in range(n):
-                edge, inside = seam(a[:, :, c : c + 1], axis)
+                edge, inside, usual = seam(a[:, :, c : c + 1], axis)
                 notes.append(
-                    f"seam {name} {NAMES[c]}: {edge:.4f}, largest step inside {inside:.4f}"
+                    f"seam {name} {NAMES[c]}: {edge:.4f}, "
+                    f"inside: largest {inside:.4f}, usual {usual:.4f}"
                 )
                 if edge > 1.2 * inside + STEP:
                     bad.append(f"visible seam {name} when tiled, channel {NAMES[c]}")
+                elif edge > 3 * usual + STEP and not o.line_at_edge:
+                    bad.append(
+                        f"a seam or a drawn line at the {name} border, channel {NAMES[c]}: "
+                        "look at it repeated, and pass --line-at-edge if the line is meant"
+                    )
 
     if o.kind == "normal":
         v = a[:, :, :3] * 2 - 1
@@ -161,13 +168,19 @@ def check(o):
         if i >= n or src.shape != (h, w):
             bad.append(f"cannot compare channel {channel} with {path}")
             continue
-        diff = np.abs(a[:, :, i] - (1 - src if invert else src)).mean()
-        notes.append(f"channel {channel} against {path}: mean difference {diff:.4f}")
-        if diff > 2 / 255:
+        apart = np.abs(a[:, :, i] - (1 - src if invert else src))
+        diff, far = apart.mean(), np.mean(apart > 0.1)
+        notes.append(
+            f"channel {channel} against {path}: mean difference {diff:.4f}, "
+            f"{100 * far:.2f} % of the pixels far off"
+        )
+        if diff > 2 / 255 or far > 0.001:
             bad.append(f"channel {channel} does not hold {path}")
 
     if o.cells:
         cols, rows = (int(v) for v in o.cells.lower().split("x"))
+        if min(cols, rows) < 1:
+            raise ValueError("--cells needs at least 1x1")
         if n != 4:
             bad.append("--cells needs an alpha channel")
         elif w % cols or h % rows:
@@ -195,6 +208,11 @@ def parser():
     p.add_argument("--channels", type=int)
     p.add_argument("--flat", default="", help="channels that may be flat, for example B or AB")
     p.add_argument("--tile", action="store_true", help="the texture must repeat without a seam")
+    p.add_argument(
+        "--line-at-edge",
+        action="store_true",
+        help="with --tile: a joint or a line is drawn on the border on purpose",
+    )
     p.add_argument("--height", help="height map, white is high: find the green direction")
     p.add_argument("--green", choices=["up", "down"], help="needs --height")
     p.add_argument(
@@ -261,7 +279,25 @@ def self_test():
         info.add(b"gAMA", (45455).to_bytes(4, "big"))
         save("gamma_tag.png", orm, pnginfo=info)
 
+        # Planks: strong grooves inside hide a seam from a test that looks at the largest step only.
+        planks = np.tile(np.linspace(0.3, 0.7, n), (n, 1))
+        planks[:, 40:43] = planks[:, 90:93] = 0
+        save("planks.png", np.dstack([planks] * 3))
+        joint = np.full((n, n), 0.6) + 0.05 * np.sin(4 * x)
+        joint[:, 0:3] = joint[:, 64:67] = 0.1
+        save("joint.png", np.dstack([joint] * 3))
+        rivets = np.zeros((n, n))
+        rivets[20:26, 20:26] = 1
+        save("rivets.png", rivets)
+        save("moved.png", np.dstack([ao, rough, np.roll(rivets, 40, 1)]))
+        save("rivets_orm.png", np.dstack([ao, rough, rivets]))
+
         cases = [
+            ("planks.png --tile", False),
+            ("joint.png --tile", False),
+            ("joint.png --tile --line-at-edge", True),
+            ("moved.png --kind orm --from B=rivets.png", False),
+            ("rivets_orm.png --kind orm --from B=rivets.png", True),
             (
                 "orm.png --kind orm --size 128 --pot --tile --from G=rough.png --from B=metal.png",
                 True,
@@ -306,7 +342,7 @@ def main(argv=None):
         p.error("--green needs --height")
     try:
         bad, notes = check(o)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, Image.DecompressionBombError) as e:
         print(f"error: {e}")
         return 2
     for line in notes:

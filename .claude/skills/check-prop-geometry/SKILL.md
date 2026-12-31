@@ -59,8 +59,8 @@ python3 "$SKILL/scripts/check_parts.py" parts.json
 ```
 
 It finds a part whose parents go round in a circle, a name written twice, a hinge far from its part, an axis whose length is
-not 1, limits without the rest pose, a critical size that nobody knows and a part more than 1 mm from its parent. The unit
-of the list is mm, cm or m. The form of
+not 1, limits without the rest pose, a critical size that nobody knows and a part more than 1 mm from its parent (the field
+max_gap changes that for one part). The `unit` is `mm`, `cm` or `m`. The form of
 the list is in `$SKILL/scripts/parts_example.json`.
 
 After you build, look for gaps and for parts in the air:
@@ -69,7 +69,8 @@ After you build, look for gaps and for parts in the air:
 blender -b --factory-startup --python-exit-code 2 --python "$SKILL/scripts/check_gaps.py" -- parts.json model.blend
 ```
 
-`check_gaps.py` also reads the shorter form with `on`. **Both compare boxes, not surfaces:** a ring and the peg that misses it
+`check_gaps.py` also reads the shorter form with `on`. It allows 0.05 mm, or the max_gap of the part, and it reports a mesh
+that is not in the list as `EXTRA`. Hide helpers from the render. **Both compare boxes, not surfaces:** a ring and the peg that misses it
 can pass. Exit code 0 means no fault, 1 means faults, and 2 means that it could not run.
 
 ## Limits
@@ -103,7 +104,7 @@ before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. In tests wit
 pairs of boxes, on a grid or turned and up to 100 m from the origin, it found the 291 that overlap and gave no false alarm in
 the 575 that only touch. Files exported by other programs were not tried.
 
-`check_parts.py` has 24 tests on written examples. `check_gaps.py --selftest` has 9 cases, with `bpy` on Linux. Neither was used
+`check_parts.py` has 27 tests on written examples. `check_gaps.py --selftest` has 13 cases, and ran in Blender 5.3.1 on macOS. Neither was used
 yet in a whole job.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole

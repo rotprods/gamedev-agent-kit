@@ -168,10 +168,13 @@ Fading a mark to zero makes the object cleaner as it moves away. Fade by the siz
 fw   = max(length(dFdx(pos)), length(dFdy(pos)))       // metres under one pixel
 keep = 1 - smoothstep(0.2 * detail_size, 0.6 * detail_size, fw)
 mark = mix(mean_of_mark, mark, keep)
-line = (1 - smoothstep(half, half + fw, d)) * min(1, 2 * half / fw)    // thin line, same total
+hw   = half_width                                      // "half" is a reserved word in GLSL
+fw   = max(fw, 1e-5)
+line = (1 - smoothstep(hw, hw + fw, d)) * (2 * hw) / (2 * hw + fw)    // same total at every distance
 ```
 
-**Read:** `weathering.wgsl:22-36`.
+**Read:** `weathering.wgsl:22-36`. The last line is ours (**calculated**, not run in a shader): the factor of the source,
+`min(1, 2 * hw / fw)`, makes a line up to twice too strong when it is about one pixel wide.
 
 | Mark | Its mean far away |
 |---|---|
@@ -223,8 +226,9 @@ Depths to aim for (reported): no lasting damage outside the bumper at 4 km/h; 0.
 
 ## Limits of our tests
 
-One object. Judges of one test were the same model, so their votes are not independent. A box made with a first weathering skill lost to
-one made without it at game distance (0 of 4), which is why the kit has no skill for wear.
+One object. In each test with four judges they were the same model, so their votes are not independent. A box made with our
+weathering skill lost to one made without it at game distance: 0 of 2 judges, and 0 of 4 after we corrected the skill.
+That is why the kit has no skill for wear.
 
 ## When it looks wrong
 

@@ -80,7 +80,8 @@
         "localhost"
       ],
       "gated_exceptions": [
-        "git submodule fetch of a pinned commit (ALLOW_MCP_MUTATE)"
+        "git submodule fetch of a pinned commit (ALLOW_MCP_MUTATE)",
+        "Poly Haven download by fetch_polyhaven.py, after operator_confirm"
       ],
       "forbidden": [
         "telemetry_exfil",

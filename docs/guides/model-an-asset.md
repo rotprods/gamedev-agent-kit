@@ -39,7 +39,7 @@ holds it:
 }
 ```
 
-Here the unit is the millimetre, `at` is the centre and the floor is Z = 0. Write the unit in the file:
+Here the unit is the millimetre, `at` is the centre and the floor is Z = 0. Write it in the file, as `"unit": "mm"`:
 Blender works in metres.
 
 The skill `check-prop-geometry` has `check_gaps.py`, which reads this file and the `.blend` and lists gaps and parts in the

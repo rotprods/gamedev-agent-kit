@@ -287,7 +287,7 @@
    "id": "technique:subsurface-scattering",
    "type": "technique",
    "label": "Subsurface skin diffusion",
-   "summary": "Light moves sideways under the surface. Godot supports it only in Forward+. Burley has two width fits; do not mix them.",
+   "summary": "Light moves sideways under the surface. Godot supports it only in Forward+. Burley has two fits for its scale (larger scatters less); do not mix them.",
    "tags": [
     "materials",
     "skin"

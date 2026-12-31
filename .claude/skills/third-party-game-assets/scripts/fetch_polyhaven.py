@@ -58,6 +58,7 @@ TIMEOUT = 60
 ASSET_TYPES = ("hdris", "textures", "models")
 MANIFEST = "MANIFEST.json"
 LICENSE_FILE = "LICENSE.txt"
+NOTICE = "Assets from Poly Haven (polyhaven.com)"
 LICENSE_PAGE = "https://polyhaven.com/license"
 DOWNLOAD_HOST = "dl.polyhaven.org"
 
@@ -214,11 +215,19 @@ def load_manifest(out: Path) -> dict:
     }
 
 
+def foreign_pack(out: Path) -> str | None:
+    """Why this folder belongs to somebody else, or None."""
+    notice = out / LICENSE_FILE
+    if notice.exists() and not notice.read_text(errors="replace").startswith(NOTICE):
+        return f"{notice} is not from Poly Haven"
+    if load_manifest(out).get("source_id", "polyhaven") != "polyhaven":
+        return f"{out / MANIFEST} is not from Poly Haven"
+    return None
+
+
 def write_manifest(out: Path, manifest: dict) -> None:
     (out / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
-    (out / LICENSE_FILE).write_text(
-        f"Assets from Poly Haven (polyhaven.com), CC0. See {LICENSE_PAGE}\n"
-    )
+    (out / LICENSE_FILE).write_text(f"{NOTICE}, CC0. See {LICENSE_PAGE}\n")
 
 
 def cmd_list(args: argparse.Namespace) -> int:
@@ -233,6 +242,9 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 def cmd_fetch(args: argparse.Namespace) -> int:
     out = Path(args.out)
+    if reason := foreign_pack(out):
+        print(f"{reason}: use another folder. Nothing was written.", file=sys.stderr)
+        return 1
     out.mkdir(parents=True, exist_ok=True)
 
     maps = [m.strip() for m in args.maps.split(",") if m.strip()] if args.maps else None
@@ -279,11 +291,16 @@ def cmd_fetch(args: argparse.Namespace) -> int:
                 "source_url": f"https://polyhaven.com/a/{slug}",
                 "license": "CC0",
                 "license_basis": LICENSE_PAGE,
+                "ai_training": "yes",
+                "authors": sorted(rec.get("authors") or {}),
                 "type": asset_type,
                 "resolution": args.res,
                 "sha256": digest,
             }
 
+    if not entries:
+        print("No asset was downloaded: no manifest and no licence were written.", file=sys.stderr)
+        return 1
     manifest["assets"] = [entries[f] for f in sorted(entries)]
     write_manifest(out, manifest)
     print(

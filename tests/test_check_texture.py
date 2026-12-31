@@ -21,7 +21,7 @@ def run(*args):
 
 def test_selftest_finds_each_fault():
     done = run("--self-test")
-    assert "18 of 18" in done.stdout, done.stdout + done.stderr
+    assert "23 of 23" in done.stdout, done.stdout + done.stderr
     assert done.returncode == 0
 
 

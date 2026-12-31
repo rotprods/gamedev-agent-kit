@@ -18,5 +18,5 @@ def test_selftest_finds_each_fault():
     done = subprocess.run(
         [sys.executable, str(SCRIPT), "--", "--selftest"], capture_output=True, text=True
     )
-    assert "SELFTEST 9/9" in done.stdout, done.stdout + done.stderr
+    assert "SELFTEST 13/13" in done.stdout, done.stdout + done.stderr
     assert done.returncode == 0

@@ -11,7 +11,7 @@ pruebas si un documento nombra una que no está.
 ## Modelar un lugar real en Blender
 
 ```bash
-claude plugin marketplace add rotprods/gamedev-agent-kit
+claude plugin marketplace add rotprods/gamedev-agent-kit --sparse .claude-plugin plugins
 ```
 
 ```bash

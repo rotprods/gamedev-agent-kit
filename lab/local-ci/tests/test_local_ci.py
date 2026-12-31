@@ -194,6 +194,33 @@ class LocalCI(unittest.TestCase):
         )
         self.assertEqual(p.returncode, 1)
 
+    def test_push_of_a_relative_revision_or_a_hash(self):
+        sha = subprocess.run(
+            ["git", "-C", str(self.repo), "rev-parse", "HEAD"],
+            text=True,
+            capture_output=True,
+            env=FIXTURE_ENV,
+        ).stdout.strip()
+        for typed in ("HEAD~0", sha):
+            with self.subTest(typed=typed):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(RUNNER),
+                        "--repo",
+                        str(self.repo),
+                        "--pre-push",
+                        "--output",
+                        str(self.root / "receipts"),
+                    ],
+                    input=f"{typed} {sha} refs/heads/topic {'0' * 40}\n",
+                    text=True,
+                    capture_output=True,
+                    env=FIXTURE_ENV,
+                )
+                self.assertNotIn("Invalid", result.stdout)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_malformed_deletion_with_valid_remote_rejected(self):
         for local_ref, local_oid, remote_oid in [
             ("refs/heads/topic", "0" * 40, "1" * 40),

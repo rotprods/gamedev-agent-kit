@@ -88,7 +88,8 @@ def on_disk(out):
 
 
 def manifest(out):
-    return json.loads((out / "MANIFEST.json").read_text())["assets"]
+    path = out / "MANIFEST.json"  # not written when nothing was downloaded
+    return json.loads(path.read_text())["assets"] if path.exists() else []
 
 
 def test_texture_gets_its_maps(site, monkeypatch, tmp_path):
@@ -251,3 +252,16 @@ def test_pack_has_the_files_that_a_licence_gate_reads(tmp_path):
     data = json.loads((tmp_path / "MANIFEST.json").read_text())
     assert data["license"] == "CC0" and data["source_id"] == "polyhaven"
     assert (tmp_path / "LICENSE.txt").exists()
+
+
+def test_the_licence_of_somebody_else_is_not_replaced(site, monkeypatch, tmp_path):
+    (tmp_path / "LICENSE.txt").write_text("CC BY 4.0, by another author")
+    assert run(monkeypatch, "fetch", "--ids", "night", "--res", "1k", "--out", tmp_path) == 1
+    assert [f.name for f in tmp_path.iterdir()] == ["LICENSE.txt"]
+    assert "another author" in (tmp_path / "LICENSE.txt").read_text()
+
+
+def test_no_licence_is_written_when_nothing_was_downloaded(site, monkeypatch, tmp_path):
+    site.blobs = {url: b"changed" for url in site.blobs}
+    assert run(monkeypatch, "fetch", "--ids", "night", "--res", "1k", "--out", tmp_path) == 1
+    assert not list(tmp_path.iterdir())
