@@ -206,3 +206,52 @@ def test_a_clean_surface_with_weak_grain_is_not_soft(tmp_path, capsys):
     a = 200 + r.standard_normal((N, N)) * 0.7 + smooth(3, r) * 0.6 + smooth(30, r) * 1.2
     code, out = run(capsys, save(tmp_path, "a.png", grey(a)))
     assert "soft" not in codes(out)
+
+
+@pytest.mark.parametrize("kind", ["uniform", "two values"])
+def test_noise_that_is_not_gaussian_is_still_plain_noise(tmp_path, capsys, kind):
+    a = rng().random((N, N))
+    a = 100 + a * 50 if kind == "uniform" else np.where(a < 0.5, 110, 140)
+    code, out = run(capsys, save(tmp_path, "a.png", grey(a)))
+    assert code == 1 and "plain_noise" in codes(out)
+
+
+def test_a_blurred_picture_with_strong_contrast_is_soft(tmp_path, capsys):
+    cells = np.kron(rng().random((43, 43)) < 0.5, np.ones((12, 12)))[:N, :N] * 255
+    a = Image.fromarray(np.uint8(grey(cells))).filter(ImageFilter.GaussianBlur(4))
+    a.save(tmp_path / "a.png")
+    code, out = run(capsys, str(tmp_path / "a.png"))
+    assert code == 1 and "soft" in codes(out)
+
+
+def test_a_picture_enlarged_four_times_is_soft(tmp_path, capsys):
+    small = Image.fromarray(np.uint8(scan_like(rng()))).crop((0, 0, 128, 128))
+    small.resize((N, N), Image.BICUBIC).save(tmp_path / "a.png")
+    code, out = run(capsys, str(tmp_path / "a.png"))
+    assert code == 1 and "soft" in codes(out)
+
+
+def test_grain_against_a_flat_reference_is_a_fault(tmp_path, capsys):
+    a = save(tmp_path, "a.png", scan_like(rng()))
+    flat = save(tmp_path, "flat.png", np.full((N, N, 3), 128.0))
+    code, out = run(capsys, a, "--reference", flat)
+    assert code == 1 and "against_reference" in codes(out)
+
+
+@pytest.mark.parametrize("kind", ["rough", "normal"])
+def test_a_reference_map_without_its_own_map_is_wrong_use(tmp_path, capsys, kind):
+    a = save(tmp_path, "a.png", scan_like(rng()))
+    assert run(capsys, a, "--reference", a, f"--reference-{kind}", a)[0] == 2
+
+
+def test_a_picture_that_is_mostly_one_colour_says_so(tmp_path, capsys):
+    a = np.full((N, N, 3), 128.0)
+    a[:192, :192] = scan_like(rng())[:192, :192]
+    _, out = run(capsys, save(tmp_path, "a.png", a))
+    assert "mostly_one_colour" in codes(out, "notes")
+
+
+def test_a_float_picture_is_refused_because_its_range_is_unknown(tmp_path, capsys):
+    Image.fromarray(rng().random((N, N)).astype(np.float32)).save(tmp_path / "f.tif")
+    code, out = run(capsys, str(tmp_path / "f.tif"))
+    assert code == 2 and "float" in out["error"]
