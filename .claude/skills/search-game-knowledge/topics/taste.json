@@ -1,0 +1,641 @@
+{
+ "topic": "taste",
+ "guide": "art-direction-with-agents.md",
+ "nodes": [
+  {
+   "id": "workflow:measured-polish-loop",
+   "type": "workflow",
+   "label": "Measured polish loop",
+   "summary": "Save a baseline, name the worst visible fault, change one thing, capture the same views, compare blind, then keep or undo. Limits are set before the first change.",
+   "tags": [
+    "loop",
+    "method"
+   ],
+   "aliases": [
+    "polish pass",
+    "make it look better",
+    "mejorar la escena",
+    "bucle de mejora"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:baseline-capture",
+   "type": "workflow",
+   "label": "Baseline capture",
+   "summary": "Before any change: a way back, fixed cameras, one moving route and GPU time, captured twice. If the two captures differ, fix that first.",
+   "tags": [
+    "capture"
+   ],
+   "aliases": [
+    "before and after",
+    "antes y despues",
+    "captura de referencia"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:fault-list",
+   "type": "workflow",
+   "label": "Fault list",
+   "summary": "Up to five faults, each with place, what is seen, what the repaired picture shows and the camera that proves it.",
+   "tags": [
+    "diagnosis"
+   ],
+   "aliases": [
+    "lista de fallos",
+    "art review",
+    "revision de arte"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:decision-log",
+   "type": "workflow",
+   "label": "Log of choices",
+   "summary": "Write each visible choice nobody asked for at the moment it is made, with one alternative and the cost to undo. Ask first when undoing is expensive.",
+   "tags": [
+    "taste",
+    "log"
+   ],
+   "aliases": [
+    "decision log",
+    "registro de decisiones"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:film-method",
+   "type": "workflow",
+   "label": "Film made with the same method",
+   "summary": "For a short first person film: animatic, styled stills for a person to pick, contact table, motion and flicker checks, fresh reviewer.",
+   "tags": [
+    "film",
+    "blender"
+   ],
+   "aliases": [
+    "first person film",
+    "pelicula en primera persona"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:fixed-repair-order",
+   "type": "principle",
+   "label": "Fixed order of repair",
+   "summary": "Between equal faults repair light, then outline and depth, contact, materials, air, and effects last. A later step must not hide an earlier fault.",
+   "tags": [
+    "order",
+    "light"
+   ],
+   "aliases": [
+    "what to fix first",
+    "orden de reparacion",
+    "que arreglar primero"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:one-fault-at-a-time",
+   "type": "principle",
+   "label": "One change per comparison",
+   "summary": "Change one thing on one sample, behind a switch, and keep camera, route, exposure and settings fixed.",
+   "tags": [
+    "comparison"
+   ],
+   "aliases": [
+    "one variable",
+    "un cambio cada vez"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:protect-what-works",
+   "type": "principle",
+   "label": "Protected list",
+   "summary": "Write what must not change, including what was praised, and compare it after every pass.",
+   "tags": [
+    "limits"
+   ],
+   "aliases": [
+    "do not break",
+    "no romper lo que funciona"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:stop-rules",
+   "type": "principle",
+   "label": "Stop rules first",
+   "summary": "Fix passes, attempts per fault and time before starting. After two attempts without visible gain change the method.",
+   "tags": [
+    "limits"
+   ],
+   "aliases": [
+    "stopping rule",
+    "cuando parar"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:observable-questions",
+   "type": "principle",
+   "label": "Yes, no or cannot tell",
+   "summary": "Judge with questions answered yes, no or cannot tell, each no with a place in the picture. Do not add them into a mark.",
+   "tags": [
+    "rubric"
+   ],
+   "aliases": [
+    "taste rubric",
+    "rubrica de gusto",
+    "checklist visual"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:prompt-needs-evidence",
+   "type": "principle",
+   "label": "A prompt names its evidence",
+   "summary": "A prompt for visual work states permissions, the files to leave, limits, stop rule and what to report as unchecked. Keep a line only if ignoring it can be seen.",
+   "tags": [
+    "prompts"
+   ],
+   "aliases": [
+    "art direction prompt",
+    "como pedirlo al agente"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:contact-beats-gait-rule",
+   "type": "principle",
+   "label": "Contacts decide the motion",
+   "summary": "On a ladder or rope a holding hand or foot stays fixed; a table of contacts, not a walking rule, decides which limb moves.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "foot sliding",
+    "manos pegadas",
+    "pies plantados"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:blind-pair-both-orders",
+   "type": "technique",
+   "label": "Blind pair in both orders",
+   "summary": "Unlabelled pictures judged twice with sides swapped; a win only if both agree. A disagreement means this judge cannot tell, not that the pictures are equal.",
+   "tags": [
+    "judge",
+    "blind"
+   ],
+   "aliases": [
+    "A/B comparison",
+    "comparacion a ciegas"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "technique:judge-control-pairs",
+   "type": "technique",
+   "label": "Control pairs for a judge",
+   "summary": "Add an equal pair and a pair with a known fault. A judge that fails one does not count.",
+   "tags": [
+    "judge"
+   ],
+   "aliases": [
+    "calibration",
+    "pares de control"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:grey-model-check",
+   "type": "technique",
+   "label": "Grey model view",
+   "summary": "Show the model in one matte grey under the same light to judge outline and depth without materials.",
+   "tags": [
+    "modelling"
+   ],
+   "aliases": [
+    "clay render",
+    "modelo en gris"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:side-shift-test",
+   "type": "technique",
+   "label": "Sideways camera shift",
+   "summary": "Move the camera a little sideways: real depth changes what hides what, painted depth does not.",
+   "tags": [
+    "modelling",
+    "parallax"
+   ],
+   "aliases": [
+    "fake window",
+    "paso lateral"
+   ],
+   "evidence": "idea",
+   "url": "https://github.com/starwakelabs-sketch/game-model-detail"
+  },
+  {
+   "id": "technique:response-control-window",
+   "type": "technique",
+   "label": "Control window for input tests",
+   "summary": "A response to input must beat the idle noise and also the largest change in an equally long window just before the press.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "input response test",
+    "respuesta a la entrada"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "technique:seeded-random-soak",
+   "type": "technique",
+   "label": "Seeded random soak",
+   "summary": "Five minutes of seeded random keys, mouse moves and clicks, checked in 20 s windows for stillness, hangs and memory growth.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "soak test",
+    "monkey test",
+    "prueba de resistencia"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "tool:genex-desktop",
+   "type": "tool",
+   "label": "genex-desktop evaluation code",
+   "summary": "Its evals folder probes a browser game with input and judges pairs of games in both orders. Read, not run.",
+   "tags": [
+    "playtest",
+    "judge"
+   ],
+   "aliases": [
+    "game prober",
+    "pairwise judge"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop"
+  },
+  {
+   "id": "license:mit-genex",
+   "type": "license",
+   "label": "MIT (genex-desktop)",
+   "summary": "The LICENSE file of genex-desktop is MIT, opened 2026-12-30. Not legal advice.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "licencia MIT"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/genex-games/genex-desktop/blob/main/LICENSE"
+  },
+  {
+   "id": "skill:polish-game-visuals",
+   "type": "skill",
+   "label": "polish-game-visuals",
+   "summary": "Draft skill for one-fault repair passes; relies on game-visual-qa for capturing and comparing. Never tried on a game.",
+   "tags": [
+    "skill"
+   ],
+   "aliases": [
+    "pulir graficos",
+    "improve visuals"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "skill:playtest-probe",
+   "type": "skill",
+   "label": "playtest-probe",
+   "summary": "Draft skill that tests a game in levels: enter, respond, survive, choices matter, a new person. Never tried on a game.",
+   "tags": [
+    "skill",
+    "playtest"
+   ],
+   "aliases": [
+    "is it fun",
+    "probar el juego"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "skill:game-visual-qa",
+   "type": "skill",
+   "label": "game-visual-qa",
+   "summary": "Skill of the kit for taking pictures of a scene and checking them before saying it looks right.",
+   "tags": [
+    "skill"
+   ],
+   "aliases": [
+    "visual check",
+    "revision visual"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/game-visual-qa/SKILL.md"
+  },
+  {
+   "id": "metric:judge-gap-size",
+   "type": "metric",
+   "label": "Gap size a model judge sees",
+   "summary": "Four judges of one model with a good render beside: 55 of 56 planted faults found, 0 false alarms in 24, doubt at about 2 pixels. One crate, construction faults only.",
+   "tags": [
+    "judge"
+   ],
+   "aliases": [
+    "judge limits",
+    "limites del juez"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:gpu-pass-cost",
+   "type": "metric",
+   "label": "GPU cost of a pass",
+   "summary": "Milliseconds of GPU time before and after a change. In one paint test a wall clock swung from 6 to 11 ms because of another program.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "frame time",
+    "tiempo de GPU"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:one-model-many-votes",
+   "type": "risk",
+   "label": "Copies of one judge model",
+   "summary": "Several judges of one model share blind spots; their agreement is weak evidence.",
+   "tags": [
+    "judge"
+   ],
+   "aliases": [
+    "same model bias",
+    "mismo modelo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:judge-reads-side-effect",
+   "type": "risk",
+   "label": "Judge reads a side effect",
+   "summary": "If a texture moves with a displaced part, a judge can find the fault by the texture instead of the gap. We saw it in our own renders, before judging.",
+   "tags": [
+    "judge",
+    "test-design"
+   ],
+   "aliases": [
+    "test leak",
+    "pista involuntaria"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:advice-gets-skipped",
+   "type": "risk",
+   "label": "Advised checks get skipped",
+   "summary": "In one test an agent skipped four checks that its instructions only advised. Ask for a file from each step.",
+   "tags": [
+    "prompts"
+   ],
+   "aliases": [
+    "agent skips steps",
+    "el agente se salta pasos"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:persona-as-quality",
+   "type": "risk",
+   "label": "Persona as a quality lever",
+   "summary": "A study reports no gain from personas on factual questions. It did not test taste. Not opened here.",
+   "tags": [
+    "prompts"
+   ],
+   "aliases": [
+    "you are an expert",
+    "actua como experto"
+   ],
+   "evidence": "reported",
+   "url": "https://arxiv.org/abs/2311.10054"
+  },
+  {
+   "id": "symptom:busier-but-not-better",
+   "type": "symptom",
+   "label": "More effects, not better",
+   "summary": "More haze, glow and detail but no preference for the new picture: effects and grading hide faults that need repair first.",
+   "tags": [
+    "look"
+   ],
+   "aliases": [
+    "cluttered",
+    "recargado",
+    "no mejora"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:claims-fixed-looks-same",
+   "type": "symptom",
+   "label": "Fixed but unchanged",
+   "summary": "The agent reports a repair and the picture is the same: old build, cache, or an exported file edited instead of its source.",
+   "tags": [
+    "debug"
+   ],
+   "aliases": [
+    "nothing changed",
+    "no se ve el cambio"
+   ],
+   "evidence": "idea"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:baseline-capture",
+   "to": "workflow:measured-polish-loop",
+   "rel": "precedes",
+   "why": "Every pass is compared with this state."
+  },
+  {
+   "from": "workflow:fault-list",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "A change needs a named fault."
+  },
+  {
+   "from": "workflow:decision-log",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "Taste choices appear during passes."
+  },
+  {
+   "from": "principle:fixed-repair-order",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "It sorts equal faults."
+  },
+  {
+   "from": "principle:one-fault-at-a-time",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "Shows what caused a difference."
+  },
+  {
+   "from": "principle:protect-what-works",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "A pass can break what worked."
+  },
+  {
+   "from": "principle:stop-rules",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "It ends the loop."
+  },
+  {
+   "from": "principle:observable-questions",
+   "to": "workflow:measured-polish-loop",
+   "rel": "improves",
+   "why": "A no becomes a candidate fault."
+  },
+  {
+   "from": "technique:blind-pair-both-orders",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "It decides keep or undo."
+  },
+  {
+   "from": "technique:judge-control-pairs",
+   "to": "technique:blind-pair-both-orders",
+   "rel": "improves",
+   "why": "Drops a judge that cannot see the fault."
+  },
+  {
+   "from": "tool:genex-desktop",
+   "to": "technique:blind-pair-both-orders",
+   "rel": "implements",
+   "why": "Its pairwise grader uses both orders."
+  },
+  {
+   "from": "technique:grey-model-check",
+   "to": "workflow:fault-list",
+   "rel": "improves",
+   "why": "Separates shape faults from material faults."
+  },
+  {
+   "from": "technique:side-shift-test",
+   "to": "workflow:fault-list",
+   "rel": "improves",
+   "why": "Exposes painted depth."
+  },
+  {
+   "from": "technique:blind-pair-both-orders",
+   "to": "metric:judge-gap-size",
+   "rel": "measured_by",
+   "why": "The judge test gives limits for construction faults."
+  },
+  {
+   "from": "metric:gpu-pass-cost",
+   "to": "workflow:measured-polish-loop",
+   "rel": "part_of",
+   "why": "A change must fit the budget."
+  },
+  {
+   "from": "risk:judge-reads-side-effect",
+   "to": "technique:judge-control-pairs",
+   "rel": "conflicts_with",
+   "why": "A leak makes a judge look better than it is."
+  },
+  {
+   "from": "principle:prompt-needs-evidence",
+   "to": "risk:advice-gets-skipped",
+   "rel": "fixes",
+   "why": "A required file shows a skipped step."
+  },
+  {
+   "from": "principle:prompt-needs-evidence",
+   "to": "risk:persona-as-quality",
+   "rel": "fixes",
+   "why": "Checkable lines instead of a role slogan."
+  },
+  {
+   "from": "principle:contact-beats-gait-rule",
+   "to": "workflow:film-method",
+   "rel": "part_of",
+   "why": "Used when planning motion."
+  },
+  {
+   "from": "workflow:film-method",
+   "to": "workflow:measured-polish-loop",
+   "rel": "implements",
+   "why": "Same method; the film is the route."
+  },
+  {
+   "from": "principle:fixed-repair-order",
+   "to": "symptom:busier-but-not-better",
+   "rel": "fixes",
+   "why": "Effects come last."
+  },
+  {
+   "from": "workflow:baseline-capture",
+   "to": "symptom:claims-fixed-looks-same",
+   "rel": "fixes",
+   "why": "Same frames show that nothing changed."
+  },
+  {
+   "from": "tool:genex-desktop",
+   "to": "license:mit-genex",
+   "rel": "licensed_under",
+   "why": "LICENSE file."
+  },
+  {
+   "from": "technique:response-control-window",
+   "to": "tool:genex-desktop",
+   "rel": "part_of",
+   "why": "Verb phase of the prober."
+  },
+  {
+   "from": "technique:seeded-random-soak",
+   "to": "tool:genex-desktop",
+   "rel": "part_of",
+   "why": "Soak phase of the prober."
+  },
+  {
+   "from": "technique:response-control-window",
+   "to": "skill:playtest-probe",
+   "rel": "part_of",
+   "why": "Level 1."
+  },
+  {
+   "from": "technique:seeded-random-soak",
+   "to": "skill:playtest-probe",
+   "rel": "part_of",
+   "why": "Level 2."
+  },
+  {
+   "from": "skill:polish-game-visuals",
+   "to": "workflow:measured-polish-loop",
+   "rel": "implements",
+   "why": "The loop as a skill."
+  },
+  {
+   "from": "skill:polish-game-visuals",
+   "to": "skill:game-visual-qa",
+   "rel": "requires",
+   "why": "Capturing and comparing are not repeated."
+  }
+ ]
+}

@@ -7,12 +7,16 @@ once. A guide says in which order to work.
 <!-- auto:guides-list -->
 - [A real natural place: rock, water, plants and life](natural-places.md)
 - [A real place, from start to end: the Jefferson Memorial](real-place-example.md)
+- [Art direction with agents](art-direction-with-agents.md)
 - [Car paint and sun shadows](car-paint-and-sun-shadows.md)
 - [Find wrong geometry before you render it](geometry-checks.md)
+- [From a generated mesh to a game asset](ai-meshes.md)
+- [From one picture to named parts that move](from-picture-to-parts.md)
 - [Hands, first person and characters](first-person-and-characters.md)
 - [Keep the rules of the game out of the engine](game-rules-in-cpp.md)
 - [Make it look real](make-it-look-real.md)
 - [Model an asset with code](model-an-asset.md)
+- [Modelling engines made for agents](modelling-engines-for-agents.md)
 - [Scenes and levels](scenes-and-levels.md)
 - [Split the work between agents](work-with-agents.md)
 - [Unreal Engine with agents](unreal-with-agents.md)
@@ -26,6 +30,7 @@ To model a real place, start with [Model a real place](../real-places.md) and it
 
 - **Measured** means that we have a number of our own, from the game assets and scenes that we made.
 - The rest is advice that worked for us, or for the people named below. We have not measured it.
+- Guides that mark each line (**measured**, **read**, **reported**, **idea**) list their sources, with the commit read, at the end.
 - Nothing here has been checked inside the real Unreal Engine by us, unless the page says so.
 
 ## Where the ideas come from

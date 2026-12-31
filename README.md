@@ -15,11 +15,12 @@ tools and scripts from the source, and fails its own tests if a document names o
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->18<!-- /auto:skill-count -->, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->19<!-- /auto:skill-count -->, ready to use |
 | [Learnings](learnings/README.md) | <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
-| [Real place modeler](plugins/real-place-modeler) | a plugin with three skills that model real places in Blender at 1:1: buildings and cities, natural places, and monuments |
+| [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
+| [What you see, why, and what to do](docs/knowledge.md) | a graph of techniques, tools, risks and licences, each with its evidence. Your agent can search it |
 | [Guides](docs/guides/README.md) | how to model an asset, make it look real, build a level or split work between agents |
 | [Pipelines](docs/pipelines/README.md) | 10 written guides that say which steps are manual |
 | [Bridges](lab/bridges/README.md) | one works, two convert some data, the rest are plans or notes |
@@ -79,6 +80,7 @@ content works without it.
 | [game-asset-conventions](.claude/skills/game-asset-conventions/SKILL.md) | names, units and Git LFS |
 | [third-party-game-assets](.claude/skills/third-party-game-assets/SKILL.md) | licences of downloaded assets |
 | [game-visual-qa](.claude/skills/game-visual-qa/SKILL.md) | checking that a scene looks right |
+| [search-game-knowledge](.claude/skills/search-game-knowledge/SKILL.md) | finding why something looks or runs wrong, and which technique, tool or licence fits |
 | [check-prop-geometry](.claude/skills/check-prop-geometry/SKILL.md) | size, holes, loose pieces and open edges of an exported model |
 | [waterline-camera](.claude/skills/waterline-camera/SKILL.md) | a camera that crosses the surface of the water |
 | [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | buildings, interiors and cities in Blender at 1:1, and natural rock from photos. It is also a [plugin](plugins/real-place-modeler) |

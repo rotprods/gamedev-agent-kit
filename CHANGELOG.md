@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New skill `search-game-knowledge` and page `docs/knowledge.md`: a graph of what the kit knows, from the symptom to the cause and
+  the fix, with the evidence of each piece. It needs only Python and no network.
+- Four guides: from a generated mesh to a game asset, modelling engines made for agents, from one picture to named parts that
+  move, and art direction with agents. Written from the source code of the projects they name. None of those projects was run.
+- Skill `game-visual-qa`: a choice that changes when the sides are swapped means that the judge cannot tell, not that both
+  pictures look the same.
 - Skill `third-party-game-assets`: `fetch_polyhaven.py` downloads CC0 textures, skies and models with their origin and hashes.
   Tested with a false server, not with the real one.
 - `lab/local-ci`: runs your checks on a clean copy of a commit, of the staged files or of a merge, without a server.

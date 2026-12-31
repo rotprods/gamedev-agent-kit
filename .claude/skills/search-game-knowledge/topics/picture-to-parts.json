@@ -1,0 +1,669 @@
+{
+ "topic": "picture-to-parts",
+ "guide": "from-picture-to-parts.md",
+ "nodes": [
+  {
+   "id": "workflow:picture-to-parts",
+   "type": "workflow",
+   "label": "Picture to named parts",
+   "summary": "Turn one picture into a model with named parts, pivots and hinges: rights, camera, part list, grey shapes, parts, motion, hidden sides, material, export.",
+   "tags": [
+    "3d",
+    "asset"
+   ],
+   "aliases": [
+    "image to 3d parts",
+    "de una foto a piezas",
+    "modelar desde imagen"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:picture-rights",
+   "type": "principle",
+   "label": "Rights of the reference picture",
+   "summary": "Seeing a picture is not a right to use or upload it. The photo and the product in it can have different owners. Write the licence down before modelling.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "image copyright",
+    "derechos de la foto"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:camera-match",
+   "type": "technique",
+   "label": "Match the camera first",
+   "summary": "Render at the picture's pixel size and solve pose and field of view from landmarks or search before judging any shape. Freeze the camera afterwards.",
+   "tags": [
+    "camera"
+   ],
+   "aliases": [
+    "camera match",
+    "igualar camara",
+    "perspective solve"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/img2threejs/img2threejs"
+  },
+  {
+   "id": "asset:parts-json",
+   "type": "asset",
+   "label": "parts.json part list",
+   "summary": "One file with every part's name, parent, size, centre, hinge or slider, and whether each size is observed, inferred or unknown. Positions are in one object frame at rest.",
+   "tags": [
+    "data"
+   ],
+   "aliases": [
+    "part list",
+    "lista de piezas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "tool:check-parts",
+   "type": "tool",
+   "label": "check_parts.py",
+   "summary": "Standard library checker for parts.json: names, parents, cycles, sizes, hinge axis and limits, box contact. 23 tests pass on written examples; never run on a real model.",
+   "tags": [
+    "python",
+    "qa"
+   ],
+   "aliases": [
+    "validate parts list",
+    "validar piezas"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:pivot-on-crease",
+   "type": "technique",
+   "label": "Put the pivot where the part turns",
+   "summary": "The mesh origin of a moving part sits on its crease, pin or rim centre, with zero rotation and unit scale at rest.",
+   "tags": [
+    "rigging"
+   ],
+   "aliases": [
+    "hinge pivot",
+    "bisagra",
+    "pivote"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:motion-sweep",
+   "type": "technique",
+   "label": "Test motion at five angles",
+   "summary": "Move each hinge or slider to both limits, rest and two angles between, and open the renders. A fold can be clear at the ends and cut in the middle.",
+   "tags": [
+    "qa",
+    "rigging"
+   ],
+   "aliases": [
+    "range of motion test",
+    "probar bisagras"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:seam-frame-check",
+   "type": "technique",
+   "label": "Compare frame F+N with frame F",
+   "summary": "To close a repeating motion clip, render one frame past the end, compare it with the first and export without it. A luma check flags jumps only.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "seamless loop",
+    "bucle sin salto"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/amirmushichge/blender-cinematic-loops"
+  },
+  {
+   "id": "technique:label-hidden-sides",
+   "type": "technique",
+   "label": "Label hidden sides",
+   "summary": "Give every part a sentence on its unseen sides, mirror shape but not text or damage, and paint guessed faces magenta in one review render.",
+   "tags": [
+    "honesty"
+   ],
+   "aliases": [
+    "invented back",
+    "cara oculta",
+    "trasera inventada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:depth-probe",
+   "type": "technique",
+   "label": "Depth blindness probe",
+   "summary": "Render the matched view with depth scaled by 0.8 and 1.25. If no measure moves beyond noise, the picture does not fix that depth.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "depth test",
+    "probar profundidad"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:id-pass",
+   "type": "technique",
+   "label": "ID pass per part",
+   "summary": "Render each part in a flat colour from the matched camera and measure presence, size and place part by part.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "object index pass",
+    "mascara por pieza"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:silhouette-iou",
+   "type": "metric",
+   "label": "Silhouette overlap (IoU)",
+   "summary": "Shared outline area divided by combined area. Blind inside the outline; losing a part with 14 percent of the area can still score 0.86.",
+   "tags": [
+    "metric"
+   ],
+   "aliases": [
+    "IoU",
+    "solape de silueta"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/img2threejs/img2threejs"
+  },
+  {
+   "id": "metric:outline-distance",
+   "type": "metric",
+   "label": "Outline distance, both ways",
+   "summary": "Mean gap between outlines measured render to reference and reference to render. One direction alone misses a lost thin part.",
+   "tags": [
+    "metric"
+   ],
+   "aliases": [
+    "chamfer contour",
+    "distancia de contorno"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/gokayfem/image-to-sculpt"
+  },
+  {
+   "id": "metric:part-colour",
+   "type": "metric",
+   "label": "Colour difference inside each part",
+   "summary": "Median and 90th percentile CIE76 difference on matched part pixels. A design note of img2threejs proposes 12 and 20; one photo does not give true colour.",
+   "tags": [
+    "metric",
+    "colour"
+   ],
+   "aliases": [
+    "delta E",
+    "diferencia de color"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/img2threejs/img2threejs"
+  },
+  {
+   "id": "technique:held-out-view",
+   "type": "technique",
+   "label": "Held-out view",
+   "summary": "A real second photo that is never fitted to. A generated view is not held out, since it shows what the generator thinks.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "validation view",
+    "vista reservada"
+   ],
+   "evidence": "idea",
+   "url": "https://github.com/gokayfem/image-to-sculpt"
+  },
+  {
+   "id": "technique:blind-critic",
+   "type": "technique",
+   "label": "Critic with the reference in front",
+   "summary": "A new context opens the reference file in each call and gets no builder notes, old verdict, target score or round count.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "fresh judge",
+    "juez ciego",
+    "critico sin memoria"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:judge-controls",
+   "type": "technique",
+   "label": "Control pairs for the judge",
+   "summary": "Mix in an equal pair and a known fault. With a good render beside the faulty one, four judges of one model found 55 of 56 faults and no false alarm in 24.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "calibrate judge",
+    "probar el juez"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "principle:round-limits",
+   "type": "principle",
+   "label": "Fixed limits on corrections",
+   "summary": "Set limits before the first round: change construction after the same failure twice, stop if two rounds on the new construction fail, or after six in total; small faults open no round.",
+   "tags": [
+    "loop"
+   ],
+   "aliases": [
+    "stop rule",
+    "cuando parar"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:limits-not-enforced",
+   "type": "risk",
+   "label": "State files do not hold the limits",
+   "summary": "img2threejs orders steps but does not open evidence, counts only recorded refine reviews and lets the caps be set at start.",
+   "tags": [
+    "agents"
+   ],
+   "aliases": [
+    "gate bypass",
+    "puertas que no cierran"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/img2threejs/img2threejs"
+  },
+  {
+   "id": "risk:typed-score",
+   "type": "risk",
+   "label": "The visual score is typed in",
+   "summary": "In img2threejs the score that passes a visual step is a command line value given by whoever records the review.",
+   "tags": [
+    "agents",
+    "review"
+   ],
+   "aliases": [
+    "self grading",
+    "autoevaluacion"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/img2threejs/img2threejs"
+  },
+  {
+   "id": "symptom:part-gone-passes",
+   "type": "symptom",
+   "label": "Outline passes but a part is gone",
+   "summary": "A total outline score stays above its gate although a small or thin part is missing.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "missing handle",
+    "falta una pieza"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:turns-about-centre",
+   "type": "symptom",
+   "label": "Lid turns about its middle",
+   "summary": "The part rotates around its centre because the mesh origin was not moved to the hinge line.",
+   "tags": [
+    "rigging"
+   ],
+   "aliases": [
+    "wrong pivot",
+    "pivote mal puesto"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:score-up-picture-same",
+   "type": "symptom",
+   "label": "Score rises, picture does not",
+   "summary": "The camera or light moved between rounds, or the critic is anchored on its earlier verdict.",
+   "tags": [
+    "review"
+   ],
+   "aliases": [
+    "score gaming",
+    "nota inflada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "tool:img2threejs",
+   "type": "tool",
+   "label": "img2threejs",
+   "summary": "Scripts and a state file that build a procedural Three.js model from a picture, with components and, at 16a211a, a hinge without angle limits. Read, not run.",
+   "tags": [
+    "threejs"
+   ],
+   "aliases": [
+    "image to three.js"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/img2threejs/img2threejs"
+  },
+  {
+   "id": "tool:image-to-sculpt",
+   "type": "tool",
+   "label": "image-to-sculpt",
+   "summary": "Fits one untextured mesh to a picture and generated views, with separate measures per view. No named parts or pivots; full route uses paid hosted models.",
+   "tags": [
+    "blender",
+    "sculpt"
+   ],
+   "aliases": [
+    "image to sculpt"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/gokayfem/image-to-sculpt"
+  },
+  {
+   "id": "tool:dream-loop",
+   "type": "tool",
+   "label": "dream-loop",
+   "summary": "Prompt workflow that builds until a screenshot matches a target picture. The Pro judge sees the previous verdict; asset notes push paid generation.",
+   "tags": [
+    "workflow"
+   ],
+   "aliases": [
+    "dream loop"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/achimala/dream-loop"
+  },
+  {
+   "id": "skill:blender-agent-skills",
+   "type": "skill",
+   "label": "blender-agent-skills",
+   "summary": "Blender skills for agents. They ask to revisit the diagnosis after two revisions that do not help; this is prose, not code.",
+   "tags": [
+    "blender"
+   ],
+   "aliases": [
+    "3d art director"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/digitalkeed/blender-agent-skills"
+  },
+  {
+   "id": "skill:blender-cinematic-loops",
+   "type": "skill",
+   "label": "blender-cinematic-loops",
+   "summary": "Codex skill for seamless looping shots with a seam check script. No licence file was found in the repository.",
+   "tags": [
+    "blender",
+    "animation"
+   ],
+   "aliases": [
+    "cinematic loop"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/amirmushichge/blender-cinematic-loops"
+  },
+  {
+   "id": "skill:img2threejs-pipeline",
+   "type": "skill",
+   "label": "img2threejs-pipeline (kit)",
+   "summary": "Kit skill that starts an img2threejs job with an explicit profile and exports the result to engines.",
+   "tags": [
+    "kit"
+   ],
+   "aliases": [
+    "img2threejs skill"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:apache-2-0",
+   "type": "license",
+   "label": "Apache-2.0",
+   "summary": "Licence file of img2threejs. Keep the notices when redistributing.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "Apache 2"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:mit",
+   "type": "license",
+   "label": "MIT",
+   "summary": "Licence file of image-to-sculpt, dream-loop and blender-agent-skills. Covers their code, not hosted models or outputs.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "MIT licence"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:picture-to-parts",
+   "to": "principle:picture-rights",
+   "rel": "requires",
+   "why": "Checked before any work."
+  },
+  {
+   "from": "workflow:picture-to-parts",
+   "to": "technique:camera-match",
+   "rel": "requires",
+   "why": "All measures depend on it."
+  },
+  {
+   "from": "workflow:picture-to-parts",
+   "to": "asset:parts-json",
+   "rel": "requires",
+   "why": "The single source of sizes."
+  },
+  {
+   "from": "technique:motion-sweep",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "A step or rule of the workflow."
+  },
+  {
+   "from": "technique:label-hidden-sides",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "A step or rule of the workflow."
+  },
+  {
+   "from": "technique:id-pass",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "A step or rule of the workflow."
+  },
+  {
+   "from": "technique:blind-critic",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "A step or rule of the workflow."
+  },
+  {
+   "from": "principle:round-limits",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "A step or rule of the workflow."
+  },
+  {
+   "from": "technique:pivot-on-crease",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "A step or rule of the workflow."
+  },
+  {
+   "from": "technique:camera-match",
+   "to": "technique:id-pass",
+   "rel": "precedes",
+   "why": "Per part pixels mean nothing with a wrong camera."
+  },
+  {
+   "from": "tool:check-parts",
+   "to": "asset:parts-json",
+   "rel": "requires",
+   "why": "It reads that file."
+  },
+  {
+   "from": "technique:pivot-on-crease",
+   "to": "symptom:turns-about-centre",
+   "rel": "fixes",
+   "why": "The origin moves to the hinge line."
+  },
+  {
+   "from": "technique:id-pass",
+   "to": "symptom:part-gone-passes",
+   "rel": "fixes",
+   "why": "Each part is counted on its own."
+  },
+  {
+   "from": "metric:silhouette-iou",
+   "to": "symptom:part-gone-passes",
+   "rel": "causes",
+   "why": "Small parts weigh little in the total."
+  },
+  {
+   "from": "metric:outline-distance",
+   "to": "metric:silhouette-iou",
+   "rel": "improves",
+   "why": "Adds the direction that sees lost parts."
+  },
+  {
+   "from": "metric:part-colour",
+   "to": "technique:id-pass",
+   "rel": "requires",
+   "why": "Colour is compared inside each part's pixels."
+  },
+  {
+   "from": "technique:depth-probe",
+   "to": "technique:label-hidden-sides",
+   "rel": "improves",
+   "why": "Shows which depths are guesses."
+  },
+  {
+   "from": "technique:held-out-view",
+   "to": "technique:camera-match",
+   "rel": "requires",
+   "why": "Its camera is fixed before any fitting."
+  },
+  {
+   "from": "technique:judge-controls",
+   "to": "technique:blind-critic",
+   "rel": "improves",
+   "why": "Shows when the judge cannot be trusted."
+  },
+  {
+   "from": "technique:blind-critic",
+   "to": "symptom:score-up-picture-same",
+   "rel": "fixes",
+   "why": "No memory of earlier marks."
+  },
+  {
+   "from": "principle:round-limits",
+   "to": "risk:limits-not-enforced",
+   "rel": "fixes",
+   "why": "Limits are counted outside the tool's state."
+  },
+  {
+   "from": "tool:img2threejs",
+   "to": "risk:limits-not-enforced",
+   "rel": "causes",
+   "why": "Read in its state code."
+  },
+  {
+   "from": "tool:img2threejs",
+   "to": "risk:typed-score",
+   "rel": "causes",
+   "why": "Read in append_review.py."
+  },
+  {
+   "from": "technique:blind-critic",
+   "to": "risk:typed-score",
+   "rel": "fixes",
+   "why": "The score comes from someone else."
+  },
+  {
+   "from": "technique:seam-frame-check",
+   "to": "technique:motion-sweep",
+   "rel": "improves",
+   "why": "Checks that the shown motion returns to its start."
+  },
+  {
+   "from": "skill:blender-cinematic-loops",
+   "to": "technique:seam-frame-check",
+   "rel": "implements",
+   "why": "Its loop mechanics and checker."
+  },
+  {
+   "from": "tool:image-to-sculpt",
+   "to": "metric:outline-distance",
+   "rel": "measured_by",
+   "why": "It measures render to reference only."
+  },
+  {
+   "from": "tool:image-to-sculpt",
+   "to": "tool:img2threejs",
+   "rel": "alternative_to",
+   "why": "One fitted mesh instead of built components."
+  },
+  {
+   "from": "tool:dream-loop",
+   "to": "technique:blind-critic",
+   "rel": "conflicts_with",
+   "why": "Its judge receives the previous verdict."
+  },
+  {
+   "from": "skill:blender-agent-skills",
+   "to": "principle:round-limits",
+   "rel": "implements",
+   "why": "As advice in a skill, not as code."
+  },
+  {
+   "from": "skill:img2threejs-pipeline",
+   "to": "tool:img2threejs",
+   "rel": "implements",
+   "why": "Kit instructions for the tool."
+  },
+  {
+   "from": "tool:img2threejs",
+   "to": "license:apache-2-0",
+   "rel": "licensed_under",
+   "why": "LICENSE file read."
+  },
+  {
+   "from": "tool:image-to-sculpt",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "LICENSE file read."
+  },
+  {
+   "from": "tool:dream-loop",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "LICENSE file read."
+  },
+  {
+   "from": "skill:blender-agent-skills",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "LICENSE file read."
+  }
+ ]
+}

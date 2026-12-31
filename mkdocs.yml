@@ -20,18 +20,23 @@ nav:
   - Home: index.md
   - Connect your first program: getting-started.md
   - Model a real place: real-places.md
+  - "What you see, why, and what to do": knowledge.md
   - Free assets as a graph: asset-graph.md
   - Guides:
       - Overview: guides/README.md
       # <!-- auto:guides-menu -->
       - "A real natural place: rock, water, plants and life": guides/natural-places.md
       - "A real place, from start to end: the Jefferson Memorial": guides/real-place-example.md
+      - "Art direction with agents": guides/art-direction-with-agents.md
       - "Car paint and sun shadows": guides/car-paint-and-sun-shadows.md
       - "Find wrong geometry before you render it": guides/geometry-checks.md
+      - "From a generated mesh to a game asset": guides/ai-meshes.md
+      - "From one picture to named parts that move": guides/from-picture-to-parts.md
       - "Hands, first person and characters": guides/first-person-and-characters.md
       - "Keep the rules of the game out of the engine": guides/game-rules-in-cpp.md
       - "Make it look real": guides/make-it-look-real.md
       - "Model an asset with code": guides/model-an-asset.md
+      - "Modelling engines made for agents": guides/modelling-engines-for-agents.md
       - "Scenes and levels": guides/scenes-and-levels.md
       - "Split the work between agents": guides/work-with-agents.md
       - "Unreal Engine with agents": guides/unreal-with-agents.md
