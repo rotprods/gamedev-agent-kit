@@ -1,0 +1,731 @@
+{
+ "topic": "texture-tools",
+ "guide": "texture-light-and-rig-tools.md",
+ "nodes": [
+  {
+   "id": "tool:material-maker",
+   "type": "tool",
+   "label": "Material Maker",
+   "summary": "Node-graph procedural texture tool. A .ptex graph is JSON and can be exported from a command line to engine maps. Read in source; not run here.",
+   "tags": [
+    "texture",
+    "procedural"
+   ],
+   "aliases": [
+    "texturas procedurales",
+    "procedural textures"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "workflow:material-maker-cli-export",
+   "type": "workflow",
+   "label": "Material Maker command-line export",
+   "summary": "Put --export-material first, use --target, export into an empty folder, then check log and files. The exit status is not a success signal.",
+   "tags": [
+    "cli",
+    "export"
+   ],
+   "aliases": [
+    "export materials command line",
+    "exportar materiales por consola"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "asset:ptex-graph",
+   "type": "asset",
+   "label": ".ptex graph",
+   "summary": "JSON file with nodes (name, type, parameters) and connections with ports. An agent can change values and export again.",
+   "tags": [
+    "format",
+    "json"
+   ],
+   "aliases": [
+    "ptex",
+    "grafo de material"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "risk:mm-device-race",
+   "type": "risk",
+   "label": "Export starts before the GPU device",
+   "summary": "Reports on 1.7 and 1.8: command-line export crashes, writes nothing or writes blank maps. --headless does not help.",
+   "tags": [
+    "bug",
+    "gpu"
+   ],
+   "aliases": [
+    "crash on export",
+    "se cierra al exportar"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/RodZill4/material-maker/issues/1675"
+  },
+  {
+   "id": "risk:mm-unity-meta-srgb",
+   "type": "risk",
+   "label": "Unity .meta marks data maps as sRGB",
+   "summary": "Material Maker's Unity targets write sRGBTexture: 1 for mask, metal-smoothness, occlusion and height. Set it to 0 before import.",
+   "tags": [
+    "unity",
+    "colour-space"
+   ],
+   "aliases": [
+    "mask map sRGB",
+    "metal mal en Unity"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "risk:mm-keeps-old-files",
+   "type": "risk",
+   "label": "Command line keeps old material files",
+   "summary": "An existing file marked prompt_overwrite (.tres, .mat, .gltf, .meta of most targets) is skipped in command-line export. Use an empty folder.",
+   "tags": [
+    "cli"
+   ],
+   "aliases": [
+    "stale material",
+    "material antiguo no se actualiza"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "risk:mm-short-flag",
+   "type": "risk",
+   "label": "-t is taken by Godot",
+   "summary": "The -t short form of --target is consumed by the engine, so the default target is used without an error.",
+   "tags": [
+    "cli"
+   ],
+   "aliases": [
+    "wrong export profile",
+    "perfil equivocado"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/RodZill4/material-maker/issues/1506"
+  },
+  {
+   "id": "symptom:export-missing-or-blank",
+   "type": "symptom",
+   "label": "Export writes nothing or blank maps",
+   "summary": "The log says Exporting or Done but files are absent, stale or flat.",
+   "tags": [
+    "export"
+   ],
+   "aliases": [
+    "empty textures",
+    "texturas vacias"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:metal-roughness-wrong",
+   "type": "symptom",
+   "label": "Metal and roughness look wrong in engine",
+   "summary": "Packed data decoded as colour, or channels in another order than the engine reads.",
+   "tags": [
+    "materials"
+   ],
+   "aliases": [
+    "wrong roughness",
+    "rugosidad rara",
+    "canales cambiados"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:bumps-look-like-dents",
+   "type": "symptom",
+   "label": "Bumps look like dents",
+   "summary": "The normal map has the other green direction: up (OpenGL) against down (DirectX, Unreal).",
+   "tags": [
+    "normal"
+   ],
+   "aliases": [
+    "inverted normals",
+    "normales invertidas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:wear-looks-like-sticker",
+   "type": "symptom",
+   "label": "Wear looks like a sticker",
+   "summary": "Only the colour changes where paint is damaged; metal and roughness stay the same.",
+   "tags": [
+    "materials",
+    "wear"
+   ],
+   "aliases": [
+    "flat rust",
+    "oxido pintado"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:visible-seam",
+   "type": "symptom",
+   "label": "Visible seam when tiled",
+   "summary": "The texture does not wrap at left/right or top/bottom.",
+   "tags": [
+    "tiling"
+   ],
+   "aliases": [
+    "seam",
+    "costura",
+    "no tilea"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:one-mask-wear",
+   "type": "technique",
+   "label": "One mask drives all maps",
+   "summary": "One grey mask blends colour, roughness and metal between clean and damaged values. Run with numpy at 1024 px; the files passed the check, look not judged.",
+   "tags": [
+    "materials",
+    "wear"
+   ],
+   "aliases": [
+    "rust mask",
+    "mascara de oxido"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:orm-packing",
+   "type": "technique",
+   "label": "ORM packing",
+   "summary": "Occlusion in R, roughness in G, metal in B, linear. Read by glTF, Godot ORM materials and Material Maker's Unreal export.",
+   "tags": [
+    "packing"
+   ],
+   "aliases": [
+    "ORM",
+    "occlusion roughness metallic",
+    "empaquetado de canales"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/KhronosGroup/glTF/tree/main/specification/2.0"
+  },
+  {
+   "id": "technique:unity-mask-packing",
+   "type": "technique",
+   "label": "Unity mask channels",
+   "summary": "URP Lit reads metal in R and smoothness in A. HDRP mask map is R metal, G occlusion, B detail mask, A smoothness, sRGB off.",
+   "tags": [
+    "packing",
+    "unity"
+   ],
+   "aliases": [
+    "mask map",
+    "metallic smoothness",
+    "mapa de mascara"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/Unity-Technologies/Graphics"
+  },
+  {
+   "id": "technique:texture-check",
+   "type": "technique",
+   "label": "Scripted texture check",
+   "summary": "check_texture.py tests size, channels, sRGB tags, flat channels, seam, normal length, green direction against a height map, packing and sheet margins.",
+   "tags": [
+    "qa",
+    "python"
+   ],
+   "aliases": [
+    "verify texture",
+    "comprobar textura"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:exposure-baking",
+   "type": "technique",
+   "label": "Move view exposure into lights",
+   "summary": "Multiply lamps, emitters and world strength by 2 to the exposure, then set 0. Test render: 0.07 of 255 mean difference; 15.6 if the world is forgotten.",
+   "tags": [
+    "lighting",
+    "blender"
+   ],
+   "aliases": [
+    "apply exposure",
+    "pasar exposicion a las luces"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:solo-light-render",
+   "type": "technique",
+   "label": "Solo light render",
+   "summary": "Render once per lamp with the others hidden and world strength 0, to find useless or competing lamps.",
+   "tags": [
+    "lighting"
+   ],
+   "aliases": [
+    "light isolation",
+    "probar luz por luz"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:scripted-light-rig",
+   "type": "technique",
+   "label": "Lights as Blender code",
+   "summary": "Lamps with energy, temperature and aim set by script run without a window and repeat exactly. Properties checked in Blender 5.0.1.",
+   "tags": [
+    "lighting",
+    "blender"
+   ],
+   "aliases": [
+    "light rig",
+    "esquema de luces por codigo"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "tool:gaffer",
+   "type": "tool",
+   "label": "Gaffer",
+   "summary": "Blender panel add-on for lights and HDRIs with solo, aim and apply-exposure. Meant for a person at the screen.",
+   "tags": [
+    "lighting",
+    "blender"
+   ],
+   "aliases": [
+    "light manager",
+    "gestor de luces"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/gregzaal/Gaffer"
+  },
+  {
+   "id": "risk:gaffer-updater",
+   "type": "risk",
+   "label": "Gaffer updater with TLS checks off",
+   "summary": "Checks GitHub when its panel draws, auto-check on by default; installing needs a click; downloads without certificate checks.",
+   "tags": [
+    "security",
+    "network"
+   ],
+   "aliases": [
+    "auto update",
+    "actualiza solo"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/gregzaal/Gaffer"
+  },
+  {
+   "id": "tool:rigby2d",
+   "type": "tool",
+   "label": "Rigby2D",
+   "summary": "2D skeletal animation with command line, MCP server, text work file and own engine runtimes. Needs art in separate layers. Read, not run.",
+   "tags": [
+    "2d",
+    "rig",
+    "animation"
+   ],
+   "aliases": [
+    "animacion 2d por huesos",
+    "spine alternative"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  },
+  {
+   "id": "asset:rigby-work-file",
+   "type": "asset",
+   "label": ".rigby work file",
+   "summary": "ZIP with project.json and images. Y up, degrees counterclockwise, seconds. A standard-library script in the repository checks it.",
+   "tags": [
+    "format"
+   ],
+   "aliases": [
+    "rig as text",
+    "rig como texto"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  },
+  {
+   "id": "asset:sprite-sheet",
+   "type": "asset",
+   "label": "Sprite sheet or atlas",
+   "summary": "Packed frames or parts. Rigby2D defaults: 2 px padding; atlas up to 8192, sheet width up to 4096. 2048 is the reported safe phone size.",
+   "tags": [
+    "2d",
+    "export"
+   ],
+   "aliases": [
+    "atlas",
+    "hoja de sprites",
+    "margen"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  },
+  {
+   "id": "risk:rigby-script-runner",
+   "type": "risk",
+   "label": "Headless script runner not isolated",
+   "summary": "The command-line runner loads Python inside Node without limiting JavaScript globals. Treat third-party scripts as programs. Not tried.",
+   "tags": [
+    "security"
+   ],
+   "aliases": [
+    "sandbox",
+    "script no aislado"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  },
+  {
+   "id": "risk:rigby-demo-art",
+   "type": "risk",
+   "label": "Rigby2D demo art is not open",
+   "summary": "Demo characters and scenes may not be used in products or to train models.",
+   "tags": [
+    "license",
+    "assets"
+   ],
+   "aliases": [
+    "demo license",
+    "licencia de la demo"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  },
+  {
+   "id": "tool:godot-skeleton2d",
+   "type": "tool",
+   "label": "Godot built-in 2D skeleton",
+   "summary": "Polygon2D deformed by Skeleton2D and Bone2D, weights painted in the editor. No extra tool.",
+   "tags": [
+    "2d",
+    "godot"
+   ],
+   "aliases": [
+    "cutout animation",
+    "esqueleto 2D en Godot"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot-docs"
+  },
+  {
+   "id": "engine:blender",
+   "type": "engine",
+   "label": "Blender",
+   "summary": "Scriptable 3D suite; bakes maps and renders lights without a window.",
+   "tags": [
+    "engine"
+   ],
+   "aliases": [
+    "bpy"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "engine:godot",
+   "type": "engine",
+   "label": "Godot 4",
+   "summary": "Reads ORM textures and green-up normal maps.",
+   "tags": [
+    "engine"
+   ],
+   "aliases": [
+    "godot"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "engine:unity",
+   "type": "engine",
+   "label": "Unity",
+   "summary": "URP and HDRP read smoothness, not roughness.",
+   "tags": [
+    "engine"
+   ],
+   "aliases": [
+    "URP",
+    "HDRP"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "engine:unreal",
+   "type": "engine",
+   "label": "Unreal Engine",
+   "summary": "Gets ORM and a green-down normal map from Material Maker.",
+   "tags": [
+    "engine"
+   ],
+   "aliases": [
+    "UE5"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:mit",
+   "type": "license",
+   "label": "MIT",
+   "summary": "Permissive licence; keep the notice. Material Maker.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "licencia MIT"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "license:gpl-2-or-later",
+   "type": "license",
+   "label": "GPL-2.0-or-later",
+   "summary": "Copyleft. Do not copy the add-on's code into a permissive project.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "GPL"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/gregzaal/Gaffer"
+  },
+  {
+   "id": "license:mit-or-apache-2",
+   "type": "license",
+   "label": "MIT or Apache-2.0",
+   "summary": "Choice of two permissive licences; does not cover demo content or brand.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "Apache 2.0"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:material-maker-cli-export",
+   "to": "tool:material-maker",
+   "rel": "part_of",
+   "why": "command-line mode"
+  },
+  {
+   "from": "workflow:material-maker-cli-export",
+   "to": "asset:ptex-graph",
+   "rel": "requires",
+   "why": "the input file"
+  },
+  {
+   "from": "risk:mm-device-race",
+   "to": "symptom:export-missing-or-blank",
+   "rel": "causes",
+   "why": "wrong, stale or absent files"
+  },
+  {
+   "from": "risk:mm-keeps-old-files",
+   "to": "symptom:export-missing-or-blank",
+   "rel": "causes",
+   "why": "wrong, stale or absent files"
+  },
+  {
+   "from": "risk:mm-short-flag",
+   "to": "symptom:export-missing-or-blank",
+   "rel": "causes",
+   "why": "wrong, stale or absent files"
+  },
+  {
+   "from": "risk:mm-unity-meta-srgb",
+   "to": "symptom:metal-roughness-wrong",
+   "rel": "causes",
+   "why": "data decoded as colour"
+  },
+  {
+   "from": "symptom:export-missing-or-blank",
+   "to": "technique:texture-check",
+   "rel": "measured_by",
+   "why": "size and flat-channel tests reveal it"
+  },
+  {
+   "from": "symptom:visible-seam",
+   "to": "technique:texture-check",
+   "rel": "measured_by",
+   "why": "border step against steps inside"
+  },
+  {
+   "from": "symptom:bumps-look-like-dents",
+   "to": "technique:texture-check",
+   "rel": "measured_by",
+   "why": "green against a height map"
+  },
+  {
+   "from": "symptom:metal-roughness-wrong",
+   "to": "technique:texture-check",
+   "rel": "measured_by",
+   "why": "channel and colour-space tests"
+  },
+  {
+   "from": "technique:one-mask-wear",
+   "to": "symptom:wear-looks-like-sticker",
+   "rel": "fixes",
+   "why": "all maps change together"
+  },
+  {
+   "from": "technique:one-mask-wear",
+   "to": "technique:orm-packing",
+   "rel": "precedes",
+   "why": "pack after the maps are made"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "technique:orm-packing",
+   "rel": "implements",
+   "why": "glTF, Godot and Unreal targets"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "technique:unity-mask-packing",
+   "rel": "implements",
+   "why": "Unity targets"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "LICENSE.md"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "export target"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "engine:godot",
+   "rel": "works_in",
+   "why": "export target"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "engine:unity",
+   "rel": "works_in",
+   "why": "export target"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "engine:unreal",
+   "rel": "works_in",
+   "why": "export target"
+  },
+  {
+   "from": "technique:orm-packing",
+   "to": "engine:godot",
+   "rel": "works_in",
+   "why": "ORM material"
+  },
+  {
+   "from": "technique:unity-mask-packing",
+   "to": "engine:unity",
+   "rel": "works_in",
+   "why": "shader code"
+  },
+  {
+   "from": "technique:scripted-light-rig",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "bpy"
+  },
+  {
+   "from": "technique:scripted-light-rig",
+   "to": "tool:gaffer",
+   "rel": "alternative_to",
+   "why": "same values without an add-on"
+  },
+  {
+   "from": "technique:exposure-baking",
+   "to": "technique:scripted-light-rig",
+   "rel": "part_of",
+   "why": "final step"
+  },
+  {
+   "from": "technique:solo-light-render",
+   "to": "technique:scripted-light-rig",
+   "rel": "part_of",
+   "why": "diagnosis step"
+  },
+  {
+   "from": "tool:gaffer",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "add-on"
+  },
+  {
+   "from": "tool:gaffer",
+   "to": "license:gpl-2-or-later",
+   "rel": "licensed_under",
+   "why": "source headers"
+  },
+  {
+   "from": "risk:gaffer-updater",
+   "to": "tool:gaffer",
+   "rel": "part_of",
+   "why": "bundled updater"
+  },
+  {
+   "from": "tool:rigby2d",
+   "to": "license:mit-or-apache-2",
+   "rel": "licensed_under",
+   "why": "two licence files"
+  },
+  {
+   "from": "asset:rigby-work-file",
+   "to": "tool:rigby2d",
+   "rel": "part_of",
+   "why": "native format"
+  },
+  {
+   "from": "tool:rigby2d",
+   "to": "asset:sprite-sheet",
+   "rel": "implements",
+   "why": "atlas and sheet export"
+  },
+  {
+   "from": "risk:rigby-script-runner",
+   "to": "tool:rigby2d",
+   "rel": "part_of",
+   "why": "command-line scripting"
+  },
+  {
+   "from": "risk:rigby-demo-art",
+   "to": "tool:rigby2d",
+   "rel": "part_of",
+   "why": "shipped demo content"
+  },
+  {
+   "from": "tool:godot-skeleton2d",
+   "to": "tool:rigby2d",
+   "rel": "alternative_to",
+   "why": "built into the engine"
+  },
+  {
+   "from": "tool:godot-skeleton2d",
+   "to": "engine:godot",
+   "rel": "part_of",
+   "why": "engine feature"
+  }
+ ]
+}

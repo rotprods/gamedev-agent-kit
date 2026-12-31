@@ -386,8 +386,8 @@
    "url": "https://github.com/achimala/dream-loop"
   },
   {
-   "id": "skill:blender-agent-skills",
-   "type": "skill",
+   "id": "tool:blender-agent-skills",
+   "type": "tool",
    "label": "blender-agent-skills",
    "summary": "Blender skills for agents. They ask to revisit the diagnosis after two revisions that do not help; this is prose, not code.",
    "tags": [
@@ -400,8 +400,8 @@
    "url": "https://github.com/digitalkeed/blender-agent-skills"
   },
   {
-   "id": "skill:blender-cinematic-loops",
-   "type": "skill",
+   "id": "tool:blender-cinematic-loops",
+   "type": "tool",
    "label": "blender-cinematic-loops",
    "summary": "Codex skill for seamless looping shots with a seam check script. No licence file was found in the repository.",
    "tags": [
@@ -606,7 +606,7 @@
    "why": "Checks that the shown motion returns to its start."
   },
   {
-   "from": "skill:blender-cinematic-loops",
+   "from": "tool:blender-cinematic-loops",
    "to": "technique:seam-frame-check",
    "rel": "implements",
    "why": "Its loop mechanics and checker."
@@ -630,7 +630,7 @@
    "why": "Its judge receives the previous verdict."
   },
   {
-   "from": "skill:blender-agent-skills",
+   "from": "tool:blender-agent-skills",
    "to": "principle:round-limits",
    "rel": "implements",
    "why": "As advice in a skill, not as code."
@@ -660,7 +660,7 @@
    "why": "LICENSE file read."
   },
   {
-   "from": "skill:blender-agent-skills",
+   "from": "tool:blender-agent-skills",
    "to": "license:mit",
    "rel": "licensed_under",
    "why": "LICENSE file read."
