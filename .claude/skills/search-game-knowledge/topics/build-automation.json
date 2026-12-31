@@ -1,0 +1,588 @@
+{
+ "topic": "build-automation",
+ "guide": "build-automation.md",
+ "nodes": [
+  {
+   "id": "workflow:headless-build-chain",
+   "type": "workflow",
+   "label": "Headless build chain",
+   "summary": "Pin the engine, fresh clone, import, check scripts, test, export, check the artefact, keep it with symbols, log and commit id.",
+   "tags": [
+    "build",
+    "ci"
+   ],
+   "aliases": [
+    "compilar sin abrir el editor",
+    "build por línea de comandos",
+    "cadena de build"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:green-build-broken-game",
+   "type": "symptom",
+   "label": "Green pipeline, broken game",
+   "summary": "Every command exits 0 and the build does not work.",
+   "tags": [
+    "build",
+    "ci"
+   ],
+   "aliases": [
+    "el build sale verde pero el juego falla",
+    "exito silencioso",
+    "éxito silencioso"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:godot-exit-zero",
+   "type": "risk",
+   "label": "Godot exits 0 with broken scripts",
+   "summary": "4.5: --import, --export-pack and a scene run exit 0 with a parse error. A broken script that nothing loads prints no error on import or export. --check-only returns 1.",
+   "tags": [
+    "godot",
+    "ci"
+   ],
+   "aliases": [
+    "godot devuelve 0 con errores",
+    "codigo de salida de godot",
+    "código de salida"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:fail-on-error-lines",
+   "type": "technique",
+   "label": "Fail on error lines in the log",
+   "summary": "Fail on lines starting with SCRIPT ERROR, ERROR or Parse Error, besides the exit code.",
+   "tags": [
+    "build",
+    "ci"
+   ],
+   "aliases": [
+    "buscar errores en el log",
+    "fallar si hay ERROR en la salida"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:check-only-every-script",
+   "type": "technique",
+   "label": "Parse each script with --check-only",
+   "summary": "godot --import once, then --check-only --script per file: 1 on a parse error, 0 on a null call. It also returns 1 on a good script that uses an autoload name (4.5).",
+   "tags": [
+    "godot",
+    "ci"
+   ],
+   "aliases": [
+    "comprobar sintaxis de gdscript",
+    "revisar scripts antes de unir"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:tool-script-never-quits",
+   "type": "risk",
+   "label": "Tool script hangs after an error",
+   "summary": "A SceneTree script that errors before quit() never exits; killed after 15 s.",
+   "tags": [
+    "godot",
+    "ci"
+   ],
+   "aliases": [
+    "el script se queda colgado",
+    "godot no termina en CI"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:engine-command-timeout",
+   "type": "technique",
+   "label": "Timeout on every engine command",
+   "summary": "Kill and fail an engine process that passes its time limit.",
+   "tags": [
+    "build",
+    "ci"
+   ],
+   "aliases": [
+    "tiempo maximo por comando",
+    "tiempo máximo",
+    "proceso colgado"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:godot-ci-cache",
+   "type": "technique",
+   "label": "Cache the .godot folder",
+   "summary": "A copy at another path with new file times rebuilt 0 of 120 textures; .godot was 23.6 MB for 23.6 MB of sources.",
+   "tags": [
+    "godot",
+    "ci",
+    "cache"
+   ],
+   "aliases": [
+    "cache de importacion de godot",
+    "caché de importación"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:import-time-cold-warm",
+   "type": "metric",
+   "label": "Import time cold against warm",
+   "summary": "Godot 4.5, 120 noise PNG 256x256, 4 cores: empty project 4.9 s, cold 5.6 s, warm 5.0 s.",
+   "tags": [
+    "godot",
+    "metric"
+   ],
+   "aliases": [
+    "cuanto tarda importar",
+    "tiempo de importación"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:unity-library-cache",
+   "type": "technique",
+   "label": "Cache Unity Library by content hash",
+   "summary": "Key on platform plus hash of Assets, Packages and ProjectSettings, with a shorter restore key; entries are immutable.",
+   "tags": [
+    "unity",
+    "cache"
+   ],
+   "aliases": [
+    "cache de Library",
+    "caché de unity en CI"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:immutable-cache-key",
+   "type": "risk",
+   "label": "Fixed cache key never updates",
+   "summary": "GitHub Actions saves a key once; a constant key keeps the first cache for good.",
+   "tags": [
+    "ci",
+    "cache"
+   ],
+   "aliases": [
+    "la cache no se actualiza",
+    "la caché no se actualiza"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:unity-batch-tests",
+   "type": "technique",
+   "label": "Unity tests in batch mode",
+   "summary": "-batchmode -runTests -testResults; parse the NUnit XML, fail if missing or with 0 tests. Exit codes are not defined for every component.",
+   "tags": [
+    "unity",
+    "testing"
+   ],
+   "aliases": [
+    "tests de unity por consola",
+    "pruebas automaticas unity"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:unreal-buildcookrun",
+   "type": "technique",
+   "label": "Package Unreal with BuildCookRun",
+   "summary": "RunUAT BuildCookRun with -cook -build -stage -pak -archive and -project.",
+   "tags": [
+    "unreal",
+    "ci"
+   ],
+   "aliases": [
+    "empaquetar unreal por consola",
+    "cocinar el proyecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:unreal-exit-marker",
+   "type": "technique",
+   "label": "Check that the Unreal test run really ended",
+   "summary": "After automation tests look for RequestExit or RequestExitWithStatus in the log; without either the editor died (ue4cli).",
+   "tags": [
+    "unreal",
+    "testing"
+   ],
+   "aliases": [
+    "tests de unreal sin interfaz",
+    "el editor se cerro solo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:web-subpath-base",
+   "type": "technique",
+   "label": "Set the web base path and test from a sub-folder",
+   "summary": "Set the bundler base, serve from a sub-folder and count 404s.",
+   "tags": [
+    "web",
+    "ci"
+   ],
+   "aliases": [
+    "el juego web no carga en itch",
+    "rutas relativas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:blobless-clone",
+   "type": "technique",
+   "label": "Partial clone without old blobs",
+   "summary": "--filter=blob:none: .git 16 MB against 160 MB full; needs the server for old files.",
+   "tags": [
+    "git",
+    "large-files"
+   ],
+   "aliases": [
+    "clon parcial",
+    "repositorio muy pesado",
+    "clonar mas rapido"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:git-lfs-before-first-binary",
+   "type": "technique",
+   "label": "Track binaries with LFS from the start",
+   "summary": "Add .gitattributes before the first binary; the server still stores every version (160 MB measured).",
+   "tags": [
+    "git",
+    "large-files"
+   ],
+   "aliases": [
+    "archivos grandes en git",
+    "git lfs"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:lfs-pointer-instead-of-asset",
+   "type": "symptom",
+   "label": "Asset is a 132-byte text file",
+   "summary": "A checkout without LFS leaves pointers that start with version https://git-lfs.",
+   "tags": [
+    "git",
+    "large-files"
+   ],
+   "aliases": [
+    "las texturas son archivos de texto",
+    "puntero de lfs"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:pointer-scan",
+   "type": "technique",
+   "label": "Scan for stray LFS pointers",
+   "summary": "Fail if any asset starts with version https://git-lfs.",
+   "tags": [
+    "git",
+    "ci"
+   ],
+   "aliases": [
+    "detectar punteros lfs",
+    "validar assets antes de compilar"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:github-file-limits",
+   "type": "risk",
+   "label": "GitHub file size limits",
+   "summary": "Warning above 50 MiB, block above 100 MiB; LFS 2 to 5 GB by plan.",
+   "tags": [
+    "git",
+    "large-files"
+   ],
+   "aliases": [
+    "github no deja subir el archivo",
+    "limite de 100 MB",
+    "límite de tamaño"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:version-from-tags",
+   "type": "technique",
+   "label": "Version from tags and commit count",
+   "summary": "major.minor from the latest tag, patch from commits since; needs full history.",
+   "tags": [
+    "ci",
+    "versioning"
+   ],
+   "aliases": [
+    "versionado automatico",
+    "versionado automático",
+    "numero de version"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:shallow-clone-version",
+   "type": "risk",
+   "label": "Shallow clone gives a wrong version",
+   "summary": "A depth-1 checkout cannot count commits since the tag.",
+   "tags": [
+    "ci",
+    "versioning"
+   ],
+   "aliases": [
+    "version equivocada en CI",
+    "fetch-depth"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "metric:artefact-hash-twice",
+   "type": "metric",
+   "label": "Build twice and compare hashes",
+   "summary": "Godot --export-pack of textures gave identical bytes after deleting the cache and from another folder.",
+   "tags": [
+    "build",
+    "ci"
+   ],
+   "aliases": [
+    "build reproducible",
+    "compilaciones reproducibles",
+    "comparar sha256"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "workflow:content-gate",
+   "type": "workflow",
+   "label": "Validate content before a merge",
+   "summary": "Script over changed files: size, LFS, meta or import files, script parse, log errors, test count; prove it with planted faults.",
+   "tags": [
+    "build",
+    "ci"
+   ],
+   "aliases": [
+    "validar antes de unir",
+    "puerta de PR",
+    "comprobar assets"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:check-only-false-failure",
+   "type": "risk",
+   "label": "check-only fails good autoload scripts",
+   "summary": "Godot 4.5: --check-only --script exits 1 on a correct script that names an autoload, also after --import.",
+   "tags": [
+    "godot",
+    "ci"
+   ],
+   "aliases": [
+    "falso error de check-only",
+    "autoload no encontrado"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:export-pack-smoke",
+   "type": "technique",
+   "label": "Export the pack and run it headless",
+   "summary": "godot --export-pack then --main-pack --quit-after 300; fail on SCRIPT ERROR or ERROR:. Finds files left out by export filters; it does not prove the release binary. Require a finish line and a named test.",
+   "tags": [
+    "godot",
+    "testing"
+   ],
+   "aliases": [
+    "prueba rápida de la exportación",
+    "prueba rapida de la exportacion",
+    "falta un archivo en el juego exportado",
+    "smoke test godot"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:works-in-editor-not-in-build",
+   "type": "symptom",
+   "label": "Works in the editor, fails in the build",
+   "summary": "A release export closes or misbehaves: excluded files, null calls with no log, static values that differ from a fresh start, or missing runtime DLLs. Start the shipped folder on a clean machine.",
+   "tags": [
+    "release",
+    "build"
+   ],
+   "aliases": [
+    "funciona en el editor pero no exportado",
+    "el juego compilado se cierra solo",
+    "la build no arranca en otro pc"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:check-only-every-script",
+   "rel": "part_of",
+   "to": "workflow:headless-build-chain",
+   "why": "step after import"
+  },
+  {
+   "from": "technique:fail-on-error-lines",
+   "rel": "part_of",
+   "to": "workflow:headless-build-chain",
+   "why": "judges every step"
+  },
+  {
+   "from": "technique:engine-command-timeout",
+   "rel": "part_of",
+   "to": "workflow:headless-build-chain",
+   "why": "wraps every step"
+  },
+  {
+   "from": "metric:artefact-hash-twice",
+   "rel": "part_of",
+   "to": "workflow:headless-build-chain",
+   "why": "artefact check"
+  },
+  {
+   "from": "workflow:content-gate",
+   "rel": "precedes",
+   "to": "workflow:headless-build-chain",
+   "why": "cheap checks first"
+  },
+  {
+   "from": "workflow:headless-build-chain",
+   "rel": "precedes",
+   "to": "technique:export-pack-smoke",
+   "why": "then start what was built"
+  },
+  {
+   "from": "risk:godot-exit-zero",
+   "rel": "causes",
+   "to": "symptom:green-build-broken-game",
+   "why": "exit code says success"
+  },
+  {
+   "from": "technique:fail-on-error-lines",
+   "rel": "fixes",
+   "to": "risk:godot-exit-zero",
+   "why": "the log still shows the error"
+  },
+  {
+   "from": "technique:check-only-every-script",
+   "rel": "fixes",
+   "to": "risk:godot-exit-zero",
+   "why": "returns 1 on a parse error"
+  },
+  {
+   "from": "risk:tool-script-never-quits",
+   "rel": "causes",
+   "to": "symptom:green-build-broken-game",
+   "why": "a hung job reports nothing"
+  },
+  {
+   "from": "technique:engine-command-timeout",
+   "rel": "fixes",
+   "to": "risk:tool-script-never-quits",
+   "why": "turns a hang into a failure"
+  },
+  {
+   "from": "technique:godot-ci-cache",
+   "rel": "improves",
+   "to": "metric:import-time-cold-warm",
+   "why": "avoids rebuilding textures"
+  },
+  {
+   "from": "technique:godot-ci-cache",
+   "rel": "measured_by",
+   "to": "metric:import-time-cold-warm",
+   "why": "cold against warm"
+  },
+  {
+   "from": "technique:unity-library-cache",
+   "rel": "alternative_to",
+   "to": "technique:godot-ci-cache",
+   "why": "same role in Unity"
+  },
+  {
+   "from": "technique:unity-library-cache",
+   "rel": "fixes",
+   "to": "risk:immutable-cache-key",
+   "why": "content hash makes new keys"
+  },
+  {
+   "from": "technique:unity-batch-tests",
+   "rel": "part_of",
+   "to": "workflow:headless-build-chain",
+   "why": "test step in Unity"
+  },
+  {
+   "from": "technique:unreal-buildcookrun",
+   "rel": "part_of",
+   "to": "workflow:headless-build-chain",
+   "why": "export step in Unreal"
+  },
+  {
+   "from": "technique:unreal-exit-marker",
+   "rel": "fixes",
+   "to": "symptom:green-build-broken-game",
+   "why": "catches a dead editor"
+  },
+  {
+   "from": "technique:web-subpath-base",
+   "rel": "fixes",
+   "to": "symptom:works-in-editor-not-in-build",
+   "why": "paths break only when served"
+  },
+  {
+   "from": "technique:blobless-clone",
+   "rel": "alternative_to",
+   "to": "technique:git-lfs-before-first-binary",
+   "why": "both cut clone size"
+  },
+  {
+   "from": "technique:git-lfs-before-first-binary",
+   "rel": "fixes",
+   "to": "risk:github-file-limits",
+   "why": "large files leave normal history"
+  },
+  {
+   "from": "symptom:lfs-pointer-instead-of-asset",
+   "rel": "causes",
+   "to": "symptom:green-build-broken-game",
+   "why": "build packs text files"
+  },
+  {
+   "from": "technique:pointer-scan",
+   "rel": "fixes",
+   "to": "symptom:lfs-pointer-instead-of-asset",
+   "why": "stops before import"
+  },
+  {
+   "from": "technique:pointer-scan",
+   "rel": "part_of",
+   "to": "workflow:content-gate",
+   "why": "one of the checks"
+  },
+  {
+   "from": "risk:shallow-clone-version",
+   "rel": "conflicts_with",
+   "to": "technique:version-from-tags",
+   "why": "history is missing"
+  },
+  {
+   "from": "technique:blobless-clone",
+   "rel": "fixes",
+   "to": "risk:shallow-clone-version",
+   "why": "keeps all commits"
+  },
+  {
+   "from": "risk:check-only-false-failure",
+   "rel": "conflicts_with",
+   "to": "technique:check-only-every-script",
+   "why": "A gate built on it alone rejects good code."
+  }
+ ]
+}

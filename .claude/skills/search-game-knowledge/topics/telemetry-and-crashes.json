@@ -1,0 +1,545 @@
+{
+ "topic": "telemetry-and-crashes",
+ "guide": "telemetry-and-crashes.md",
+ "nodes": [
+  {
+   "id": "workflow:question-first-telemetry",
+   "type": "workflow",
+   "label": "Telemetry starting from questions",
+   "summary": "Write the question, a versioned event form, consent and retention before sending; then crashes, funnels, heat maps.",
+   "tags": [
+    "telemetry"
+   ],
+   "aliases": [
+    "qué datos registrar",
+    "analitica del juego",
+    "analítica del juego"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:versioned-event-schema",
+   "type": "technique",
+   "label": "Versioned event form with sequence",
+   "summary": "name, schema version, session id plus seq or event id, client time, build; duplicates drop and gaps show loss.",
+   "tags": [
+    "telemetry"
+   ],
+   "aliases": [
+    "esquema de eventos",
+    "formato de eventos",
+    "detectar duplicados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:batch-and-compress-events",
+   "type": "technique",
+   "label": "Batch and gzip events",
+   "summary": "JSON 200 B per event, 25 B at 100 per batch with gzip, 13 B compact plus gzip.",
+   "tags": [
+    "telemetry"
+   ],
+   "aliases": [
+    "comprimir telemetria",
+    "tamaño de los eventos"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:bytes-per-event",
+   "type": "metric",
+   "label": "Bytes per event",
+   "summary": "Payload size per event at a given batch size.",
+   "tags": [
+    "telemetry",
+    "metric"
+   ],
+   "aliases": [
+    "bytes por evento",
+    "consumo de datos"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:write-through-event-log",
+   "type": "technique",
+   "label": "Write each event to a local file",
+   "summary": "write() per event lost 0 of 997 on SIGKILL; send later and delete after the server accepts.",
+   "tags": [
+    "telemetry",
+    "crashes"
+   ],
+   "aliases": [
+    "no perder eventos al cerrarse",
+    "guardar eventos en disco"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:last-events-missing-after-crash",
+   "type": "symptom",
+   "label": "Last events missing after a crash",
+   "summary": "A buffer of 100 lost 97 of 997; an unflushed Node stream lost all.",
+   "tags": [
+    "telemetry",
+    "crashes"
+   ],
+   "aliases": [
+    "faltan los ultimos eventos",
+    "faltan los últimos eventos antes del crash"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:client-event-buffer",
+   "type": "risk",
+   "label": "Events held in process memory",
+   "summary": "Whatever is still in the buffer dies with the process.",
+   "tags": [
+    "telemetry",
+    "crashes"
+   ],
+   "aliases": [
+    "buffer de eventos",
+    "se pierde la telemetria"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:beacon-on-hidden",
+   "type": "technique",
+   "label": "Send with sendBeacon when the page hides",
+   "summary": "At most 64 KiB queued; do not wait for unload.",
+   "tags": [
+    "web",
+    "telemetry"
+   ],
+   "aliases": [
+    "enviar al cerrar la pestaña",
+    "sendbeacon"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:symbols-per-build",
+   "type": "technique",
+   "label": "Keep symbols for every shipped build",
+   "summary": "Match crash modules to symbol files by module id to get function names.",
+   "tags": [
+    "crashes",
+    "release"
+   ],
+   "aliases": [
+    "simbolos de depuracion",
+    "símbolos",
+    "informe de crash ilegible"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:crash-stack-only-addresses",
+   "type": "symptom",
+   "label": "Crash report shows only addresses",
+   "summary": "A stripped binary without matching symbols.",
+   "tags": [
+    "crashes"
+   ],
+   "aliases": [
+    "el crash sale sin nombres de funciones",
+    "pila sin simbolos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:out-of-process-crash-handler",
+   "type": "technique",
+   "label": "Report crashes from another process",
+   "summary": "Crashpad runs a handler process that snapshots the dead client.",
+   "tags": [
+    "crashes"
+   ],
+   "aliases": [
+    "capturar crashes",
+    "minidump"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:planted-crash-test",
+   "type": "technique",
+   "label": "Crash on purpose and read the report",
+   "summary": "A hidden command crashes the shipped build; check arrival, names and version.",
+   "tags": [
+    "crashes",
+    "testing"
+   ],
+   "aliases": [
+    "probar el reporte de errores",
+    "forzar un crash"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:consent-gate-before-send",
+   "type": "technique",
+   "label": "Send nothing before consent",
+   "summary": "Gate every sender; check with a network capture; know what an SDK caches and sends later.",
+   "tags": [
+    "telemetry",
+    "privacy"
+   ],
+   "aliases": [
+    "consentimiento",
+    "pedir permiso antes de enviar datos",
+    "RGPD"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "principle:personal-data-includes-ids",
+   "type": "principle",
+   "label": "A player id can be personal data",
+   "summary": "Direct or indirect identifiers count under GDPR, pseudonyms included. From a summary: check the official text or ask a lawyer.",
+   "tags": [
+    "privacy"
+   ],
+   "aliases": [
+    "datos personales",
+    "seudonimizacion",
+    "seudonimización"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:children-data",
+   "type": "risk",
+   "label": "Children need parental consent",
+   "summary": "GDPR Art. 8, for consent to an online service offered to a child: under 16 a parent or guardian consents; states may lower to 13. From a summary: check the official text or ask a lawyer.",
+   "tags": [
+    "privacy",
+    "children"
+   ],
+   "aliases": [
+    "menores",
+    "niños",
+    "consentimiento de los padres"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:sdk-default-collection",
+   "type": "risk",
+   "label": "An SDK stores or sends by default",
+   "summary": "Web SDKs may set cookies. sentry-native does not require consent by default; when required, it drops events without consent, or stores them if cache_keep or http_retry is on.",
+   "tags": [
+    "privacy",
+    "telemetry"
+   ],
+   "aliases": [
+    "el SDK envia datos solo",
+    "cookies del SDK"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:sessions-per-group",
+   "type": "metric",
+   "label": "Sessions needed for a 5-point change",
+   "summary": "60 % to 55 % with 80 % power at 5 %: 1534 per group; 400 detects it 29 % of the time.",
+   "tags": [
+    "telemetry",
+    "statistics"
+   ],
+   "aliases": [
+    "cuántos jugadores hacen falta",
+    "tamaño de muestra",
+    "significancia"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:peeking-early-stop",
+   "type": "risk",
+   "label": "Stopping at the first significant result",
+   "summary": "False alarms 14 % with 5 looks and 28 % with 30.",
+   "tags": [
+    "statistics"
+   ],
+   "aliases": [
+    "mirar el test cada dia",
+    "parar antes de tiempo",
+    "falso positivo"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:sessions-counted-as-players",
+   "type": "risk",
+   "label": "Sessions treated as independent",
+   "summary": "10 sessions per player gave 31 % false alarms; 30 gave 54 %.",
+   "tags": [
+    "statistics"
+   ],
+   "aliases": [
+    "contar sesiones como jugadores",
+    "muestra inflada"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:one-value-per-player",
+   "type": "technique",
+   "label": "Compare one value per player",
+   "summary": "Average each player first; false alarms stayed near 5 %.",
+   "tags": [
+    "statistics"
+   ],
+   "aliases": [
+    "analizar por jugador",
+    "agrupar por jugador"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:per-player-funnel",
+   "type": "technique",
+   "label": "Funnel counted per player",
+   "summary": "Ordered steps, a time window, each player once, split by build.",
+   "tags": [
+    "telemetry"
+   ],
+   "aliases": [
+    "embudo",
+    "donde abandonan los jugadores"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:normalised-heatmap",
+   "type": "technique",
+   "label": "Heat map divided by visits",
+   "summary": "At least 100 events in hot cells, cap per player, deaths over visits.",
+   "tags": [
+    "telemetry"
+   ],
+   "aliases": [
+    "mapa de calor",
+    "mapa de muertes"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:sample-by-player",
+   "type": "technique",
+   "label": "Sample whole players",
+   "summary": "Keep or drop by player hash and store the rate; sampling single events breaks funnels.",
+   "tags": [
+    "telemetry"
+   ],
+   "aliases": [
+    "muestreo de eventos",
+    "reducir volumen de datos"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:export-pack-smoke",
+   "type": "technique",
+   "label": "Export the pack and run it headless",
+   "summary": "godot --export-pack then --main-pack --quit-after 300; fail on SCRIPT ERROR or ERROR:. Finds files left out by export filters; it does not prove the release binary. Require a finish line and a named test.",
+   "tags": [
+    "godot",
+    "testing"
+   ],
+   "aliases": [
+    "prueba rápida de la exportación",
+    "prueba rapida de la exportacion",
+    "falta un archivo en el juego exportado",
+    "smoke test godot"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:godot-release-silent",
+   "type": "risk",
+   "label": "Godot release export fails silently",
+   "summary": "An engine method call on a null or freed typed variable closes the game with nothing in the log, other null errors run on, assert() is gone, and print is buffered. Give testers --export-debug builds (reported, 4.8 Linux).",
+   "tags": [
+    "godot",
+    "release"
+   ],
+   "aliases": [
+    "se cierra sin error en godot",
+    "el log se queda cortado",
+    "assert no salta en la exportación"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:default-telemetry",
+   "type": "risk",
+   "label": "Telemetry on by default",
+   "summary": "Usage records leave the computer before anyone opts out; in Unity they can include raw error text.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "telemetria"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:versioned-event-schema",
+   "rel": "part_of",
+   "to": "workflow:question-first-telemetry",
+   "why": "form step"
+  },
+  {
+   "from": "technique:consent-gate-before-send",
+   "rel": "part_of",
+   "to": "workflow:question-first-telemetry",
+   "why": "before the first send"
+  },
+  {
+   "from": "technique:per-player-funnel",
+   "rel": "part_of",
+   "to": "workflow:question-first-telemetry",
+   "why": "reading step"
+  },
+  {
+   "from": "technique:normalised-heatmap",
+   "rel": "part_of",
+   "to": "workflow:question-first-telemetry",
+   "why": "reading step"
+  },
+  {
+   "from": "technique:batch-and-compress-events",
+   "rel": "improves",
+   "to": "metric:bytes-per-event",
+   "why": "200 to 25 B"
+  },
+  {
+   "from": "technique:batch-and-compress-events",
+   "rel": "measured_by",
+   "to": "metric:bytes-per-event",
+   "why": "bytes at each batch size"
+  },
+  {
+   "from": "technique:batch-and-compress-events",
+   "rel": "conflicts_with",
+   "to": "technique:write-through-event-log",
+   "why": "batch in the sender, not before the disk"
+  },
+  {
+   "from": "risk:client-event-buffer",
+   "rel": "causes",
+   "to": "symptom:last-events-missing-after-crash",
+   "why": "memory dies with the process"
+  },
+  {
+   "from": "technique:write-through-event-log",
+   "rel": "fixes",
+   "to": "symptom:last-events-missing-after-crash",
+   "why": "data already with the OS"
+  },
+  {
+   "from": "technique:versioned-event-schema",
+   "rel": "improves",
+   "to": "technique:write-through-event-log",
+   "why": "resends deduplicate by id"
+  },
+  {
+   "from": "technique:beacon-on-hidden",
+   "rel": "implements",
+   "to": "technique:batch-and-compress-events",
+   "why": "web sender"
+  },
+  {
+   "from": "technique:symbols-per-build",
+   "rel": "fixes",
+   "to": "symptom:crash-stack-only-addresses",
+   "why": "names come from symbols"
+  },
+  {
+   "from": "technique:out-of-process-crash-handler",
+   "rel": "requires",
+   "to": "technique:symbols-per-build",
+   "why": "dumps need symbols"
+  },
+  {
+   "from": "technique:planted-crash-test",
+   "rel": "requires",
+   "to": "technique:symbols-per-build",
+   "why": "checks the match"
+  },
+  {
+   "from": "technique:export-pack-smoke",
+   "rel": "precedes",
+   "to": "technique:planted-crash-test",
+   "why": "run the build, then crash it"
+  },
+  {
+   "from": "risk:godot-release-silent",
+   "rel": "causes",
+   "to": "symptom:crash-stack-only-addresses",
+   "why": "release builds say little"
+  },
+  {
+   "from": "principle:personal-data-includes-ids",
+   "rel": "requires",
+   "to": "technique:consent-gate-before-send",
+   "why": "when consent is the basis"
+  },
+  {
+   "from": "risk:sdk-default-collection",
+   "rel": "conflicts_with",
+   "to": "technique:consent-gate-before-send",
+   "why": "sends or stores around the gate"
+  },
+  {
+   "from": "technique:consent-gate-before-send",
+   "rel": "fixes",
+   "to": "risk:default-telemetry",
+   "why": "nothing leaves before a yes"
+  },
+  {
+   "from": "risk:children-data",
+   "rel": "requires",
+   "to": "technique:consent-gate-before-send",
+   "why": "plus a parent"
+  },
+  {
+   "from": "risk:peeking-early-stop",
+   "rel": "conflicts_with",
+   "to": "metric:sessions-per-group",
+   "why": "size must be fixed first"
+  },
+  {
+   "from": "risk:sessions-counted-as-players",
+   "rel": "conflicts_with",
+   "to": "metric:sessions-per-group",
+   "why": "the number assumes independent players"
+  },
+  {
+   "from": "technique:one-value-per-player",
+   "rel": "fixes",
+   "to": "risk:sessions-counted-as-players",
+   "why": "players are the unit"
+  },
+  {
+   "from": "technique:sample-by-player",
+   "rel": "improves",
+   "to": "technique:per-player-funnel",
+   "why": "whole journeys are kept"
+  },
+  {
+   "from": "technique:one-value-per-player",
+   "rel": "part_of",
+   "to": "technique:per-player-funnel",
+   "why": "each player once"
+  }
+ ]
+}
