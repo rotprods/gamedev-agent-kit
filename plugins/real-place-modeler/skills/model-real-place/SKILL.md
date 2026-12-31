@@ -132,6 +132,19 @@ blender -b my-place/scene/place.blend -P "$SKILL/scripts/check_scene.py" -- my-p
 It fails on wrong units, a footprint more than 0.5 m off, things that float, people, missing textures
 and assets without a licence. It does not know if the scene looks good: for that, open the renders.
 
+Streets have their own check. Name the ground, the roads, the walks and the buildings, as objects or collections. Leave out bridges,
+tunnels and stairs:
+
+```bash
+blender -b --factory-startup --python-exit-code 2 -P "$SKILL/scripts/check_streets.py" -- my-place/scene/place.blend \
+  --ground REF_terrain --roads ROADS --walks WALKS --buildings HOUSES
+```
+
+It gives the coordinates of road over or under the ground, cracks, steps, doubled surfaces, steep walks, and buildings that float or are
+buried. It does not see gaps over 5 cm. Plain strips along the lines of the map always fail it, because they lie on each other at each
+junction: join them first. On a real steep town, strips with a point every 8 m were under the ground in 4612 places, and with one every
+metre and five across in 1838.
+
 ## 6. Hand over
 
 The final message has, in this order:
