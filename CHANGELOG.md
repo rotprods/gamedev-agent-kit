@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `game-studio`: an agent that did not write the seven skills compared them with the guides. Sixteen corrections, three of them serious: a
+  sound check that could not read the files that ship, a limit of time with no source, and a test result told wrongly.
+- Nine guides for areas that the kit hardly covered: finding a way and avoiding others, how characters decide, levels measured from the
+  character, interface and accessibility, translation, music that follows the game, automatic builds, telemetry and crashes, VR and AR.
+  Each one has small tests that we ran, with programs and output in `lab/guide-tests`. Reviewers who had not written them
+  checked about 138 claims with the source: 16 were wrong and 23 overstated, and they are corrected. No game engine was run except Godot.
+- `search-game-knowledge`: nine topics from those guides.
+- Fourteen lessons from modelling real places: names in the order of Blender, positions in the world and not in the object, missing height
+  tiles, deleting in one call, and what agents cost.
 - `game-studio`: an agent used four of the seven skills for the first time, on a 40 m street with a tree and sounds. What it had to guess is now
   written: which programs check a street, the ratio of sun to sky without a photo, old stone paving, limits for far trees, and what to do
   with no game yet.

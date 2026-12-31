@@ -1,0 +1,512 @@
+{
+ "topic": "vr-and-ar",
+ "guide": "vr-and-ar.md",
+ "nodes": [
+  {
+   "id": "workflow:vr-bring-up",
+   "type": "workflow",
+   "label": "Order of VR work",
+   "summary": "Tracking and units, frame budget in an empty scene, input, movement with comfort options, sizes in degrees, test on a person.",
+   "tags": [
+    "vr",
+    "xr"
+   ],
+   "aliases": [
+    "empezar un juego de realidad virtual",
+    "VR desde cero",
+    "realidad aumentada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:vr-frame-period",
+   "type": "metric",
+   "label": "Frame period by refresh rate",
+   "summary": "72 Hz 13.89 ms, 90 Hz 11.11 ms, 120 Hz 8.33 ms; the app gets less than that.",
+   "tags": [
+    "vr",
+    "xr",
+    "performance"
+   ],
+   "aliases": [
+    "presupuesto de frame en VR",
+    "milisegundos a 90 hz"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:vr-judder",
+   "type": "symptom",
+   "label": "Judder and swimming objects",
+   "summary": "Missed frames repeat an image; at 90 Hz an object at 2 m and 1 m/s is off 0.32 degrees.",
+   "tags": [
+    "vr",
+    "xr"
+   ],
+   "aliases": [
+    "tirones en VR",
+    "imagen que tiembla",
+    "fotogramas perdidos"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:openxr-frame-loop",
+   "type": "technique",
+   "label": "OpenXR frame loop with predicted time",
+   "summary": "xrWaitFrame, xrBeginFrame, xrEndFrame; poses at predictedDisplayTime; skip drawing when shouldRender is false.",
+   "tags": [
+    "vr",
+    "xr",
+    "openxr"
+   ],
+   "aliases": [
+    "bucle de render openxr",
+    "tiempo previsto de presentación"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:reprojection-aware-poses",
+   "type": "technique",
+   "label": "Give reprojection what it needs",
+   "summary": "Accurate predicted time and a world or view space per layer; rotation-only warping leaves near and moving objects wrong.",
+   "tags": [
+    "vr",
+    "xr"
+   ],
+   "aliases": [
+    "reproyeccion",
+    "reproyección",
+    "timewarp"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:match-physics-to-refresh",
+   "type": "technique",
+   "label": "Physics rate equal to headset rate",
+   "summary": "Godot runs physics at 60 Hz by default; set it to the reported refresh rate.",
+   "tags": [
+    "vr",
+    "xr",
+    "godot"
+   ],
+   "aliases": [
+    "la fisica va a saltos en VR",
+    "física a 60 hz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:xr-reference-space",
+   "type": "technique",
+   "label": "Choose the reference space",
+   "summary": "STAGE floor centre, LOCAL_FLOOR where the player is, LOCAL head, VIEW head-locked; handle recentre.",
+   "tags": [
+    "vr",
+    "xr",
+    "openxr",
+    "webxr"
+   ],
+   "aliases": [
+    "el suelo queda mal",
+    "altura del jugador",
+    "recentrar la vista"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:wrong-height-or-scale",
+   "type": "symptom",
+   "label": "World at the wrong height or size",
+   "summary": "Wrong origin type or units that are not metres.",
+   "tags": [
+    "vr",
+    "xr"
+   ],
+   "aliases": [
+    "escala equivocada en VR",
+    "estoy hundido en el suelo",
+    "todo se ve gigante"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:comfort-locomotion",
+   "type": "technique",
+   "label": "Teleport and snap turn first",
+   "summary": "Smooth movement as an option, constant speed, darker edges; never shake, tilt or zoom the view.",
+   "tags": [
+    "vr",
+    "xr",
+    "comfort"
+   ],
+   "aliases": [
+    "mareo en VR",
+    "teletransporte",
+    "giro por pasos",
+    "locomocion",
+    "locomoción"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:vr-motion-sickness",
+   "type": "risk",
+   "label": "Sickness from seen but not felt motion",
+   "summary": "Camera moves that the body does not feel.",
+   "tags": [
+    "vr",
+    "xr",
+    "comfort"
+   ],
+   "aliases": [
+    "cinetosis",
+    "me mareo con el casco"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:xr-action-bindings",
+   "type": "technique",
+   "label": "Actions with suggested bindings",
+   "summary": "Bind actions per interaction profile; the runtime maps other controllers.",
+   "tags": [
+    "vr",
+    "xr",
+    "openxr",
+    "input"
+   ],
+   "aliases": [
+    "mandos de VR",
+    "botones del controlador"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:webxr-hand-joints",
+   "type": "technique",
+   "label": "WebXR hand joints",
+   "summary": "Joint poses and radius, no mesh; a tracked joint may return null.",
+   "tags": [
+    "vr",
+    "xr",
+    "webxr",
+    "input"
+   ],
+   "aliases": [
+    "seguimiento de manos",
+    "hand tracking"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:centre-pixels-per-degree",
+   "type": "metric",
+   "label": "Pixels per degree at the centre",
+   "summary": "(width/2)/tan(hfov/2) per radian: 2064 px at 90 degrees gives 18.0, not 22.9.",
+   "tags": [
+    "vr",
+    "xr"
+   ],
+   "aliases": [
+    "pixeles por grado",
+    "píxeles por grado",
+    "nitidez del casco"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "metric:vr-text-angle",
+   "type": "metric",
+   "label": "Text size in degrees",
+   "summary": "1 degree to read, 0.6 minimum (rule of thumb): 17.5 and 10.5 mm at 1 m.",
+   "tags": [
+    "vr",
+    "xr",
+    "ui"
+   ],
+   "aliases": [
+    "tamaño de letra en VR",
+    "texto ilegible en el casco"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "metric:vr-text-pixel-floor",
+   "type": "metric",
+   "label": "Letter height a machine needs",
+   "summary": "A noiseless machine reader that knows the rendering got 99 % of look-alike letters from 7 px at 1 sample, 5 px at 16 samples, 6 px after a second resampling. Not a readable size for people.",
+   "tags": [
+    "vr",
+    "xr",
+    "ui"
+   ],
+   "aliases": [
+    "altura minima de letra en pixeles",
+    "altura mínima"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:composition-layer-text",
+   "type": "technique",
+   "label": "Text on a composition layer",
+   "summary": "A quad or cylinder layer is drawn by the runtime without resampling the eye image. Not every runtime has every layer type.",
+   "tags": [
+    "vr",
+    "xr",
+    "openxr",
+    "ui"
+   ],
+   "aliases": [
+    "texto borroso en VR",
+    "capa de composicion",
+    "capa de composición"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:foveated-rendering",
+   "type": "technique",
+   "label": "Foveated rendering",
+   "summary": "Lower resolution at the edges, fixed or following the eyes.",
+   "tags": [
+    "vr",
+    "xr",
+    "performance"
+   ],
+   "aliases": [
+    "renderizado foveado",
+    "bordes borrosos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:threejs-default-max-foveation",
+   "type": "risk",
+   "label": "three.js foveates to the maximum by default",
+   "summary": "WebXRManager starts with foveation 1.0.",
+   "tags": [
+    "webxr",
+    "three.js"
+   ],
+   "aliases": [
+    "bordes borrosos en three.js",
+    "webxr se ve mal en los lados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:impostor-stereo-distance",
+   "type": "metric",
+   "label": "Distance where depth is under one pixel",
+   "summary": "At 18 px per degree an object 0.5 m deep needs 5.5 m between eyes and 12.2 m with 30 cm of head movement.",
+   "tags": [
+    "vr",
+    "xr",
+    "lod"
+   ],
+   "aliases": [
+    "distancia de impostores en VR",
+    "billboard se nota en estereo",
+    "estéreo"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:impostor-by-head-motion",
+   "type": "technique",
+   "label": "Set impostor distance by head movement",
+   "summary": "Parallax from leaning is larger than between the eyes; use the larger base line.",
+   "tags": [
+    "vr",
+    "xr",
+    "lod"
+   ],
+   "aliases": [
+    "impostores en realidad virtual",
+    "paralaje de la cabeza"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:xr-on-device-check",
+   "type": "technique",
+   "label": "Check on the headset, not the mirror",
+   "summary": "Log frame time and misses on device; a 1 m cube against a tape; count letter pixels.",
+   "tags": [
+    "vr",
+    "xr",
+    "testing"
+   ],
+   "aliases": [
+    "probar en el casco",
+    "medir en el dispositivo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:frame-budget-ladder",
+   "type": "technique",
+   "label": "Frame budget ladder",
+   "summary": "Cut shading cost, then scale, then add a display refresh per frame; 0.87 of the interval is GPU budget; climb slowly, drop fast.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "adaptive quality",
+    "calidad adaptativa",
+    "resolucion dinamica"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:openxr-frame-loop",
+   "rel": "part_of",
+   "to": "workflow:vr-bring-up",
+   "why": "frame step"
+  },
+  {
+   "from": "technique:xr-reference-space",
+   "rel": "part_of",
+   "to": "workflow:vr-bring-up",
+   "why": "tracking step"
+  },
+  {
+   "from": "technique:xr-action-bindings",
+   "rel": "part_of",
+   "to": "workflow:vr-bring-up",
+   "why": "input step"
+  },
+  {
+   "from": "technique:comfort-locomotion",
+   "rel": "part_of",
+   "to": "workflow:vr-bring-up",
+   "why": "movement step"
+  },
+  {
+   "from": "technique:xr-on-device-check",
+   "rel": "part_of",
+   "to": "workflow:vr-bring-up",
+   "why": "last step"
+  },
+  {
+   "from": "technique:openxr-frame-loop",
+   "rel": "measured_by",
+   "to": "metric:vr-frame-period",
+   "why": "one image per period"
+  },
+  {
+   "from": "symptom:vr-judder",
+   "rel": "measured_by",
+   "to": "metric:vr-frame-period",
+   "why": "misses against the period"
+  },
+  {
+   "from": "technique:frame-budget-ladder",
+   "rel": "fixes",
+   "to": "symptom:vr-judder",
+   "why": "holds GPU time under the period"
+  },
+  {
+   "from": "technique:reprojection-aware-poses",
+   "rel": "improves",
+   "to": "symptom:vr-judder",
+   "why": "hides part of a miss"
+  },
+  {
+   "from": "technique:reprojection-aware-poses",
+   "rel": "requires",
+   "to": "technique:openxr-frame-loop",
+   "why": "predicted time"
+  },
+  {
+   "from": "technique:match-physics-to-refresh",
+   "rel": "fixes",
+   "to": "symptom:vr-judder",
+   "why": "objects move every frame"
+  },
+  {
+   "from": "technique:xr-reference-space",
+   "rel": "fixes",
+   "to": "symptom:wrong-height-or-scale",
+   "why": "right origin"
+  },
+  {
+   "from": "technique:comfort-locomotion",
+   "rel": "fixes",
+   "to": "risk:vr-motion-sickness",
+   "why": "less unfelt motion"
+  },
+  {
+   "from": "symptom:vr-judder",
+   "rel": "causes",
+   "to": "risk:vr-motion-sickness",
+   "why": "stutter is felt"
+  },
+  {
+   "from": "technique:webxr-hand-joints",
+   "rel": "alternative_to",
+   "to": "technique:xr-action-bindings",
+   "why": "hands instead of buttons"
+  },
+  {
+   "from": "metric:vr-text-angle",
+   "rel": "requires",
+   "to": "metric:centre-pixels-per-degree",
+   "why": "degrees to pixels"
+  },
+  {
+   "from": "metric:vr-text-pixel-floor",
+   "rel": "improves",
+   "to": "metric:vr-text-angle",
+   "why": "pixel floor under the angle"
+  },
+  {
+   "from": "technique:composition-layer-text",
+   "rel": "improves",
+   "to": "metric:vr-text-pixel-floor",
+   "why": "one resampling less"
+  },
+  {
+   "from": "technique:foveated-rendering",
+   "rel": "improves",
+   "to": "metric:vr-frame-period",
+   "why": "fewer shaded pixels"
+  },
+  {
+   "from": "risk:threejs-default-max-foveation",
+   "rel": "part_of",
+   "to": "technique:foveated-rendering",
+   "why": "a default to check"
+  },
+  {
+   "from": "technique:foveated-rendering",
+   "rel": "conflicts_with",
+   "to": "metric:vr-text-angle",
+   "why": "small text at the edges"
+  },
+  {
+   "from": "technique:impostor-by-head-motion",
+   "rel": "measured_by",
+   "to": "metric:impostor-stereo-distance",
+   "why": "distance per depth"
+  },
+  {
+   "from": "metric:impostor-stereo-distance",
+   "rel": "requires",
+   "to": "metric:centre-pixels-per-degree",
+   "why": "one pixel as the limit"
+  },
+  {
+   "from": "technique:xr-on-device-check",
+   "rel": "fixes",
+   "to": "symptom:wrong-height-or-scale",
+   "why": "tape measure finds it"
+  }
+ ]
+}

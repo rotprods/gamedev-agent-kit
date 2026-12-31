@@ -1,6 +1,6 @@
 ---
 name: make-game-audio
-description: Use when a game, prototype or trailer needs sound effects, music, ambience or spoken lines, when somebody mentions jsfxr, ACE-Step or Kokoro, or when steps sound like a machine gun, loops click or important sounds are lost.
+description: Use when a game, prototype or trailer needs sound effects, music, ambience or spoken lines, or when somebody mentions jsfxr, ACE-Step or Kokoro. To check a finished file use game-audio-check.
 ---
 
 # Make game audio
@@ -20,8 +20,8 @@ game reads the same table.
 | Music | ACE-Step 1.5, local | Lyrics "[Instrumental]" for a bed. The tempo is only a hint: measure it |
 | Voice | Kokoro, local | Lines under 300 characters. A long one is cut without a message |
 
-Settings, first run risks and licences: [game audio](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/game-audio.md). Installing and downloading models needs a yes. Do not
-imitate a real voice without written consent.
+Settings, first run risks and licences: [game audio](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/game-audio.md). Installing and downloading models needs a yes. Never
+imitate a real voice. Recording an actor needs written consent.
 
 ## 3. Order
 
@@ -35,8 +35,9 @@ imitate a real voice without written consent.
 
 ## 4. Accept it
 
-- [ ] `game-audio-check` passes on every file, with the expected length for loops
-- [ ] In the game, each event of the table makes a signal within a few milliseconds of its cause
+- [ ] Decode each file that ships to 16 bit WAV (`ffmpeg -i x.ogg -c:a pcm_s16le x.wav`). `game-audio-check` passes on it, with
+  `--loop --frames N` for loops
+- [ ] In the game, each event of the table makes a signal near its cause. Start with a window of 20 ms, and write the one you used
 - [ ] 100 sounds in one second: the important one is still there, with no crackle
 - [ ] Each voice line, turned back into text, matches the script
 - [ ] A person listened on a phone speaker and on headphones

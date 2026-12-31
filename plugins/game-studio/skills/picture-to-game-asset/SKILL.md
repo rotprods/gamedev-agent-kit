@@ -1,6 +1,6 @@
 ---
 name: picture-to-game-asset
-description: Use when a photo, drawing or concept image has to become a 3D model for a game, by code or with an image to 3D model such as TRELLIS, PartCrafter or Hunyuan3D, or when a generated mesh has to be cleaned, split, rigged or made light.
+description: Use when a photo, drawing or concept image has to become a 3D model for a game, by code or with an image to 3D model such as TRELLIS or PartCrafter, or when a generated mesh has to be cleaned, split, given bones or made light. For a human character use make-a-game-person.
 ---
 
 # From a picture to a game asset
@@ -19,7 +19,7 @@ needs written consent: use `make-a-game-person`.
 | Organic, one piece, seen from some distance | **B.** Generate it, then clean it |
 | Both | A for what moves, B for the rest |
 
-Before B, check licence, territory and machine in [AI meshes](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/ai-meshes.md). At our reading, HY-Motion did not cover
+We did not study Tripo, Meshy or Hunyuan3D: for them only the cleaning applies. Before B, check licence, territory and machine in [AI meshes](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/ai-meshes.md). At our reading, HY-Motion did not cover
 the EU, the UK or South Korea, PartCrafter carried a notice with the same kind of limit, and TRELLIS.2 used parts for research only. An
 agent does not accept a licence, install or upload without a yes.
 
@@ -49,7 +49,8 @@ agent does not accept a licence, install or upload without a yes.
 ## Accept it
 
 - [ ] Load the exported file in an empty scene: names, parents, pivots and size are right
-- [ ] `check-prop-geometry` ends with code 0
+- [ ] In `check-prop-geometry`, `check_prop.py` ends with code 0 with the size and the pieces given (`--open` for cards or cloth). For
+  route A, `check_parts.py` and `check_gaps.py` too
 - [ ] Eight views in grey clay, then a moving light
 - [ ] An agent that did not build it compared it with the picture, opened in that same call
 - [ ] The licence, the source and the list of guesses are beside the file
@@ -62,6 +63,6 @@ Limits, camera solving and thresholds: [from picture to parts](https://github.co
 
 ## Status
 
-It joins what the authors of eight projects do. We read their code and did not run their models. An older skill of ours that only
-cleaned generated meshes gave no better plan than an agent without it. What this one adds is the choice of route, the rights and
-the acceptance list.
+It joins what the authors of eight projects do. We read their code and did not run their models. We dropped an older skill that only
+cleaned generated meshes: three agents without it already delivered a closed mesh with the right size and number of triangles. What
+this one adds is the choice of route, the rights and the acceptance list.

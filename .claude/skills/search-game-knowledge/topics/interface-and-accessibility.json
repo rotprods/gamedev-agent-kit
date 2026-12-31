@@ -1,0 +1,576 @@
+{
+ "topic": "interface-and-accessibility",
+ "guide": "interface-and-accessibility.md",
+ "nodes": [
+  {
+   "id": "workflow:accessible-ui-order",
+   "type": "workflow",
+   "label": "Order of interface work",
+   "summary": "Fix devices and viewing distance, one shared theme, pad-first menus, options before levels, then check captured frames.",
+   "tags": [
+    "ui",
+    "accessibility"
+   ],
+   "aliases": [
+    "orden de la interfaz",
+    "empezar el HUD",
+    "accesibilidad desde el principio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:wcag-contrast-ratio",
+   "type": "metric",
+   "label": "WCAG contrast ratio",
+   "summary": "(L1+0.05)/(L2+0.05) on linear luminance: 4.5 to 1 for text, 3 to 1 for large text, icons and focus marks.",
+   "tags": [
+    "ui",
+    "accessibility",
+    "contrast"
+   ],
+   "aliases": [
+    "contraste de texto",
+    "ratio de contraste",
+    "texto poco legible"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:wcag-reflow-and-spacing",
+   "type": "metric",
+   "label": "Text resize and spacing limits",
+   "summary": "Text scales to 200 percent with nothing lost; layout survives line 1.5, paragraph 2, letter 0.12 and word 0.16 times font size.",
+   "tags": [
+    "ui",
+    "accessibility",
+    "web"
+   ],
+   "aliases": [
+    "escalar el texto",
+    "espaciado de texto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:pointer-target-size",
+   "type": "metric",
+   "label": "Smallest pointer target",
+   "summary": "At least 24 by 24 CSS pixels, or spaced so circles of that size do not meet (WCAG 2.2).",
+   "tags": [
+    "ui",
+    "accessibility",
+    "touch"
+   ],
+   "aliases": [
+    "tamaño del botón táctil",
+    "objetivo de puntero"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:text-outline-over-motion",
+   "type": "technique",
+   "label": "Outline for text over a moving picture",
+   "summary": "On scrolling grey noise, solid pixels of white 24 px text failed 4.5 to 1 at 53 percent bare and 0 percent with a 1 px outline (64 and 9 counting soft edge pixels). Only pixels touching bare background; an outline scores 0 against its own neighbour by construction.",
+   "tags": [
+    "ui",
+    "contrast",
+    "hud"
+   ],
+   "aliases": [
+    "borde negro en el texto",
+    "texto sobre fondo en movimiento",
+    "subtítulos que no se leen"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:plate-alpha-depends-on-blend",
+   "type": "risk",
+   "label": "Plate alpha depends on blend space",
+   "summary": "White text on a black plate over white needs alpha 0.535 with sRGB blending and 0.817 with linear blending to reach 4.5 to 1 (formula and script).",
+   "tags": [
+    "ui",
+    "contrast",
+    "rendering"
+   ],
+   "aliases": [
+    "opacidad del fondo del subtítulo",
+    "mezcla lineal o sRGB"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:contrast-meter-distance",
+   "type": "risk",
+   "label": "A contrast meter depends on where it looks",
+   "summary": "With a 2 px outline, 0 percent fail against the adjacent pixel but 39 percent 3 px out; counting soft edge pixels also changes the share. State both.",
+   "tags": [
+    "ui",
+    "testing",
+    "contrast"
+   ],
+   "aliases": [
+    "medidor de contraste engañoso"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:display-safe-area-query",
+   "type": "technique",
+   "label": "Ask the engine for the safe area",
+   "summary": "Godot get_display_safe_area and get_display_cutouts, Unity Screen.safeArea and cutouts; draw it over captures. It says nothing about TV overscan.",
+   "tags": [
+    "ui",
+    "mobile"
+   ],
+   "aliases": [
+    "zona segura",
+    "notch",
+    "muesca del móvil",
+    "margen de televisión"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:explicit-focus-neighbours",
+   "type": "technique",
+   "label": "Set focus neighbours by hand",
+   "summary": "Godot guesses the next control when focus_neighbor is empty; WinUI has Projection, NavigationDirectionDistance and RectilinearDistance strategies and per-side overrides.",
+   "tags": [
+    "ui",
+    "gamepad"
+   ],
+   "aliases": [
+    "navegación con mando",
+    "orden del foco",
+    "vecinos de foco"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:pad-cannot-reach-control",
+   "type": "symptom",
+   "label": "Pad cannot reach a control",
+   "summary": "No control focused when the screen opens, or the engine's guess skips one to the side. Walk every direction from every control.",
+   "tags": [
+    "ui",
+    "gamepad"
+   ],
+   "aliases": [
+    "el mando no llega al botón",
+    "menú sin foco"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:focus-graph-walk",
+   "type": "technique",
+   "label": "Breadth-first walk of the focus graph",
+   "summary": "Press each direction from each control; fail unreachable controls, dead ends and jumps across the screen.",
+   "tags": [
+    "ui",
+    "gamepad",
+    "testing"
+   ],
+   "aliases": [
+    "probar el foco automáticamente",
+    "recorrer el menú con el mando"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:bind-by-key-position",
+   "type": "technique",
+   "label": "Bind movement by key position",
+   "summary": "Godot physical_keycode names the place on a US board; show the local label with keyboard_get_label_from_physical.",
+   "tags": [
+    "input",
+    "remapping"
+   ],
+   "aliases": [
+    "WASD en teclado francés",
+    "AZERTY",
+    "reasignar teclas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:runtime-rebinding",
+   "type": "technique",
+   "label": "Rebinding at run time",
+   "summary": "Godot: erase and add InputMap events and save them yourself. Unity: PerformInteractiveRebinding sets overridePath; dispose it and set a cancel control.",
+   "tags": [
+    "input",
+    "remapping"
+   ],
+   "aliases": [
+    "reasignar controles",
+    "cambiar botones del mando"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:captions-speaker-and-sounds",
+   "type": "technique",
+   "label": "Captions carry speakers and sounds",
+   "summary": "Captions give who speaks and meaningful sounds, not speech alone (WCAG 1.2.2). No reading-speed number was taken from a source.",
+   "tags": [
+    "ui",
+    "subtitles"
+   ],
+   "aliases": [
+    "subtítulos",
+    "subtítulos para sordos",
+    "quién habla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:flash-count-per-second",
+   "type": "metric",
+   "label": "WCAG flash definition",
+   "summary": "A flash is two opposing luminance changes of 0.1 or more with the darker below 0.8; more than 3 in a second fails unless the area is at most 25 percent of a 10 degree field.",
+   "tags": [
+    "accessibility",
+    "photosensitivity"
+   ],
+   "aliases": [
+    "destellos",
+    "parpadeo",
+    "epilepsia fotosensible"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:peak-valley-flash-check",
+   "type": "technique",
+   "label": "Flash check from peaks and valleys",
+   "summary": "Track the last turning point. Our frame-to-frame 0.1 test passed a 5 Hz triangle pulse at 60 and 240 fps, whose steps are under 0.1; the tracking version failed it.",
+   "tags": [
+    "accessibility",
+    "testing"
+   ],
+   "aliases": [
+    "detectar parpadeos",
+    "comprobar destellos con un script"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:capture-aliases-flicker",
+   "type": "risk",
+   "label": "Low capture rate hides flicker",
+   "summary": "A 30 Hz flicker drawn at 60 fps passed when captured at 30 or 15 fps. Capture every presented frame.",
+   "tags": [
+    "accessibility",
+    "testing",
+    "capture"
+   ],
+   "aliases": [
+    "la captura no ve el parpadeo",
+    "aliasing temporal en la grabación"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:small-square-over-flash-area",
+   "type": "risk",
+   "label": "A small square can exceed the flash area",
+   "summary": "A flashing 160 px square is 3.3 percent of a 1024 by 768 screen and already over 21824 px in one window; slide a 341 by 256 window.",
+   "tags": [
+    "accessibility",
+    "photosensitivity"
+   ],
+   "aliases": [
+    "área del destello",
+    "ventana de diez grados"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:reduce-motion-setting",
+   "type": "technique",
+   "label": "Honour reduced motion",
+   "summary": "Godot accessibility_should_reduce_animation reads the system wish on Android, macOS and Windows, -1 if unknown. Keep an in-game option too.",
+   "tags": [
+    "accessibility",
+    "motion",
+    "godot"
+   ],
+   "aliases": [
+    "reducir movimiento",
+    "quitar temblor de cámara",
+    "mareo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:colour-vision-simulation",
+   "type": "technique",
+   "label": "Simulate colour blindness on team colours",
+   "summary": "Smallest pair difference under Machado 2009: a plain six-colour set fell from 23.4 to 6.0 (deutan), Okabe-Ito from 20.8 to 11.7 (tritan), in CAM02-UCS units.",
+   "tags": [
+    "accessibility",
+    "colour"
+   ],
+   "aliases": [
+    "daltonismo",
+    "colores de equipo",
+    "modo daltónico"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:cvd-score-depends-on-model",
+   "type": "risk",
+   "label": "Colour-blind scores depend on the model",
+   "summary": "With CIE76 and Brettel 1997 the Okabe-Ito worst case (11.3, tritan only) fell below the plain set (13.7), the reverse of CAM02-UCS. Use two simulators and two metrics.",
+   "tags": [
+    "accessibility",
+    "colour",
+    "testing"
+   ],
+   "aliases": [
+    "simulador de daltonismo",
+    "diferencia de color no fiable"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "principle:never-colour-alone",
+   "type": "principle",
+   "label": "Never colour alone",
+   "summary": "Give every colour meaning a second cue: shape, letter or pattern.",
+   "tags": [
+    "accessibility",
+    "colour"
+   ],
+   "aliases": [
+    "no solo color",
+    "forma además del color"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:separate-assist-options",
+   "type": "technique",
+   "label": "Assist options one by one",
+   "summary": "Offer speed, damage, aim, auto-hold, skipping timed inputs and pause separately, not as one easy switch.",
+   "tags": [
+    "accessibility",
+    "difficulty"
+   ],
+   "aliases": [
+    "opciones de asistencia",
+    "dificultad",
+    "modo fácil"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:text-size-and-contrast",
+   "type": "metric",
+   "label": "Text size and contrast minimums",
+   "summary": "At 1080p default text at least 26 px on TV and 18 px on PC, scalable to 200 %; contrast 4.5:1, 3:1 for large text; never colour alone. A web check at 14 px is a bug floor, not the target.",
+   "tags": [
+    "ui",
+    "accessibility"
+   ],
+   "aliases": [
+    "texto demasiado pequeño",
+    "texto demasiado pequeno",
+    "no se lee en la tele",
+    "contraste de la interfaz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:solved-text-halo",
+   "type": "technique",
+   "label": "Solved halo behind HUD text",
+   "summary": "Alpha of a gaussian shadow is computed from the brightest background and the contrast the text must reach.",
+   "tags": [
+    "ui",
+    "contrast"
+   ],
+   "aliases": [
+    "sombra de texto",
+    "interfaz sobre mundo 3D"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:rendered-text-contrast",
+   "type": "metric",
+   "label": "Rendered text contrast",
+   "summary": "Glyph core against a 2 to 3 px ring in the captured frame; 4.5 to 1 at the 90th percentile.",
+   "tags": [
+    "ui",
+    "qa"
+   ],
+   "aliases": [
+    "contraste de texto",
+    "legibilidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:safe-area-and-screen-sweep",
+   "type": "technique",
+   "label": "Safe area and screen sweep",
+   "summary": "Fit the interface to the display safe area (Godot margins; Unity anchors from Screen.safeArea) and capture every screen at 1280x720, 2560x1080 and 1080x2340; fail a screen where no control has focus.",
+   "tags": [
+    "ui",
+    "mobile"
+   ],
+   "aliases": [
+    "el notch tapa la interfaz",
+    "interfaz cortada en móvil",
+    "interfaz cortada en movil",
+    "pantalla ultrapanorámica"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:controls-broken-on-pad-or-layout",
+   "type": "symptom",
+   "label": "Keys or pad do not work for some players",
+   "summary": "WASD scattered on a French keyboard, a rebind that only works on one pad, or a menu unreachable with the pad. Bind key positions, store pad events with device -1 in Godot, and play start to quit on pad only.",
+   "tags": [
+    "controls"
+   ],
+   "aliases": [
+    "no funciona el mando",
+    "las teclas fallan en teclado francés",
+    "las teclas fallan en teclado frances",
+    "no puedo usar el menú con el mando"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:accessible-ui-order",
+   "rel": "requires",
+   "to": "metric:wcag-contrast-ratio"
+  },
+  {
+   "from": "metric:wcag-contrast-ratio",
+   "rel": "part_of",
+   "to": "metric:text-size-and-contrast"
+  },
+  {
+   "from": "metric:wcag-reflow-and-spacing",
+   "rel": "part_of",
+   "to": "metric:text-size-and-contrast"
+  },
+  {
+   "from": "technique:text-outline-over-motion",
+   "rel": "measured_by",
+   "to": "metric:wcag-contrast-ratio"
+  },
+  {
+   "from": "technique:text-outline-over-motion",
+   "rel": "alternative_to",
+   "to": "technique:solved-text-halo"
+  },
+  {
+   "from": "risk:plate-alpha-depends-on-blend",
+   "rel": "conflicts_with",
+   "to": "technique:solved-text-halo",
+   "note": "an alpha solved in one blend space is wrong in the other"
+  },
+  {
+   "from": "risk:contrast-meter-distance",
+   "rel": "conflicts_with",
+   "to": "metric:rendered-text-contrast",
+   "note": "the ring distance decides the result"
+  },
+  {
+   "from": "technique:display-safe-area-query",
+   "rel": "part_of",
+   "to": "technique:safe-area-and-screen-sweep"
+  },
+  {
+   "from": "metric:pointer-target-size",
+   "rel": "part_of",
+   "to": "workflow:accessible-ui-order"
+  },
+  {
+   "from": "technique:explicit-focus-neighbours",
+   "rel": "fixes",
+   "to": "symptom:pad-cannot-reach-control"
+  },
+  {
+   "from": "technique:focus-graph-walk",
+   "rel": "measured_by",
+   "to": "symptom:pad-cannot-reach-control"
+  },
+  {
+   "from": "technique:focus-graph-walk",
+   "rel": "improves",
+   "to": "technique:explicit-focus-neighbours"
+  },
+  {
+   "from": "technique:bind-by-key-position",
+   "rel": "part_of",
+   "to": "technique:runtime-rebinding"
+  },
+  {
+   "from": "technique:runtime-rebinding",
+   "rel": "fixes",
+   "to": "symptom:controls-broken-on-pad-or-layout"
+  },
+  {
+   "from": "technique:runtime-rebinding",
+   "rel": "part_of",
+   "to": "workflow:accessible-ui-order"
+  },
+  {
+   "from": "technique:captions-speaker-and-sounds",
+   "rel": "part_of",
+   "to": "workflow:accessible-ui-order"
+  },
+  {
+   "from": "technique:peak-valley-flash-check",
+   "rel": "measured_by",
+   "to": "metric:flash-count-per-second"
+  },
+  {
+   "from": "risk:capture-aliases-flicker",
+   "rel": "conflicts_with",
+   "to": "technique:peak-valley-flash-check"
+  },
+  {
+   "from": "risk:small-square-over-flash-area",
+   "rel": "part_of",
+   "to": "metric:flash-count-per-second"
+  },
+  {
+   "from": "technique:reduce-motion-setting",
+   "rel": "improves",
+   "to": "workflow:accessible-ui-order"
+  },
+  {
+   "from": "technique:colour-vision-simulation",
+   "rel": "improves",
+   "to": "principle:never-colour-alone"
+  },
+  {
+   "from": "risk:cvd-score-depends-on-model",
+   "rel": "conflicts_with",
+   "to": "technique:colour-vision-simulation"
+  },
+  {
+   "from": "principle:never-colour-alone",
+   "rel": "part_of",
+   "to": "workflow:accessible-ui-order"
+  },
+  {
+   "from": "technique:separate-assist-options",
+   "rel": "part_of",
+   "to": "workflow:accessible-ui-order"
+  }
+ ]
+}

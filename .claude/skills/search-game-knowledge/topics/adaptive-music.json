@@ -1,0 +1,508 @@
+{
+ "topic": "adaptive-music",
+ "guide": "adaptive-music.md",
+ "nodes": [
+  {
+   "id": "workflow:adaptive-music-order",
+   "type": "workflow",
+   "label": "Order of adaptive music work",
+   "summary": "State table, tempo and sample rate, equal-length stems, song clock, transitions, checks on the recorded output.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "música adaptativa",
+    "música dinámica",
+    "música interactiva"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:layered-stems",
+   "type": "technique",
+   "label": "Layers in sync",
+   "summary": "Stems start together and only volumes change, as in Godot AudioStreamSynchronized. Each stem is another decoder.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "capas de música",
+    "stems",
+    "intensidad musical"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:clip-transition-table",
+   "type": "technique",
+   "label": "Clips with a transition table",
+   "summary": "From and to clip, start at once, next beat, next bar or end, with a fade and an optional filler clip, as in Godot AudioStreamInteractive.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "tabla de transiciones",
+    "cambiar de música en combate"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:music-stinger",
+   "type": "technique",
+   "label": "Stinger over the music",
+   "summary": "A short cue on a bus above the music; it needs a key that fits or no pitch.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "stinger",
+    "golpe musical"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:song-clock-grid",
+   "type": "technique",
+   "label": "One song clock, bars from the start",
+   "summary": "Bar n is start plus n bars in samples or doubles. Counting from each real start fell 2.1 s behind in 100 bars (simulated).",
+   "tags": [
+    "audio",
+    "timing"
+   ],
+   "aliases": [
+    "reloj de la canción",
+    "la música se desfasa"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:audio-lookahead-scheduling",
+   "type": "technique",
+   "label": "Schedule ahead with sample times",
+   "summary": "Look further ahead than the longest stall plus a mix block; with 150 ms stalls 100 ms was late 71 of 999 times, 200 ms never (simulated).",
+   "tags": [
+    "audio",
+    "timing"
+   ],
+   "aliases": [
+    "programar el audio por adelantado",
+    "cambio justo en el compás"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:music-change-off-beat",
+   "type": "symptom",
+   "label": "Change lands off the beat",
+   "summary": "Calling play from the frame that sees the beat started 13.7 ms late on average, 28 at most, at 60 fps with 512 samples (simulated).",
+   "tags": [
+    "audio",
+    "timing"
+   ],
+   "aliases": [
+    "la música entra tarde",
+    "transición fuera de tiempo"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:transition-onset-error",
+   "type": "metric",
+   "label": "Onset error against the bar grid",
+   "summary": "Time of each recorded change minus the grid time; report mean and maximum, with a stall injected.",
+   "tags": [
+    "audio",
+    "testing"
+   ],
+   "aliases": [
+    "medir el desfase del compás"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:output-latency-compensation",
+   "type": "technique",
+   "label": "Compensate output latency for picture sync",
+   "summary": "Godot playback position plus time since last mix minus output latency; web outputLatency and getOutputTimestamp.",
+   "tags": [
+    "audio",
+    "timing"
+   ],
+   "aliases": [
+    "latencia de audio",
+    "sincronizar imagen y música"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:float-seconds-lose-samples",
+   "type": "risk",
+   "label": "32-bit seconds lose samples",
+   "summary": "A float32 time steps 0.18 samples at 1 minute and 11.7 samples at 1 hour at 48 kHz.",
+   "tags": [
+    "audio",
+    "timing"
+   ],
+   "aliases": [
+    "precisión del tiempo en float"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "metric:loop-join-slope",
+   "type": "metric",
+   "label": "Second difference at the join",
+   "summary": "A join with matching value and reversed slope passed the value test but stood 40 dB over the loop's own second difference; a detector, not a loudness.",
+   "tags": [
+    "audio",
+    "loop",
+    "testing"
+   ],
+   "aliases": [
+    "detectar clic en el bucle",
+    "derivada en la unión"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:low-tones-show-bad-cuts",
+   "type": "risk",
+   "label": "Low steady tones show a bad cut most",
+   "summary": "Join step over the loop's largest step: 153 at 100 Hz, 15 at 1 kHz, 2.9 at 5 kHz, 0.45 on noise.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "clic en pad grave",
+    "bucle con bajo"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:crossfade-cannot-fix-phase",
+   "type": "risk",
+   "label": "A crossfade cannot fix opposite phase",
+   "summary": "A linear loop crossfade between opposite phases reaches silence at any length; 200 ms left 91 ms more than 6 dB down.",
+   "tags": [
+    "audio",
+    "crossfade"
+   ],
+   "aliases": [
+    "agujero en el bucle",
+    "cancelación de fase"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:crossfade-correlation",
+   "type": "metric",
+   "label": "Level in a fade follows correlation",
+   "summary": "Power is ga^2 + gb^2 + 2 r ga gb. Linear: 0 dB at r=1, -3.1 at r=0. Equal power: +3 at r=1, 0 at r=0.",
+   "tags": [
+    "audio",
+    "crossfade"
+   ],
+   "aliases": [
+    "correlación entre pistas"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:equal-power-crossfade",
+   "type": "technique",
+   "label": "Equal-power fade for different music",
+   "summary": "cos and sin gains keep the level for unrelated signals; Tone.js CrossFade is one.",
+   "tags": [
+    "audio",
+    "crossfade"
+   ],
+   "aliases": [
+    "fundido de potencia constante"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:linear-crossfade",
+   "type": "technique",
+   "label": "Linear fade for the same material",
+   "summary": "Keeps the level for sample-aligned, alike signals.",
+   "tags": [
+    "audio",
+    "crossfade"
+   ],
+   "aliases": [
+    "fundido lineal"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:level-dip-in-transition",
+   "type": "symptom",
+   "label": "Music sags in the middle of a change",
+   "summary": "Linear gains on unrelated signals dip 3 dB; synthetic chords of exactly equal pitch and random phase gave -0.2 to -13.6 dB.",
+   "tags": [
+    "audio",
+    "crossfade"
+   ],
+   "aliases": [
+    "bajón de volumen al cambiar",
+    "la música se hunde"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:godot-linear-amplitude-fade",
+   "type": "risk",
+   "label": "Godot interactive fades are linear",
+   "summary": "audio_stream_interactive.cpp ramps sample amplitude linearly, so a cross fade of different pieces dips by the formula; not measured in Godot.",
+   "tags": [
+    "audio",
+    "godot"
+   ],
+   "aliases": [
+    "fade de Godot",
+    "AudioStreamInteractive fundido"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:layer-sum-headroom",
+   "type": "metric",
+   "label": "Unrelated layers add in power",
+   "summary": "2, 4 and 8 equal unrelated layers give +3, +6 and +9 dB of RMS; coinciding peaks can add up to +6, +12, +18 dB (arithmetic). Measure the real mix.",
+   "tags": [
+    "audio",
+    "mix"
+   ],
+   "aliases": [
+    "margen para las capas",
+    "saturación al sumar pistas"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:music-streaming-budget",
+   "type": "technique",
+   "label": "Stream long music, decode short cues",
+   "summary": "One second: 88 KB WAV 16-bit mono 44 kHz, 16 KB Ogg 128 kbps (Godot table). Unity has three load types.",
+   "tags": [
+    "audio",
+    "memory"
+   ],
+   "aliases": [
+    "memoria de audio",
+    "streaming de música"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:native-before-middleware",
+   "type": "principle",
+   "label": "Native first, middleware for authors",
+   "summary": "A few stems and a table are native work; consider FMOD or Wwise when a composer must author rules without code. Their terms were not read.",
+   "tags": [
+    "audio",
+    "tooling"
+   ],
+   "aliases": [
+    "FMOD",
+    "Wwise",
+    "middleware de audio"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:loop-join-error",
+   "type": "metric",
+   "label": "Loop join error",
+   "summary": "Prediction error at the join against its 20 ms surroundings, plus expected length. Weak on noisy material.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "click test",
+    "clic de bucle"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:offline-audio-check",
+   "type": "technique",
+   "label": "Offline render of game audio",
+   "summary": "Render Web Audio offline on the test clock and report peak, clipping, RMS, silence and onset count.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "comprobar sonido",
+    "audio test"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:loop-clicks",
+   "type": "symptom",
+   "label": "Loop clicks or gaps",
+   "summary": "Heard once per loop: codec changed the length, trim on import, or a hard cut.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "clic en el bucle",
+    "gap"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:seamless-loop",
+   "type": "technique",
+   "label": "Loop that closes",
+   "summary": "Whole number of samples per bar, cross-fade the tail into the head, WAV master, engine loop flag.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "seamless loop",
+    "bucle sin costura"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:loudness-normalization",
+   "type": "technique",
+   "label": "Two-pass loudness",
+   "summary": "ffmpeg loudnorm measures then applies. Goes dynamic if the true peak or range would not fit; add -ar 48000.",
+   "tags": [
+    "audio",
+    "mix"
+   ],
+   "aliases": [
+    "loudnorm",
+    "LUFS",
+    "volumen"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/FFmpeg/FFmpeg"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:adaptive-music-order",
+   "rel": "requires",
+   "to": "technique:song-clock-grid"
+  },
+  {
+   "from": "technique:layered-stems",
+   "rel": "alternative_to",
+   "to": "technique:clip-transition-table"
+  },
+  {
+   "from": "technique:music-stinger",
+   "rel": "part_of",
+   "to": "workflow:adaptive-music-order"
+  },
+  {
+   "from": "technique:layered-stems",
+   "rel": "requires",
+   "to": "metric:layer-sum-headroom"
+  },
+  {
+   "from": "technique:audio-lookahead-scheduling",
+   "rel": "requires",
+   "to": "technique:song-clock-grid"
+  },
+  {
+   "from": "technique:audio-lookahead-scheduling",
+   "rel": "fixes",
+   "to": "symptom:music-change-off-beat"
+  },
+  {
+   "from": "symptom:music-change-off-beat",
+   "rel": "measured_by",
+   "to": "metric:transition-onset-error"
+  },
+  {
+   "from": "risk:float-seconds-lose-samples",
+   "rel": "conflicts_with",
+   "to": "technique:song-clock-grid"
+  },
+  {
+   "from": "technique:output-latency-compensation",
+   "rel": "improves",
+   "to": "technique:song-clock-grid"
+  },
+  {
+   "from": "metric:loop-join-slope",
+   "rel": "improves",
+   "to": "metric:loop-join-error"
+  },
+  {
+   "from": "metric:loop-join-slope",
+   "rel": "measured_by",
+   "to": "technique:offline-audio-check"
+  },
+  {
+   "from": "risk:low-tones-show-bad-cuts",
+   "rel": "causes",
+   "to": "symptom:loop-clicks"
+  },
+  {
+   "from": "risk:crossfade-cannot-fix-phase",
+   "rel": "conflicts_with",
+   "to": "technique:seamless-loop"
+  },
+  {
+   "from": "technique:equal-power-crossfade",
+   "rel": "alternative_to",
+   "to": "technique:linear-crossfade"
+  },
+  {
+   "from": "technique:equal-power-crossfade",
+   "rel": "fixes",
+   "to": "symptom:level-dip-in-transition"
+  },
+  {
+   "from": "technique:equal-power-crossfade",
+   "rel": "measured_by",
+   "to": "metric:crossfade-correlation"
+  },
+  {
+   "from": "technique:linear-crossfade",
+   "rel": "measured_by",
+   "to": "metric:crossfade-correlation"
+  },
+  {
+   "from": "risk:godot-linear-amplitude-fade",
+   "rel": "causes",
+   "to": "symptom:level-dip-in-transition"
+  },
+  {
+   "from": "technique:clip-transition-table",
+   "rel": "part_of",
+   "to": "workflow:adaptive-music-order"
+  },
+  {
+   "from": "technique:music-streaming-budget",
+   "rel": "part_of",
+   "to": "workflow:adaptive-music-order"
+  },
+  {
+   "from": "principle:native-before-middleware",
+   "rel": "part_of",
+   "to": "workflow:adaptive-music-order"
+  },
+  {
+   "from": "technique:loudness-normalization",
+   "rel": "part_of",
+   "to": "workflow:adaptive-music-order"
+  }
+ ]
+}

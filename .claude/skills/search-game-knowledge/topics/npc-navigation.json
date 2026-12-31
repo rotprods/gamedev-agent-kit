@@ -1,0 +1,517 @@
+{
+ "topic": "npc-navigation",
+ "guide": "npc-navigation.md",
+ "nodes": [
+  {
+   "id": "workflow:navmesh-bake-and-verify",
+   "type": "workflow",
+   "label": "Bake, then verify the whole map",
+   "summary": "Choose radius and cell from the narrowest door, bake in tiles, add links, then path to every point of use and list islands.",
+   "tags": [
+    "navigation",
+    "testing"
+   ],
+   "aliases": [
+    "generar el navmesh",
+    "hornear la malla de navegacion",
+    "bake navmesh"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:navmesh-is-centre-space",
+   "type": "principle",
+   "label": "A navmesh is where the centre may be",
+   "summary": "The mesh is already shrunk by the agent radius, so each character size needs its own mesh or agent type.",
+   "tags": [
+    "navigation"
+   ],
+   "aliases": [
+    "radio del agente",
+    "agent radius",
+    "malla por tamaño de personaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cell-from-narrowest-door",
+   "type": "technique",
+   "label": "Choose the cell size from the narrowest door",
+   "summary": "A door loses more than twice the radius to rasterisation and erosion; a run working rule is width of at least 2*ceil(r/cs)*cs + 3*cs, then test.",
+   "tags": [
+    "navigation",
+    "settings"
+   ],
+   "aliases": [
+    "tamaño de celda",
+    "voxel size",
+    "cell size navmesh"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:door-closed-in-navmesh",
+   "type": "symptom",
+   "label": "Characters cannot use a door that looks open",
+   "summary": "The mesh is cut at the doorway. Run: a 0.9 m door closed for radius 0.4 at cell 0.1 (4 cells per radius).",
+   "tags": [
+    "navigation",
+    "doors"
+   ],
+   "aliases": [
+    "el npc no pasa por la puerta",
+    "puerta cerrada en el navmesh",
+    "agent cannot go through door"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:min-open-door-width",
+   "type": "metric",
+   "label": "Narrowest door open at every grid position",
+   "summary": "Run: radius 0.4 needed 0.90, 1.00, 1.20, 1.20, 1.80 m at cells 0.05, 0.1, 0.15, 0.2, 0.3 m with ch 0.1 and edge error 1.3.",
+   "tags": [
+    "navigation",
+    "testing"
+   ],
+   "aliases": [
+    "anchura minima de puerta",
+    "ancho minimo de paso"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:grid-position-changes-result",
+   "type": "risk",
+   "label": "The same door opens in one place and not another",
+   "summary": "With coarse cells the result depends on where the door falls on the grid; test several positions or the real ones. Run: radius 0.4, cell 0.3, a width of 1.55 m opened at some of 20 positions and 1.80 m at all.",
+   "tags": [
+    "navigation"
+   ],
+   "aliases": [
+    "puerta que funciona en una casa y no en otra"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:climb-rounded-down",
+   "type": "risk",
+   "label": "A step is lost to rounding",
+   "summary": "Recast and Godot floor climb to whole cells. In 32-bit floats 0.3/0.1 gives 3; a double-precision tool gets 2.",
+   "tags": [
+    "navigation",
+    "settings"
+   ],
+   "aliases": [
+    "no sube escalones",
+    "walkable climb"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:island-inside-box",
+   "type": "symptom",
+   "label": "Spawns or targets inside hollow geometry",
+   "summary": "Voxel baking has no inside, so a tall hollow box keeps a walkable floor that nothing reaches.",
+   "tags": [
+    "navigation"
+   ],
+   "aliases": [
+    "isla dentro de una caja",
+    "npc atrapado dentro de un objeto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:navmesh-tiles",
+   "type": "technique",
+   "label": "Build the navmesh in tiles",
+   "summary": "Keeps builds bounded and allows streaming. Limits: under 65535 vertices per tile, 22 bits for tile and polygon in the 32-bit demo setup.",
+   "tags": [
+    "navigation",
+    "large-worlds"
+   ],
+   "aliases": [
+    "navmesh por teselas",
+    "tiled navmesh"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:navmesh-build-time",
+   "type": "metric",
+   "label": "Build time by cell size",
+   "summary": "Run, one solo mesh in WebAssembly, cell 0.4 to 0.1: 200 m map about 0.2 to 1.6 s; 400 m map 0.9 to 8 s.",
+   "tags": [
+    "navigation",
+    "performance"
+   ],
+   "aliases": [
+    "tiempo de generar navmesh"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:path-stops-short",
+   "type": "symptom",
+   "label": "Character walks towards a far goal and stops",
+   "summary": "Run: default 2048 nodes and 256 polygons returned success=true with a path up to 298 m short on a 400 m map and 703 m on 800 m.",
+   "tags": [
+    "navigation",
+    "pathfinding"
+   ],
+   "aliases": [
+    "el npc se para a mitad de camino",
+    "ruta incompleta",
+    "partial path"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:check-path-status-and-end",
+   "type": "technique",
+   "label": "Read the status flags and the end point",
+   "summary": "Treat 0x40 partial, 0x20 out of nodes and 0x10 buffer too small as failures; assert the last point is within one radius of the goal. Run: a route 703 m short still returned success=true.",
+   "tags": [
+    "navigation",
+    "testing"
+   ],
+   "aliases": [
+    "comprobar ruta",
+    "partial result",
+    "out of nodes"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:raise-both-query-limits",
+   "type": "technique",
+   "label": "Raise polygon and node limits together",
+   "summary": "Run: 65535 nodes and 4096 polygons delivered every route; raising nodes alone did not.",
+   "tags": [
+    "navigation",
+    "pathfinding"
+   ],
+   "aliases": [
+    "maxNodes",
+    "maxPathPolys",
+    "limite de busqueda A estrella"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:repath-only-when-needed",
+   "type": "technique",
+   "label": "Re-path on change, spread over frames",
+   "summary": "Ask for a new path only when the goal moved past a threshold, and do not let all agents ask in one frame.",
+   "tags": [
+    "navigation",
+    "performance"
+   ],
+   "aliases": [
+    "recalcular ruta cada frame",
+    "repath"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:off-mesh-link",
+   "type": "technique",
+   "label": "Links for jumps, ladders and doors",
+   "summary": "A link says a route exists; game code must animate the traversal or the agent walks the straight line.",
+   "tags": [
+    "navigation",
+    "animation"
+   ],
+   "aliases": [
+    "off mesh link",
+    "salto en el navmesh",
+    "escalera de mano",
+    "atajo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:walks-over-gap",
+   "type": "symptom",
+   "label": "Character walks through air or a wall at a link",
+   "summary": "No traversal code handles the link.",
+   "tags": [
+    "navigation"
+   ],
+   "aliases": [
+    "el npc camina sobre el vacio",
+    "atraviesa al teletransportarse"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:link-path-assert",
+   "type": "technique",
+   "label": "Path across every link and assert it is used",
+   "summary": "For each link ask for a path end to end, both ways if two-way, and require the link in the result.",
+   "tags": [
+    "navigation",
+    "testing"
+   ],
+   "aliases": [
+    "probar enlaces del navmesh"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:local-avoidance",
+   "type": "technique",
+   "label": "Local avoidance between moving agents",
+   "summary": "Chooses velocities for the next seconds. It does not solve dead ends. Unity and Detour also avoid navmesh edges; Godot avoidance ignores the navmesh.",
+   "tags": [
+    "navigation",
+    "crowds"
+   ],
+   "aliases": [
+    "evitacion local",
+    "RVO",
+    "ORCA",
+    "esquivar a otros npc"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:agents-jam-head-on",
+   "type": "symptom",
+   "label": "Two agents block each other head on",
+   "summary": "Perfectly opposite velocities give no passing side; add a small per-agent bias.",
+   "tags": [
+    "navigation",
+    "crowds"
+   ],
+   "aliases": [
+    "dos npc se quedan trabados",
+    "atasco en la puerta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:detour-crowd",
+   "type": "technique",
+   "label": "Detour crowd limits",
+   "summary": "6 neighbours, 4 corners, 100 path iterations per update shared by all, 2.5 s look-ahead.",
+   "tags": [
+    "navigation",
+    "crowds"
+   ],
+   "aliases": [
+    "DetourCrowd",
+    "muchedumbre navmesh"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:navmesh-reachability-sweep",
+   "type": "technique",
+   "label": "Path from a hub to every point of use",
+   "summary": "Path to and from every door, spawn and job point, then sample random points and list unreachable islands.",
+   "tags": [
+    "navigation",
+    "testing"
+   ],
+   "aliases": [
+    "comprobar que todo es alcanzable",
+    "islas de navmesh"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:navmesh-streaming",
+   "type": "technique",
+   "label": "Stream tiles and keep a coarse far graph",
+   "summary": "Load tiles around walkers; plan long trips on an always-loaded road and door graph and use the mesh for the next stretch.",
+   "tags": [
+    "navigation",
+    "large-worlds"
+   ],
+   "aliases": [
+    "navmesh en mundo abierto",
+    "streaming de navegacion"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:chunk-border-size",
+   "type": "technique",
+   "label": "Border size for seamless chunk bakes",
+   "summary": "Bake a wider box and cut a border so radius erosion leaves no gap at chunk seams (Godot).",
+   "tags": [
+    "navigation",
+    "large-worlds"
+   ],
+   "aliases": [
+    "huecos entre trozos de navmesh",
+    "border size"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pavement-passing",
+   "type": "technique",
+   "label": "Passing on a narrow pavement",
+   "summary": "Give walkers lateral targets before they meet, score a row of slots, then squeeze and creep after long blocking.",
+   "tags": [
+    "crowd",
+    "navigation"
+   ],
+   "aliases": [
+    "esquivar peatones",
+    "acera",
+    "pedestrian avoidance"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:cell-from-narrowest-door",
+   "rel": "part_of",
+   "to": "workflow:navmesh-bake-and-verify",
+   "why": "first step"
+  },
+  {
+   "from": "technique:navmesh-tiles",
+   "rel": "part_of",
+   "to": "workflow:navmesh-bake-and-verify",
+   "why": "second step"
+  },
+  {
+   "from": "technique:off-mesh-link",
+   "rel": "part_of",
+   "to": "workflow:navmesh-bake-and-verify",
+   "why": "links after baking"
+  },
+  {
+   "from": "technique:navmesh-reachability-sweep",
+   "rel": "part_of",
+   "to": "workflow:navmesh-bake-and-verify",
+   "why": "final check"
+  },
+  {
+   "from": "principle:navmesh-is-centre-space",
+   "rel": "causes",
+   "to": "symptom:door-closed-in-navmesh",
+   "why": "erosion narrows openings"
+  },
+  {
+   "from": "technique:cell-from-narrowest-door",
+   "rel": "fixes",
+   "to": "symptom:door-closed-in-navmesh",
+   "why": "finer cells lose less width"
+  },
+  {
+   "from": "symptom:door-closed-in-navmesh",
+   "rel": "measured_by",
+   "to": "metric:min-open-door-width",
+   "why": "width sweep"
+  },
+  {
+   "from": "risk:grid-position-changes-result",
+   "rel": "causes",
+   "to": "symptom:door-closed-in-navmesh",
+   "why": "rasterisation depends on alignment"
+  },
+  {
+   "from": "technique:cell-from-narrowest-door",
+   "rel": "improves",
+   "to": "metric:navmesh-build-time",
+   "why": "the cell trades accuracy for time"
+  },
+  {
+   "from": "risk:climb-rounded-down",
+   "rel": "conflicts_with",
+   "to": "technique:cell-from-narrowest-door",
+   "why": "cell changes can round the climb down"
+  },
+  {
+   "from": "symptom:island-inside-box",
+   "rel": "measured_by",
+   "to": "technique:navmesh-reachability-sweep",
+   "why": "random points show islands"
+  },
+  {
+   "from": "technique:navmesh-tiles",
+   "rel": "improves",
+   "to": "metric:navmesh-build-time",
+   "why": "bounded work per tile"
+  },
+  {
+   "from": "technique:check-path-status-and-end",
+   "rel": "fixes",
+   "to": "symptom:path-stops-short",
+   "why": "the failure becomes visible"
+  },
+  {
+   "from": "technique:raise-both-query-limits",
+   "rel": "fixes",
+   "to": "symptom:path-stops-short",
+   "why": "routes fit the limits"
+  },
+  {
+   "from": "technique:repath-only-when-needed",
+   "rel": "improves",
+   "to": "technique:raise-both-query-limits",
+   "why": "long searches cost more, so ask less"
+  },
+  {
+   "from": "technique:off-mesh-link",
+   "rel": "causes",
+   "to": "symptom:walks-over-gap",
+   "why": "without traversal code"
+  },
+  {
+   "from": "technique:link-path-assert",
+   "rel": "requires",
+   "to": "technique:off-mesh-link",
+   "why": "tests each link"
+  },
+  {
+   "from": "technique:link-path-assert",
+   "rel": "part_of",
+   "to": "technique:navmesh-reachability-sweep",
+   "why": "same pass"
+  },
+  {
+   "from": "technique:local-avoidance",
+   "rel": "causes",
+   "to": "symptom:agents-jam-head-on",
+   "why": "no side to choose"
+  },
+  {
+   "from": "technique:detour-crowd",
+   "rel": "implements",
+   "to": "technique:local-avoidance",
+   "why": "sampled velocity avoidance"
+  },
+  {
+   "from": "technique:navmesh-streaming",
+   "rel": "requires",
+   "to": "technique:navmesh-tiles",
+   "why": "tiles are the unit loaded"
+  },
+  {
+   "from": "technique:chunk-border-size",
+   "rel": "part_of",
+   "to": "technique:navmesh-streaming",
+   "why": "seams"
+  },
+  {
+   "from": "technique:navmesh-streaming",
+   "rel": "improves",
+   "to": "symptom:path-stops-short",
+   "why": "short legs stay inside limits"
+  },
+  {
+   "from": "technique:local-avoidance",
+   "rel": "improves",
+   "to": "technique:pavement-passing",
+   "why": "agents off lanes still need avoidance"
+  }
+ ]
+}

@@ -38,6 +38,7 @@ select = ["E", "F", "I", "N", "W", "UP"]
 "tests/**" = ["N806", "E501", "I001", "F401", "F841", "W292", "UP035", "UP006", "UP045"]
 "scripts/**" = ["E501", "N806", "I001", "F841"]
 "lab/graph/**" = ["E501", "N806", "I001", "F401", "F841"]
+"lab/guide-tests/**" = ["E501", "E741", "N803", "N806"]
 "lab/planner/**" = ["E501", "N806", "I001", "F841"]
 "lab/bridges/img2threejs-blender/**" = ["E501", "F401", "I001", "F841"]
 

@@ -10,7 +10,7 @@ Repair the fault that the player sees most, one change at a time, and prove each
 ## 1. Fix the frame
 
 Write down who looks and from where, the device and its frame time, the style in one line, what must not change, and the limits: 8
-passes, 2 tries for each fault. What the user praised is protected.
+passes (our starting value), 2 tries for each fault. What the user praised is protected.
 
 ## 2. Baseline
 
@@ -36,7 +36,7 @@ For each: the place in the picture, what is seen, what the repaired picture show
 | 4 | A box, a toy, no scale | Outline and proportion, bevels, a 1.8 m figure beside it |
 | 5 | Things float | Shadow area fitted to what is seen, contact shadows, ambient occlusion on indirect light only |
 | 6 | Plastic | A different mean roughness for each material, then variation at three sizes, then fine normals |
-| 7 | Too clean, or dirt everywhere | Marks with a cause. Small, high contrast, on the faces that are seen; calm areas between |
+| 7 | Too clean, or dirt everywhere | Marks with a cause. On props: small, high contrast, on the faces that are seen, with calm areas between (tested on one box, not on walls) |
 | 8 | Repeated tiles | Macro variation, turned tiles, blending by height |
 | 9 | Dead water, wax or leaves | Water: depth colour and Fresnel. Skin and leaves: light through the thin parts |
 | 10 | No depth | Height haze. Light shafts only where they say something |

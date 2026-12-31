@@ -17,14 +17,14 @@ the furthest point from the start. Past 2 to 4 km in first person, plan an origi
 | Step | Do | Go on only if |
 |---|---|---|
 | 1. Grey | Ground, kerbs, volumes, doors at pavement height | A 1.8 m figure fits every door and step. Nothing floats, by the two programs below |
-| 2. Tiles | Near, middle and far versions of each building | Drive over ten borders and turn 180° fast: no hole and no pop |
+| 2. Tiles | Near, middle and far versions of each building. Fix the cameras and measure the frame time from here on | Drive over ten borders and turn 180° fast: no hole and no pop |
 | 3. Light | Sun, sky and shade against a photo of that hour. No photo: sun to sky about 4 to 1 at noon, 9 to 1 late in the day | Sun and shade differ as in the photo, or a grey card measures that ratio |
 | 4. Facades | A different ground floor, recessed windows, cornices, things on the roof | In clay it reads as a street |
 | 5. Windows | Rooms behind the glass | You can see a room, not a black pane, and by day it is darker than the street |
 | 6. Ground | Layers in the order they happen | Remove a cause and its mark goes too |
 | 7. Life | People and cars as boxes, seen from above | No overlap, and each stop has a reason |
 | 8. Art | Trees, cars, characters | Nobody appears in view |
-| 9. Cost | All cameras, day and night | The slowest frames fit |
+| 9. Last cost check | All cameras, day and night | The slowest frames fit |
 
 **Two programs for step 1**, both for Blender:
 
@@ -60,7 +60,7 @@ Trees: `make-game-plants`. Final look: `polish-game-visuals`.
 ## 4. Data
 
 Beside each file keep its address, date, licence and credit. OpenStreetMap needs visible credit, and a changed database stays under
-its licence. Take no geometry or textures from commercial map services.
+its licence. If you ship something made from it, you may also have to offer that database. Take no geometry or textures from commercial map services.
 
 ## Status
 
