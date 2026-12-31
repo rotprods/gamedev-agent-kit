@@ -58,7 +58,8 @@ That only checks that the files are there. It does not check that the licence is
 ## Poly Haven by script
 
 `fetch_polyhaven.py` needs only Python. It checks every file against the hash that the site publishes, writes
-`MANIFEST.json` and `LICENSE.txt`, and never replaces a file without `--force`. `$SKILL` is the folder of this file.
+`MANIFEST.json` and `LICENSE.txt`, and never replaces an asset without `--force`. It
+refuses a folder whose licence or manifest is not from Poly Haven. `$SKILL` is the folder of this file.
 
 ```bash
 python3 $SKILL/scripts/fetch_polyhaven.py list --type hdris --category night

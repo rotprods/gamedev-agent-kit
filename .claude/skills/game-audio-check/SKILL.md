@@ -25,5 +25,6 @@ You cannot hear. A file that exists is not a sound that works. Guide with the me
 
 ## Limits
 
-It reads 8, 16, 24 and 32 bit PCM, not float. It does not hear harmony, rhythm or a jump of reverb. The limit for a
+It reads 8, 16, 24 and 32 bit PCM, not float. Python before 3.12 refuses some 24 bit files: write 16 bit. Silence at the start is what
+stays 40 dB under the peak, or under -60 dBFS. It does not hear harmony, rhythm or a jump of reverb. The limit for a
 click was set with made up signals: real music can give a false alarm. It is slow with long files.

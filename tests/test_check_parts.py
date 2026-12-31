@@ -68,6 +68,21 @@ class Good(unittest.TestCase):
 
 
 class Bad(unittest.TestCase):
+    def test_one_millimetre_in_a_list_in_metres(self):
+        data = copy.deepcopy(GOOD)
+        data["unit"] = "m"
+        for part in data["parts"]:
+            part["size"] = [v / 1000 for v in part["size"]]
+            part["at"] = [v / 1000 for v in part["at"]]
+        data["parts"][1]["at"][2] += 0.95
+        self.assertIn("TOUCH", codes(data))
+
+    def test_unknown_unit(self):
+        self.assertIn("UNIT", codes({**copy.deepcopy(GOOD), "unit": "inch"}))
+
+    def test_huge_number_is_a_fault_and_not_a_crash(self):
+        self.assertIn("AT", codes(changed(1, at=[1e200, 0, 0])))
+
     def test_duplicate_name(self):
         self.assertIn("DUPLICATE", codes(changed(2, name="lid")))
 

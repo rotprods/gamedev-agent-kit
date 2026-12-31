@@ -5,8 +5,9 @@
 
 parts.json has one of two forms. {"part name": {"on": "other part", or a list, or null}}, or the
 list of check_parts.py: {"parts": [{"name": ..., "parent": ..., "no_touch": ...}]}, where the parent
-is the support. The part name is the object name in Blender. Other keys are ignored. The floor is
-Z = 0.
+is the support. The part name is the object name in Blender. Other keys are ignored, but "max_gap"
+of a part, in the "unit" of the file (mm, cm or m), replaces the 0.05 mm allowed. The floor is
+Z = 0. A mesh that is shown in the render and is not in the list is a problem too: EXTRA.
 
 It compares world bounding boxes, not surfaces: a round or L-shaped part can pass and still show a
 gap. Exit code 0 = no problems, 1 = problems found, 2 = it could not run.
@@ -18,16 +19,24 @@ import sys
 import bpy
 
 TOLERANCE_MM = 0.05
+UNIT_MM = {"mm": 1, "cm": 10, "m": 1000}
 
 
 def supports_by_name(data):
-    """Turn both forms of parts.json into {name: {"on": support, "apart": bool}}."""
-    if not isinstance(data.get("parts"), list):
-        return data
-    return {
-        part["name"]: {"on": part.get("parent"), "apart": bool(part.get("no_touch"))}
-        for part in data["parts"]
-    }
+    """Turn both forms of parts.json into {name: {"on": support, "apart": bool, "gap": mm}}."""
+    if isinstance(data.get("parts"), list):
+        found = {
+            part["name"]: {**part, "on": part.get("parent"), "apart": bool(part.get("no_touch"))}
+            for part in data["parts"]
+        }
+    else:
+        found = {name: dict(part) for name, part in data.items() if isinstance(part, dict)}
+    for part in found.values():
+        gap = part.get("max_gap")
+        if gap is not None and data.get("unit") not in UNIT_MM:
+            raise ValueError("max_gap needs a unit in the file: mm, cm or m")
+        part["gap"] = TOLERANCE_MM if gap is None else gap * UNIT_MM[data["unit"]]
+    return found
 
 
 def world_box(obj, depsgraph):
@@ -64,6 +73,10 @@ def inspect(parts):
         else:
             boxes[name] = box
 
+    for obj in bpy.context.scene.objects:
+        if obj.name not in parts and not obj.hide_render and world_box(obj, depsgraph):
+            problems.append(f"EXTRA {obj.name}: a mesh that is not in the list")
+
     neighbours = {name: set() for name in boxes}
     for name, part in parts.items():
         supports = part.get("on") or []
@@ -72,7 +85,7 @@ def inspect(parts):
                 problems.append(f"BAD_SUPPORT {name}: {support}")
             elif name in boxes and support in boxes:
                 gap = distance(boxes[name], boxes[support])
-                if gap > TOLERANCE_MM and not part.get("apart"):
+                if gap > part.get("gap", TOLERANCE_MM) + 1e-6 and not part.get("apart"):
                     problems.append(f"GAP {name} to {support}: {gap:.2f} mm")
                 else:
                     neighbours[name].add(support)
@@ -98,6 +111,12 @@ def hanging(listed):
     """The same list, where the last part says why it does not touch."""
     *rest, last = listed["parts"]
     return {"parts": [*rest, {**last, "no_touch": "it hangs from a cable"}]}
+
+
+def spaced(listed, unit, gap):
+    """The same list, where the last part may be this far from its parent."""
+    *rest, last = listed["parts"]
+    return {"unit": unit, "parts": [*rest, {**last, "max_gap": gap}]}
 
 
 def selftest():
@@ -130,6 +149,7 @@ def selftest():
         ("object missing in Blender", without_object("lamp"), "MISSING lamp"),
         ("two parts that hold each other in the air", {**table, **flying}, "FLOATING a"),
     ]
+    short = {name: {"on": on} for name, (_, _, on) in table.items()}
     listed = {
         "parts": [
             {"name": "leg_l", "parent": None},
@@ -142,6 +162,10 @@ def selftest():
         ("the same table as a list", table, None, listed),
         ("list, lamp too high", moved("lamp", 5), "GAP lamp", listed),
         ("list, lamp hangs on purpose", moved("lamp", 5), None, hanging(listed)),
+        ("a mesh that nobody listed", {**table, "ghost": flying["a"]}, "EXTRA ghost", listed),
+        ("list, gap allowed in metres", moved("lamp", 5), None, spaced(listed, "m", 0.006)),
+        ("list, gap over what is allowed", moved("lamp", 5), "GAP lamp", spaced(listed, "mm", 4)),
+        ("a unit beside the parts", table, None, {"unit": "mm", **short}),
     ]
     passed = 0
     for title, model, expected, *written in cases:
@@ -170,6 +194,9 @@ def main():
         return 2
     with open(args[0], encoding="utf-8") as file:
         parts = supports_by_name(json.load(file))
+    if not parts:
+        print("the list has no parts: nothing was checked")
+        return 2
     bpy.ops.wm.open_mainfile(filepath=args[1], use_scripts=False)
     problems, triangles = inspect(parts)
     print(*problems, sep="\n")

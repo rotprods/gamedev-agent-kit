@@ -22,3 +22,10 @@ def test_a_file_that_is_not_a_sound_fails(tmp_path):
     done = subprocess.run([sys.executable, str(SCRIPT), str(bad)], capture_output=True, text=True)
     assert done.returncode == 1
     assert "cannot read" in done.stdout
+
+
+def test_frames_without_loop_is_a_wrong_command():
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), "--frames", "100", "x.wav"], capture_output=True, text=True
+    )
+    assert done.returncode == 2

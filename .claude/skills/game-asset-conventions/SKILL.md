@@ -43,12 +43,14 @@ An exporter can finish without an error and leave a blank, old or wrongly tagged
 Pillow, and `$SKILL` is the folder of this file:
 
 ```bash
-python3 $SKILL/scripts/check_texture.py T_Wood_ORM.png --kind orm --size 2048 --tile --from G=rough.png --from B=metal.png
+python3 $SKILL/scripts/check_texture.py T_Wood_ORM.png --kind orm --size 2048 --tile --from G=rough.png --from B=metal.png --flat B
 python3 $SKILL/scripts/check_texture.py T_Wood_N.png --kind normal --height height.png --green up
 ```
 
 It finds a wrong size, flat or swapped channels, a data map tagged as colour, a visible seam in any channel, normals that are not of
-length 1, the green direction, and sprite cells that touch. Its self-test has 18 cases. It was not tried on the export of a real
+length 1, the green direction, and sprite cells that touch. `--flat B` says that a blue channel with one value is meant: wood has no metal.
+With `--tile`, a strong line exactly on the border looks like a seam: it fails until you look and pass `--line-at-edge`. A seam
+can still pass if more than one row or column in ten has a strong step, as with small bricks. Its self-test has 23 cases. It was not tried on the export of a real
 project.
 
 ## Git LFS

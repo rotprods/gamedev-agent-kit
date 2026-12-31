@@ -30,7 +30,8 @@ HINGE = {"point", "axis", "limits_deg", "from", "off_body"}
 SLIDE = {"axis", "limits", "from"}
 FROM = {"observed", "inferred", "unknown"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
-DEFAULT_GAP = 1.0  # in the unit of the file
+DEFAULT_GAP = {"mm": 1.0, "cm": 0.1, "m": 0.001}  # 1 mm, in the unit of the file
+LARGEST = 1e12  # above this, the squares of the distances overflow
 
 
 def _no_duplicate_keys(pairs):
@@ -46,7 +47,7 @@ def number(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return False
     try:
-        return math.isfinite(value)
+        return abs(value) <= LARGEST  # false for NaN and infinity too
     except OverflowError:
         return False
 
@@ -98,6 +99,10 @@ def check(data):
     for key in ("object", "unit", "frame"):
         if not text(data.get(key)):
             fault("MISSING", "file", f"{key!r} must be a sentence or a word")
+    unit = data.get("unit")
+    if text(unit) and unit not in DEFAULT_GAP:
+        fault("UNIT", "file", f"unit {unit!r} must be mm, cm or m")
+    default_gap = DEFAULT_GAP.get(unit, 1.0) if isinstance(unit, str) else 1.0
     parts = data.get("parts")
     if not isinstance(parts, list) or not parts:
         fault("SHAPE", "file", "'parts' must be a list with at least one part")
@@ -129,6 +134,8 @@ def check(data):
             fault("AT", name, "at must be three numbers: the centre, in the object frame at rest")
         elif size_ok:
             good_box.add(name)
+        if "parent" not in part:
+            fault("PARENT", name, "write the parent, or null for the root")
         source = part.get("from")
         if not (
             isinstance(source, list)
@@ -174,8 +181,8 @@ def check(data):
     for name, part in by_name.items():
         parent = part.get("parent")
         parent = parent if isinstance(parent, str) else None
-        raw = part.get("max_gap", DEFAULT_GAP)
-        limit = raw if number(raw) and raw >= 0 else DEFAULT_GAP
+        raw = part.get("max_gap", default_gap)
+        limit = raw if number(raw) and raw >= 0 else default_gap
         if "no_touch" in part and not text(part["no_touch"]):
             fault("TOUCH", name, "no_touch must give the reason")
         elif (

@@ -75,12 +75,14 @@ def true_peak(x, over=4, half=16):
             )
         taps.append(t)
     n, best = len(x), peak
-    loud = sorted((i for i in range(n) if abs(x[i]) > 0.5 * peak), key=lambda i: -abs(x[i]))[:4000]
-    for i in loud:
-        for j in (i - 1, i):
-            seg = [x[m] if 0 <= m < n else 0.0 for m in range(j - half + 1, j + half + 1)]
-            for t in taps:
-                best = max(best, abs(sum(a * b for a, b in zip(seg, t))))
+    # Rank the gaps by a quick guess of their middle: the loudest samples are not beside the peak.
+    e = [0.0, *x, 0.0, 0.0]
+    guess = [abs(9 * (e[i + 1] + e[i + 2]) - e[i] - e[i + 3]) / 16 for i in range(n)]
+    loud = [i for i in range(n) if max(guess[i], abs(x[i])) > 0.5 * peak]
+    for j in sorted(loud, key=lambda i: -guess[i])[:8000]:
+        seg = [x[m] if 0 <= m < n else 0.0 for m in range(j - half + 1, j + half + 1)]
+        for t in taps:
+            best = max(best, abs(sum(a * b for a, b in zip(seg, t))))
     return best
 
 
@@ -138,12 +140,15 @@ def loudness(channels, rate):
     return lk(sum(z) / len(z))
 
 
-def edge_silence(channels, rate, floor_db=-60.0):
-    floor = 10 ** (floor_db / 20)
+def edge_silence(channels, rate, floor_db=-60.0, under_peak_db=-40.0):
+    """ms before and after the sound. An offset, or noise 40 dB under the peak, is silence."""
     n = len(channels[0])
+    rest = [sum(c) / n for c in channels]
+    peak = max(abs(v - r) for c, r in zip(channels, rest) for v in c)
+    floor = max(10 ** (floor_db / 20), peak * 10 ** (under_peak_db / 20))
 
     def loud(i):
-        return any(abs(c[i]) > floor for c in channels)
+        return any(abs(c[i] - r) > floor for c, r in zip(channels, rest))
 
     lead = next((i for i in range(n) if loud(i)), n)
     tail = next((i for i in range(n) if loud(n - 1 - i)), n)
@@ -216,10 +221,10 @@ def check_loop(channels, rate, frames=None):
     zeros_tail = next(
         (i for i in range(n) if any(abs(c[n - 1 - i]) > 2 / 32768 for c in channels)), n
     )
-    if max(zeros_head, zeros_tail) > 0.005 * rate and frames is None:
+    if max(zeros_head, zeros_tail) > 0.005 * rate:
         note.append(
             f"digital silence at an end ({zeros_head} / {zeros_tail} frames): "
-            "padding or a rest? give --frames"
+            "padding or a rest?" + (" give --frames" if frames is None else " listen to the join")
         )
     return bad, note
 
@@ -254,8 +259,10 @@ def check(path, args):
         if lufs is None:
             if len(ch) > 2:
                 bad.append("loudness not measured: more than two channels")
+            elif facts["seconds"] >= 0.4:
+                bad.append("too quiet to measure its loudness")
             else:
-                note.append("too short or too quiet for loudness: match by peak and by ear")
+                note.append("too short for loudness: match by peak and by ear")
         elif abs(lufs - args.lufs) > args.tolerance:
             bad.append(f"loudness {lufs:.1f}, wanted {args.lufs:g} +-{args.tolerance:g}")
     if args.max_lead_ms is not None and lead > args.max_lead_ms:
@@ -397,6 +404,19 @@ def self_test():
             "silence at the start ({} ms)".format(f[0]["lead_ms"]),
             bool(f[1]) and 99 < f[0]["lead_ms"] < 101,
         )
+        rnd = random.Random(3)
+        hiss = [0.004 * (rnd.random() * 2 - 1) + 0.05 for _ in range(4800)]
+        f = run(hiss + [v + 0.05 for v in sine(R, 440)], loop=False, max_lead_ms=20)
+        expect("hiss and offset before the sound are silence", bool(f[1]))
+        # Many samples louder than the ones beside the true peak
+        mix = sine(R, 100, 0.8) + sine(R // 10, 12000, 0.99, math.pi / 4)
+        f = run(mix, loop=False)[0]
+        expect(
+            "true peak among louder samples ({})".format(f["true_peak_db"]),
+            f["true_peak_db"] > -0.5,
+        )
+        f = run(sine(5 * R, 440, 0.0004), loop=False, lufs=-23.0)
+        expect("a long file too quiet for loudness fails", bool(f[1]))
         with wave.open(p, "wb") as w:
             w.setparams((1, 1, R, 0, "NONE", ""))
             w.writeframes(bytes(max(0, min(255, round(128 + 400 * v))) for v in sine(R, 440)))
@@ -455,6 +475,8 @@ def main():
     a = p.parse_args()
     if a.self_test:
         sys.exit(self_test())
+    if a.frames is not None and not a.loop:
+        p.error("--frames needs --loop")
     if not a.files:
         p.error("no file")
     failed = False

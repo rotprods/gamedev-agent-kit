@@ -20,7 +20,7 @@ python3 $SKILL/scripts/knowledge.py show symptom:looks-plastic
 3. **Read the evidence before you use a number:** `measured` (our own number), `read` (seen in the source), `computed` (from a formula, not seen in a game), `reported` (its
    author says so), `idea` (nobody here has tried it). Tell the person which one it is.
 4. Open the guide of the result. The graph says what exists; the guide says in which order to do it.
-5. Nothing useful: say so, and search outside. Do not stretch a result that does not fit.
+5. Nothing useful, or `WEAK`: say so, and search outside. Do not stretch a result that does not fit.
 
 A licence in the graph has a date. Open the current one before you ship.
 

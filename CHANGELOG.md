@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Installing the plugin could fail:** Claude Code also downloaded the eight submodules and stopped after 120 seconds. The command now
+  has `--sparse .claude-plugin plugins`.
+- Three agents that had not written this version reviewed its guides and checks. Corrected: checks that passed broken files
+  (a floating mesh outside the list, a gap of 0.95 m in a list in metres, a seam between planks, `--frames` without `--loop`), a shader line that did not
+  compile and was up to twice too strong, the width of Burley's profile, and the terms of Unity Asset Store and of two sets of motion.
+- `fetch_polyhaven.py` refuses a folder with the licence of somebody else. `local_ci.py` accepts a push of `HEAD~1` or of a hash.
 - Skills `playtest-probe` and `make-a-game-person`. Each was tried once in writing against the same question
   without it, with a judge that did not know which was which. Two others, for meshes made by AI and for slow games, helped little or nothing and are not here.
 - Five definitions of subagents in `.claude/agents`: a judge of pictures, an auditor of geometry, one that measures

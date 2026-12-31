@@ -266,9 +266,10 @@ def main():
                     print("Invalid Git deletion input")
                     return 1
                 continue  # Deleted ref has no candidate to validate.
-            if not valid_ref(fields[0]):
-                print("Invalid Git ref")
+            if fields[0] == "(delete)":
+                print("Invalid Git deletion input")
                 return 1
+            # fields[0] is what the person typed (HEAD~1, a hash): only the object id is used.
             args.ref = sha
             args.output = str(destination / (sha + ".json"))
             if run(args):

@@ -47,6 +47,8 @@ def test_a_good_topic_has_no_problems():
         (lambda t: t["edges"][0].update(to="symptom:gone"), "unknown node"),
         (lambda t: t["edges"][0].update(rel="helps"), "unknown relation"),
         (lambda t: t["nodes"].append(dict(PLASTIC)), "twice"),
+        (lambda t: t["nodes"][0].update(alias=["x"]), "unknown field"),
+        (lambda t: t.pop("edges"), "no list of edges"),
         (lambda t: t["nodes"][0].update(evidence="sure"), "evidence"),
         (lambda t: t["nodes"][0].update(id="tool:looks-plastic"), "type"),
         (lambda t: t["nodes"][0].update(summary="short"), "summary"),
