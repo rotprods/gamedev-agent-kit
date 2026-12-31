@@ -18,12 +18,13 @@ less than half or more than twice the contrast. Roughness and normal fail only a
 
 It does NOT check: that the texture looks right; that large blotches have a cause (camouflage with
 grain on it passes); tiling, size or channels (check_texture.py does); masks, painted atlases or
-flat stylised art, which can fail here rightly and still be what you want. Clean car paint and gloss
-plastic are flat on purpose: give --smooth. An atlas with padding can pass on the edges of its
-islands alone: crop one island and check that. Sizes are in texels, so a reference must have about the same texels per metre. The limits come from 20 real colour
-textures and from fills made by formula. Of 15 scanned materials and 8 photographs that
-it had not seen, none failed. A picture that is mostly one colour gets a note:
-that colour is taken for padding. The set is small, so look at the picture before you act.
+flat stylised art, which can fail here rightly and still be what you want. Clean car paint and
+gloss plastic are flat on purpose: give --smooth. An atlas with padding can pass on the edges of
+its islands alone: crop one island and check that. Sizes are in texels, so a reference must have
+about the same texels per metre. The limits come from 20 real colour textures and from fills made
+by formula. Of 15 scanned materials and 8 photographs that it had not seen, none failed. A picture
+that is mostly one colour gets a note: that colour is taken for padding. The set is small, so look
+at the picture before you act.
 
 Exit code 0: no fault. 1: a fault. 2: cannot check (unreadable, under 128 px, sizes differ).
 """
