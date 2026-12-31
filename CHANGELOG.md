@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `model-monument`: `stones.py` places flat stones that fit on a wall and leaves its openings clean, for rubble masonry. `model-natural-place`: how to
+  build a narrow tree that does not look like a sleeve.
 - Eight lessons from modelling real places: compare each version with the one before, judges need photos of the place, a repeated number is no
   proof, test a viewer by changing its state, light versions that are missing, map data that expires, map readers tried in one place only, and
   searches that the network refuses. Two older lessons have a new case.
