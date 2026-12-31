@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `model-real-place`: `check_copies.py` compares what was exported with the scene, copy by copy: place, turn, size and kind. It finds plants
+  that changed kind while every total stayed right. Tried on small scenes and on an invented list of 150,000 copies, not in an engine.
 - `game-studio`: an agent that did not write the seven skills compared them with the guides. Sixteen corrections, three of them serious: a
   sound check that could not read the files that ship, a limit of time with no source, and a test result told wrongly. The skills still
   have not been used for real work.

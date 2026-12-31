@@ -35,7 +35,8 @@ right, so a check that only counts sees nothing.
 1. Match by name when you can, never by position in a sorted list.
 2. For the instance index, split each name into text and numbers, in lower case, and sort by that. Or give the
    objects names with a fixed number of digits, such as `00_aloe`, so that every order agrees.
-3. Compare the result with the scene copy by copy: position **and** kind.
+3. Compare the result with the scene copy by copy: position **and** kind. The program
+   [`check_copies.py`](../../plugins/real-place-modeler/skills/model-real-place/scripts/check_copies.py) does it.
 
 ## How to notice it
 
