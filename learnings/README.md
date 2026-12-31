@@ -2,7 +2,7 @@
 
 What went wrong while making games and 3D scenes with AI agents, and how not to repeat it.
 
-There are <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons. Each one is a short file about one thing that happened.
+There are <!-- auto:lesson-count -->71<!-- /auto:lesson-count --> lessons. Each one is a short file about one thing that happened.
 
 | Evidence | What it means |
 |---|---|
@@ -16,6 +16,7 @@ There are <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons. Each 
 
 | Lesson | Programs | Evidence |
 |---|---|---|
+| [A pose shorter than a frame may never be drawn](animation/latch-short-poses.md) | any real-time engine | measured |
 | [Let falling water speed up](animation/let-falling-water-speed-up.md) | Blender 5.3 | measured |
 | [Measure how aligned a group of animals is](animation/measure-how-aligned-a-group-is.md) | Python, Blender 5.3 | measured |
 | [Send time around a circle to close a loop](animation/send-time-around-a-circle.md) | Blender 5.3 | measured |
@@ -34,6 +35,7 @@ There are <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons. Each 
 | [Do not accept a picture because its brightness and contrast are normal](checking/brightness-does-not-say-that-a-picture-can-be-read.md) | Any renderer or engine | measured |
 | [Check every combination of swappable parts](checking/check-every-combination-of-swappable-parts.md) | Blender 4.5 | measured |
 | [Do not save a mesh with bad numbers](checking/do-not-save-a-mesh-with-bad-numbers.md) | Python, NumPy, Blender 5.3 | measured |
+| [A loop can change its length when you encode it](checking/encoded-loop-changes-length.md) | ffmpeg, any engine | measured |
 | [Follow the contacts of each part down to the floor](checking/follow-contacts-down-to-the-floor.md) | Blender 4.5 | measured |
 | [Give each small detail its own camera](checking/give-each-small-detail-its-own-camera.md) | Blender 5.3 | observed |
 | [Look at what the failures have in common before you change a number](checking/look-at-what-the-failures-have-in-common.md) | Blender 5.3, Python | measured |
@@ -59,6 +61,7 @@ There are <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons. Each 
 | Lesson | Programs | Evidence |
 |---|---|---|
 | [Fix the floating-point options, or the same game plays out differently](game-code/fix-floating-point-options.md) | C++20, GCC 12.2, Clang 22.1, Linux, macOS | measured |
+| [A spring that follows a value explodes at a low frame rate](game-code/spring-filter-fixed-step.md) | any engine | measured |
 
 ### Light and materials
 
@@ -134,12 +137,15 @@ There are <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons. Each 
 ## By program
 
 <!-- auto:programs -->
+- **any engine:** [encoded-loop-changes-length](checking/encoded-loop-changes-length.md), [spring-filter-fixed-step](game-code/spring-filter-fixed-step.md)
+- **any real-time engine:** [latch-short-poses](animation/latch-short-poses.md)
 - **Any renderer or engine:** [brightness-does-not-say-that-a-picture-can-be-read](checking/brightness-does-not-say-that-a-picture-can-be-read.md)
 - **Blender:** [let-falling-water-speed-up](animation/let-falling-water-speed-up.md), [measure-how-aligned-a-group-is](animation/measure-how-aligned-a-group-is.md), [send-time-around-a-circle](animation/send-time-around-a-circle.md), [look-in-the-middle-of-each-animation](characters/look-in-the-middle-of-each-animation.md), [measure-hand-overlap-in-two-ways](characters/measure-hand-overlap-in-two-ways.md), [check-every-combination-of-swappable-parts](checking/check-every-combination-of-swappable-parts.md), [do-not-save-a-mesh-with-bad-numbers](checking/do-not-save-a-mesh-with-bad-numbers.md), [follow-contacts-down-to-the-floor](checking/follow-contacts-down-to-the-floor.md), [give-each-small-detail-its-own-camera](checking/give-each-small-detail-its-own-camera.md), [look-at-what-the-failures-have-in-common](checking/look-at-what-the-failures-have-in-common.md), [look-even-when-every-test-passes](checking/look-even-when-every-test-passes.md), [measure-a-complaint-before-you-fix-it](checking/measure-a-complaint-before-you-fix-it.md), [tell-blender-that-a-property-changed](checking/tell-blender-that-a-property-changed.md), [check-the-shape-when-the-colour-is-wrong](light-and-materials/check-the-shape-when-the-colour-is-wrong.md), [compare-colour-area-by-area](light-and-materials/compare-colour-area-by-area.md), [count-the-pieces-in-a-texture](light-and-materials/count-the-pieces-in-a-texture.md), [find-the-sun-with-several-conditions](light-and-materials/find-the-sun-with-several-conditions.md), [keep-wear-small](light-and-materials/keep-wear-small.md), [divide-a-mesh-by-its-edges](modelling/divide-a-mesh-by-its-edges.md), [judge-the-shape-before-you-mesh](modelling/judge-the-shape-before-you-mesh.md), [open-the-mouth-of-a-cave-outwards](modelling/open-the-mouth-of-a-cave-outwards.md), [rest-objects-on-the-final-mesh](modelling/rest-objects-on-the-final-mesh.md), [rock-needs-steps-and-blocks](modelling/rock-needs-steps-and-blocks.md), [set-geometry-nodes-inputs-in-blender-5-3](modelling/set-geometry-nodes-inputs-in-blender-5-3.md), [the-right-size-is-not-the-right-look](modelling/the-right-size-is-not-the-right-look.md), [bake-4k-textures-in-quarters](performance/bake-4k-textures-in-quarters.md), [render-one-view-per-process-in-8-gb](performance/render-one-view-per-process-in-8-gb.md), [check-if-the-lidar-and-the-map-are-shifted](real-places/check-if-the-lidar-and-the-map-are-shifted.md), [check-landmarks-against-the-aerial-photo](real-places/check-landmarks-against-the-aerial-photo.md), [fill-the-background-before-the-detail](real-places/fill-the-background-before-the-detail.md), [lidar-sees-only-the-highest-surface](real-places/lidar-sees-only-the-highest-surface.md), [solve-the-camera-of-every-photo](real-places/solve-the-camera-of-every-photo.md), [ask-one-reviewer-to-look-and-another-to-read](working-with-agents/ask-one-reviewer-to-look-and-another-to-read.md), [do-not-build-after-a-failed-edit](working-with-agents/do-not-build-after-a-failed-edit.md), [show-a-picture-early](working-with-agents/show-a-picture-early.md)
 - **C++:** [see-each-check-fail-once](checking/see-each-check-fail-once.md), [an-imitation-of-the-engine-is-not-the-engine](engines/an-imitation-of-the-engine-is-not-the-engine.md), [keep-engine-macro-names-out-of-shared-code](engines/keep-engine-macro-names-out-of-shared-code.md), [fix-floating-point-options](game-code/fix-floating-point-options.md)
 - **Clang:** [try-the-tool-with-an-empty-program](checking/try-the-tool-with-an-empty-program.md), [try-the-tool-with-an-empty-program](checking/try-the-tool-with-an-empty-program.md), [fix-floating-point-options](game-code/fix-floating-point-options.md)
 - **Claude Code:** [check-a-handover-with-concrete-facts](working-with-agents/check-a-handover-with-concrete-facts.md), [give-each-agent-a-limit](working-with-agents/give-each-agent-a-limit.md), [try-the-task-without-the-skill-first](working-with-agents/try-the-task-without-the-skill-first.md), [work-so-that-a-stop-loses-nothing](working-with-agents/work-so-that-a-stop-loses-nothing.md), [write-the-other-options-when-you-decide](working-with-agents/write-the-other-options-when-you-decide.md)
 - **DaVinci Resolve:** [a-list-of-tools-does-not-mean-that-they-work](working-with-agents/a-list-of-tools-does-not-mean-that-they-work.md)
+- **ffmpeg:** [encoded-loop-changes-length](checking/encoded-loop-changes-length.md)
 - **GCC:** [fix-floating-point-options](game-code/fix-floating-point-options.md)
 - **GitHub:** [look-for-existing-work-first](working-with-agents/look-for-existing-work-first.md)
 - **JavaScript:** [say-what-you-are-counting](checking/say-what-you-are-counting.md), [drive-a-road-network-before-you-trust-it](real-places/drive-a-road-network-before-you-trust-it.md), [check-the-syntax-after-each-insertion](working-with-agents/check-the-syntax-after-each-insertion.md), [say-what-a-test-build-is-for](working-with-agents/say-what-a-test-build-is-for.md)

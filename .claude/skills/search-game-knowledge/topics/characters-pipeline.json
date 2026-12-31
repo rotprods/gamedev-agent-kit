@@ -1,0 +1,699 @@
+{
+ "topic": "characters-pipeline",
+ "guide": "game-characters.md",
+ "nodes": [
+  {
+   "id": "workflow:character-route",
+   "type": "workflow",
+   "label": "Choose a character route",
+   "summary": "Decide in order: real person or invented, target engine, camera distance, cast size. Then pick MetaHuman, parametric, photo fit, scan, generated mesh or hand work.",
+   "tags": [
+    "character",
+    "route"
+   ],
+   "aliases": [
+    "character pipeline",
+    "crear personaje",
+    "ruta de personaje"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:character-build-order",
+   "type": "workflow",
+   "label": "Order of work for a game character",
+   "summary": "Lock source, scale and pose, topology, UV, textures, skeleton, weights, face shapes, hair, levels of detail, export, cost. Each step fixes the next.",
+   "tags": [
+    "character",
+    "order"
+   ],
+   "aliases": [
+    "character creation steps",
+    "orden de trabajo personaje"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:face-consent",
+   "type": "principle",
+   "label": "Written consent for a real face",
+   "summary": "A software licence gives no right to a likeness. Get dated adult consent naming game, media, changes, voice, cloud providers, training and withdrawal before processing.",
+   "tags": [
+    "consent",
+    "privacy"
+   ],
+   "aliases": [
+    "likeness rights",
+    "consentimiento de imagen",
+    "derechos de imagen"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:five-licence-layers",
+   "type": "principle",
+   "label": "Five licence layers",
+   "summary": "Check code, weights, body model, data and output separately for every character tool. A permissive code licence can sit on restricted weights, bodies or data.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "licence check",
+    "licencias por capas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "tool:metahuman",
+   "type": "tool",
+   "label": "MetaHuman",
+   "summary": "Unreal character creator with face rig, hair, clothes and levels of detail. Use outside Unreal is not settled; get a written answer from Epic first.",
+   "tags": [
+    "unreal",
+    "face"
+   ],
+   "aliases": [
+    "MetaHuman Creator",
+    "humano digital"
+   ],
+   "evidence": "reported",
+   "url": "https://www.metahuman.com"
+  },
+  {
+   "id": "tool:mpfb",
+   "type": "tool",
+   "label": "MPFB (MakeHuman for Blender)",
+   "summary": "Human generator add-on for Blender 4.2 or newer. Code is GPL v3, bundled assets CC0, and its authors say output carries no limitation.",
+   "tags": [
+    "blender",
+    "cc0"
+   ],
+   "aliases": [
+    "MakeHuman",
+    "MPFB2",
+    "personaje libre"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/makehumancommunity/mpfb2"
+  },
+  {
+   "id": "tool:gnm",
+   "type": "tool",
+   "label": "Google GNM",
+   "summary": "Apache-2.0 parametric head (17,821 vertices, 253 identity components) with neck, head and eye rig. A model to build on, not a finished character.",
+   "tags": [
+    "head",
+    "parametric"
+   ],
+   "aliases": [
+    "GNM Head",
+    "cabeza parametrica"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/google/GNM"
+  },
+  {
+   "id": "tool:photohuman",
+   "type": "tool",
+   "label": "Photohuman",
+   "summary": "One photo to a GLB person in the browser: 54 joints, 52 ARKit face shapes, T pose, no animations, no skin under clothes. MIT code on GNM.",
+   "tags": [
+    "photo",
+    "glb"
+   ],
+   "aliases": [
+    "photo to character",
+    "foto a personaje"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/super3/photohuman"
+  },
+  {
+   "id": "tool:mhr",
+   "type": "tool",
+   "label": "MHR body",
+   "summary": "Apache-2.0 parametric body with 45 identity and 72 expression parameters and 7 levels of detail. Assets download separately.",
+   "tags": [
+    "body",
+    "parametric"
+   ],
+   "aliases": [
+    "Momentum Human Rig",
+    "cuerpo parametrico"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/facebookresearch/MHR"
+  },
+  {
+   "id": "tool:anny",
+   "type": "tool",
+   "label": "Anny body",
+   "summary": "Apache-2.0 parametric body built on MakeHuman assets. SMPL-X interoperability is non-commercial, and even the free install may fetch non-commercial assets.",
+   "tags": [
+    "body",
+    "parametric"
+   ],
+   "aliases": [
+    "Anny"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/naver/anny"
+  },
+  {
+   "id": "tool:ict-facekit",
+   "type": "tool",
+   "label": "ICT-FaceKit",
+   "summary": "MIT head model, 26,719 vertices, 100 identity modes and ARKit-style expression names with _L and _R. Useful wrap target.",
+   "tags": [
+    "head",
+    "blendshapes"
+   ],
+   "aliases": [
+    "ICT Face Model"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ICT-VGL/ICT-FaceKit"
+  },
+  {
+   "id": "tool:unirig",
+   "type": "tool",
+   "label": "UniRig",
+   "summary": "Predicts skeleton and skin weights for a mesh; no face shapes. MIT code, needs a CUDA GPU with 8 GB or more. Its weight and data terms were not checked.",
+   "tags": [
+    "autorig"
+   ],
+   "aliases": [
+    "auto rig",
+    "rigging automatico"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/VAST-AI-Research/UniRig"
+  },
+  {
+   "id": "tool:openriglogic",
+   "type": "tool",
+   "label": "OpenRigLogic",
+   "summary": "MIT C++ libraries that evaluate the MetaHuman face rig. The licence covers code only; branch 5.8 is the stable one.",
+   "tags": [
+    "rig",
+    "runtime"
+   ],
+   "aliases": [
+    "RigLogic"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EpicGames/OpenRigLogic"
+  },
+  {
+   "id": "tool:character-dna-addon",
+   "type": "tool",
+   "label": "Character DNA add-on",
+   "summary": "GPL v3 Blender add-on that imports MetaHuman DNA from Unreal 5.6 to 5.9 on Blender 5.2 and 5.3.",
+   "tags": [
+    "blender",
+    "metahuman"
+   ],
+   "aliases": [
+    "MetaHuman to Blender"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/poly-hammer/character-dna-addon"
+  },
+  {
+   "id": "technique:parametric-face-fit",
+   "type": "technique",
+   "label": "Fit a parametric head to a photo",
+   "summary": "Solve identity, expression, pose and lens of a known head on detected points. Topology stays known; depth from one view leans to the average.",
+   "tags": [
+    "photo",
+    "fit"
+   ],
+   "aliases": [
+    "face fitting",
+    "ajuste de rostro"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:scan-wrap",
+   "type": "technique",
+   "label": "Wrap a scan to clean topology",
+   "summary": "Fit your own topology onto the scan, excluding hair, eyes and inner mouth, then bake normals and displacement. Never ship the raw scan.",
+   "tags": [
+    "scan",
+    "retopology"
+   ],
+   "aliases": [
+    "scan retopology",
+    "retopologia de escaneo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:clean-topology",
+   "type": "technique",
+   "label": "Deformation topology",
+   "summary": "Edge loops round lids, lips, shoulders, elbows and knees, with one topology for the whole cast, so weights, shapes and maps carry over.",
+   "tags": [
+    "topology"
+   ],
+   "aliases": [
+    "retopology",
+    "topologia limpia"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:arkit-face-shapes",
+   "type": "technique",
+   "label": "52 ARKit face shapes",
+   "summary": "Common naming for face capture. Test shapes alone and in pairs, and drive eye joints as well as lid shapes.",
+   "tags": [
+    "blendshapes",
+    "face"
+   ],
+   "aliases": [
+    "blend shapes",
+    "morph targets",
+    "formas faciales"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:delight-skin",
+   "type": "technique",
+   "label": "Remove photo light from skin",
+   "summary": "Take scene light out of the colour map before painting repairs; test by turning the lamp and looking for shadows that stay.",
+   "tags": [
+    "texture",
+    "skin"
+   ],
+   "aliases": [
+    "delighting",
+    "quitar luz de la piel"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:character-lod",
+   "type": "technique",
+   "label": "Character levels of detail",
+   "summary": "Reduce after the rig works, keep silhouette, lids and lips, and give full detail only to the nearest speaker.",
+   "tags": [
+    "performance",
+    "lod"
+   ],
+   "aliases": [
+    "LOD",
+    "niveles de detalle"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:hair-cards",
+   "type": "technique",
+   "label": "Hair cards by default",
+   "summary": "Use cards for groups, web and mobile; strands only for close PC shots. Decide before modelling the hair.",
+   "tags": [
+    "hair",
+    "performance"
+   ],
+   "aliases": [
+    "hair cards",
+    "strands",
+    "pelo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "license:unreal-eula",
+   "type": "license",
+   "label": "Unreal Engine EULA",
+   "summary": "Copy dated 10 December 2026 never says MetaHuman. 5% royalty above 1 million USD per product, none on linear products, seats for royalty-free work from 10 million USD.",
+   "tags": [
+    "licence",
+    "unreal"
+   ],
+   "aliases": [
+    "Unreal licence",
+    "EULA de Unreal"
+   ],
+   "evidence": "read",
+   "url": "https://www.unrealengine.com/eula/unreal"
+  },
+  {
+   "id": "license:sam",
+   "type": "license",
+   "label": "SAM License",
+   "summary": "Licence of SAM 3D Body. Has a trade-control clause naming military and weapons end uses; read it before use.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "Meta SAM license"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/facebookresearch/sam-3d-body/blob/main/LICENSE"
+  },
+  {
+   "id": "license:smpl-x",
+   "type": "license",
+   "label": "SMPL-X model licence",
+   "summary": "Reported as non-commercial research, education and art only; commercial use is licensed separately. Read the page before any SMPL path.",
+   "tags": [
+    "licence",
+    "body"
+   ],
+   "aliases": [
+    "SMPL",
+    "SMPL-X",
+    "AMASS"
+   ],
+   "evidence": "reported",
+   "url": "https://smpl-x.is.tue.mpg.de/modellicense.html"
+  },
+  {
+   "id": "license:metahuman-dna-calibration",
+   "type": "license",
+   "label": "MetaHuman DNA Calibration licence",
+   "summary": "Characters exported with this tool may be used only with Unreal Engine products, and the software may not be distributed.",
+   "tags": [
+    "licence",
+    "trap"
+   ],
+   "aliases": [
+    "DNA Calibration"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EpicGames/MetaHuman-DNA-Calibration/blob/main/LICENSE"
+  },
+  {
+   "id": "risk:metahuman-outside-unreal",
+   "type": "risk",
+   "label": "MetaHuman outside Unreal",
+   "summary": "No explicit yes was found for Unity, Godot or web. Ask Epic in writing whether royalty applies and whether the mesh may reach players.",
+   "tags": [
+    "licence",
+    "risk"
+   ],
+   "aliases": [
+    "MetaHuman en Unity",
+    "MetaHuman en Godot"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:expression-kept",
+   "type": "symptom",
+   "label": "Neutral face has a mood",
+   "summary": "A photo fit keeps a squint, frown or smile. Reset brows and mouth to neutral before adding expressions.",
+   "tags": [
+    "face"
+   ],
+   "aliases": [
+    "angry neutral face",
+    "cara enfadada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:profile-wrong",
+   "type": "symptom",
+   "label": "Front right, profile wrong",
+   "summary": "One view does not fix depth. Correct with a side reference; a likeness score on the front does not clear it.",
+   "tags": [
+    "face",
+    "photo"
+   ],
+   "aliases": [
+    "wrong side view",
+    "perfil mal"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:baked-light",
+   "type": "symptom",
+   "label": "Shadow stays on the skin",
+   "summary": "Scene light left in the colour map. Remove it before painting repairs.",
+   "tags": [
+    "texture"
+   ],
+   "aliases": [
+    "baked lighting",
+    "sombra horneada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:dead-eyes",
+   "type": "symptom",
+   "label": "Eyes do not move",
+   "summary": "Look shapes move only lids. Turn the eye joints as well.",
+   "tags": [
+    "eyes",
+    "face",
+    "capture"
+   ],
+   "aliases": [
+    "dead eyes",
+    "ojos muertos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:holes-under-clothes",
+   "type": "symptom",
+   "label": "Holes when clothes change",
+   "summary": "Some exports have no skin under garments. Choose clothes before export or use a full body.",
+   "tags": [
+    "clothes"
+   ],
+   "aliases": [
+    "holes in mesh",
+    "agujeros en la ropa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:pose-and-face-tests",
+   "type": "metric",
+   "label": "Character motion tests",
+   "summary": "Blink, closed lips on p b m, wide mouth, gaze, walk, crouch, arms up, twist, sit, at every level of detail.",
+   "tags": [
+    "check"
+   ],
+   "aliases": [
+    "rig test",
+    "prueba de deformacion"
+   ],
+   "evidence": "idea"
+  }
+ ],
+ "edges": [
+  {
+   "from": "workflow:character-route",
+   "to": "workflow:character-build-order",
+   "rel": "precedes",
+   "why": "The route fixes what each build step starts from"
+  },
+  {
+   "from": "principle:face-consent",
+   "to": "workflow:character-route",
+   "rel": "precedes",
+   "why": "A real face cannot be processed without it"
+  },
+  {
+   "from": "workflow:character-route",
+   "to": "principle:five-licence-layers",
+   "rel": "requires",
+   "why": "A route that cannot ship is not a route"
+  },
+  {
+   "from": "tool:metahuman",
+   "to": "workflow:character-route",
+   "rel": "part_of",
+   "why": "One of the routes or its base"
+  },
+  {
+   "from": "tool:mpfb",
+   "to": "workflow:character-route",
+   "rel": "part_of",
+   "why": "One of the routes or its base"
+  },
+  {
+   "from": "tool:gnm",
+   "to": "workflow:character-route",
+   "rel": "part_of",
+   "why": "One of the routes or its base"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "workflow:character-route",
+   "rel": "part_of",
+   "why": "One of the routes or its base"
+  },
+  {
+   "from": "tool:unirig",
+   "to": "workflow:character-route",
+   "rel": "part_of",
+   "why": "One of the routes or its base"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "tool:gnm",
+   "rel": "requires",
+   "why": "Its head and hands come from GNM v4"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "technique:parametric-face-fit",
+   "rel": "implements",
+   "why": "Fits GNM to 729 points of one photo"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "principle:face-consent",
+   "rel": "requires",
+   "why": "The photo is a real person"
+  },
+  {
+   "from": "tool:mhr",
+   "to": "tool:anny",
+   "rel": "alternative_to",
+   "why": "Both are permissive parametric bodies"
+  },
+  {
+   "from": "tool:anny",
+   "to": "license:smpl-x",
+   "rel": "conflicts_with",
+   "why": "Its SMPL-X topology is non-commercial"
+  },
+  {
+   "from": "tool:mpfb",
+   "to": "tool:metahuman",
+   "rel": "alternative_to",
+   "why": "Invented people in any engine"
+  },
+  {
+   "from": "tool:ict-facekit",
+   "to": "technique:scan-wrap",
+   "rel": "improves",
+   "why": "Ready topology with inner mouth and shapes"
+  },
+  {
+   "from": "tool:openriglogic",
+   "to": "tool:metahuman",
+   "rel": "part_of",
+   "why": "Runtime of its face rig"
+  },
+  {
+   "from": "tool:character-dna-addon",
+   "to": "tool:openriglogic",
+   "rel": "requires",
+   "why": "Uses it for evaluation"
+  },
+  {
+   "from": "tool:metahuman",
+   "to": "license:unreal-eula",
+   "rel": "licensed_under",
+   "why": "Likely for 5.6 and later; the text does not name it"
+  },
+  {
+   "from": "risk:metahuman-outside-unreal",
+   "to": "tool:metahuman",
+   "rel": "part_of",
+   "why": "Open licence question"
+  },
+  {
+   "from": "license:metahuman-dna-calibration",
+   "to": "risk:metahuman-outside-unreal",
+   "rel": "causes",
+   "why": "Its exports are Unreal only, so never use it for another engine"
+  },
+  {
+   "from": "technique:scan-wrap",
+   "to": "technique:clean-topology",
+   "rel": "requires",
+   "why": "The wrap target carries the topology"
+  },
+  {
+   "from": "technique:clean-topology",
+   "to": "workflow:character-build-order",
+   "rel": "part_of",
+   "why": "Step of the build order"
+  },
+  {
+   "from": "technique:delight-skin",
+   "to": "workflow:character-build-order",
+   "rel": "part_of",
+   "why": "Step of the build order"
+  },
+  {
+   "from": "technique:arkit-face-shapes",
+   "to": "workflow:character-build-order",
+   "rel": "part_of",
+   "why": "Step of the build order"
+  },
+  {
+   "from": "technique:hair-cards",
+   "to": "workflow:character-build-order",
+   "rel": "part_of",
+   "why": "Step of the build order"
+  },
+  {
+   "from": "technique:character-lod",
+   "to": "workflow:character-build-order",
+   "rel": "part_of",
+   "why": "Step of the build order"
+  },
+  {
+   "from": "technique:clean-topology",
+   "to": "technique:arkit-face-shapes",
+   "rel": "precedes",
+   "why": "Changing topology later throws away shapes"
+  },
+  {
+   "from": "technique:arkit-face-shapes",
+   "to": "technique:character-lod",
+   "rel": "precedes",
+   "why": "Reduce after the rig works"
+  },
+  {
+   "from": "technique:delight-skin",
+   "to": "symptom:baked-light",
+   "rel": "fixes",
+   "why": "Takes light out of colour"
+  },
+  {
+   "from": "technique:parametric-face-fit",
+   "to": "symptom:expression-kept",
+   "rel": "causes",
+   "why": "The fit follows the photographed face"
+  },
+  {
+   "from": "technique:parametric-face-fit",
+   "to": "symptom:profile-wrong",
+   "rel": "causes",
+   "why": "Depth leans to the average"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "symptom:dead-eyes",
+   "rel": "causes",
+   "why": "its shapes move the lids only"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "symptom:holes-under-clothes",
+   "rel": "causes",
+   "why": "No skin under garments"
+  },
+  {
+   "from": "metric:pose-and-face-tests",
+   "to": "workflow:character-build-order",
+   "rel": "part_of",
+   "why": "Final check of each level"
+  }
+ ]
+}

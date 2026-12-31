@@ -1,0 +1,694 @@
+{
+ "topic": "audio-video",
+ "guide": "game-audio.md",
+ "nodes": [
+  {
+   "id": "tool:jsfxr",
+   "type": "tool",
+   "label": "jsfxr",
+   "summary": "Retro sound effects from a short list of numbers. Unlicense. Presets use unseeded randomness, so keep both the JSON and the WAV.",
+   "tags": [
+    "audio",
+    "sfx"
+   ],
+   "aliases": [
+    "sfxr",
+    "efectos de sonido",
+    "8 bit"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/chr15m/jsfxr"
+  },
+  {
+   "id": "tool:ace-step",
+   "type": "tool",
+   "label": "ACE-Step 1.5",
+   "summary": "Local text-to-music model with seed, tempo, key, duration and repaint. MIT code. Output is peak normalized by default.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "music generation",
+    "generar música"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ace-step/ACE-Step-1.5"
+  },
+  {
+   "id": "tool:kokoro",
+   "type": "tool",
+   "label": "Kokoro",
+   "summary": "Small local text-to-speech with fixed voices, 24 kHz output, Apache-2.0 code. Python route for Spanish.",
+   "tags": [
+    "audio",
+    "voice"
+   ],
+   "aliases": [
+    "tts",
+    "voz",
+    "text to speech"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/hexgrad/kokoro"
+  },
+  {
+   "id": "tool:check-wav",
+   "type": "tool",
+   "label": "check_wav.py",
+   "summary": "Standard library checker for PCM WAV: silence, clipping, true peak, loudness and the join of a loop. Has a self-test.",
+   "tags": [
+    "audio",
+    "checking"
+   ],
+   "aliases": [
+    "loop test",
+    "comprobar audio"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "tool:nanolize",
+   "type": "tool",
+   "label": "nanolize",
+   "summary": "Code shrinking tool with a video mode. Its agent runner skips permissions and relies on bubblewrap, which is Linux only.",
+   "tags": [
+    "agents",
+    "video"
+   ],
+   "aliases": [
+    "nano code2video"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/NVlabs/nanolize"
+  },
+  {
+   "id": "workflow:event-table-first",
+   "type": "workflow",
+   "label": "Event table first",
+   "summary": "One table of events, times, strength, side and voice limits that both picture and sound read.",
+   "tags": [
+    "audio",
+    "planning"
+   ],
+   "aliases": [
+    "cue sheet",
+    "tabla de eventos"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:voice-line-batch",
+   "type": "workflow",
+   "label": "Render voice lines ahead of time",
+   "summary": "One sentence per line, render to WAV, transcribe each file and compare with the script.",
+   "tags": [
+    "voice"
+   ],
+   "aliases": [
+    "diálogos",
+    "dialogue"
+   ],
+   "evidence": "idea",
+   "url": "https://github.com/hexgrad/kokoro"
+  },
+  {
+   "id": "technique:seamless-loop",
+   "type": "technique",
+   "label": "Loop that closes",
+   "summary": "Whole number of samples per bar, cross-fade the tail into the head, WAV master, engine loop flag.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "seamless loop",
+    "bucle sin costura"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:sound-variation",
+   "type": "technique",
+   "label": "Never the same take twice",
+   "summary": "Several takes per step or hit, random choice without immediate repeat, small pitch and level changes.",
+   "tags": [
+    "audio",
+    "sfx"
+   ],
+   "aliases": [
+    "footsteps",
+    "pasos repetidos",
+    "AudioStreamRandomizer"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot"
+  },
+  {
+   "id": "technique:voice-limits",
+   "type": "technique",
+   "label": "Voice limits",
+   "summary": "Cap simultaneous sounds per category. A Godot audio player plays one at a time by default.",
+   "tags": [
+    "audio",
+    "engine"
+   ],
+   "aliases": [
+    "polyphony",
+    "polifonía",
+    "max_polyphony"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot"
+  },
+  {
+   "id": "technique:loudness-normalization",
+   "type": "technique",
+   "label": "Two-pass loudness",
+   "summary": "ffmpeg loudnorm measures then applies. Goes dynamic if the true peak or range would not fit; add -ar 48000.",
+   "tags": [
+    "audio",
+    "mix"
+   ],
+   "aliases": [
+    "loudnorm",
+    "LUFS",
+    "volumen"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/FFmpeg/FFmpeg"
+  },
+  {
+   "id": "technique:closing-video-loop",
+   "type": "technique",
+   "label": "Video clip that closes",
+   "summary": "Drive motion by frame divided by total frames, render no duplicate end frame, compare the wrap difference with a normal step.",
+   "tags": [
+    "video",
+    "loop"
+   ],
+   "aliases": [
+    "bucle de vídeo",
+    "video loop"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:contact-sheet",
+   "type": "technique",
+   "label": "Contact sheet of key frames",
+   "summary": "Tile 6 to 8 frames into one image to review a film in one look before the full render.",
+   "tags": [
+    "video",
+    "checking"
+   ],
+   "aliases": [
+    "hoja de contactos",
+    "tile"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/NVlabs/nanolize"
+  },
+  {
+   "id": "metric:integrated-loudness",
+   "type": "metric",
+   "label": "Integrated loudness",
+   "summary": "LUFS per BS.1770. Game targets apply to the whole mix over long play, not to each file.",
+   "tags": [
+    "audio"
+   ],
+   "aliases": [
+    "LUFS",
+    "sonoridad"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "metric:true-peak",
+   "type": "metric",
+   "label": "True peak",
+   "summary": "Peak between samples in dBTP. Keep at or under -1 dBTP on the delivered file.",
+   "tags": [
+    "audio"
+   ],
+   "aliases": [
+    "dBTP",
+    "pico real"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:loop-join-error",
+   "type": "metric",
+   "label": "Loop join error",
+   "summary": "Prediction error at the join against its 20 ms surroundings, plus expected length. Weak on noisy material.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "click test",
+    "clic de bucle"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:event-onset",
+   "type": "metric",
+   "label": "Onset near each event",
+   "summary": "A 6 dB rise over the previous 20 ms, matched to each event within 20 ms.",
+   "tags": [
+    "audio",
+    "sync"
+   ],
+   "aliases": [
+    "sincronía",
+    "onset"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/NVlabs/nanolize"
+  },
+  {
+   "id": "principle:a-person-listens",
+   "type": "principle",
+   "label": "A person still listens",
+   "summary": "Numbers find silence, clipping, length and sharp clicks. They do not judge taste, fit, harmony or acting.",
+   "tags": [
+    "checking"
+   ],
+   "aliases": [
+    "escuchar",
+    "human review"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:provenance-and-consent",
+   "type": "principle",
+   "label": "Provenance and voice consent",
+   "summary": "Record file, model revision, prompt, seed and licence. Never imitate a real person; actors consent in writing.",
+   "tags": [
+    "legal",
+    "voice"
+   ],
+   "aliases": [
+    "procedencia",
+    "consentimiento"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:loop-clicks",
+   "type": "symptom",
+   "label": "Loop clicks or gaps",
+   "summary": "Heard once per loop: codec changed the length, trim on import, or a hard cut.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "clic en el bucle",
+    "gap"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:codec-changes-length",
+   "type": "symptom",
+   "label": "Encoding changes loop length",
+   "summary": "With ffmpeg 6.1.1 a 48000 sample loop came back 47872 from Ogg Vorbis and 48128 from AAC.",
+   "tags": [
+    "audio",
+    "format"
+   ],
+   "aliases": [
+    "encoder padding",
+    "ogg",
+    "aac"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:same-sound-over-and-over",
+   "type": "symptom",
+   "label": "Machine-gun repetition",
+   "summary": "Steps or hits sound mechanical because one take repeats.",
+   "tags": [
+    "audio",
+    "sfx"
+   ],
+   "aliases": [
+    "pasos repetidos"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:cut-off-tails",
+   "type": "symptom",
+   "label": "Sounds cut off",
+   "summary": "A new play steals the only voice.",
+   "tags": [
+    "audio",
+    "engine"
+   ],
+   "aliases": [
+    "sonido cortado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:crunchy-sfx",
+   "type": "symptom",
+   "label": "Hissy or crunchy effects",
+   "summary": "jsfxr renders 8 bit unless sample_size is 16.",
+   "tags": [
+    "audio",
+    "sfx"
+   ],
+   "aliases": [
+    "ruido 8 bit"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/chr15m/jsfxr"
+  },
+  {
+   "id": "symptom:jsfxr-rate-above-44100",
+   "type": "symptom",
+   "label": "jsfxr breaks above 44100 Hz",
+   "summary": "The renderer divides by floor(44100 / sample_rate), which is zero above 44100. Read in code, not run.",
+   "tags": [
+    "audio",
+    "sfx"
+   ],
+   "aliases": [
+    "48000 jsfxr"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/chr15m/jsfxr"
+  },
+  {
+   "id": "symptom:trim-breaks-loop",
+   "type": "symptom",
+   "label": "Import trim breaks a loop",
+   "summary": "Godot Trim cuts below -50 dB and adds 500 sample fades.",
+   "tags": [
+    "audio",
+    "engine"
+   ],
+   "aliases": [
+    "Godot trim",
+    "normalize"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot-docs"
+  },
+  {
+   "id": "risk:weights-run-code",
+   "type": "risk",
+   "label": "Model weights run code",
+   "summary": "ACE-Step loads weights with trust_remote_code. Pin the revision and read the Python files.",
+   "tags": [
+    "security"
+   ],
+   "aliases": [
+    "trust_remote_code"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ace-step/ACE-Step-1.5"
+  },
+  {
+   "id": "risk:launcher-changes-machine",
+   "type": "risk",
+   "label": "Launch scripts fetch and install",
+   "summary": "ACE-Step macOS scripts check for updates, can pipe a downloaded installer into a shell after a question, and may pip install.",
+   "tags": [
+    "security"
+   ],
+   "aliases": [
+    "curl sh",
+    "instalador"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ace-step/ACE-Step-1.5"
+  },
+  {
+   "id": "risk:open-local-server",
+   "type": "risk",
+   "label": "Server without a key",
+   "summary": "ACE-Step API accepts every request when no key is set. Keep it on 127.0.0.1.",
+   "tags": [
+    "security"
+   ],
+   "aliases": [
+    "API sin clave"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ace-step/ACE-Step-1.5"
+  },
+  {
+   "id": "risk:unfenced-agent-runner",
+   "type": "risk",
+   "label": "Unfenced agents on a Mac",
+   "summary": "With sandbox none, nanolize runs agents with permissions skipped and no isolation.",
+   "tags": [
+    "security",
+    "agents"
+   ],
+   "aliases": [
+    "agentes sin aislamiento"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/NVlabs/nanolize"
+  },
+  {
+   "id": "risk:training-data-unaudited",
+   "type": "risk",
+   "label": "Training data not auditable",
+   "summary": "Claims about training audio come from model cards that were not opened here; no dataset list was seen.",
+   "tags": [
+    "legal"
+   ],
+   "aliases": [
+    "datos de entrenamiento"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/ace-step/ACE-Step-1.5"
+  },
+  {
+   "id": "risk:gpl-speech-front-end",
+   "type": "risk",
+   "label": "GPL text front end",
+   "summary": "Kokoro's Python route uses phonemizer and eSpeak NG, reported GPL-3. Ship audio files, not the pipeline.",
+   "tags": [
+    "legal",
+    "voice"
+   ],
+   "aliases": [
+    "espeak",
+    "GPL"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/hexgrad/kokoro"
+  },
+  {
+   "id": "license:unlicense",
+   "type": "license",
+   "label": "Unlicense",
+   "summary": "Public domain dedication used by jsfxr.",
+   "tags": [
+    "legal"
+   ],
+   "aliases": [
+    "dominio público"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/chr15m/jsfxr"
+  },
+  {
+   "id": "license:mit",
+   "type": "license",
+   "label": "MIT",
+   "summary": "Licence of the ACE-Step code. Weight cards are reported as MIT too.",
+   "tags": [
+    "legal"
+   ],
+   "aliases": [
+    "licencia MIT"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ace-step/ACE-Step-1.5"
+  },
+  {
+   "id": "license:apache-2-0",
+   "type": "license",
+   "label": "Apache-2.0",
+   "summary": "Licence of the Kokoro code and nanolize. Kokoro weights are called Apache in its README.",
+   "tags": [
+    "legal"
+   ],
+   "aliases": [
+    "licencia Apache"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/hexgrad/kokoro"
+  }
+ ],
+ "edges": [
+  {
+   "from": "tool:jsfxr",
+   "to": "license:unlicense",
+   "rel": "licensed_under",
+   "why": "UNLICENSE file"
+  },
+  {
+   "from": "tool:ace-step",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "code LICENSE"
+  },
+  {
+   "from": "tool:kokoro",
+   "to": "license:apache-2-0",
+   "rel": "licensed_under",
+   "why": "code LICENSE"
+  },
+  {
+   "from": "workflow:event-table-first",
+   "to": "technique:sound-variation",
+   "rel": "precedes",
+   "why": "variants are decided in the table"
+  },
+  {
+   "from": "workflow:event-table-first",
+   "to": "technique:voice-limits",
+   "rel": "precedes",
+   "why": "caps are decided in the table"
+  },
+  {
+   "from": "technique:sound-variation",
+   "to": "symptom:same-sound-over-and-over",
+   "rel": "fixes",
+   "why": "no immediate repeat"
+  },
+  {
+   "from": "technique:voice-limits",
+   "to": "symptom:cut-off-tails",
+   "rel": "fixes",
+   "why": "more voices per player"
+  },
+  {
+   "from": "technique:seamless-loop",
+   "to": "symptom:loop-clicks",
+   "rel": "fixes",
+   "why": "exact length and cross-fade"
+  },
+  {
+   "from": "symptom:codec-changes-length",
+   "to": "symptom:loop-clicks",
+   "rel": "causes",
+   "why": "length no longer on the bar"
+  },
+  {
+   "from": "symptom:trim-breaks-loop",
+   "to": "symptom:loop-clicks",
+   "rel": "causes",
+   "why": "samples removed and faded"
+  },
+  {
+   "from": "tool:check-wav",
+   "to": "metric:loop-join-error",
+   "rel": "implements",
+   "why": "--loop option"
+  },
+  {
+   "from": "symptom:loop-clicks",
+   "to": "metric:loop-join-error",
+   "rel": "measured_by",
+   "why": "plus expected length"
+  },
+  {
+   "from": "tool:check-wav",
+   "to": "metric:true-peak",
+   "rel": "implements",
+   "why": "4x estimate"
+  },
+  {
+   "from": "tool:check-wav",
+   "to": "metric:integrated-loudness",
+   "rel": "implements",
+   "why": "matched ffmpeg within 0.05 LU on three files"
+  },
+  {
+   "from": "technique:loudness-normalization",
+   "to": "metric:integrated-loudness",
+   "rel": "improves",
+   "why": "sets the target"
+  },
+  {
+   "from": "tool:check-wav",
+   "to": "principle:a-person-listens",
+   "rel": "precedes",
+   "why": "listen after the numbers pass"
+  },
+  {
+   "from": "tool:jsfxr",
+   "to": "symptom:crunchy-sfx",
+   "rel": "causes",
+   "why": "8 bit default"
+  },
+  {
+   "from": "tool:jsfxr",
+   "to": "symptom:jsfxr-rate-above-44100",
+   "rel": "causes",
+   "why": "summands is zero"
+  },
+  {
+   "from": "tool:ace-step",
+   "to": "risk:weights-run-code",
+   "rel": "causes",
+   "why": "trust_remote_code"
+  },
+  {
+   "from": "tool:ace-step",
+   "to": "risk:launcher-changes-machine",
+   "rel": "causes",
+   "why": "start scripts"
+  },
+  {
+   "from": "tool:ace-step",
+   "to": "risk:open-local-server",
+   "rel": "causes",
+   "why": "empty key"
+  },
+  {
+   "from": "tool:ace-step",
+   "to": "risk:training-data-unaudited",
+   "rel": "causes",
+   "why": "no list seen"
+  },
+  {
+   "from": "tool:kokoro",
+   "to": "risk:gpl-speech-front-end",
+   "rel": "causes",
+   "why": "Python phonemiser"
+  },
+  {
+   "from": "workflow:voice-line-batch",
+   "to": "tool:kokoro",
+   "rel": "requires",
+   "why": "renders the lines"
+  },
+  {
+   "from": "tool:nanolize",
+   "to": "risk:unfenced-agent-runner",
+   "rel": "causes",
+   "why": "sandbox none"
+  },
+  {
+   "from": "metric:event-onset",
+   "to": "workflow:event-table-first",
+   "rel": "requires",
+   "why": "needs event times"
+  }
+ ]
+}

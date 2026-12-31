@@ -17,7 +17,7 @@ python3 $SKILL/scripts/knowledge.py show symptom:looks-plastic
 1. **Search for what you see,** in two or three words, not for what you think is the cause. Try other words once. English
    finds more than Spanish.
 2. Read the relations. `fixes` and `causes` come first.
-3. **Read the evidence before you use a number:** `measured` (our own number), `read` (seen in the source), `reported` (its
+3. **Read the evidence before you use a number:** `measured` (our own number), `read` (seen in the source), `computed` (from a formula, not seen in a game), `reported` (its
    author says so), `idea` (nobody here has tried it). Tell the person which one it is.
 4. Open the guide of the result. The graph says what exists; the guide says in which order to do it.
 5. Nothing useful: say so, and search outside. Do not stretch a result that does not fit.
