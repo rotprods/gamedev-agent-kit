@@ -116,7 +116,8 @@ does not reset it. After moving instances, call `computeBoundingSphere()`. (read
 
 - Start with hysteresis 0.1 (idea). Check by crossing a switch point back and forth: no flicker.
 - **Impostors** are pictures of the object. A flat card suits one viewing side; if the camera moves around, use views
-  from many directions (octahedral), with normals so that the card reacts to light (idea). One project measured that its
+  from many directions (octahedral), with normals so that the card reacts to light
+  ([how to build one](foliage.md)). One project measured that its
   impostor cut kept only 41 to 60 % of a crown's outline (reported, Earth Online): compare covered pixels at the switch.
 
 ### Baked light: pay once

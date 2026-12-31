@@ -64,7 +64,7 @@ joints, eyes, lashes, teeth, genitals, tights, skirt and hair, hidden by a mask.
 
 ```
 p      = w1*v1 + w2*v2 + w3*v3 + offset * size        (per axis)
-size   = current distance between two named body vertices / the number stored for that axis
+size   = abs(difference of two named body vertices along that axis) / the number stored for that axis
 file offset (x, y up, z)  ->  Blender (x, -z, y)
 ```
 

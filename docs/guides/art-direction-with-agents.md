@@ -44,6 +44,7 @@ Play, or walk a fixed route. Open the pictures before you open the code.
 - GPU time: median and slow frames.
 
 Capture it twice without changes. If the two differ, stop clouds, seeds and auto exposure first.
+Then measure the noise that is left: [prove that visual work is done](prove-visual-work.md).
 
 ### 3. Write the faults
 

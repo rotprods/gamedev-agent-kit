@@ -189,7 +189,7 @@ A broad flat wall meets a bumper along a line, but a convex solver keeps up to 3
 
 ### Dent depth from energy with mass-scaled stiffness
 
-Depth solves energy = A*x + B*x^2/2 as x = 2*spare/(a + sqrt(a^2 + 4*b*spare)), with A,B scaled by vehicle mass, a no-crush energy w*A^2/(2B), energy shared between bodies by 1/(w*B), and falloff (1-(r/R)^2)^2. The minimum hit width is 0.254 m (a pole). [`crash_marks.rs:207`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-player/src/crash_marks.rs#L207)
+Depth solves energy = A*x + B*x^2/2 as x = 2*spare/(a + sqrt(a^2 + 4*b*spare)) with a = A and b = B/2, with A,B scaled by vehicle mass, a no-crush energy w*A^2/(2B), energy shared between bodies by 1/(w*B), and falloff (1-(r/R)^2)^2. The minimum hit width is 0.254 m (a pole). [`crash_marks.rs:207`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-player/src/crash_marks.rs#L207)
 
 - Solves: Turns one crash energy into a believable dent per car class.
 - Check: At 56 km/h front crush lands at 0.37-0.65 m.

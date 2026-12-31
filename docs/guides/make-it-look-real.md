@@ -9,7 +9,8 @@ What to look at, and in which order. Start with the light: it changes more than 
 2. Compare a wall in the sun with the same wall in the shade, in the photo and in the render. The author of
    [gary-hometown-3d](https://github.com/garycaogan/gary-hometown-3d), a public project, measured that on real old walls the shade was only 0.7 to 1.8 stops darker, and a little
    blue. The first render of that project had 4 stops, and yellow shade.
-3. Only then change materials.
+3. Only then change materials. First make sure that the tone curve did not make the shade:
+   [light or grade](sky-light-and-weather.md).
 
 ## Materials
 

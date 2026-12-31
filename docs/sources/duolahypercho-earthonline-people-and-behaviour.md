@@ -115,9 +115,9 @@ For each joint take the from-to rotation between the target's bind bone directio
 
 ### Close a captured gait cycle exactly by spreading the seam error
 
-Take the difference between the first and last frame of the cut cycle. Add it to every frame with weight c(u) = 0.5 - u, u from 0 to 1. Positions get a weighted vector, rotations a fractional power of the error quaternion. Then resample so phase 0 and 0.5 are the two touchdowns. [`npc_gait.rs:596`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-agents/src/npc_gait.rs#L596)
+Take the difference between the first and last frame of the cut cycle. Add it to every frame with weight c(u) = 0.5 - u, u from 0 to 1. Positions get a weighted vector, rotations a fractional power of the error quaternion. Then resample so phase 0 and 0.5 are the two touchdowns. The jump in speed at the seam stays, so choose cycles whose ends move alike. [`npc_gait.rs:596`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-agents/src/npc_gait.rs#L596)
 
-- Solves: Both ends meet, velocity too, without a cross-fade that softens the foot plant.
+- Solves: Both ends meet without a cross-fade that softens the foot plant.
 - Check: Frame at u=0 equals frame at u=1 to float precision. Phase 0.5 is the right touchdown in every clip.
 
 ### Score every candidate cycle in a mocap take and refuse bad ones
@@ -129,7 +129,7 @@ Find touchdowns, then score each cycle by cost: distance from the ideal speed (x
 
 ### Inertialization: keep the difference and let a critically damped spring kill it
 
-On a clip switch do not cross-fade. Store per joint the offset and its velocity, parent-relative, and decay them with y = 4 ln2 / halflife. Play only the new clip plus the offset. Halflife 68 ms for stops, pivots and starts, 115 ms in cruise, 145 ms to idle. Clamp offset velocity to 12 rad/s. [`hero_locomotion.rs:105`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-agents/src/hero_locomotion.rs#L105)
+On a clip switch do not cross-fade. Store per joint the offset and its velocity, parent-relative, and decay them with y = 4 ln2 / halflife (twice the usual critically damped rate, so half is gone in about 0.6 of the named time). Play only the new clip plus the offset. Halflife 68 ms for stops, pivots and starts, 115 ms in cruise, 145 ms to idle. Clamp offset velocity to 12 rad/s. [`hero_locomotion.rs:105`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-agents/src/hero_locomotion.rs#L105)
 
 - Solves: One clip is sampled, feet keep the new clip's contacts, and there is no half-blend pose.
 - Check: Force a switch mid-stride and plot a joint angle: no jump and no overshoot; offset under 10 percent after about 3 halflives (computed for a zero start velocity).

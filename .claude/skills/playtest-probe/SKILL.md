@@ -25,7 +25,7 @@ menu. If you cannot get in (pointer lock, fullscreen), the game is not assessed;
 ## Level 2: it survives
 
 5 minutes of seeded random input: 70 % key presses (220 to 620 ms), 20 % mouse moves, 10 % clicks, 0.7 s pause after
-each. Do not click sign-in, settings, credits or close. Cut into 20 s windows: at least 80 % must still show change.
+each. Do not click sign-in, settings, credits or close. Cut into 20 s windows: in at least 80 % the change must pass the noise of a still view.
 Fail on a hung main thread or memory that keeps growing. A shorter run is unknown. A JavaScript heap does not show GPU
 leaks.
 

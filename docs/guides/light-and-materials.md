@@ -27,7 +27,8 @@ Set this first. It changes how all later steps look.
   grey ball before you compare curves.
 - **Read:** Godot recommends a white value of 6 to 8. On its Mobile renderer keep it at 2.0 or lower, or the picture is dark. AgX has
   its own: 16.29.
-- **Read:** with lux, exposure is `1 / (1.2 * 2^EV100)` (Filament). A sunny day is about EV100 15. **Calculated:** an 18%
+- **Read:** with lux, exposure is `1 / (1.2 * 2^EV100)` (Filament). A sunny day is about EV100 15; for other hours see
+  [sky, light and weather](sky-light-and-weather.md). **Calculated:** an 18%
   grey card facing 130,000 lux then lands near 0.19 linear, middle grey.
 - If exposure adapts, make it slow. One game uses rates of 3.0 and 1.1 per second (**read**, earthonline).
 - **Cost:** one full-screen pass.
