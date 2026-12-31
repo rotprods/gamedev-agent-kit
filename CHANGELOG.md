@@ -2,48 +2,64 @@
 
 ## Unreleased
 
+## 0.8.0 (2026-12-31)
+
+Two programs that find what nobody sees in a picture, ten more guides, and the first use of the seven `game-studio` workflows. Two of them were
+compared with agents that did not have them, and what did not help is out.
+
+**New programs**
+
 - `check-prop-geometry`: `check_planes.py` finds faces that lie in one plane, in a prop or in a whole scene. Cycles draws them black and engines
   flicker. On its first scene it found window bars that nobody had noticed in the pictures.
 - `game-asset-conventions`: `check_uv.py` measures the UV map of an exported model: overlap, stretch, mirrored triangles and even density.
 - An agent that did not write those two programs tried 62 scenes and models on them and found 15 faults, such as a crash with copies placed by
   nodes. All are corrected, each with a test.
+- `model-real-place`: `check_copies.py` compares what was exported with the scene, copy by copy: place, turn, size and kind. It finds plants
+  that changed kind while every total stayed right. Tried on small scenes and on an invented list of 150,000 copies, not in an engine. Meshes called `Plane` and
+  `Plane.001` count as two kinds.
+- `model-monument`: `stones.py` places flat stones that fit on a wall and leaves its openings clean, for rubble masonry. `model-natural-place`: how to
+  build a narrow tree that does not look like a sleeve.
+- `drive_game.cjs` reports a first key that does nothing by itself. `check_gaps.py` compares the size and the place of each part with the list, and
+  `check_parts.py` accepts capital letters in names.
+
+**The seven workflows of `game-studio`, used and compared**
+
+- `game-studio`: an agent used four of the seven skills for the first time, on a 40 m street with a tree and sounds. What it had to guess is now
+  written: which programs check a street, the ratio of sun to sky without a photo, old stone paving, limits for far trees, and what to do
+  with no game yet.
 - `game-studio`: the three skills that nobody had used were used once each, to make a small game, a film of 20 seconds and a wheelbarrow from a
   museum photo. What each agent had to guess is now written in the skill.
 - `build-city-block` and `make-game-plants` were compared with agents that did not have them, three runs each, judged blind: 9.2 against 8.8 points of
   12, no real difference. What every agent knew alone was taken out, and so was a step that made them export a ground of 120 m. The figures are in the lesson
   [try the task without the skill](learnings/working-with-agents/try-the-task-without-the-skill-first.md).
-- `drive_game.cjs` reports a first key that does nothing by itself. `check_gaps.py` compares the size and the place of each part with the list, and
-  `check_parts.py` accepts capital letters in names.
-- `scripts/ci_local.sh` runs its checks at the same time, in about a minute instead of more than two. `--one-by-one` keeps the old way.
-- This repository does not accept contributions from outside. The licence does not change.
-- `check_public.py` also looks at the author, committer, message and files of each commit before it is pushed, and finds email
-  addresses, more kinds of keys, links to private storage and chat sessions, and GPS positions in photos and videos. Your own list
-  of private words now goes outside the repository. Run `bash scripts/install_local_ci_hook.sh` again to get the new hook.
-- `model-monument`: `stones.py` places flat stones that fit on a wall and leaves its openings clean, for rubble masonry. `model-natural-place`: how to
-  build a narrow tree that does not look like a sleeve.
-- Eight lessons from modelling real places: compare each version with the one before, judges need photos of the place, a repeated number is no
-  proof, test a viewer by changing its state, light versions that are missing, map data that expires, map readers tried in one place only, and
-  searches that the network refuses. Two older lessons have a new case.
-- `model-real-place`: `check_copies.py` compares what was exported with the scene, copy by copy: place, turn, size and kind. It finds plants
-  that changed kind while every total stayed right. Tried on small scenes and on an invented list of 150,000 copies, not in an engine. Meshes called `Plane` and
-  `Plane.001` count as two kinds.
-- New guide [long work over many sessions](docs/guides/long-work.md), with three programs to copy from `templates/long_work`: `receipt.py` (what was
-  tested and has not changed), `check_branch.py` (joins a branch in a temporary folder and tests it there) and `warn_before_compact.py` (a hook that
-  asks for a short save in time).
 - `game-studio`: an agent that did not write the seven skills compared them with the guides. Sixteen corrections, three of them serious: a
   sound check that could not read the files that ship, a limit of time with no source, and a test result told wrongly.
+
+**New guides and lessons**
+
 - Nine guides for areas that the kit hardly covered: finding a way and avoiding others, how characters decide, levels measured from the
   character, interface and accessibility, translation, music that follows the game, automatic builds, telemetry and crashes, VR and AR.
   Each one has small tests that we ran, with programs and output in `lab/guide-tests`. Reviewers who had not written them
   checked about 138 claims with the source: 16 were wrong and 23 overstated, and they are corrected. No game engine was run except Godot.
 - `search-game-knowledge`: nine topics from those guides.
+- New guide [long work over many sessions](docs/guides/long-work.md), with three programs to copy from `templates/long_work`: `receipt.py` (what was
+  tested and has not changed), `check_branch.py` (joins a branch in a temporary folder and tests it there) and `warn_before_compact.py` (a hook that
+  asks for a short save in time).
+- Eight lessons from modelling real places: compare each version with the one before, judges need photos of the place, a repeated number is no
+  proof, test a viewer by changing its state, light versions that are missing, map data that expires, map readers tried in one place only, and
+  searches that the network refuses. Two older lessons have a new case.
 - Fourteen lessons from modelling real places: names in the order of Blender, positions in the world and not in the object, missing height
   tiles, deleting in one call, and what agents cost.
-- `game-studio`: an agent used four of the seven skills for the first time, on a 40 m street with a tree and sounds. What it had to guess is now
-  written: which programs check a street, the ratio of sun to sky without a photo, old stone paving, limits for far trees, and what to do
-  with no game yet.
 - Four lessons: check between the angles that a thing was made for, do not leave two faces in one plane, keep the whole name when you match
   by name, and let somebody use a skill once before you call it reviewed.
+
+**This repository**
+
+- `check_public.py` also looks at the author, committer, message and files of each commit before it is pushed, and finds email
+  addresses, more kinds of keys, links to private storage and chat sessions, and GPS positions in photos and videos. Your own list
+  of private words now goes outside the repository. Run `bash scripts/install_local_ci_hook.sh` again to get the new hook.
+- `scripts/ci_local.sh` runs its checks at the same time, in about a minute instead of more than two. `--one-by-one` keeps the old way.
+- This repository does not accept contributions from outside. The licence does not change.
 
 ## 0.7.0 (2026-12-31)
 
