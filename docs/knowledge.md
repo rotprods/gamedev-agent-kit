@@ -2,7 +2,7 @@
 
 <!-- Made by knowledge.py, of the skill search-game-knowledge. Do not edit. -->
 
-It comes from a graph of 285 pieces of knowledge and 277 relations.
+It comes from a graph of 356 pieces of knowledge and 340 relations.
 To ask it from your agent, use the skill
 [search-game-knowledge](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/search-game-knowledge/SKILL.md).
 
@@ -10,25 +10,25 @@ To ask it from your agent, use the skill
 
 | Evidence | What it means | Pieces |
 |---|---|---|
-| measured | we have a number of our own | 21 |
-| read | we saw it in the code or the document of the source | 155 |
+| measured | we have a number of our own | 30 |
+| read | we saw it in the code or the document of the source | 199 |
 | computed | we worked it out from a formula, and did not see it in a game | 3 |
-| reported | its author says so, and we did not check it | 21 |
-| idea | nobody here has tried it | 85 |
+| reported | its author says so, and we did not check it | 28 |
+| idea | nobody here has tried it | 96 |
 
 ## The kinds of pieces
 
 | Kind | What it is | How many |
 |---|---|---|
-| technique | a way to do something | 102 |
-| tool | a program, library or service | 34 |
+| technique | a way to do something | 147 |
+| tool | a program, library or service | 36 |
 | asset | a model, texture, sound or set of them | 5 |
-| workflow | steps in an order | 15 |
-| principle | a rule to decide with | 16 |
-| risk | what can go wrong before it does | 33 |
-| license | what you may do with something | 16 |
-| symptom | what you see or hear when something is wrong | 41 |
-| metric | what you measure, and its limit | 17 |
+| workflow | steps in an order | 17 |
+| principle | a rule to decide with | 19 |
+| risk | what can go wrong before it does | 38 |
+| license | what you may do with something | 19 |
+| symptom | what you see or hear when something is wrong | 49 |
+| metric | what you measure, and its limit | 20 |
 | engine | a game engine or 3D program | 4 |
 | skill | a skill of this kit | 2 |
 
@@ -37,6 +37,7 @@ To ask it from your agent, use the skill
 | You see | Causes | Try | More |
 |---|---|---|---|
 | Blinks look half closed | — | Latch the closed blink frame *(idea)* | [digital people](guides/digital-people.md) |
+| Crowns thin far away | — | Coverage preserving mipmaps *(read)*<br>Keep leaf area when thinning *(idea)*<br>Impostor pass by weighted view share *(read)* | [cities and streets](guides/cities-and-streets.md) |
 | Everything looks like plastic | — | HDRI sky light *(read)*<br>Plausible material values *(reported)*<br>Noise at three scales *(idea)* | [light and materials](guides/light-and-materials.md) |
 | Export writes nothing or blank maps | Export starts before the GPU device *(reported)*<br>Command line keeps old material files *(read)*<br>-t is taken by Godot *(reported)* | — | [texture light and rig tools](guides/texture-light-and-rig-tools.md) |
 | Eyes do not move | Photohuman *(read)* | — | [game characters](guides/game-characters.md) |
@@ -44,6 +45,8 @@ To ask it from your agent, use the skill
 | Fixed but unchanged | — | Baseline capture *(idea)* | [art direction with agents](guides/art-direction-with-agents.md) |
 | Front right, profile wrong | Fit a parametric head to a photo *(reported)* | — | [game characters](guides/game-characters.md) |
 | GPU limited by triangles | — | Levels of detail *(read)* | [performance](guides/performance.md) |
+| Grass looks like plastic ribbon | — | Clumped lawn over a real floor *(idea)* | [cities and streets](guides/cities-and-streets.md) |
+| Ground shows a grid | — | Per-tile random turn or offset *(read)*<br>Hex tiling *(read)*<br>Macro variation *(read)* | [ground and wear](guides/ground-and-wear.md) |
 | Head turns like a turret | — | Eyes first, head after *(read)* | [digital people](guides/digital-people.md) |
 | Highlights burn or keep a pure hue | ACES fitted curve *(read)* | AgX curve *(read)* | [light and materials](guides/light-and-materials.md) |
 | Hissy or crunchy effects | jsfxr *(read)* | — | [game audio](guides/game-audio.md) |
@@ -53,6 +56,7 @@ To ask it from your agent, use the skill
 | Lid turns about its middle | — | Put the pivot where the part turns *(idea)* | [from picture to parts](guides/from-picture-to-parts.md) |
 | Loop clicks or gaps | Encoding changes loop length *(measured)*<br>Import trim breaks a loop *(read)* | Loop that closes *(idea)* | [game audio](guides/game-audio.md) |
 | Machine-gun repetition | — | Never the same take twice *(read)* | [game audio](guides/game-audio.md) |
+| Many people, no life | — | People by place and hour *(read)* | [cities and streets](guides/cities-and-streets.md) |
 | Mesh follows the wrong bone | UniRig *(read)* | — | [ai meshes](guides/ai-meshes.md) |
 | Metal and roughness look wrong in engine | Unity .meta marks data maps as sRGB *(read)* | — | [texture light and rig tools](guides/texture-light-and-rig-tools.md) |
 | More effects, not better | — | Fixed order of repair *(idea)* | [art direction with agents](guides/art-direction-with-agents.md) |
@@ -70,5 +74,7 @@ To ask it from your agent, use the skill
 | Sounds cut off | — | Voice limits *(read)* | [game audio](guides/game-audio.md) |
 | Stripes on lit surfaces | Fitted and cascaded sun shadows *(read)* | — | [light and materials](guides/light-and-materials.md) |
 | Surface sparkles in motion | Custom shader *(idea)*<br>Noise at three scales *(idea)* | Fade noise below two pixels *(idea)* | [light and materials](guides/light-and-materials.md) |
+| Trees float on bright ground | — | Sky shade under crowns *(read)* | [cities and streets](guides/cities-and-streets.md) |
 | Turning away does not help | Instancing in cells *(read)* | Frustum culling *(read)* | [performance](guides/performance.md) |
 | Wear looks like a sticker | — | One mask drives all maps *(measured)* | [texture light and rig tools](guides/texture-light-and-rig-tools.md) |
+| Worn object looks new far away | — | Fade fine wear to its mean *(measured)* | [ground and wear](guides/ground-and-wear.md) |

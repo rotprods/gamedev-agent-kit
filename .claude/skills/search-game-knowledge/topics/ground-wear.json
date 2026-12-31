@@ -1,0 +1,679 @@
+{
+ "topic": "ground-wear",
+ "guide": "ground-and-wear.md",
+ "nodes": [
+  {
+   "id": "technique:height-blend",
+   "type": "technique",
+   "label": "Height-weighted layer blend",
+   "summary": "Layer weights are raised by each texture height and sharpened by a power, then normalised. Borders follow stones instead of fading like fog.",
+   "tags": [
+    "ground",
+    "terrain"
+   ],
+   "aliases": [
+    "height blend",
+    "mezcla por altura",
+    "splat"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:control-map",
+   "type": "technique",
+   "label": "Few-channel control map",
+   "summary": "Each terrain point stores a base texture number, an overlay number and a blend value instead of one weight per layer. Terrain3D uses 5 + 5 + 8 bits.",
+   "tags": [
+    "ground",
+    "terrain"
+   ],
+   "aliases": [
+    "control map",
+    "splatmap",
+    "mascara de capas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "tool:terrain3d",
+   "type": "tool",
+   "label": "Terrain3D",
+   "summary": "MIT terrain add-on for Godot with control map, height blend, detiling, macro variation, dual scaling and slope projection.",
+   "tags": [
+    "godot",
+    "terrain"
+   ],
+   "aliases": [
+    "terreno godot"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/TokisanGames/Terrain3D"
+  },
+  {
+   "id": "engine:godot",
+   "type": "engine",
+   "label": "Godot",
+   "summary": "Game engine; terrain comes from add-ons such as Terrain3D.",
+   "tags": [
+    "engine"
+   ],
+   "aliases": [
+    "godot 4"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "tool:material-maker",
+   "type": "tool",
+   "label": "Material Maker",
+   "summary": "MIT node-based material tool. Its mwf_mix and mwf_mix_smooth nodes blend materials by height; scratches2 draws a scratch mask.",
+   "tags": [
+    "material"
+   ],
+   "aliases": [
+    "nodos de material"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/RodZill4/material-maker"
+  },
+  {
+   "id": "technique:macro-variation",
+   "type": "technique",
+   "label": "Macro variation",
+   "summary": "Multiply ground colour by large world-space noise so repeated tiles differ over tens of metres. It does not hide a repeated unique stone.",
+   "tags": [
+    "ground",
+    "tiling"
+   ],
+   "aliases": [
+    "variacion macro"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:detiling",
+   "type": "technique",
+   "label": "Per-tile random turn or offset",
+   "summary": "Each texture cell gets a random rotation and shift, or noise picks between offset copies. Needs explicit gradients and rotated normals.",
+   "tags": [
+    "ground",
+    "tiling"
+   ],
+   "aliases": [
+    "detile",
+    "romper repeticion",
+    "anti tiling"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hex-tiling",
+   "type": "technique",
+   "label": "Hex tiling",
+   "summary": "Three randomly offset samples blended on a hex grid. The MIT demo uses weight exponent 7 and fall-off contrast 0.6.",
+   "tags": [
+    "ground",
+    "tiling"
+   ],
+   "aliases": [
+    "hexagonal tiling",
+    "teselado hexagonal"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mmikk/hextile-demo"
+  },
+  {
+   "id": "symptom:visible-repetition",
+   "type": "symptom",
+   "label": "Ground shows a grid",
+   "summary": "Seen from above, the same stones or stains repeat in a regular pattern.",
+   "tags": [
+    "ground"
+   ],
+   "aliases": [
+    "tiling",
+    "repeticion de textura"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:single-side-projection",
+   "type": "technique",
+   "label": "Snapped side projection on cliffs",
+   "summary": "Pixels steeper than 45 degrees project the texture from one horizontal direction snapped to 45 degrees, instead of three triplanar samples.",
+   "tags": [
+    "ground",
+    "cliff"
+   ],
+   "aliases": [
+    "triplanar",
+    "acantilado",
+    "textura estirada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:road-coordinates",
+   "type": "technique",
+   "label": "Road coordinates",
+   "summary": "Distance across, along and to the kerb stored on the road mesh, so wheel paths, oil, cracks and dust are placed by cause.",
+   "tags": [
+    "road"
+   ],
+   "aliases": [
+    "carretera",
+    "coordenadas de calzada"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:kerb-grime-band",
+   "type": "technique",
+   "label": "Kerb grime and chips",
+   "summary": "A noisy dirt band near the kerb and chips only at its edge. One city project uses 0.7 m of grime and 35 mm of chips.",
+   "tags": [
+    "road"
+   ],
+   "aliases": [
+    "bordillo",
+    "curb",
+    "kerb"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:puddle-dips",
+   "type": "technique",
+   "label": "Puddles from shallow dips",
+   "summary": "Shallow noise dips of a few millimetres and wheel lanes fill as rain rises; the water film flattens part of the fine normal.",
+   "tags": [
+    "road",
+    "water"
+   ],
+   "aliases": [
+    "charcos",
+    "puddle",
+    "asfalto mojado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:sand-wet-line",
+   "type": "technique",
+   "label": "Wandering wet sand line",
+   "summary": "Switch from dry to damp sand below a height near the water, with noise on the line.",
+   "tags": [
+    "ground",
+    "sand"
+   ],
+   "aliases": [
+    "arena mojada",
+    "wet sand"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:far-terrain",
+   "type": "technique",
+   "label": "Far ground keeps large marks",
+   "summary": "Beyond tens of metres keep patches, paths and gutter tint, widen thin lines to one pixel and turn lost normal detail into roughness.",
+   "tags": [
+    "terrain",
+    "distance"
+   ],
+   "aliases": [
+    "terreno lejano",
+    "LOD de suelo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:every-mark-has-a-cause",
+   "type": "principle",
+   "label": "Every mark has a cause",
+   "summary": "If nothing can be named that made a mark, such as touch, water, impact or settling, remove it.",
+   "tags": [
+    "wear"
+   ],
+   "aliases": [
+    "causa",
+    "weathering",
+    "desgaste"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:dust-density",
+   "type": "technique",
+   "label": "Dust and film as a density",
+   "summary": "Opacity is level times a grain mask whose mean is one, so the far value is the level itself.",
+   "tags": [
+    "wear",
+    "vehicle"
+   ],
+   "aliases": [
+    "polvo",
+    "dust",
+    "road film"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:streaks-from-source",
+   "type": "technique",
+   "label": "Streaks that start at a source",
+   "summary": "A streak begins at visible rust, a seam or a sill, wanders, widens and fades; no two are alike.",
+   "tags": [
+    "wear"
+   ],
+   "aliases": [
+    "chorretones",
+    "rain streaks",
+    "manchas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:small-contrast-chips",
+   "type": "technique",
+   "label": "Small contrasting chips on visible faces",
+   "summary": "Chips with strong contrast on every face the camera sees, top included, with calm areas between. Best result at 200 pixels in our box test.",
+   "tags": [
+    "wear",
+    "distance"
+   ],
+   "aliases": [
+    "desconchones",
+    "paint chips"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:large-stains",
+   "type": "technique",
+   "label": "Large stains and sun fade on a prop",
+   "summary": "Large stains, soil and sun fade added to a test box. No judge of four chose it, near or far.",
+   "tags": [
+    "wear",
+    "failed"
+   ],
+   "aliases": [
+    "manchas grandes"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:roughness-scratches",
+   "type": "technique",
+   "label": "Scratches in roughness and direction",
+   "summary": "Fine scratches and swirls change clear coat roughness and normal direction, not base colour, and glint around the sun reflection.",
+   "tags": [
+    "wear",
+    "vehicle"
+   ],
+   "aliases": [
+    "aranazos",
+    "swirls",
+    "arañazos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:edge-mask-ao",
+   "type": "technique",
+   "label": "Edge mask from inside occlusion",
+   "summary": "In Blender Cycles, one minus Ambient Occlusion with Inside gave 0.00 on flat faces and 0.49 to 0.61 on bevels of a test cube.",
+   "tags": [
+    "blender",
+    "mask"
+   ],
+   "aliases": [
+    "edge wear",
+    "mascara de cantos"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:fade-to-mean",
+   "type": "technique",
+   "label": "Fade fine wear to its mean",
+   "summary": "When a mark is smaller than a pixel replace it with its mean per zone, not with zero, so the object does not turn new far away.",
+   "tags": [
+    "wear",
+    "distance",
+    "antialiasing"
+   ],
+   "aliases": [
+    "desgaste a lo lejos",
+    "fade to mean"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:clean-when-far",
+   "type": "symptom",
+   "label": "Worn object looks new far away",
+   "summary": "Fine wear faded to zero; tone moved by up to 34 percent on the test box.",
+   "tags": [
+    "wear",
+    "distance"
+   ],
+   "aliases": [
+    "parece nuevo de lejos"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:split-matte-metal",
+   "type": "technique",
+   "label": "Average matte and metal apart",
+   "summary": "Mix diffuse and specular by worn share and weight roughness by reflected light. Tone stayed within 0.7 percent from 1 to 40 m.",
+   "tags": [
+    "wear",
+    "shader",
+    "metal"
+   ],
+   "aliases": [
+    "metalness mipmap",
+    "metal al descubierto"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:metalness-average",
+   "type": "risk",
+   "label": "Averaging colour with metalness",
+   "summary": "Half paint and half metal in one texel gives a pale matte grey; the test box was 38 percent too bright at 40 m.",
+   "tags": [
+    "metal",
+    "mipmap"
+   ],
+   "aliases": [
+    "palido de lejos",
+    "milky far away"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:threshold-on-mipmap",
+   "type": "risk",
+   "label": "Threshold on a mipmapped rank mask",
+   "summary": "Far mips hold means, not ranks, so the covered share changes; one project reports spots going from 25 to 80 percent.",
+   "tags": [
+    "mask",
+    "mipmap"
+   ],
+   "aliases": [
+    "umbral",
+    "mip coverage"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:dent-cage",
+   "type": "technique",
+   "label": "Dents by a coarse cage",
+   "summary": "Collision stays rigid; inward-only offsets of a coarse point cage move the drawn mesh, with normals turned by the offset gradient.",
+   "tags": [
+    "vehicle",
+    "damage"
+   ],
+   "aliases": [
+    "abolladuras",
+    "dent",
+    "crash deformation"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:damage-accumulation",
+   "type": "risk",
+   "label": "Small knocks crush the car",
+   "summary": "Without an energy threshold, kerbs and nudges add up to dents.",
+   "tags": [
+    "vehicle",
+    "damage"
+   ],
+   "aliases": [
+    "abolladura acumulada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:small-render-check",
+   "type": "metric",
+   "label": "200 pixel comparison",
+   "summary": "Render the worn and clean object 200 pixels wide side by side and have a reader say which looks used. A contrast measure did not predict judges.",
+   "tags": [
+    "check",
+    "distance"
+   ],
+   "aliases": [
+    "prueba a distancia"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:paired-judge",
+   "type": "metric",
+   "label": "Judge with a good copy beside",
+   "summary": "Blind judges found 55 of 56 construction gaps against a good copy with no false alarms; doubts start near 2 pixels. Says nothing about beauty.",
+   "tags": [
+    "check",
+    "judge"
+   ],
+   "aliases": [
+    "juez visual"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "license:earthonline-mixed",
+   "type": "license",
+   "label": "Mixed licence of Earth Online",
+   "summary": "Apache-2.0 licence file, with notices saying parts are adapted from Unreal Engine under its licence. Take method, not code.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "licencia"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/duolahypercho/earthonline"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:height-blend",
+   "to": "technique:control-map",
+   "rel": "requires",
+   "why": "the weights come from the control map"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:height-blend",
+   "rel": "implements",
+   "why": "power of bilinear, painted and height weight"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:control-map",
+   "rel": "implements",
+   "why": "base, overlay and blend per point"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:macro-variation",
+   "rel": "implements",
+   "why": "two noise lookups"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:detiling",
+   "rel": "implements",
+   "why": "turn and shift per cell"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "technique:single-side-projection",
+   "rel": "implements",
+   "why": "projection shader"
+  },
+  {
+   "from": "tool:terrain3d",
+   "to": "engine:godot",
+   "rel": "works_in",
+   "why": "Godot add-on"
+  },
+  {
+   "from": "tool:material-maker",
+   "to": "technique:height-blend",
+   "rel": "implements",
+   "why": "mwf_mix_smooth"
+  },
+  {
+   "from": "technique:macro-variation",
+   "to": "symptom:visible-repetition",
+   "rel": "fixes",
+   "why": "breaks large-scale sameness"
+  },
+  {
+   "from": "technique:detiling",
+   "to": "symptom:visible-repetition",
+   "rel": "fixes",
+   "why": "moves the pattern per cell"
+  },
+  {
+   "from": "technique:hex-tiling",
+   "to": "technique:detiling",
+   "rel": "alternative_to",
+   "why": "more samples, fewer seams"
+  },
+  {
+   "from": "technique:hex-tiling",
+   "to": "symptom:visible-repetition",
+   "rel": "fixes",
+   "why": "random offsets"
+  },
+  {
+   "from": "technique:kerb-grime-band",
+   "to": "technique:road-coordinates",
+   "rel": "requires",
+   "why": "needs distance to the kerb"
+  },
+  {
+   "from": "technique:puddle-dips",
+   "to": "technique:road-coordinates",
+   "rel": "requires",
+   "why": "wheel lanes fill first"
+  },
+  {
+   "from": "technique:sand-wet-line",
+   "to": "technique:control-map",
+   "rel": "part_of",
+   "why": "a layer switched by height"
+  },
+  {
+   "from": "technique:far-terrain",
+   "to": "technique:fade-to-mean",
+   "rel": "part_of",
+   "why": "same rule on the ground"
+  },
+  {
+   "from": "technique:dust-density",
+   "to": "principle:every-mark-has-a-cause",
+   "rel": "part_of",
+   "why": "settling and splash"
+  },
+  {
+   "from": "technique:streaks-from-source",
+   "to": "principle:every-mark-has-a-cause",
+   "rel": "part_of",
+   "why": "water from a source"
+  },
+  {
+   "from": "technique:dust-density",
+   "to": "technique:streaks-from-source",
+   "rel": "precedes",
+   "why": "authoring order"
+  },
+  {
+   "from": "technique:streaks-from-source",
+   "to": "technique:small-contrast-chips",
+   "rel": "precedes",
+   "why": "authoring order"
+  },
+  {
+   "from": "technique:small-contrast-chips",
+   "to": "technique:roughness-scratches",
+   "rel": "precedes",
+   "why": "authoring order"
+  },
+  {
+   "from": "technique:edge-mask-ao",
+   "to": "technique:small-contrast-chips",
+   "rel": "improves",
+   "why": "places chips on exposed edges"
+  },
+  {
+   "from": "technique:small-contrast-chips",
+   "to": "technique:large-stains",
+   "rel": "alternative_to",
+   "why": "won where stains lost"
+  },
+  {
+   "from": "technique:small-contrast-chips",
+   "to": "metric:small-render-check",
+   "rel": "measured_by",
+   "why": "4 of 4 judges at 200 pixels"
+  },
+  {
+   "from": "technique:large-stains",
+   "to": "metric:small-render-check",
+   "rel": "measured_by",
+   "why": "0 of 4 judges"
+  },
+  {
+   "from": "technique:fade-to-mean",
+   "to": "symptom:clean-when-far",
+   "rel": "fixes",
+   "why": "mean keeps the tone"
+  },
+  {
+   "from": "technique:split-matte-metal",
+   "to": "risk:metalness-average",
+   "rel": "fixes",
+   "why": "each material averaged by what it reflects"
+  },
+  {
+   "from": "technique:split-matte-metal",
+   "to": "technique:fade-to-mean",
+   "rel": "part_of",
+   "why": "needed for bare metal"
+  },
+  {
+   "from": "technique:roughness-scratches",
+   "to": "technique:fade-to-mean",
+   "rel": "requires",
+   "why": "far value is mean roughness"
+  },
+  {
+   "from": "risk:threshold-on-mipmap",
+   "to": "technique:fade-to-mean",
+   "rel": "conflicts_with",
+   "why": "far coverage no longer equals the mean"
+  },
+  {
+   "from": "technique:dent-cage",
+   "to": "risk:damage-accumulation",
+   "rel": "causes",
+   "why": "if every contact moves points"
+  },
+  {
+   "from": "technique:dent-cage",
+   "to": "license:earthonline-mixed",
+   "rel": "licensed_under",
+   "why": "recipe read in that repository"
+  }
+ ]
+}
