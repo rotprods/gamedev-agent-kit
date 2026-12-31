@@ -86,7 +86,6 @@ content works without it.
 | [game-audio-check](.claude/skills/game-audio-check/SKILL.md) | checking a sound effect, a loop or a voice before you call it done |
 | [search-game-knowledge](.claude/skills/search-game-knowledge/SKILL.md) | finding why something looks or runs wrong, and which technique, tool or licence fits |
 | [check-prop-geometry](.claude/skills/check-prop-geometry/SKILL.md) | size, holes, loose pieces and open edges of an exported model |
-| [waterline-camera](.claude/skills/waterline-camera/SKILL.md) | a camera that crosses the surface of the water |
 | [model-real-place](plugins/real-place-modeler/skills/model-real-place/SKILL.md) | buildings, interiors and cities in Blender at 1:1, and natural rock from photos. It is also a [plugin](plugins/real-place-modeler) |
 | [model-natural-place](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) | beaches, wetlands, hills, cliffs and canyons with their plants and animals. In the same plugin |
 | [model-monument](plugins/real-place-modeler/skills/model-monument/SKILL.md) | statues, castles, towers and ruins with their surroundings. In the same plugin |

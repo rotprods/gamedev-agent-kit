@@ -35,8 +35,8 @@
   generator downloads.
 - Skill `check-prop-geometry`: two checks for things made of several parts. `check_parts.py` finds faults in the list of
   measures, parents and hinges before you build. `check_gaps.py` finds gaps and parts in the air in the finished `.blend`.
-- New skill `waterline-camera`: a camera that crosses the surface of the water. Built once in Three.js. Nobody has compared the
-  same job with and without it.
+- The skill `waterline-camera` came in after 0.4.0 and is out again. Two agents did the same job, one with it and one without.
+  Four of four judges chose the water made without it.
 - Three guides: water that the camera can cross, car paint and sun shadows, and finding wrong geometry before you render it.
   Each one says what we measured, what we only read and what nobody has tried.
 - New skill `model-real-building`, in the plugin `real-place-modeler`: large buildings with rooms, shops and shopping centres, and the

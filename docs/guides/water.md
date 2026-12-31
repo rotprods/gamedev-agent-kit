@@ -12,8 +12,15 @@ largest has 50 cm from crest to trough. Each part says one of these:
 | **Read** | a rule from the source code of [Earth Online](https://github.com/duolahypercho/earthonline) or [Crest](https://github.com/wave-harmonic/crest). We did not try it |
 
 No other engine, phone or WebGPU was tried. The numbers show that the program follows the formulas, not that it matches a
-real sea. For the split of the lens alone, use the skill
-[waterline-camera](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/waterline-camera/SKILL.md).
+real sea.
+
+**A short version of these steps did not help an agent.** We gave it as a skill to one of two agents with the same job, once.
+Four of four judges, who did not know what the test was, chose the water of the agent without it. So the skill is not here.
+Nobody has tried the whole guide in that way. The judges marked these faults, so look for them in your own water:
+
+- A thin black line at the lens looks like a cut.
+- With the camera on the surface, a floating object is cut in two by a band.
+- From 5 m down the rocks disappear, and the player gets lost.
 
 ## Decide first
 
