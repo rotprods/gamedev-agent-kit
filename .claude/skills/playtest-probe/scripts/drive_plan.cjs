@@ -29,6 +29,7 @@ function readPlan(file) {
   const list = steps.map((s, i) => {
     const kinds = ["wait", "key", "click", "move"].filter((k) => s && s[k] !== undefined);
     const extra = Object.keys(s || {}).filter((k) => k !== "frames" && !kinds.includes(k));
+    if (s?.wait !== undefined && s.frames !== undefined) fail(`step ${i + 1}: wait has no frames`);
     if (kinds.length !== 1 || extra.length) fail(`step ${i + 1} is one of wait, key, click, move`);
     const kind = kinds[0];
     const value = s[kind];

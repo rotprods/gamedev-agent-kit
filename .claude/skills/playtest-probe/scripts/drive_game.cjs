@@ -11,10 +11,12 @@ is a local .html file (served with its folder on 127.0.0.1) or a URL. State is w
 --state. Pictures and report.json go to the -o folder.
 Faults: page error, blank or frozen picture, hung page, inputs that change nothing compared with
 the run without them, two equal runs that differ, state that stands still through 3 inputs (fields
-that also move with no input are left out), NaN in the state, audio never started.
+that also move with no input are left out), NaN in the state, sound asked for that never started.
 It does NOT check: whether the game is fun or right, or that a key does the right thing; Web
 Workers, MessageChannel, CSS animation timing, event.timeStamp, crypto randomness, page scroll,
-pointer lock, gamepads, touch, <audio> elements, sound at the speakers, iframes. An answer on
+pointer lock, gamepads, touch, <audio> elements, sound at the speakers, iframes. It waits for
+fetch; pictures and other files that load during play come on the real clock, so two runs can
+differ. A key that only saves a file is called dead: no picture answers it. An answer on
 screen for fewer than "every" frames can be missed (use 1). A key with no use at that moment (jump
 in a menu) is called dead: judge it. Text that echoes the keys counts as an answer.
 Needs Playwright with Chromium, and drive_page.cjs, drive_plan.cjs, drive_judge.cjs beside it.
@@ -63,12 +65,14 @@ async function play(browser, url, plan, opts, skip, saveAs) {
       try {
         const v = (0, eval)(expr);
         try {
-          return { audio, json: JSON.stringify(v, (k, x) => (Number.isNaN(x) ? NOT_A_NUMBER : x)) };
+          const plain = (k, x) => (x instanceof Set || x instanceof Map ? [...x]
+            : Number.isNaN(x) ? NOT_A_NUMBER : x);
+          return { audio, json: JSON.stringify(v, plain) };
         } catch (e) { return { audio, broken: e.message.split("\n")[0] }; }
       } catch { return { audio }; }
     }, [opts.state, NAN]));
     result.broken ||= read.broken;
-    result.audio = result.audio || read.audio;
+    if (read.audio !== null) result.audio = Math.max(result.audio ?? 0, read.audio);
     const state = read.json;
     result.pictures.set(screen, png);
     result.samples.push({ step, label, screen, state });
@@ -176,7 +180,8 @@ async function judge(browser, url, plan, opts) {
   }
   const nan = full.samples.some((s) => [...leaves(s.state).values()].includes(NAN));
   if (nan) faults.push("NaN in the state");
-  if (full.audio === false) faults.push("audio context never started, although inputs were sent");
+  if (full.audio === 1) faults.push("audio context never started, although inputs were sent");
+  if (full.audio === 0) notes.push("an audio context was made, but no sound was asked for");
   if (full.audio === null) notes.push("no audio context was made");
   const steps = plan.steps.map((s, i) => {
     const last = full.samples.filter((x) => x.step === i + 1).at(-1);
@@ -199,6 +204,7 @@ async function main(argv) {
     else if (a === "--state") Object.assign(opts, { state: v, asked: true });
     else if (!/^\d+$/.test(v)) throw new Usage(`${a} needs a whole number`);
     else if (a === "--seed") seed = Number(v);
+    else if (Number(v) === 0) throw new Usage("--timeout is 1 second or more");
     else opts.ms = Number(v) * 1000;
   }
   if (rest.length !== 2) throw new Usage("use: drive_game.cjs GAME PLAN [-o DIR]");
