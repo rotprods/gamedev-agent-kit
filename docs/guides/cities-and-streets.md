@@ -132,7 +132,7 @@ Every mask reads it, so a building ages as one thing.
 | Sun fade, repaint patches | orientation and paint age: sunny sides against shaded ones (on one facade alone it changed luminance by 4.5 % and did not show); square patches on render |
 | Rust, cavity dirt | fixings and joints, with a short bleed below, beside the pipe and not behind it; inner corners |
 | Run-off | a real sill or coping above: below its ends, fading down |
-| Foot splash, damp | height over the real ground, step or pavement: splash fades in about 0.2 m; damp ends in a tide line near 0.5 m, where the coat falls off (our values, one house); sea distance |
+| Foot splash, damp | height over the real ground, step or pavement: splash fades in about 0.2 m; damp ends in a tide line near 0.5 m, where the coat falls off (our values, one house). Give fallen coat a hard edge about 1 cm deep: flat, a judge took it for paint; sea distance |
 
 - **No streak without something above it that sheds water.** Find the ledge in the mesh and start its random numbers from
   its own position: then a sill that goes takes its streaks away and moves no other. Change roughness with each layer. Turn each noise lattice
@@ -141,7 +141,7 @@ Every mask reads it, so a building ages as one thing.
   `facade_age.wgsl`). Plan those coordinates when you build the mesh.
 - **Check:** clay view with masks only. Hide the sills: their streaks must go too.
 - [`wall_wear.py`](../../plugins/game-studio/skills/build-city-block/scripts/wall_wear.py) does this table in Blender for one
-  flat wall: it finds sills, pipes and brackets by their shape and writes colour, roughness and one mask for each mark.
+  flat wall: it finds sills, pipes and brackets by their shape and writes colour, roughness, normals and one mask for each mark.
   Tried on one house of six openings, in 3 seconds.
 
 ## People and traffic as simple rules

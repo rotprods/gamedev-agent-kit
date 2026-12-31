@@ -46,7 +46,7 @@ the furthest point from the start. Past 2 to 4 km in first person, plan an origi
   room, not by pane, and leave many dark. A render without that shader needs a shallow box behind clear glass.
 - **Marks on walls:** soot under eaves, runs only below something that sheds water, splash at the foot. One seed and age for a whole
   building. In Blender, [`wall_wear.py`](https://github.com/rotprods/gamedev-agent-kit/blob/main/plugins/game-studio/skills/build-city-block/scripts/wall_wear.py)
-  draws them on a flat wall from its sills, pipes, eaves and ground, as two textures that also go into a `.glb`.
+  draws them on a flat wall from its sills, pipes, eaves and ground, as three textures that also go into a `.glb`.
 - **Road, from the bottom up:** old asphalt, patches with sharp edges, cracks, polished wheel paths, chipped markings, oil and dust, and water
   last, in the low places.
 - **Life:** gather people at stops, crossings and shop doors, and change the number with the hour. That does more than adding people.

@@ -267,8 +267,9 @@ w0 = true width, m; fov_v = vertical view angle; screen_h = screen height, px
 - **Width takes the whole share, not its square root.** With the root, 40 % of the area is left at 14 m (computed). On the
   slope, with the pixel floor, cover was 30 % too low there.
 - **Never keep less than a quarter of the blades.** Without that limit a blade is 15 to 19 times too wide at 25 m: colour
-  and cover pass, but soft tussocks look like small agaves. With it, the whole slope from 24 m differed from the full one
-  by 0.7 of 255 in mean colour instead of 4.9, with 1.2 million triangles instead of 4.4 (done, one view, path tracer).
+  and cover pass, but soft tussocks turn into stiff wide leaves. With it, the whole slope from 24 m differed from the full one
+  by 0.7 of 255 in mean colour instead of 4.9, with 1.2 million triangles instead of 4.4
+  (done, one view, path tracer). A judge who did not know which was which chose it, and called the other "small agaves".
   Farther away, change the whole plant for a card or an impostor (idea).
 - Fade blades out from 14 to 21 m into a ground material with the same colour field, but **only for a lawn a few cm high**.
   Tussocks lost 83 % of their cover at 25 m that way.

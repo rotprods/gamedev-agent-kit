@@ -88,6 +88,16 @@ def test_the_ground_can_be_high():
     assert m["splash"][(z > 0.4) & (z < 0.45)].mean() > 0.3
 
 
+def test_fallen_coat_has_an_edge():
+    flake = np.zeros((40, 40))
+    flake[10:30, 10:30] = 1
+    n = ww.relief(flake, 0.0125)
+    assert np.allclose(n[20, 20], (0, 0, 1)) and np.allclose(n[5, 5], (0, 0, 1))
+    assert n[20, 10, 0] > 0.05 and n[20, 29, 0] < -0.05  # the left edge goes down to the right
+    assert n[10, 20, 1] > 0.05 and n[29, 20, 1] < -0.05
+    assert np.allclose(np.linalg.norm(n, axis=2), 1)
+
+
 def test_a_scene_in_blender(tmp_path):
     scene = tmp_path / "house.blend"
     make = f"""
@@ -110,7 +120,11 @@ bpy.ops.wm.save_as_mainfile(filepath={str(scene)!r})
     )
     assert done.returncode == 0, done.stderr
     assert "1 ledges, 0 pipes, 0 brackets" in done.stdout
-    assert (out / "wear_colour.png").exists() and (tmp_path / "worn.blend").exists()
+    assert (
+        (out / "wear_normal.png").exists()
+        and (out / "wear_colour.png").exists()
+        and (tmp_path / "worn.blend").exists()
+    )
     assert not (out / "mask_damp.png").exists()
     wrong = subprocess.run(
         [sys.executable, SCRIPT, scene, "--", "Ground", "--out", out],
