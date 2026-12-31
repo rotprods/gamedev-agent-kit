@@ -24,7 +24,7 @@ changes.
 
 ## How to avoid it
 
-1. Run the checks on correct code first. If they are not green, stop: nothing after that proves anything.
+1. Run the checks on correct code first. A test that fails for another reason also seems to catch every fault. If they are not green, stop: nothing after that proves anything.
 2. Break the code on purpose, one fault at a time, and see which check goes red.
 3. If a fault survives, write the missing check.
 4. Treat a time limit that runs out as a failure, and say it.

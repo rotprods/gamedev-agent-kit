@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Skill `third-party-game-assets`: `fetch_polyhaven.py` downloads CC0 textures, skies and models with their origin and hashes.
+  Tested with a false server, not with the real one.
+- `lab/local-ci`: runs your checks on a clean copy of a commit, of the staged files or of a merge, without a server.
+- Three lessons: pictures that pass by their brightness, servers that list tools and do not answer, and the licences that a 3D
+  generator downloads.
 - Skill `check-prop-geometry`: two checks for things made of several parts. `check_parts.py` finds faults in the list of
   measures, parents and hinges before you build. `check_gaps.py` finds gaps and parts in the air in the finished `.blend`.
 - New skill `waterline-camera`: a camera that crosses the surface of the water. Built once in Three.js. Nobody has compared the
