@@ -50,6 +50,8 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] Lessons about sound, animation and performance from inside an engine. The few that exist come from numbers, not from a game.
 - [ ] More free materials in the asset catalogue. It has 9.
 - [ ] Turn a bridge from "plan only" into one that moves a real file. See [`lab/bridges`](lab/bridges/README.md).
+- [ ] Models that make motion from text or from a video, with what their licences ask. They were studied and are not in a guide yet.
+- [ ] Checks for each engine taken from public skill packs. They were read, and nobody has run them.
 - [ ] Publish the documentation as a website: enable Pages, then run the workflow "Deploy docs".
 
 ## Not planned
