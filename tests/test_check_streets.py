@@ -299,3 +299,58 @@ def test_a_limit_holds_to_the_millimetres_far_from_zero(tmp_path, capsys, lift, 
     start(plain)
     add("ROADS", "road", strip(0, 40, -4, 4, lifted(plain, lift), 23, 2))
     assert run(tmp_path, capsys)[0] == code
+
+
+def test_a_deep_solid_slab_is_judged_by_its_top(tmp_path, capsys):
+    start(lambda x, y: 0.0)
+    add("ROADS", "slab", box(0, 40, -4, 4, -1.2, 0.05))
+    code, out = run(tmp_path, capsys)
+    assert code == 0, out
+
+
+def test_a_collection_instance_is_not_passed_unseen(tmp_path, capsys):
+    start(lambda x, y: 0.0)
+    add("ROADS", "road", strip(0, 40, -4, 4, lambda x, y: 0.05))
+    add("LIBRARY", "tile", strip(0, 10, 5, 9, lambda x, y: 3.0))
+    copy = bpy.data.objects.new("tile_copy", None)
+    copy.instance_type, copy.instance_collection = "COLLECTION", bpy.data.collections["LIBRARY"]
+    bpy.data.collections["ROADS"].objects.link(copy)
+    code, out = run(tmp_path, capsys)
+    assert code == 2 and "tile_copy" in out, out
+
+
+def test_a_long_street_at_an_angle_can_be_checked(tmp_path, capsys):
+    start(lambda x, y: 0.0)
+    ground = bpy.data.objects["terrain"]
+    ground.scale = (10, 10, 1)
+    road = add("ROADS", "road", strip(0, 300, -4, 4, lambda x, y: 0.05, 1, 1))
+    road.rotation_euler.z = 0.7853981633974483
+    code, out = run(tmp_path, capsys)
+    assert code == 0, out
+
+
+def test_a_crack_far_along_a_long_edge_is_still_found(tmp_path, capsys):
+    start(lambda x, y: 0.0)
+    bpy.data.objects["terrain"].scale = (10, 10, 1)
+    for name, shape in (
+        ("long", strip(0, 300, -4, 4, lambda x, y: 0.05, 1, 1)),
+        ("side", strip(200, 210, 4.02, 9, lambda x, y: 0.05, 1, 1)),
+    ):
+        add("ROADS", name, shape).rotation_euler.z = 0.7853981633974483
+    code, out = run(tmp_path, capsys)
+    assert code == 1 and "crack" in out, out
+
+
+def test_walks_that_are_only_a_wall_are_not_passed_beside_a_good_road(tmp_path, capsys):
+    start(lambda x, y: 0.0)
+    add("ROADS", "road", strip(0, 40, -4, 4, lambda x, y: 0.05))
+    add("WALKS", "wall", ([(0, 9, 0), (5, 9, 0), (5, 9, 3), (0, 9, 3)], [(0, 1, 2, 3)]))
+    code, out = run(tmp_path, capsys, groups=("roads", "walks"))
+    assert code == 2 and "walk" in out, out
+
+
+def test_an_exact_name_with_brackets_is_found(tmp_path, capsys):
+    start(lambda x, y: 0.0)
+    add("STUFF", "Main St [1]", strip(0, 40, -4, 4, lambda x, y: 0.05))
+    code, out = run(tmp_path, capsys, "--roads", "Main St [1]", groups=())
+    assert code == 0, out
