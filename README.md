@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->28<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->93<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->101<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
 | [Game studio](plugins/game-studio) | a plugin with seven workflows: run the project, polish the picture, photo to asset, streets, plants, sound and film |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
@@ -110,10 +110,10 @@ that need `git config core.symlinks true`. Without it, install the plugin or cop
 The last lessons. [All of them, by topic and by program](learnings/README.md).
 <!-- auto:latest-lessons -->
 - [A pose shorter than a frame may never be drawn](learnings/animation/latch-short-poses.md)
+- [Test a viewer by changing its state, not only with still pictures](learnings/checking/change-the-state-of-a-viewer-in-its-tests.md)
 - [Check a guide against its source, not against the notes about it](learnings/checking/check-a-guide-against-its-source-not-its-notes.md)
+- [Compare each version with the photo and with the version before](learnings/checking/compare-each-version-with-the-last-one-too.md)
 - [A loop can change its length when you encode it](learnings/checking/encoded-loop-changes-length.md)
-- [A grey card hides the colour error of a video](learnings/checking/test-colour-with-colours-not-with-grey.md)
-- [A new check must first pass files that are known to be good](learnings/checking/try-a-check-on-files-that-are-known-to-be-good.md)
 <!-- /auto:latest-lessons -->
 
 ## Find a free asset
