@@ -70,8 +70,8 @@ the height, not from rays. Run `check_texture.py --tile` on the result, and look
 
 ### Compare the grain with a real texture
 
-A generated texture can pass `check_texture.py` and still be noise. `check_grain.py` measures the contrast at eight sizes, from 0.6 to
-77 texels, and names the fault: flat, plain noise, clouds with salt, blobs or camouflage, soft (blurred or enlarged), rainbow noise.
+A generated texture can pass `check_texture.py` and still be noise. `check_grain.py` measures the contrast at up to eight sizes, from
+0.6 to 77 texels, and names the fault: flat, plain noise, clouds with salt, blobs or camouflage, soft (blurred or enlarged), rainbow noise.
 
 ```bash
 python3 $SKILL/scripts/check_grain.py T_Rock_BC.png
@@ -80,8 +80,8 @@ python3 $SKILL/scripts/check_grain.py T_Rock_BC.png --rough T_Rock_ORM.png:G --n
 
 Give the reference about the same texels per metre. Roughness and normal fail only against `--reference-rough` and
 `--reference-normal`. Do not pass a packed map or a mask as the picture. Tried on 15 scanned materials and 8 photographs that it had
-not seen: no false alarm, and it named 22 of the 23 when we blurred them by 4 pixels, all of them by 8. It passes camouflage that has
-grain on it, and it can fail a flat painted atlas. A pass does not say that the texture looks right. The method behind it:
+not seen: no false alarm. Later we blurred or enlarged 15 scans and 12 pictures: it named 25 of 27 at 2 pixels of blur, 26 at 4,
+26 when enlarged 4 times, 21 at 3 times and only 4 at twice. It passes camouflage that has grain on it, and it can fail a flat painted atlas. A pass does not say that the texture looks right. The method behind it:
 [Textures that match a scan](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/textures-that-match-a-scan.md).
 
 ## The exported file

@@ -5,23 +5,24 @@
   check_grain.py T_Wall_BC.png --rough T_Wall_ORM.png:G --normal T_Wall_N.png
   check_grain.py T_Wall_BC.png --reference scan.jpg --json
 
-It measures contrast per octave (differences of Gaussian blurs from 0.6 to 77 texels; the median
-over tiles, without tiles of one value) of CIE L*, and of roughness and normal x, y (both x100);
-kurtosis of each band; the share of 5x5 squares that are one value; and, for colour, the change
-across the hue and the correlation of R, G and B.
+It measures contrast per octave (differences of Gaussian blurs from 0.6 to 77 texels, up to eight
+sizes and fewer under 922 pixels; the median over tiles, without tiles of one value) of CIE L*,
+and of roughness and normal x, y (both x100); kurtosis of each band; the share of 5x5 squares that
+are one value; and, for colour, the change across the hue and the correlation of R, G and B.
 
 It fails (colour or grey picture only): flat (no grain); plain noise (every octave half the one
 before); ends only (fine and large contrast with a gap between, "clouds with salt"); blobs (large
-tone with no fine grain, or flat patches); soft (blurred by 4 pixels or more, or enlarged);
-rainbow noise; with --reference, a band with less than half or more than twice the contrast.
-Roughness and normal fail only against a reference.
+tone with no fine grain, or flat patches); soft (blurred by 2 pixels or more, or
+enlarged 3 times or more; twice is mostly missed); rainbow noise; with --reference, a band with
+less than half or more than twice the contrast. Roughness and normal fail only against a reference.
 
 It does NOT check: that the texture looks right; that large blotches have a cause (camouflage with
 grain on it passes); tiling, size or channels (check_texture.py does); masks, painted atlases or
 flat stylised art, which can fail here rightly and still be what you want. Sizes are in texels, so
 a reference must have about the same texels per metre. The limits come from 20 real colour
 textures and from fills made by formula. Of 15 scanned materials and 8 photographs that
-it had not seen, none failed. The set is small, so look at the picture before you act.
+it had not seen, none failed. A picture that is mostly one colour gets a note:
+that colour is taken for padding. The set is small, so look at the picture before you act.
 
 Exit code 0: no fault. 1: a fault. 2: cannot check (unreadable, under 128 px, sizes differ).
 """
@@ -108,10 +109,14 @@ def octaves(a):
 NO_GRAIN = 0.1
 NOISE_STEP = (0.4, 0.6)  # each octave over the one before: white noise 0.46 to 0.50
 NOISE_FIRST = (0.45, 0.7)  # second band over first: white noise 0.58, nearest real one 0.86
-NOISE_KURTOSIS = (2.5, 3.6)  # Gaussian marks are 3
+NOISE_KURTOSIS = 3.6  # Gaussian marks are 3, uniform ones 2.1, two values 1.5
 # Finest band, L*: 15 scanned materials 0.11 to 4.5; the same blurred by 4 pixels 0.02 to 0.10.
 SOFT = 0.1
 SOFT_TONE = 5  # and the strongest band is this many times larger: a clean, even surface is not soft
+# Second band over third, lowest: 15 scanned materials 0.76, a sharp photograph of smooth bricks
+# with wide joints 0.55. Blurred by 2 or 4 pixels: 0.29 to 0.46 in most. White noise has 0.48 too,
+# but its first band is over its second.
+FALLS = 0.5
 GAP = 0.28  # a band between two stronger ones: clouds with salt 0.14, lowest real 0.42
 NO_FINE = 0.025  # second band over strongest: soft blobs 0.012, lowest real (smooth rock) 0.072
 PATCHES = 0.7  # share of one-value squares: camouflage 0.84, highest real (painted block) 0.50
@@ -126,6 +131,8 @@ def load(spec):
     if len(spec) > 2 and spec[-2] == ":" and spec[-1].upper() in "RGB":
         path, channel = spec[:-2], "RGB".index(spec[-1].upper())
     with Image.open(path) as im:
+        if im.mode == "F":
+            raise ValueError(f"{path}: a float picture has no fixed range; save it as 8 or 16 bits")
         if im.mode.startswith("I"):
             a = np.asarray(im, np.float32) / 257
         elif im.mode in ("L", "1", "LA"):
@@ -154,7 +161,7 @@ def lab(rgb):
 
 
 def patches(light):
-    """Share of 5x5 squares of one value. The commonest such value is left out: it is padding."""
+    """Share of 5x5 squares of one value without the commonest value (padding), and its share."""
     low, high = light, light
     for axis in (0, 1):
         lows = [np.roll(low, s, axis) for s in range(-2, 3)]
@@ -162,11 +169,12 @@ def patches(light):
         low, high = np.minimum.reduce(lows), np.maximum.reduce(highs)
     one = (high - low) < 0.05
     if not one.any():
-        return 0.0
+        return 0.0, 0.0
     values = np.round(light * 10).astype(np.int32)
     padding = one & (values == np.bincount(values[one] + 1).argmax() - 1)
     rest = light.size - padding.sum()
-    return float((one & ~padding).sum() / rest) if rest > 0.05 * light.size else 1.0
+    share = float((one & ~padding).sum() / rest) if rest > 0.05 * light.size else 1.0
+    return share, float(padding.sum() / light.size)
 
 
 def colour_grain(rgb, light, a, b):
@@ -221,7 +229,8 @@ def measure(colour, rough=None, normal=None):
         light, ca, cb = lab(a)
     else:
         light = lab(np.dstack([a] * 3))[0]
-    out = {"lightness": {"octaves": rounded(octaves(light)), "patches": round(patches(light), 3)}}
+    share, padding = (round(v, 3) for v in patches(light))
+    out = {"lightness": {"octaves": rounded(octaves(light)), "patches": share, "padding": padding}}
     if is_colour:
         out["colour"] = colour_grain(a, light, ca, cb)
     if r is not None:
@@ -260,7 +269,7 @@ def judge(m):
         if (
             NOISE_FIRST[0] <= steps[0] <= NOISE_FIRST[1]
             and all(NOISE_STEP[0] <= v <= NOISE_STEP[1] for v in steps[1:])
-            and NOISE_KURTOSIS[0] <= k <= NOISE_KURTOSIS[1]
+            and k <= NOISE_KURTOSIS
         ):
             add(faults, "plain_noise", "plain noise: each octave is half the one before")
         gaps = [s[i] / max(min(max(s[:i]), max(s[i + 1 :])), 1e-9) for i in range(1, len(s) - 1)]
@@ -273,7 +282,7 @@ def judge(m):
             )
         if s[1] < NO_FINE * top:
             add(faults, "blobs", "large soft blotches with no fine grain")
-        elif s[0] < SOFT and top > SOFT_TONE * s[0]:
+        elif (s[0] < SOFT and top > SOFT_TONE * s[0]) or (s[0] < s[1] < FALLS * s[2]):
             add(
                 faults,
                 "soft",
@@ -285,6 +294,13 @@ def judge(m):
                 "blobs",
                 "patches of one value with hard edges (camouflage, or a flat painted "
                 f"picture): {100 * m['lightness']['patches']:.0f} % of it has no grain",
+            )
+        if m["lightness"]["padding"] > 0.5:
+            add(
+                notes,
+                "mostly_one_colour",
+                f"{100 * m['lightness']['padding']:.0f} % of the picture is one colour, read as "
+                "padding and not judged",
             )
         middle = float(np.median(s[:-2]))
         if max(s[-2:]) > 3 * middle:
@@ -328,7 +344,9 @@ def compare(m, ref):
                 "sigma": p["sigma"],
                 "std": p["std"],
                 "reference": q["std"],
-                "ratio": round(p["std"] / q["std"], 3) if q["std"] > 1e-3 else None,
+                "ratio": round(p["std"] / max(q["std"], 1e-3), 3)
+                if max(p["std"], q["std"]) > 1e-3
+                else None,
             }
             for p, q in zip(m[name]["octaves"], ref[name]["octaves"])
         ]
@@ -383,6 +401,8 @@ def main(argv=None):
     try:
         if (o.reference_rough or o.reference_normal) and not o.reference:
             raise ValueError("--reference-rough and --reference-normal need --reference")
+        if (o.reference_rough and not o.rough) or (o.reference_normal and not o.normal):
+            raise ValueError("--reference-rough needs --rough, and --reference-normal --normal")
         out = measure(o.file, o.rough, o.normal)
         ref = o.reference and measure(o.reference, o.reference_rough, o.reference_normal)
     except (OSError, ValueError, SyntaxError, MemoryError, Image.DecompressionBombError) as e:
