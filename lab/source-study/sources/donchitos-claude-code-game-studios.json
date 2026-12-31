@@ -550,7 +550,7 @@
   {
    "title": "Two scripted players: one must win, one must lose",
    "kind": "technique",
-   "text": "The game folder holds bot.js with window.BOT.end and window.BOT.lose. The check calls the bot once per fixed step (60 a second) with a frozen {scene, copy of state}; it returns the keys to hold, so it can play but never change the game. The run ends 300 steps after results or over, half a second after leaving it, or at a 600 s cap, and a throwing bot is its own result row. The repository ships no bot: the builder writes it per game.",
+   "text": "The game folder holds bot.js with window.BOT.end and window.BOT.lose. The check calls the bot once per fixed step (60 a second) with a frozen {scene, copy of state}; it returns the keys to hold, so it can play but never change the game. The run ends 300 steps after results or over, half a second after leaving it, or at a 600 s cap, and a throwing bot is its own result row. The repository ships no bot, and the current build skill tells the agent to write none.",
    "why": "Proves that both endings can be reached through the real controls.",
    "how_to_check": "Run BOT.end and BOT.lose; each must report an end row with the expected scene. A missing bot is 'not assessed', never a pass.",
    "engines": "web; any engine with a step function",
@@ -629,7 +629,7 @@
    "kind": "check",
    "text": "The game logs loop events of kind act, result and reward, and keeps state.beat (show, try, test). The check reports how often each happened, the step of the first reward, acts after it (repeat), deaths, restarts, acts inside the try beat, and whether each ending had something gained.",
    "why": "A build that renders and takes input but never rewards, never repeats or cannot restart.",
-   "how_to_check": "A bot run must show act, result and reward above 0 and a restart after a loss.",
+   "how_to_check": "Our advice (idea; the source sets no such rule): a bot run shows act, result and reward above 0 and a restart after a loss.",
    "engines": "web; any engine that can log events",
    "file": ".claude/scripts/one-shot-driver.js",
    "line": 609,

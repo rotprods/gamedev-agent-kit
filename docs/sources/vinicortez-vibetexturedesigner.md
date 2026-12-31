@@ -120,7 +120,7 @@ A measured spectrum also holds large octaves. Those came from ageing, shelter an
 
 ### Compare marks by four kinds, in Lab
 
-On L*, with window sizes as shares of object size: a fleck is more than 6 L* from a 0.025 local mean; a cloud is where a 0.006 median, lightly blurred, is more than 4 L* from a 0.12 mean. Count pale/dark flecks and clouds per region; for roughness use 0.08 and 0.06. Critical when shares differ by more than 1 point and the ratio (with 0.4 % floor) leaves 0.5-2.0; medium above 0.5 point and outside 0.67-1.5. [`vtd_compare.py:73`](https://github.com/ViniCortez/VibeTextureDesigner/blob/700b795700bb27eab2ff5ee6f46924d3ade12208/tools/vtd_compare.py#L73)
+On L*, with window sizes as shares of object size: a fleck is more than 6 L* from a 0.025 local mean; a cloud is where a 0.006 median, lightly blurred, is more than 4 L* from a 0.12 mean. Count pale/dark flecks and clouds per region; for roughness use 0.08 and 0.06. Critical when shares differ by more than 1 point and the ratio (with 0.4 % added to both) leaves 0.5-2.0; medium above 0.5 point and outside 0.67-1.5. [`vtd_compare.py:73`](https://github.com/ViniCortez/VibeTextureDesigner/blob/700b795700bb27eab2ff5ee6f46924d3ade12208/tools/vtd_compare.py#L73)
 
 - Solves: One distance score hides which kind of mark is wrong.
 - Check: A flat fill must score 'too few' in every kind the reference has.
@@ -218,14 +218,14 @@ Each octave mixes three independent noises through a Cholesky root so the channe
 
 ### Grain must gather in places
 
-On calm places of 12 scans the marks of one octave have a kurtosis of 5 to 17 at one texel and 3 to 5 at 30 texels. Gaussian noise has 3 everywhere and reads as felt. Multiply each finer octave by a strength field built from the larger octaves, close to an exponential with mean square 1, with per-octave spread from 1.0 (fine) to 0.25 (coarse). [`vtd_spectrum.py:65`](https://github.com/ViniCortez/VibeTextureDesigner/blob/700b795700bb27eab2ff5ee6f46924d3ade12208/tools/vtd_spectrum.py#L65)
+On calm places of 12 scans the marks of one octave have a kurtosis of 5 to 17 at one texel and 3 to 5 at 30 texels. Gaussian noise has 3 everywhere and reads as felt. Multiply each finer octave by a strength field built from the larger octaves, about exp(s x g) divided by its rms (g normal noise), where s, the spread of its logarithm, is u (0.2-0.6, default 0.5) times 1.0 (fine) to 0.25 (coarse). [`vtd_spectrum.py:65`](https://github.com/ViniCortez/VibeTextureDesigner/blob/700b795700bb27eab2ff5ee6f46924d3ade12208/tools/vtd_spectrum.py#L65)
 
 - Solves: Even noise looks synthetic even when its spectrum matches.
 - Check: Kurtosis of the finest band: near 3 is too even.
 
 ### Vary colour along its own hue, not across
 
-Work in CIE Lab. Variation moves lightness and saturation along the colour's own a*b* direction, turned up to about 15 degrees toward red (measured 0-35 degrees on 13 scans). Two equal random a and b axes gave pink and green camouflage. Near grey the step shrinks: it is scaled by min(1, 0.15 + chroma/18). [`vtd_spectrum.py:460`](https://github.com/ViniCortez/VibeTextureDesigner/blob/700b795700bb27eab2ff5ee6f46924d3ade12208/tools/vtd_spectrum.py#L460)
+Work in CIE Lab. Variation moves lightness and saturation along the colour's own a*b* direction, turned up to about 15 degrees toward red (measured 0-35 degrees on 13 scans), plus a warm yellow (0.85, 1.81) so a grey drifts that way. Darkening steps are soft-limited to 0.6 x chroma + 0.3. Two equal random a and b axes gave pink and green camouflage. Near grey the step shrinks: it is scaled by min(1, 0.15 + chroma/18). [`vtd_spectrum.py:460`](https://github.com/ViniCortez/VibeTextureDesigner/blob/700b795700bb27eab2ff5ee6f46924d3ade12208/tools/vtd_spectrum.py#L460)
 
 - Solves: Random per-channel or a/b noise creates rainbow speckle.
 - Check: Scatter plot a*, b* of one material: a thin line through the hue, not a disc.

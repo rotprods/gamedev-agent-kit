@@ -1342,7 +1342,7 @@
   {
    "title": "Score with one scale and shift, fixed once from the input view",
    "kind": "check",
-   "text": "Register the candidate by view-plane translation and one positive uniform scale taken from one rim in the input picture; apply that same transform to all views. No yaw, roll, depth shift or stretch, no per-model auto-frame. A cylinder 30 % too long and tilted 18° to hide it scored IoU 0.64 under this rule and 1.00 when correct.",
+   "text": "Register the candidate by view-plane translation and one positive uniform scale taken from one rim in the input picture; apply that same transform to all views. No yaw, roll, depth shift or stretch, no per-model auto-frame. A cylinder 30 % too long and tilted 18° to hide it scored IoU 0.64 on the 90° side view under this rule and 1.00 when correct.",
    "why": "Free pose optimisation at scoring hides length errors.",
    "how_to_check": "Make the tilted long control; it must fail.",
    "engines": "Any",
