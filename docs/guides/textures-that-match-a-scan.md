@@ -52,6 +52,7 @@ band_k   = blur(map, s_(k-1)) - blur(map, s_k)              k = 1..8
 G_k      = median of std(band_k) over 64 x 64 tiles of flat, unmarked, covered surface
 ```
 
+`check_grain.py`, in the skill `game-asset-conventions`, measures the bands and compares two textures. We tried it on scans.
 Starting the finest band at the unblurred map is our reading. Compare band by band: one overall variance hides blotches plus
 white noise, which look like clouds with salt.
 
