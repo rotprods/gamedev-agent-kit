@@ -56,7 +56,8 @@ agent does not accept a licence, install or upload without a yes.
 
 Stop when all pass, or after 6 rounds. The same fault twice: change the construction, not the number.
 
-Limits, camera solving and thresholds: [from picture to parts](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/from-picture-to-parts.md). To run the img2threejs program, use
+Limits, camera solving and thresholds: [from picture to parts](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/from-picture-to-parts.md). Fewer triangles:
+[light meshes from heavy ones](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/light-meshes-from-heavy-ones.md). To run the img2threejs program, use
 `img2threejs-pipeline`.
 
 ## Status

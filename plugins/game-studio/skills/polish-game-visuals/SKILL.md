@@ -45,6 +45,9 @@ Numbers, defaults of the engines and a test for each:
 [light and materials](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/light-and-materials.md),
 [ground and wear](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/ground-and-wear.md),
 [water](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/water.md),
+[rain and wet paving](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/rain-and-old-paving.md),
+[shimmer, far shadows and lamps](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/steady-and-cheap-pictures.md),
+[textures that match a scan](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/textures-that-match-a-scan.md),
 [all techniques, one by one](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/technique-atlas.md). Open only the one that the fault needs.
 
 ## 4. One pass

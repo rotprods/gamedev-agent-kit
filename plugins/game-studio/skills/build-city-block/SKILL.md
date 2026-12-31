@@ -42,7 +42,9 @@ the furthest point from the start. Past 2 to 4 km in first person, plan an origi
 Values: [cities and streets](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/cities-and-streets.md),
 [buildings by script](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/buildings-by-script.md),
 [streets on real terrain](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/streets-on-real-terrain.md),
-[ground and wear](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/ground-and-wear.md).
+[ground and wear](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/ground-and-wear.md),
+[stairs and shop fronts](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/stairs-and-shop-fronts.md),
+[rain and old paving](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/rain-and-old-paving.md).
 Trees: `make-game-plants`. Final look: `polish-game-visuals`.
 
 ## 4. Data
