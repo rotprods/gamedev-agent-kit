@@ -5,8 +5,10 @@ How to do one kind of work from start to end. A
 once. A guide says in which order to work.
 
 <!-- auto:guides-list -->
+- [A believable person, drawn in real time](digital-people.md)
 - [A real natural place: rock, water, plants and life](natural-places.md)
 - [A real place, from start to end: the Jefferson Memorial](real-place-example.md)
+- [A rigged character for a game: choose the route, clear the rights, then build](game-characters.md)
 - [Art direction with agents](art-direction-with-agents.md)
 - [Car paint and sun shadows](car-paint-and-sun-shadows.md)
 - [Find wrong geometry before you render it](geometry-checks.md)
@@ -20,6 +22,7 @@ once. A guide says in which order to work.
 - [Modelling engines made for agents](modelling-engines-for-agents.md)
 - [Performance: find what is slow and fix it in order](performance.md)
 - [Scenes and levels](scenes-and-levels.md)
+- [Sound for a game made with agents](game-audio.md)
 - [Split the work between agents](work-with-agents.md)
 - [Textures, light rigs and 2D rigs that an agent can drive](texture-light-and-rig-tools.md)
 - [Unreal Engine with agents](unreal-with-agents.md)

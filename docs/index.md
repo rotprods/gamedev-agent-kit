@@ -14,8 +14,10 @@ Houdini, Godot, DaVinci Resolve and img2threejs.
 
 Guides, one for each kind of work. [How far to trust them, and where they come from](guides/README.md):
 <!-- auto:guides -->
+- [A believable person, drawn in real time](guides/digital-people.md)
 - [A real natural place: rock, water, plants and life](guides/natural-places.md)
 - [A real place, from start to end: the Jefferson Memorial](guides/real-place-example.md)
+- [A rigged character for a game: choose the route, clear the rights, then build](guides/game-characters.md)
 - [Art direction with agents](guides/art-direction-with-agents.md)
 - [Car paint and sun shadows](guides/car-paint-and-sun-shadows.md)
 - [Find wrong geometry before you render it](guides/geometry-checks.md)
@@ -29,6 +31,7 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 - [Modelling engines made for agents](guides/modelling-engines-for-agents.md)
 - [Performance: find what is slow and fix it in order](guides/performance.md)
 - [Scenes and levels](guides/scenes-and-levels.md)
+- [Sound for a game made with agents](guides/game-audio.md)
 - [Split the work between agents](guides/work-with-agents.md)
 - [Textures, light rigs and 2D rigs that an agent can drive](guides/texture-light-and-rig-tools.md)
 - [Unreal Engine with agents](guides/unreal-with-agents.md)
@@ -37,7 +40,7 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 <!-- /auto:guides -->
 On GitHub:
 
-- [Learnings](https://github.com/rotprods/gamedev-agent-kit/tree/main/learnings): <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons from real work
+- [Learnings](https://github.com/rotprods/gamedev-agent-kit/tree/main/learnings): <!-- auto:lesson-count -->71<!-- /auto:lesson-count --> lessons from real work
 - [Skills](https://github.com/rotprods/gamedev-agent-kit/tree/main/.claude/skills)
 - [Templates](https://github.com/rotprods/gamedev-agent-kit/tree/main/templates)
 - [Bridges and their real status](https://github.com/rotprods/gamedev-agent-kit/tree/main/lab/bridges)

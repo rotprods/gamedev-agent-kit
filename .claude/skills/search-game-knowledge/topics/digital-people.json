@@ -1,0 +1,637 @@
+{
+ "topic": "digital-people",
+ "guide": "digital-people.md",
+ "nodes": [
+  {
+   "id": "asset:nobody-webgpu-human",
+   "type": "asset",
+   "label": "nobody, a head drawn in WebGPU",
+   "summary": "MIT code of one 58-year-old man drawn live. Useful to read for skin, eyes, lids, gaze and sweat. Its face tables come from generated portraits.",
+   "tags": [
+    "characters"
+   ],
+   "aliases": [
+    "nobody",
+    "humano en código"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "license:mit-code-with-measured-face-data",
+   "type": "license",
+   "label": "MIT code with face tables from portraits",
+   "summary": "The code is MIT, but the face was measured on Gemini portraits that are not published. A code licence does not settle rights in a likeness.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "likeness rights",
+    "derechos de imagen"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "risk:generated-portrait-provenance",
+   "type": "risk",
+   "label": "Face data of unclear origin",
+   "summary": "Number tables measured from generated or found portraits can carry a likeness. Record the source and rights of every mesh, texture and table.",
+   "tags": [
+    "licence",
+    "risk"
+   ],
+   "aliases": [
+    "face provenance",
+    "procedencia de la cara"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:region-by-region-proportions",
+   "type": "technique",
+   "label": "Compare proportions region by region",
+   "summary": "Name every face region, measure each against the eye spacing on a reference, then compare Lab lightness and redness. Fix the worst region first.",
+   "tags": [
+    "characters",
+    "checking"
+   ],
+   "aliases": [
+    "face proportions",
+    "proporciones de la cara"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:fixed-views-and-lights",
+   "type": "workflow",
+   "label": "Fixed views and lights for faces",
+   "summary": "Judge a face with the same front, 30, 60, profile, below and crop views, in colour and grey, with fixed lights and one lens.",
+   "tags": [
+    "checking"
+   ],
+   "aliases": [
+    "look dev",
+    "vistas fijas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:melanin-blood-skin-colour",
+   "type": "technique",
+   "label": "Skin colour from melanin and blood",
+   "summary": "A thin melanin layer over a blood layer computed over wavelengths. With only a texture, keep the same regional differences and paint no light into it.",
+   "tags": [
+    "skin"
+   ],
+   "aliases": [
+    "subsurface colour",
+    "color de piel"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:regional-skin-gloss",
+   "type": "technique",
+   "label": "Two gloss lobes by face region",
+   "summary": "Narrow and wide GGX lobes with values per region: nose and forehead tighter, cheek and neck wider. The source numbers are alpha, not roughness sliders.",
+   "tags": [
+    "skin"
+   ],
+   "aliases": [
+    "skin roughness map",
+    "rugosidad de la piel"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "principle:alpha-is-roughness-squared",
+   "type": "principle",
+   "label": "GGX alpha is the slider squared",
+   "summary": "Filament and Three.js square the roughness slider. A value given as alpha must be square-rooted before typing it in.",
+   "tags": [
+    "materials"
+   ],
+   "aliases": [
+    "perceptual roughness",
+    "rugosidad perceptual"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/google/filament"
+  },
+  {
+   "id": "technique:multi-scale-skin-diffusion",
+   "type": "technique",
+   "label": "Light spread under skin by colour",
+   "summary": "Burley distances near 0.36, 0.128 and 0.096 mm for red, green and blue at 2% blood, summed as blurs up to 4 mm.",
+   "tags": [
+    "skin"
+   ],
+   "aliases": [
+    "subsurface scattering",
+    "dispersión subsuperficial"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:thin-part-transmission",
+   "type": "technique",
+   "label": "Light through ears and nose wings",
+   "summary": "Transmission by thickness s in mm: (0.47,0.74,0.40)*exp(-(0.89,2.27,3.0)*s), s never under 1.",
+   "tags": [
+    "skin"
+   ],
+   "aliases": [
+    "translucency",
+    "orejas rojas a contraluz"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:pore-relief-to-roughness",
+   "type": "technique",
+   "label": "Pores, two normals and lost variance",
+   "summary": "Smooth the diffuse normal about 0.25 mm, keep gloss detail, and add the slope variance of faded pores to alpha squared.",
+   "tags": [
+    "skin"
+   ],
+   "aliases": [
+    "pores",
+    "poros",
+    "specular antialiasing"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:refractive-cornea-eye",
+   "type": "technique",
+   "label": "Eye with refracting cornea",
+   "summary": "Eyeball 11.6 mm, cornea radius 7.8 mm, index 1.336, iris 5.9 mm radius about 3.1 mm behind the apex. Refract the view ray once.",
+   "tags": [
+    "eyes"
+   ],
+   "aliases": [
+    "eye shader",
+    "shader de ojos"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:under-lid-shade",
+   "type": "technique",
+   "label": "Shade on the eye under the upper lid",
+   "summary": "Two exponential falloffs of 1.9 and 1.25 mm darken the eye below the lid edge to about 0.44, 0.32, 0.26 in RGB.",
+   "tags": [
+    "eyes"
+   ],
+   "aliases": [
+    "eye ambient occlusion",
+    "sombra del párpado"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:wet-line-and-highlight",
+   "type": "technique",
+   "label": "Wet line and one cornea highlight",
+   "summary": "A 0.25 mm strip between lid and eyeball plus one lamp-shaped reflection that lids and lashes can cut.",
+   "tags": [
+    "eyes"
+   ],
+   "aliases": [
+    "meniscus",
+    "catchlight",
+    "brillo del ojo"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:lid-slides-on-eyeball",
+   "type": "technique",
+   "label": "Lids that slide over the eyeball",
+   "summary": "Store skin points around the eye centre as longitude, latitude and height, so lids move on the sphere and the fold stretches gradually.",
+   "tags": [
+    "eyes",
+    "animation"
+   ],
+   "aliases": [
+    "eyelid rig",
+    "párpados",
+    "parpados"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:lid-follows-gaze",
+   "type": "technique",
+   "label": "Lids follow the gaze",
+   "summary": "Upper lid moves about 0.19 mm per degree down and 0.17 up, lower lid much less, with 12 ms of smoothing.",
+   "tags": [
+    "eyes",
+    "animation"
+   ],
+   "aliases": [
+    "lid follow",
+    "párpado sigue la mirada"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:asymmetric-blink",
+   "type": "technique",
+   "label": "Fast close, slow open blink",
+   "summary": "Close 134 ms, hold 4 ms, open slowly; irregular log-normal intervals, some partial and double blinks, some tied to large gaze shifts.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "blink timing",
+    "parpadeo"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:saccade-fixation-gaze",
+   "type": "technique",
+   "label": "Saccades and fixations",
+   "summary": "Jumps of 30 ms plus 2.4 ms per degree, fixations of 0.22 to 0.82 s on eyes and mouth, micro-saccades and short looks away.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "eye darts",
+    "mirada",
+    "sacádicos"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:eyes-lead-head-follows",
+   "type": "technique",
+   "label": "Eyes first, head after",
+   "summary": "The head takes a small share of small turns and most of large ones, arrives in about 0.6 s, and the eyes counter-rotate.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "eye head coordination",
+    "cabeza sigue ojos"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:shared-breath-signal",
+   "type": "technique",
+   "label": "One breath signal, uneven",
+   "summary": "In 1.6 s, out 2.2 s, pause 0.5 s, varied each breath, moving shoulders, chest, head and nostrils together.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "breathing idle",
+    "respiración"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:move-and-hold",
+   "type": "technique",
+   "label": "Move, then hold",
+   "summary": "Pick a random target, ease to it and rest. Constant noise makes the head and body float.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "idle animation",
+    "quietud"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:fixed-step-behaviour",
+   "type": "technique",
+   "label": "Fixed 120 Hz step with blending",
+   "summary": "Run behaviour at 1/120 s and blend the last two states. A filter stepped once per rendered frame can diverge at 30 fps.",
+   "tags": [
+    "animation",
+    "performance"
+   ],
+   "aliases": [
+    "frame rate independence",
+    "independiente de los fps"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:latch-closed-blink",
+   "type": "technique",
+   "label": "Latch the closed blink frame",
+   "summary": "Once a full blink passes its lowest point, draw at least one frame fully closed, at any frame rate.",
+   "tags": [
+    "animation",
+    "performance"
+   ],
+   "aliases": [
+    "blink aliasing",
+    "parpadeo a medias"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:blink-closure-by-frame-rate",
+   "type": "metric",
+   "label": "Highest closure drawn per blink",
+   "summary": "Computed: the worst blink shows 88% closure at 30 fps, 95% at 60, 98% or more at 144. Log it per drawn frame.",
+   "tags": [
+    "checking",
+    "performance"
+   ],
+   "aliases": [
+    "lid closure log",
+    "cierre del párpado"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:mouth-depth-and-enamel",
+   "type": "technique",
+   "label": "Mouth depth and teeth",
+   "summary": "Teeth are warm, not white, edges translucent, enamel reflects 5.6%, inside darkens to about a third at 24 mm.",
+   "tags": [
+    "mouth"
+   ],
+   "aliases": [
+    "teeth shader",
+    "dientes",
+    "boca"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:hair-fibre-lobes",
+   "type": "technique",
+   "label": "Hair fibre shading numbers",
+   "summary": "Index 1.55, scale tilt 2.5 degrees, lengthwise roughness 0.18; uneven strand brightness and darker roots.",
+   "tags": [
+    "hair"
+   ],
+   "aliases": [
+    "hair shader",
+    "pelo"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "technique:sweat-from-pores",
+   "type": "technique",
+   "label": "Sweat that grows from pores",
+   "summary": "Gloss first, then uneven bead clusters by region starting on forehead and upper lip, a few sliding drops; dries in about 20 to 25 s.",
+   "tags": [
+    "skin",
+    "water"
+   ],
+   "aliases": [
+    "sweat",
+    "sudor",
+    "perspiration"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/EddizEge/nobody"
+  },
+  {
+   "id": "symptom:skin-looks-plastic",
+   "type": "symptom",
+   "label": "Skin looks like wax or plastic",
+   "summary": "One roughness, no scattering, or alpha values typed into a roughness slider.",
+   "tags": [
+    "skin"
+   ],
+   "aliases": [
+    "plastic skin",
+    "piel de plástico"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:eyes-look-dead",
+   "type": "symptom",
+   "label": "Eyes look dead",
+   "summary": "Flat iris, white too bright, no shade under the lid, no highlight.",
+   "tags": [
+    "eyes"
+   ],
+   "aliases": [
+    "dead eyes",
+    "ojos muertos",
+    "uncanny"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:blink-never-closes",
+   "type": "symptom",
+   "label": "Blinks look half closed",
+   "summary": "Frame sampling misses the short closed phase at 30 and 60 fps.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "half blink",
+    "no cierra los ojos"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:animation-explodes-at-low-fps",
+   "type": "symptom",
+   "label": "Motion jitters or explodes at low fps",
+   "summary": "An explicit spring filter stepped once per frame is unstable when step times speed is large.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "jitter",
+    "temblor con pocos fps"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:head-turns-like-a-turret",
+   "type": "symptom",
+   "label": "Head turns like a turret",
+   "summary": "Eyes and head start and stop together.",
+   "tags": [
+    "animation"
+   ],
+   "aliases": [
+    "robotic head",
+    "cabeza robótica"
+   ],
+   "evidence": "idea"
+  }
+ ],
+ "edges": [
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "license:mit-code-with-measured-face-data",
+   "rel": "licensed_under",
+   "why": "MIT code, measured data"
+  },
+  {
+   "from": "license:mit-code-with-measured-face-data",
+   "to": "risk:generated-portrait-provenance",
+   "rel": "causes",
+   "why": "tables carry a likeness of unclear rights"
+  },
+  {
+   "from": "workflow:fixed-views-and-lights",
+   "to": "technique:region-by-region-proportions",
+   "rel": "precedes",
+   "why": "comparison needs the same views"
+  },
+  {
+   "from": "technique:region-by-region-proportions",
+   "to": "technique:regional-skin-gloss",
+   "rel": "precedes",
+   "why": "shape before surface"
+  },
+  {
+   "from": "technique:melanin-blood-skin-colour",
+   "to": "symptom:skin-looks-plastic",
+   "rel": "fixes",
+   "why": "regional colour breaks the uniform look"
+  },
+  {
+   "from": "technique:regional-skin-gloss",
+   "to": "symptom:skin-looks-plastic",
+   "rel": "fixes",
+   "why": "two lobes by region"
+  },
+  {
+   "from": "technique:multi-scale-skin-diffusion",
+   "to": "symptom:skin-looks-plastic",
+   "rel": "fixes",
+   "why": "soft light without blurring detail"
+  },
+  {
+   "from": "technique:regional-skin-gloss",
+   "to": "principle:alpha-is-roughness-squared",
+   "rel": "requires",
+   "why": "values are alpha"
+  },
+  {
+   "from": "technique:pore-relief-to-roughness",
+   "to": "technique:regional-skin-gloss",
+   "rel": "improves",
+   "why": "no sparkle and broken highlight"
+  },
+  {
+   "from": "technique:thin-part-transmission",
+   "to": "technique:multi-scale-skin-diffusion",
+   "rel": "improves",
+   "why": "adds back-lit thin parts"
+  },
+  {
+   "from": "technique:refractive-cornea-eye",
+   "to": "symptom:eyes-look-dead",
+   "rel": "fixes",
+   "why": "iris sits under the surface"
+  },
+  {
+   "from": "technique:under-lid-shade",
+   "to": "symptom:eyes-look-dead",
+   "rel": "fixes",
+   "why": "the eye sits in the socket"
+  },
+  {
+   "from": "technique:wet-line-and-highlight",
+   "to": "symptom:eyes-look-dead",
+   "rel": "fixes",
+   "why": "wet and alive"
+  },
+  {
+   "from": "technique:lid-follows-gaze",
+   "to": "technique:lid-slides-on-eyeball",
+   "rel": "requires",
+   "why": "lids must move on the ball"
+  },
+  {
+   "from": "technique:latch-closed-blink",
+   "to": "symptom:blink-never-closes",
+   "rel": "fixes",
+   "why": "guarantees one closed frame"
+  },
+  {
+   "from": "technique:asymmetric-blink",
+   "to": "metric:blink-closure-by-frame-rate",
+   "rel": "measured_by",
+   "why": "closure per drawn frame"
+  },
+  {
+   "from": "technique:fixed-step-behaviour",
+   "to": "symptom:animation-explodes-at-low-fps",
+   "rel": "fixes",
+   "why": "stable step"
+  },
+  {
+   "from": "technique:eyes-lead-head-follows",
+   "to": "symptom:head-turns-like-a-turret",
+   "rel": "fixes",
+   "why": "delay and share"
+  },
+  {
+   "from": "technique:saccade-fixation-gaze",
+   "to": "technique:eyes-lead-head-follows",
+   "rel": "precedes",
+   "why": "gaze drives the head"
+  },
+  {
+   "from": "technique:move-and-hold",
+   "to": "technique:eyes-lead-head-follows",
+   "rel": "improves",
+   "why": "rest between moves"
+  },
+  {
+   "from": "technique:shared-breath-signal",
+   "to": "technique:move-and-hold",
+   "rel": "improves",
+   "why": "small life during holds"
+  },
+  {
+   "from": "technique:sweat-from-pores",
+   "to": "technique:regional-skin-gloss",
+   "rel": "requires",
+   "why": "starts from the dry gloss"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:lid-slides-on-eyeball",
+   "rel": "implements",
+   "why": "kapak_oynat.ts"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:sweat-from-pores",
+   "rel": "implements",
+   "why": "alet/ter"
+  }
+ ]
+}

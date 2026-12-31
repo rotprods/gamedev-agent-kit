@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Skill `game-audio-check` with `check_wav.py`: clipping, peaks, loudness, silence at the start and the join of a loop. An agent
+  cannot hear, so it still asks a person to listen.
+- Three guides: game audio, game characters and digital people. Nobody built a character with them yet.
+- Three lessons: loops that change length, poses shorter than a frame, and springs that explode at a low frame rate.
+- The knowledge graph has a new mark, `computed`: worked out from a formula, and not seen in a game.
 - Three guides: light and materials, performance, and programs for textures, light and rigs. Written from source code and
   documents. No effect was drawn or timed for them.
 - Skill `game-asset-conventions`: `check_texture.py` checks an exported texture: size, channels, colour space, seams, normals and

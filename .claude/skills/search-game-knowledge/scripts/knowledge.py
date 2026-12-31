@@ -55,6 +55,7 @@ RELATIONS = {
 EVIDENCE = {
     "measured": "we have a number of our own",
     "read": "we saw it in the code or the document of the source",
+    "computed": "we worked it out from a formula, and did not see it in a game",
     "reported": "its author says so, and we did not check it",
     "idea": "nobody here has tried it",
 }
