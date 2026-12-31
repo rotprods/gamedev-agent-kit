@@ -55,7 +55,8 @@ Then follow this round:
 1. The builder builds, and writes what is done and what is not.
 2. Scripts run. If one fails, stop there.
 3. An agent that did not build it gets the request and the result, not the explanation.
-4. A refusal goes back as a list with evidence. Three rounds at most. Two failed tries on one fault: change the method.
+4. A refusal goes back as a list with evidence. Three rounds at most, unless the skill of that job
+   gives its own limit. Two failed tries on one fault: change the method.
 
 One writer for each file. Several agents in one scene: [many agents, one scene](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/many-agents-one-scene.md).
 
