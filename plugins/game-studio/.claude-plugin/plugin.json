@@ -1,0 +1,8 @@
+{
+  "name": "game-studio",
+  "description": "Seven workflows for making a game with agents: run the project, polish the picture, turn a photo into an asset, build a street, make plants, make sound and make a first person film.",
+  "version": "0.1.0",
+  "author": { "name": "rotprods", "url": "https://github.com/rotprods" },
+  "license": "MIT",
+  "keywords": ["gamedev", "art-direction", "game-assets", "foliage", "city", "audio", "workflow"]
+}

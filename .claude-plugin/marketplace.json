@@ -9,6 +9,11 @@
       "description": "Model real places in Blender at 1:1 from open data and photos: buildings, natural places and monuments"
     },
     {
+      "name": "game-studio",
+      "source": "./plugins/game-studio",
+      "description": "Seven workflows for making a game with agents: run the project, polish the picture, photo to asset, streets, plants, sound and a first person film"
+    },
+    {
       "name": "superpowers",
       "source": {
         "source": "github",

@@ -1,0 +1,47 @@
+---
+name: make-game-audio
+description: Use when a game, prototype or trailer needs sound effects, music, ambience or spoken lines, when somebody mentions jsfxr, ACE-Step or Kokoro, or when steps sound like a machine gun, loops click or important sounds are lost.
+---
+
+# Make game audio
+
+## 1. Write the event table first
+
+One row for each thing that sounds: id, kind, trigger, strength, loop or not, mono or stereo, number of takes, and most voices at once. The
+game reads the same table.
+
+## 2. Choose the source
+
+| Need | Use | Watch for |
+|---|---|---|
+| Retro pickup, jump, hit | jsfxr | Ask for 16 bits: the default is 8. Use a rate of 44100 or 22050, not 48000. Save the JSON and the WAV |
+| Whoosh, impact, bed | Your own code with a seed | Finite, not silent, exact length |
+| Real steps, doors, cloth | CC0 recordings | Synthesis is weak here |
+| Music | ACE-Step 1.5, local | Lyrics "[Instrumental]" for a bed. The tempo is only a hint: measure it |
+| Voice | Kokoro, local | Lines under 300 characters. A long one is cut without a message |
+
+Settings, first run risks and licences: [game audio](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/game-audio.md). Installing and downloading models needs a yes. Do not
+imitate a real voice without written consent.
+
+## 3. Order
+
+1. Placeholders in the game, and fix the timing with them.
+2. Final sounds: 4 to 8 takes for steps and hits, picked at random but never the same twice, pitch ±5 %, level ±2 dB.
+3. Loops: a whole number of samples, the tail faded into the head. Test the file that you ship: in our test, AAC and Ogg Vorbis came
+   back with another length.
+4. Levels: music 6 to 9 dB under the voice. Set limits of voices for each group, and say who loses.
+5. One line for each file: source, version, prompt or numbers, seed, date and licence.
+
+## 4. Accept it
+
+- [ ] `game-audio-check` passes on every file, with the expected length for loops
+- [ ] In the game, each event of the table makes a signal within a few milliseconds of its cause
+- [ ] 100 sounds in one second: the important one is still there, with no crackle
+- [ ] Each voice line, turned back into text, matches the script
+- [ ] A person listened on a phone speaker and on headphones
+
+An agent can measure sound. It does not approve how it sounds: without a person, write "not heard".
+
+## Status
+
+The settings were read in the code of each project. We measured loops and loudness with ffmpeg, and did not run the three generators.
