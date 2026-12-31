@@ -9,7 +9,7 @@ You cannot hear. A file that exists is not a sound that works. Guide with the me
 `docs/guides/game-audio.md`.
 
 1. Decode the file that ships to PCM WAV: `ffmpeg -i x.ogg -c:a pcm_s16le x.wav`.
-2. Measure it. The program needs only Python:
+2. Measure it. The program needs only Python. `$SKILL` is the folder of this file:
 
    ```bash
    python3 $SKILL/scripts/check_wav.py --max-lead-ms 10 hit.wav

@@ -29,7 +29,7 @@ Cost words: **low** = hardly seen in a frame; **medium** = measure it; **high** 
 | Ambient occlusion | Contact in corners and under objects | Small radius, on indirect light only | Dark halos; darkening open floor | medium | [light and materials](light-and-materials.md) |
 | Baked lighting | Lights and walls that never change | Second UV set, quick test bake, look for leaks | Light applied twice | low per frame; costs memory | [performance](performance.md) |
 | Ray tracing | A fault that cheaper methods cannot fix | One effect, with a fallback you can switch to | The fallback runs and nobody notices | high | not covered yet |
-| Planar reflections | One flat mirror or calm water | Half resolution; hide small objects from it | Expecting resolution to fix a draw-call cost | high: the scene is drawn again | [water](water.md) |
+| Planar reflections | One flat mirror or calm water | Half resolution; hide small objects from it | Expecting resolution to fix a draw-call cost | high: the scene is drawn again | [light and materials](light-and-materials.md) |
 
 ## Air, effects and finish
 
@@ -46,7 +46,7 @@ Cost words: **low** = hardly seen in a frame; **medium** = measure it; **high** 
 | Technique | For | Try first | Usual mistake | Cost | Detail |
 |---|---|---|---|---|---|
 | Frustum culling | Skipping what is outside the view | Look at the sky: do triangles fall? Split big groups | One instance group for a whole forest | low | [performance](performance.md) |
-| Occlusion culling | Rooms and streets that hide a lot | Measure with it on and off | Turned on in open ground, where it only costs | medium; can lose | [cities and streets](cities-and-streets.md), [performance](performance.md) |
+| Occlusion culling | Rooms and streets that hide a lot | Measure with it on and off | Turned on in open ground, where it only costs | medium; can lose | [performance](performance.md) |
 | Draw call batching | CPU limit with many different meshes | Share materials, group by area | Using it when the GPU is the limit | saves CPU | [performance](performance.md) |
 | Procedural instancing | Grass, rocks, trees, bolts | Fixed seed, one group per cell and kind | Visible rows; old bounds after moving | saves CPU | [foliage](foliage.md), [performance](performance.md) |
 | Flat impostors | Very far trees, crowds, buildings | Bake colour and normals; circle it | Crowns thin far away; card seen edge-on | saves triangles, adds overdraw | [foliage](foliage.md) |

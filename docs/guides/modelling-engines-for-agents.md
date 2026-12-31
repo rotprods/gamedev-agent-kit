@@ -55,7 +55,7 @@ Both are young. Learn from them before you depend on them.
 | What | Sculta | Bob |
 |---|---|---|
 | Default export | only the last part changed; use the scene option | only the last part; `--scene` for all |
-| Normal, roughness-metallic and occlusion maps | dropped from a loaded GLB, with a warning | you can give image maps such as `normal_tex=`, by its spec |
+| Normal, roughness-metallic and occlusion maps | dropped from a loaded GLB, with a warning | you can give image maps such as `normal_tex`, by its spec |
 | Skeletons, weights, clips of a loaded GLB | dropped | authored in Bob: written to GLB |
 | Normals and tangents | made again on export | not checked |
 | FBX | needs a local Blender | a separate program |
@@ -131,6 +131,6 @@ Blender. So much of the gap is Blender's start-up: build many parts in one Blend
 
 | Source | Commit | Licence |
 |---|---|---|
-| [Sculta](https://github.com/wrong-nebula/sculta) (version 0.6.0): `./docs/reference/`, `crates/sculta-core/src/boolean.rs` | `36d0cfe` | MIT |
+| [Sculta](https://github.com/wrong-nebula/sculta) (version 0.6.0): its reference pages, `crates/sculta-core/src/boolean.rs` | `36d0cfe` | MIT |
 | [Bob](https://github.com/Bndrwe/bob): `src/spec.txt`, `src/csg.rt`, `tools/install.sh` | `7f6ec91` | MIT |
 | [Sculta issue 928](https://github.com/wrong-nebula/sculta/issues/928) | read 30 December 2026 | |

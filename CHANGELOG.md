@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Skills `performance-triage`, `playtest-probe` and `make-a-game-person`. Each was tried once in writing against the same question
-  without it, with a judge that did not know which was which. A fourth, for meshes made by AI, did not help and is not here.
+- Skills `playtest-probe` and `make-a-game-person`. Each was tried once in writing against the same question
+  without it, with a judge that did not know which was which. Two others, for meshes made by AI and for slow games, helped little or nothing and are not here.
 - Five definitions of subagents in `.claude/agents`: a judge of pictures, an auditor of geometry, one that measures
   performance, one that plays and one that opens sources. None can write files with an edit tool. No orchestrator.
 - Guides: agent roles, chains of work, where to get assets and editor servers. `policies/AGENT_RULES.md` has the written rules.

@@ -21,7 +21,7 @@ claude plugin install real-place-modeler@gamedev-agent-kit
 Después pídelo en español: «Modela el Templo de Debod 1:1 en Blender, por dentro y por fuera», y pega tus
 fotos. El agente te contesta en tu idioma. [Cómo funciona](docs/real-places.md).
 
-El plugin trae tres skills:
+El plugin trae cuatro skills:
 
 | Skill | Para |
 |---|---|
@@ -30,7 +30,7 @@ El plugin trae tres skills:
 | [model-monument](plugins/real-place-modeler/skills/model-monument/SKILL.md) | estatuas, castillos, torres y ruinas, con lo que tienen alrededor |
 | [model-real-building](plugins/real-place-modeler/skills/model-real-building/SKILL.md) | edificios grandes en los que se entra, tiendas y centros comerciales, y el acabado de un interior |
 
-La primera se probó con dos lugares reales. Las otras dos y el método de la roca salen de trabajo real, pero nadie ha
+La primera se probó con dos lugares reales. Las otras tres y el método de la roca salen de trabajo real, pero nadie ha
 hecho todavía un segundo lugar con ellos.
 
 ## Usar las skills
@@ -48,6 +48,9 @@ Hay <!-- auto:lesson-count -->75<!-- /auto:lesson-count --> lecciones de trabajo
 
 Las [guías](docs/guides/README.md) explican cómo hacer cada tipo de trabajo, y
 [este grafo](docs/asset-graph.md) ayuda a encontrar assets gratis con su licencia. También en inglés.
+
+Tu agente puede buscar en español por lo que se ve mal: hay [otro grafo](docs/knowledge.md) que lleva del síntoma a la causa y al
+arreglo. Por ejemplo: `python3 .claude/skills/search-game-knowledge/scripts/knowledge.py search juego lento`.
 
 [Conectar tu primer programa](docs/getting-started.md) · [Seguridad](SECURITY.md) ·
 [Colaborar](CONTRIBUTING.md) · Licencia MIT

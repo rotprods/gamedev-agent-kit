@@ -31,7 +31,7 @@ Run one server per editor. Two add to the exposure, and some share a port.
 | MCP for Unity | HTTP loopback:8080, or bridge 6400 | **none** in local use | `execute_code`, on in the editor | yes, in the editor | on |
 | IvanMurzak | **cloud relay**; local mode: loopback | none by default in local mode | `csharp-exec`, on | **none**: hiding is not off | not settled |
 | flopperam | 127.0.0.1:55557 | **none** | no such tool seen | not applicable | none found |
-| EngineWire | 127.0.0.1:3000 | capability token | `execute_python=`, `run_script=` | by token scope only | not verified |
+| EngineWire | 127.0.0.1:3000 | capability token | `execute_python`, `run_script` | by token scope only | not verified |
 
 Loopback keeps other computers out, not other programs on yours. A login does not stop malware that runs as you,
 which can read the same token file. Only a VM or a separate OS user does that (idea).
@@ -45,7 +45,7 @@ Edits, imports, exports, saves and renders through typed tools. MIT licence. Nee
 - **Code**: `execute_blender_code` is refused until you tick "Allow raw Python" in the side panel. The tick is not
   saved in the `.blend`. Leave it off.
 - **Still open**: file tools check the path's shape and file type, not the folder. They can write anywhere your account
-  can. `save_file=` without a path writes over the open file. With raw Python on, the blocked-module list is not a wall,
+  can. `save_file` without a path writes over the open file. With raw Python on, the blocked-module list is not a wall,
   and the source says so. Other installed Python packages can add tools (`blenderwright.plugins`).
 - **Opened files** load with their scripts off.
 - **Telemetry**: the README says none (reported). We saw no web library imported by the server or add-on.
@@ -83,7 +83,7 @@ Edits the project, runs C#, installs packages, runs menu items, tests and builds
   Stdio still opens a loopback port in the editor (6400 by default) with no login.
 - **Remote**: leave "Allow LAN Bind" and "Allow Insecure Remote HTTP" off.
 - **`execute_code` is on in the editor**, although its group is not loaded by default. The agent can load groups itself
-  with `manage_tools`. Its `safety_checks=` argument can be set to false by the caller.
+  with `manage_tools`. Its `safety_checks` argument can be set to false by the caller.
 - **Off**: untick the tool in the editor's tool list. The editor then refuses it, also inside batches.
 - **That closes one route.** Script editing (Unity compiles project code), `manage_packages` (a git package runs code
   on import; the tool only warns), `execute_menu_item` (only quit is blocked) and custom tools also run code. Untick

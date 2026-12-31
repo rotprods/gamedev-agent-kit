@@ -98,7 +98,7 @@ Change one part and one cause in each round.
 ```
 
 - `from` says how you know each size: `observed`, `inferred` or `unknown`. A critical part may not be `unknown`.
-- A part that does not touch its parent needs `no_touch=` with the reason.
+- A part that does not touch its parent needs `no_touch` with the reason.
 - The checker tests contact on boxes, not on meshes: a ring and the peg that misses it can pass.
 - img2threejs also reads a `parts.json`, but it is a manifest of built parts (**read**). Keep the two apart.
 
@@ -186,7 +186,7 @@ Set these before the first round. They are **idea**, except where marked.
 | Condition | Action |
 |---|---|
 | Every check passes, every critical feature is right, critic finds nothing serious | stop and show it |
-| Same part and same measure fail in 2 rounds | change the construction, not the number |
+| Same part and same measure fail in 2 rounds | change the construction, not the number, once. It is the one exception to "stop after two tries" |
 | A round breaks a check that passed | undo it |
 | 2 rounds on the new construction still fail, or 6 rounds in total | stop (6 in total is the img2threejs default, **read**) |
 | A fault is visible only in a zoom, or under twice the noise | write it down. It never opens a round |
@@ -210,7 +210,7 @@ Do not count on their state files to hold your limits.
 | Parts cutting each other | allowed pairs are skipped (`pairwise_penetration.py` 318-320) |
 | Hinges | axis and rest angle, no limits (`validate_sculpt_spec.py` 1341-1377); none in the kit's pinned commit |
 
-image-to-sculpt runs a fixed plan and only reports pass or fail (`i2s.py` 192-195, `report.py` 203-206). The Pro judge
+image-to-sculpt runs a fixed plan and only reports pass or fail (`i2s.py` 192-195, `report.py` 203-206). The judge
 of dream-loop gets the previous verdict and has no round limit. In blender-agent-skills, "two revisions, then diagnose
 again" is a sentence in a skill, not code.
 

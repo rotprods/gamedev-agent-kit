@@ -61,7 +61,7 @@ blue channel is flat: pass `--flat B` to the check.
 
 Run with numpy at 1024 px, all files passed the check below (measured). The look was not judged.
 
-Material Maker's `rusted_metal=` example does the same with one very hard cut (read). Soften it.
+Material Maker's `rusted_metal` example does the same with one very hard cut (read). Soften it.
 
 ## Material Maker
 
@@ -80,8 +80,8 @@ material_maker --export-material --target "Godot/Godot 4 ORM" --size 2048 -o /ab
 | Exit status | ends with a plain `quit()`. A file that does not load is skipped without a message |
 | `website:<id>` input | downloads a community graph. Its licence is unknown: do not use |
 
-A `.ptex` file is JSON: `nodes` with `name`, `type`, `parameters`, and `connections` with `from`, `from_port=`, `to`,
-`to_port=` (read). Copy a close example from `material_maker/examples/`, change one group of values, export again.
+A `.ptex` file is JSON: `nodes` with `name`, `type`, `parameters`, and `connections` with `from`, `from_port`, `to`,
+`to_port` (read). Copy a close example from `material_maker/examples/`, change one group of values, export again.
 
 ### Targets and files (read: `material.mmg`)
 
@@ -112,9 +112,9 @@ A script runs without a window and repeats exactly. Gaffer's operators depend on
 2. Sky first: Environment Texture through a Mapping node, turn Z in steps of 45 degrees (idea).
 3. Key light, then fill and rim only if a solo render shows a need. Aim each one:
    `obj.rotation_euler = (target - obj.location).to_track_quat('-Z', 'Y').to_euler()` (measured: runs).
-4. Properties in 5.0.1 (measured): `energy`, `color`, `use_temperature=` (off by default), `temperature`
+4. Properties in 5.0.1 (measured): `energy`, `color`, `use_temperature` (off by default), `temperature`
    (800 to 20000 K, default 6500), `exposure` (stops). Older versions lack some: test with `hasattr`.
-5. **Solo renders:** for each lamp set `hide_render=` on all others and the world strength to 0, render small, restore.
+5. **Solo renders:** for each lamp set `hide_render` on all others and the world strength to 0, render small, restore.
    A nearly black pass is a useless lamp. Two equal strong shadows are two keys.
 6. To move view exposure into the lights, multiply every lamp `energy`, emission strength **and world strength** by
    `2 ** exposure`, then set exposure to 0. Count shared lamp data once.
@@ -191,7 +191,8 @@ Dark or foreign fringes: turn on duplicate padding or bleed (idea).
 
 ## How to check an exported texture
 
-`check_texture.py` needs numpy and Pillow. It reads PNG, TGA and JPG, **not EXR**.
+`check_texture.py` is in the folder `scripts` of the skill `game-asset-conventions`. Run the commands below from that folder, with
+full paths to your files. It needs numpy and Pillow. It reads PNG, TGA and JPG, **not EXR**.
 
 ```
 python3 check_texture.py T_Wall_ORM.png --kind orm --size 2048 --pot --tile --from G=rough.png --from B=metal.png
@@ -212,7 +213,7 @@ python3 check_texture.py --self-test
 | Packing | a channel differs from the grey file you name |
 | Sheet margin | a cell of a grid sheet has pixels in its margin |
 
-The self-test ran 15 of 15 cases as expected (measured). Limits: a file with no tag says
+The self-test ran 18 of 18 cases as expected (measured). Limits: a file with no tag says
 nothing about colour space. A seam weaker than the strongest edge inside passes. It does not judge the look.
 
 Then look at it in the engine, tiled 3 by 3, under two lights.

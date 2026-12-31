@@ -81,7 +81,7 @@ Do not paint the sea. Choose the water, and take colour, visibility and fog from
 - Put a white post with a mark each metre. Red goes first. From under water, the daylight on ours fell as `Kd` says, within 0.3 %
   on the coast and 0.14 % in the bay. That checks the program and not the view from above.
 - **Behind a wave there may be sky, or land higher than the water.** Treat both as deep water. Without this, a strip of sky
-  covered 16 to 21 % of the water pixels at the line, and the numeric checks of that day did not see it.
+  covered 16 to 21 % of the water pixels at the line, and our numeric checks did not see it.
 - If you shift the read of the scene with the normal, reject a read that lands on something in front of the water
   (built).
 

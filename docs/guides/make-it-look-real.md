@@ -7,7 +7,7 @@ What to look at, and in which order. Start with the light: it changes more than 
 1. Find where the sun is in the reference photo, with [several conditions at
    once](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/light-and-materials/find-the-sun-with-several-conditions.md).
 2. Compare a wall in the sun with the same wall in the shade, in the photo and in the render. The author of
-   gary-hometown-3d measured that on real old walls the shade was only 0.7 to 1.8 stops darker, and a little
+   [gary-hometown-3d](https://github.com/garycaogan/gary-hometown-3d), a public project, measured that on real old walls the shade was only 0.7 to 1.8 stops darker, and a little
    blue. The first render of that project had 4 stops, and yellow shade.
 3. Only then change materials.
 

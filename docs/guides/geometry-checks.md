@@ -55,9 +55,11 @@ Why the total is not enough, in four parts that the first version of the script 
 2026, a plate with cut corners grows during a union: 162.8 mm wide in place of 120. The result is closed, so a
 check of edges accepts it. We made a mesh with the same fault, and `--op union` rejects it.
 
-## Between parts: ideas
+## Between parts
 
-The script does not know which parts should touch. It only notes surfaces that cross.
+`check_prop.py` does not know which parts should touch. It only notes surfaces that cross. `check_gaps.py`, of the same skill, reads
+the list of parts and finds parts in the air and gaps with **boxes**, so a round part can pass and still show a gap. The rest
+of this table is ideas.
 
 Write each contact in the list of parts: resting, clear, pressed or welded, with a limit in millimetres.
 

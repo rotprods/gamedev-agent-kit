@@ -16,7 +16,7 @@ menu. If you cannot get in (pointer lock, fullscreen), the game is not assessed;
 ## Level 1: it responds
 
 - Record with no input first. A change counts only above that noise (start with 3 times its 95th percentile).
-- For each action: wait 0.9 s, press for 90 ms, watch 1.2 s.
+- For each action: wait 0.9 s, press for 90 ms (hold movement keys 0.6 s), watch 1.2 s.
 - The change must also beat the largest change in the same length of time just before the press. Idle animation and
   weather pass the first test and fail this one.
 - Sound counts if it is over 2 times the recent level and audible.
@@ -47,10 +47,14 @@ Stay silent. Write what they do. Polite praise is not evidence.
 - NO-SIGNAL: no warning sign and no person yet.
 - KEEP: a new person finished without help and chose to go on.
 
+The subagent `playtest-prober` runs levels 0 to 2 only. Its RESPONDS is not KEEP, and its NOT EVALUATED is NOT ASSESSED here.
+
 Never write "fun" from bot runs. List the levels run and not run.
 
 ## Status
 
 Tried once in writing: how to test a small browser game. The two test plans made with this skill had all nine points of a list
 written before; the two made without it had about half. They lacked the measure with no input first, and the rule that
-"I could not test it" is not a pass. The numbers come from other people's code. Nobody has tested a game with it yet.
+"I could not test it" is not a pass. The numbers come from other people's code. Nobody has tested a game with
+it yet. In an older test, three agents without any skill found the three defects that we had hidden in a small game: what this one adds is
+an honest report, not a sharper eye.
