@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Four guides: foliage, cities and streets, ground and wear, and an atlas of 27 techniques. The tests of wear are ours, on one
+  box. The rest was read in source code, and nobody has run it here.
+- Four lessons about wear seen from far away and about judges of images.
 - Skill `game-audio-check` with `check_wav.py`: clipping, peaks, loudness, silence at the start and the join of a loop. An agent
   cannot hear, so it still asks a person to listen.
 - Three guides: game audio, game characters and digital people. Nobody built a character with them yet.

@@ -1,0 +1,807 @@
+{
+ "topic": "world",
+ "guide": "cities-and-streets.md",
+ "nodes": [
+  {
+   "id": "tool:earth-online",
+   "type": "tool",
+   "label": "Earth Online",
+   "summary": "San Francisco game in Rust and wgpu. Source to learn city streaming, far levels, windows, crowds and tree impostors from. Do not copy code: several parts are under the Unreal EULA.",
+   "tags": [
+    "city",
+    "source"
+   ],
+   "aliases": [
+    "earthonline",
+    "ciudad abierta"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/duolahypercho/earthonline"
+  },
+  {
+   "id": "technique:two-sided-leaf-model",
+   "type": "technique",
+   "label": "One two-sided leaf model",
+   "summary": "Use the same leaf shading (rough front, diffuse back, transmission, shadow) at every distance and on grass, so level switches do not change brightness.",
+   "tags": [
+    "foliage",
+    "material"
+   ],
+   "aliases": [
+    "leaf shader",
+    "translucency",
+    "material de hoja"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:leaf-area-conservation",
+   "type": "technique",
+   "label": "Keep leaf area when thinning",
+   "summary": "If a share q of leaves is kept, scale each by 1/sqrt(q), at most 1.41 times, so crown coverage stays.",
+   "tags": [
+    "foliage",
+    "lod"
+   ],
+   "aliases": [
+    "thinning",
+    "conservar area"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:coverage-preserving-mips",
+   "type": "technique",
+   "label": "Coverage preserving mipmaps",
+   "summary": "For each mip level, scale alpha until the share of texels passing the alpha test matches level 0, so cutout foliage does not dissolve far away.",
+   "tags": [
+    "foliage",
+    "texture"
+   ],
+   "aliases": [
+    "alpha coverage",
+    "mipmaps cobertura"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:weighted-view-pass",
+   "type": "technique",
+   "label": "Impostor pass by weighted view share",
+   "summary": "Test each blended impostor view alone and pass the pixel with a dithered probability equal to the weighted share that passed; mean coverage is kept where views disagree.",
+   "tags": [
+    "impostor"
+   ],
+   "aliases": [
+    "full far crowns",
+    "cobertura de impostor"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:octahedral-impostors",
+   "type": "technique",
+   "label": "Hemi-octahedral impostors",
+   "summary": "Bake 8x8 views of a tree with colour at 64 px and normal and depth at 32 px; blend the 3 nearest with one parallax step.",
+   "tags": [
+    "impostor",
+    "lod"
+   ],
+   "aliases": [
+    "impostores octaedricos",
+    "billboard"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:screen-size-lod",
+   "type": "technique",
+   "label": "Switch level by size on screen",
+   "summary": "Change level when the object covers a set number of pixels, not at a set distance, with a dithered cross-fade.",
+   "tags": [
+    "lod"
+   ],
+   "aliases": [
+    "nivel por pantalla"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:dithered-lod-crossfade",
+   "type": "technique",
+   "label": "Dithered cross-fade band",
+   "summary": "Draw both levels in a distance band with complementary screen-door dither; the far share grows with distance, so nothing pops.",
+   "tags": [
+    "lod"
+   ],
+   "aliases": [
+    "dither",
+    "fundido entre niveles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:crown-sky-shade",
+   "type": "technique",
+   "label": "Sky shade under crowns",
+   "summary": "Block sky light, not only sun, under crowns with a crown cover map read by ground, walls, grass and people.",
+   "tags": [
+    "foliage",
+    "light"
+   ],
+   "aliases": [
+    "ambient occlusion canopy",
+    "sombra de copa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:clumped-lawn",
+   "type": "technique",
+   "label": "Clumped lawn over a real floor",
+   "summary": "Blades grouped in clumps with shared height and colour, straw mixed in, over a floor material of thatch and soil.",
+   "tags": [
+    "grass"
+   ],
+   "aliases": [
+    "lawn",
+    "cesped",
+    "hierba"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:one-wind-field",
+   "type": "technique",
+   "label": "One wind field",
+   "summary": "One wind drives trees, grass and litter with gusts that cross the scene; move rigid branches and turn leaves at the stalk.",
+   "tags": [
+    "wind"
+   ],
+   "aliases": [
+    "sway",
+    "viento"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:vertex-colour-sway",
+   "type": "technique",
+   "label": "Vertex colour sway shader",
+   "summary": "Paint how much each vertex may move, then add per-axis sine offsets in the vertex shader in world space. Cheap tree wind.",
+   "tags": [
+    "wind",
+    "shader"
+   ],
+   "aliases": [
+    "tree sway",
+    "balanceo de arboles"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot-docs/blob/c8f2332886da21343019345a29ba1c574d434576/tutorials/shaders/making_trees.rst"
+  },
+  {
+   "id": "symptom:lollipop-trees",
+   "type": "symptom",
+   "label": "All trees are one lollipop",
+   "summary": "Pole, sticks and balls, variants of almost one height. Fix structure and real size range before colour or shading.",
+   "tags": [
+    "foliage"
+   ],
+   "aliases": [
+    "arboles iguales",
+    "fake trees"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:tree-crowns-thin-far-away",
+   "type": "symptom",
+   "label": "Crowns thin far away",
+   "summary": "Distant crowns lose outline from mip alpha loss, a test on blended impostor views, or dropped leaves with no growth.",
+   "tags": [
+    "foliage",
+    "lod"
+   ],
+   "aliases": [
+    "copas ralas",
+    "thin canopy"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:trees-float-on-bright-ground",
+   "type": "symptom",
+   "label": "Trees float on bright ground",
+   "summary": "Ground under a crown gets nearly all the sky light, so the tree looks pasted on.",
+   "tags": [
+    "foliage",
+    "light"
+   ],
+   "aliases": [
+    "arboles flotan"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:grass-looks-like-ribbon",
+   "type": "symptom",
+   "label": "Grass looks like plastic ribbon",
+   "summary": "Blades far wider than real ones and a single green with no straw.",
+   "tags": [
+    "grass"
+   ],
+   "aliases": [
+    "cesped de plastico"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:metric-tile-streaming",
+   "type": "technique",
+   "label": "Metric tiles with load and drop radii",
+   "summary": "Cut the city in metre tiles; load within one radius, drop past a larger one, build on workers, upload under a byte budget.",
+   "tags": [
+    "streaming"
+   ],
+   "aliases": [
+    "tiles",
+    "carga por teselas",
+    "chunk loading"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:upload-budget",
+   "type": "technique",
+   "label": "GPU upload byte budget",
+   "summary": "Write at most a set number of bytes per frame, split by buffer ranges and texture rows, and switch a level on only when resident.",
+   "tags": [
+    "streaming",
+    "performance"
+   ],
+   "aliases": [
+    "upload budget",
+    "presupuesto de subida"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hierarchical-lod",
+   "type": "technique",
+   "label": "Far levels for a city (HLOD)",
+   "summary": "Near building, merged 256 m cell, merged 2 km district, footprint box only while nothing else is loaded; chosen per building on the GPU.",
+   "tags": [
+    "lod",
+    "city"
+   ],
+   "aliases": [
+    "HLOD",
+    "niveles lejanos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:launch-grows-with-world",
+   "type": "risk",
+   "label": "Launch time grows with the world",
+   "summary": "Stages that rebuild the whole city at start make launch scale with world size. Cache per stage and build near the camera.",
+   "tags": [
+    "streaming"
+   ],
+   "aliases": [
+    "slow startup",
+    "arranque lento"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:interior-mapping",
+   "type": "technique",
+   "label": "Interior mapping for windows",
+   "summary": "A pane shader traces the view ray into a virtual room, giving depth without geometry.",
+   "tags": [
+    "windows",
+    "shader"
+   ],
+   "aliases": [
+    "fake interiors",
+    "ventanas con profundidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:transmittance-squared",
+   "type": "technique",
+   "label": "Daytime room times transmittance squared",
+   "summary": "Scale the room behind glass by visible transmittance squared, then add two-surface Fresnel reflection (about 8 % head on).",
+   "tags": [
+    "windows"
+   ],
+   "aliases": [
+    "glowing windows",
+    "ventanas brillantes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:small-pane-tilt",
+   "type": "technique",
+   "label": "Very small pane tilt",
+   "summary": "Tilt reflective panes about 0.13 degrees with slight bow; near 0.8 degrees a facade reflects as a checker.",
+   "tags": [
+    "windows",
+    "reflection"
+   ],
+   "aliases": [
+    "curtain wall",
+    "reflejo damero"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:real-rooms-near-windows",
+   "type": "technique",
+   "label": "Real small rooms behind near panes",
+   "summary": "Instanced rooms of about 88 triangles plus furniture behind ground floor glass within about 56 to 58 m, culled on the GPU.",
+   "tags": [
+    "windows"
+   ],
+   "aliases": [
+    "interiores 3d"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:building-age-record",
+   "type": "technique",
+   "label": "One age record per building",
+   "summary": "Seed, wear, paint age, orientation, ground height and storey data drive every weathering mask together.",
+   "tags": [
+    "facade"
+   ],
+   "aliases": [
+    "weathering record",
+    "fachadas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:no-streak-without-source",
+   "type": "principle",
+   "label": "No streak without a source",
+   "summary": "Draw run-off only below something that sheds water, such as a sill or coping.",
+   "tags": [
+    "facade"
+   ],
+   "aliases": [
+    "rain streaks",
+    "chorretones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:procedural-city-looks-boxy",
+   "type": "symptom",
+   "label": "Generated city looks like boxes",
+   "summary": "Window grid on flat boxes. Add ground floors, recesses, cornices and roof objects before materials and light.",
+   "tags": [
+    "city"
+   ],
+   "aliases": [
+    "ciudad de cajas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:place-hour-population",
+   "type": "technique",
+   "label": "People by place and hour",
+   "summary": "Density follows street use and an hourly curve, gathered at crossings, stops and doors, with no extra characters.",
+   "tags": [
+    "crowd"
+   ],
+   "aliases": [
+    "crowd density",
+    "gente por hora"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:crowd-body-budget",
+   "type": "technique",
+   "label": "Crowd body budget by quality",
+   "summary": "A cap on drawn walkers with an instanced distance and a far figure distance, for example 40 bodies, 38 m and 55 m at medium.",
+   "tags": [
+    "crowd",
+    "performance"
+   ],
+   "aliases": [
+    "NPC budget",
+    "limite de peatones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:view-cone-spawn",
+   "type": "technique",
+   "label": "Spawn hidden from the camera",
+   "summary": "Create walkers behind walls from 24 m, outside the view cone from 36 m, inside it only past 115 m, walking inward.",
+   "tags": [
+    "crowd",
+    "traffic"
+   ],
+   "aliases": [
+    "npc pop in",
+    "aparicion de peatones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:clock-driven-signals",
+   "type": "technique",
+   "label": "Traffic lights from the clock",
+   "summary": "Signal state is a pure function of simulation time and junction shape; walk starts only if the time left covers the crossing.",
+   "tags": [
+    "traffic"
+   ],
+   "aliases": [
+    "traffic lights",
+    "semaforos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:keyed-random-agents",
+   "type": "technique",
+   "label": "Keyed random per agent and leg",
+   "summary": "Each choice is a random draw keyed by agent id and counter, so results do not depend on update order or threads.",
+   "tags": [
+    "crowd",
+    "determinism"
+   ],
+   "aliases": [
+    "deterministic NPC",
+    "trafico determinista"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:busy-street-looks-dead",
+   "type": "symptom",
+   "label": "Many people, no life",
+   "summary": "An even random spread of walkers and cars. Gather them at causes and follow the hour.",
+   "tags": [
+    "crowd"
+   ],
+   "aliases": [
+    "calle sin vida"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:frame-time",
+   "type": "metric",
+   "label": "Frame time per camera path",
+   "summary": "Median, 95th percentile and worst frame on fixed paths at fixed resolution, CPU and GPU apart.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "fps",
+    "tiempo de frame"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:abba-frame-cost",
+   "type": "workflow",
+   "label": "Off, on, on, off cost test",
+   "summary": "Measure a feature off, on, on, off on one build; a difference inside each side's spread is noise.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "ABBA",
+    "coste de efecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:float-step",
+   "type": "metric",
+   "label": "Float step far from origin",
+   "summary": "32 bit positions step about 1 mm at 8 to 16 km; Godot advises 2 to 4 km for first person without double precision.",
+   "tags": [
+    "precision"
+   ],
+   "aliases": [
+    "jitter",
+    "temblor lejos del origen"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot-docs/blob/c8f2332886da21343019345a29ba1c574d434576/tutorials/physics/large_world_coordinates.rst"
+  },
+  {
+   "id": "technique:origin-rebasing",
+   "type": "technique",
+   "label": "Moving render and physics origin",
+   "summary": "Keep data tile relative, move the origin past about 1 km by whole tiles, and shift history, shadows and physics together. A plan in Earth Online, not built there.",
+   "tags": [
+    "precision"
+   ],
+   "aliases": [
+    "floating origin",
+    "origen flotante"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:matched-capture-loop",
+   "type": "workflow",
+   "label": "Switch, matched captures, blind judge",
+   "summary": "One change behind a switch, captured off and on with equal settings, judged blind and repeated by a second party before it counts as done.",
+   "tags": [
+    "method"
+   ],
+   "aliases": [
+    "visual QA loop",
+    "bucle de revision"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:automatic-score-cannot-approve-realism",
+   "type": "principle",
+   "label": "An image score cannot approve realism",
+   "summary": "Edge or histogram statistics only catch regressions; people judge the look.",
+   "tags": [
+    "method"
+   ],
+   "aliases": [
+    "metrica automatica"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:mixed-licence-repository",
+   "type": "risk",
+   "label": "One badge, several licences",
+   "summary": "A repository shown as Apache-2.0 holds Unreal-derived code, ODbL data and mixed assets. Read every licence map before reuse.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "licencias mezcladas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:unreal-eula",
+   "type": "license",
+   "label": "Unreal Engine EULA code inside a repo",
+   "summary": "Ported Unreal code may be used only as Licensed Technology under the EULA, also in binaries with the feature off.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "EULA Unreal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:odbl-openstreetmap",
+   "type": "license",
+   "label": "ODbL 1.0 for OpenStreetMap",
+   "summary": "Visible credit required. A changed database stays ODbL and may have to be offered even if only works made from it are shipped.",
+   "tags": [
+    "license",
+    "data"
+   ],
+   "aliases": [
+    "OSM",
+    "atribucion"
+   ],
+   "evidence": "read",
+   "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  {
+   "id": "license:apache-2",
+   "type": "license",
+   "label": "Apache 2.0",
+   "summary": "Permissive code licence. Keep the notices and say what you changed. It covers the code, not data or parts that came from others.",
+   "evidence": "read",
+   "tags": [
+    "licence"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:leaf-area-conservation",
+   "to": "symptom:tree-crowns-thin-far-away",
+   "rel": "fixes",
+   "why": "Survivors cover the lost area"
+  },
+  {
+   "from": "technique:coverage-preserving-mips",
+   "to": "symptom:tree-crowns-thin-far-away",
+   "rel": "fixes",
+   "why": "Alpha loss in mips"
+  },
+  {
+   "from": "technique:weighted-view-pass",
+   "to": "symptom:tree-crowns-thin-far-away",
+   "rel": "fixes",
+   "why": "Disagreeing views no longer erode"
+  },
+  {
+   "from": "technique:weighted-view-pass",
+   "to": "technique:octahedral-impostors",
+   "rel": "part_of",
+   "why": "Impostor outline test"
+  },
+  {
+   "from": "technique:coverage-preserving-mips",
+   "to": "technique:octahedral-impostors",
+   "rel": "part_of",
+   "why": "Used by the bake"
+  },
+  {
+   "from": "technique:crown-sky-shade",
+   "to": "symptom:trees-float-on-bright-ground",
+   "rel": "fixes",
+   "why": "Blocks sky light under crowns"
+  },
+  {
+   "from": "technique:clumped-lawn",
+   "to": "symptom:grass-looks-like-ribbon",
+   "rel": "fixes",
+   "why": "Width, straw and clumps"
+  },
+  {
+   "from": "technique:vertex-colour-sway",
+   "to": "technique:one-wind-field",
+   "rel": "implements",
+   "why": "Cheap form of tree wind"
+  },
+  {
+   "from": "technique:screen-size-lod",
+   "to": "technique:dithered-lod-crossfade",
+   "rel": "requires",
+   "why": "A switch needs a fade"
+  },
+  {
+   "from": "technique:octahedral-impostors",
+   "to": "technique:hierarchical-lod",
+   "rel": "part_of",
+   "why": "Far trees"
+  },
+  {
+   "from": "tool:earth-online",
+   "to": "technique:hierarchical-lod",
+   "rel": "implements",
+   "why": "hlod.rs"
+  },
+  {
+   "from": "tool:earth-online",
+   "to": "technique:octahedral-impostors",
+   "rel": "implements",
+   "why": "impostor_bake.rs"
+  },
+  {
+   "from": "technique:dithered-lod-crossfade",
+   "to": "technique:hierarchical-lod",
+   "rel": "part_of",
+   "why": "Level switching"
+  },
+  {
+   "from": "technique:hierarchical-lod",
+   "to": "technique:metric-tile-streaming",
+   "rel": "requires",
+   "why": "Cells must stream"
+  },
+  {
+   "from": "technique:upload-budget",
+   "to": "technique:metric-tile-streaming",
+   "rel": "part_of",
+   "why": "Avoids stutter"
+  },
+  {
+   "from": "technique:metric-tile-streaming",
+   "to": "risk:launch-grows-with-world",
+   "rel": "fixes",
+   "why": "Work grows with the view"
+  },
+  {
+   "from": "technique:transmittance-squared",
+   "to": "technique:interior-mapping",
+   "rel": "improves",
+   "why": "No glowing rooms by day"
+  },
+  {
+   "from": "technique:small-pane-tilt",
+   "to": "technique:interior-mapping",
+   "rel": "improves",
+   "why": "Clean reflections"
+  },
+  {
+   "from": "technique:real-rooms-near-windows",
+   "to": "technique:interior-mapping",
+   "rel": "alternative_to",
+   "why": "For the nearest panes"
+  },
+  {
+   "from": "technique:building-age-record",
+   "to": "principle:no-streak-without-source",
+   "rel": "implements",
+   "why": "Sills are in the record"
+  },
+  {
+   "from": "technique:interior-mapping",
+   "to": "symptom:procedural-city-looks-boxy",
+   "rel": "improves",
+   "why": "Depth in windows"
+  },
+  {
+   "from": "technique:place-hour-population",
+   "to": "symptom:busy-street-looks-dead",
+   "rel": "fixes",
+   "why": "People have reasons"
+  },
+  {
+   "from": "technique:clock-driven-signals",
+   "to": "technique:place-hour-population",
+   "rel": "improves",
+   "why": "Signals group people and cars"
+  },
+  {
+   "from": "technique:view-cone-spawn",
+   "to": "technique:crowd-body-budget",
+   "rel": "requires",
+   "why": "Few bodies move around the player"
+  },
+  {
+   "from": "technique:keyed-random-agents",
+   "to": "technique:place-hour-population",
+   "rel": "improves",
+   "why": "Repeatable tests"
+  },
+  {
+   "from": "workflow:abba-frame-cost",
+   "to": "metric:frame-time",
+   "rel": "measured_by",
+   "why": "Uses frame time"
+  },
+  {
+   "from": "technique:origin-rebasing",
+   "to": "metric:float-step",
+   "rel": "improves",
+   "why": "Keeps numbers small"
+  },
+  {
+   "from": "workflow:matched-capture-loop",
+   "to": "principle:automatic-score-cannot-approve-realism",
+   "rel": "implements",
+   "why": "Judges are blind and human for the pass"
+  },
+  {
+   "from": "tool:earth-online",
+   "to": "risk:mixed-licence-repository",
+   "rel": "causes",
+   "why": "Several licences"
+  },
+  {
+   "from": "tool:earth-online",
+   "to": "license:unreal-eula",
+   "rel": "licensed_under",
+   "why": "ported parts only"
+  },
+  {
+   "from": "tool:earth-online",
+   "to": "license:apache-2",
+   "rel": "licensed_under",
+   "why": "own code only; parts ported from Unreal are under its EULA and map data under ODbL"
+  }
+ ]
+}
