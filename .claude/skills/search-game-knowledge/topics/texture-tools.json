@@ -514,6 +514,41 @@
    ],
    "evidence": "read",
    "url": "https://github.com/jaisurya-dev-art/rigby2d"
+  },
+  {
+   "id": "tool:check-glb",
+   "type": "tool",
+   "label": "check_glb.py",
+   "summary": "Checks an exported .glb or .gltf without an engine: size, axes, origin, UVs, textures, weights, animation, faces against normals. In the skill game-asset-conventions. Tried on 82 published models.",
+   "tags": [
+    "gltf",
+    "export",
+    "checking"
+   ],
+   "aliases": [
+    "validate glb",
+    "comprobar glb",
+    "revisar exportacion",
+    "wrong size in engine"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "tool:make-texture",
+   "type": "tool",
+   "label": "make_texture.py",
+   "summary": "Makes tiling noise, cells, scratches and wear from a seed, and normal, cavity and ORM maps from a height. In the skill game-asset-conventions. Wear covers exactly the share asked for.",
+   "tags": [
+    "texture",
+    "python"
+   ],
+   "aliases": [
+    "seamless noise",
+    "crear textura",
+    "desgaste",
+    "height to normal"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -726,6 +761,24 @@
    "to": "engine:godot",
    "rel": "part_of",
    "why": "engine feature"
+  },
+  {
+   "from": "symptom:export-missing-or-blank",
+   "to": "tool:check-glb",
+   "rel": "measured_by",
+   "why": "opens every picture that the file names"
+  },
+  {
+   "from": "symptom:visible-seam",
+   "to": "tool:make-texture",
+   "rel": "fixes",
+   "why": "every map that it makes repeats, and it refuses a height that does not"
+  },
+  {
+   "from": "tool:make-texture",
+   "to": "technique:texture-check",
+   "rel": "requires",
+   "why": "the check says if the result tiles and is packed right"
   }
  ]
 }

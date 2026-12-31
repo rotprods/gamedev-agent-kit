@@ -604,6 +604,23 @@
    "label": "PartCrafter",
    "summary": "One image to 1-16 separate untextured marching-cubes meshes. Its MIT repository holds a file under a Tencent licence that excludes the EU.",
    "evidence": "read"
+  },
+  {
+   "id": "tool:check-clothes",
+   "type": "tool",
+   "label": "check_clothes.py",
+   "summary": "Finds in Blender, pose by pose, skin through cloth, holes over hidden skin, loose cloth and bad weights. In the skill make-a-game-person. Tried on made shapes only.",
+   "tags": [
+    "clothes",
+    "blender",
+    "checking"
+   ],
+   "aliases": [
+    "clothes clipping test",
+    "piel atraviesa la ropa",
+    "comprobar ropa"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -762,6 +779,12 @@
    "to": "tool:partcrafter",
    "rel": "works_in",
    "why": "same score the training filter used"
+  },
+  {
+   "from": "symptom:garment-does-not-follow",
+   "to": "tool:check-clothes",
+   "rel": "measured_by",
+   "why": "compares weights and distance to the skin in each pose"
   }
  ]
 }

@@ -478,6 +478,22 @@
    "label": "Blender",
    "summary": "3D editor. Editor servers run Python or typed tools inside it with the rights of the logged-in account.",
    "evidence": "read"
+  },
+  {
+   "id": "tool:check-motion",
+   "type": "tool",
+   "label": "check_motion.py",
+   "summary": "Finds sliding or sunk feet, changing bones, jumps, bad loops and machine-like camera shake from joint positions. In the skill make-a-game-person. Tried on made motion only.",
+   "tags": [
+    "animation",
+    "checking"
+   ],
+   "aliases": [
+    "foot skate test",
+    "pies que resbalan",
+    "comprobar animacion"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -594,6 +610,12 @@
    "to": "metric:photo-span",
    "rel": "alternative_to",
    "why": "Judges or numbers against the same photos"
+  },
+  {
+   "from": "symptom:machine-like-shake",
+   "to": "tool:check-motion",
+   "rel": "measured_by",
+   "why": "finds one or two strong frequencies, repetition and constant strength"
   }
  ]
 }

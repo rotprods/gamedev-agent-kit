@@ -53,6 +53,35 @@ With `--tile`, a strong line exactly on the border looks like a seam: it fails u
 can still pass if more than one row or column in ten has a strong step, as with small bricks. Its self-test has 23 cases. It was not tried on the export of a real
 project.
 
+### Make tiling maps from a seed
+
+Grey in, white is high. The same command gives the same file. It needs numpy and Pillow.
+
+```bash
+python3 $SKILL/scripts/make_texture.py noise h.png --size 1024 --cells 8 --octaves 5 --seed 1
+python3 $SKILL/scripts/make_texture.py wear w.png --share 0.02 --edges h.png --seed 1
+python3 $SKILL/scripts/make_texture.py normal h.png T_Rock_N.png --width-m 2 --depth-m 0.02 --green up
+python3 $SKILL/scripts/make_texture.py ao h.png ao.png --width-m 2 --depth-m 0.02
+python3 $SKILL/scripts/make_texture.py orm T_Rock_ORM.png --ao ao.png --rough h.png --metal 0
+```
+
+It also makes `cells`, `scratches` and `slopeblur`. Wear covers exactly the `--share` that you ask for. The occlusion is a guess from
+the height, not from rays. Run `check_texture.py --tile` on the result, and look at it: a number cannot say that it looks right.
+
+## The exported file
+
+Check the `.glb` or `.gltf` itself before an engine opens it. It needs only Python:
+
+```bash
+python3 $SKILL/scripts/check_glb.py SM_Crate_01.glb --size 1,2,0.5 --origin base --max-tris 5000 --names
+python3 $SKILL/scripts/check_glb.py SK_Guard.glb --skin --animation --textured --pot --max-texture 2048
+```
+
+`--size` is width, height, depth in metres with Y up, which is X, Z, Y in Blender. It finds a wrong unit or axis, an origin that moved,
+missing UVs or pictures, faces against their normals, broken weights and an animation where nothing moves. On 82 published models it
+refuses three, for bad triangles or UVs. Draco and meshopt cannot be read: export without them. It does not see holes, overlapping UVs or
+a mesh turned inside out together with its normals.
+
 ## Git LFS
 
 ```bash

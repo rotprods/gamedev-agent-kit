@@ -277,6 +277,23 @@
    "label": "Unity Editor",
    "summary": "Game editor. Project C# compiles and runs in the editor, so writing a script file is a way to run code.",
    "evidence": "read"
+  },
+  {
+   "id": "tool:check-blend",
+   "type": "tool",
+   "label": "check_blend.py",
+   "summary": "Reads a .blend for what a picture hides: empty slots, lost images, wrong colour space, scale not applied, broken drivers, shape keys that the export drops. In the skill blender-mcp.",
+   "tags": [
+    "blender",
+    "export",
+    "checking"
+   ],
+   "aliases": [
+    "audit blend file",
+    "revisar archivo blender",
+    "shape keys lost"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [

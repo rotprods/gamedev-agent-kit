@@ -39,6 +39,29 @@ In the engine, at real camera distance: neutral face shows no mood; profile matc
 turn and meet one point; no holes in a crouch; frame time holds with the full cast; source, commit, licences and
 consent reference are recorded.
 
+## Check by number
+
+`$SKILL` is the folder of this file. Clothes and body, in a `.blend`, at rest and in poses (needs the `bpy` module, or Blender):
+
+```bash
+python3 $SKILL/scripts/check_clothes.py person.blend --body Body --garment Shirt Trousers --poses poses.json
+blender -b --factory-startup -P $SKILL/scripts/check_clothes.py -- person.blend --body Body --garment Shirt --frames 1 20
+```
+
+`poses.json` holds degrees in the axes of each bone: `{"crouch": {"thigh.L": [90, 0, 0], "shin.L": [-110, 0, 0]}}`. It reports skin through
+cloth, holes where skin was hidden, loose cloth and bad weights.
+
+Motion, from joint positions in world space (needs numpy; `--help` shows the format):
+
+```bash
+python3 $SKILL/scripts/check_motion.py clip walk.json --loop
+python3 $SKILL/scripts/check_motion.py camera handheld.json
+```
+
+It reports sliding or sunk feet, bones that change length, jumps, a bad loop and a camera shake that a machine made. Name the ankles as
+feet: a toe joint gives false alarms unless you also give `contact`. Both were tried only on made shapes and made motion, never on a real
+character or a real capture. "No fault found" does not mean that it looks right: look at the renders too.
+
 ## Status
 
 Written from licences, documents and source code. Tried once in writing, with a request to copy a friend from a photo: the two

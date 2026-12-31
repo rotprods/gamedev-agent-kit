@@ -2,7 +2,7 @@
 
 <!-- Made by knowledge.py, of the skill search-game-knowledge. Do not edit. -->
 
-It comes from a graph of 747 pieces of knowledge and 653 relations.
+It comes from a graph of 753 pieces of knowledge and 663 relations.
 To ask it from your agent, use the skill
 [search-game-knowledge](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/search-game-knowledge/SKILL.md).
 
@@ -10,7 +10,7 @@ To ask it from your agent, use the skill
 
 | Evidence | What it means | Pieces |
 |---|---|---|
-| measured | we have a number of our own | 34 |
+| measured | we have a number of our own | 40 |
 | read | we saw it in the code or the document of the source | 519 |
 | computed | we worked it out from a formula, and did not see it in a game | 7 |
 | reported | its author says so, and we did not check it | 63 |
@@ -21,7 +21,7 @@ To ask it from your agent, use the skill
 | Kind | What it is | How many |
 |---|---|---|
 | technique | a way to do something | 361 |
-| tool | a program, library or service | 46 |
+| tool | a program, library or service | 52 |
 | asset | a model, texture, sound or set of them | 18 |
 | workflow | steps in an order | 32 |
 | principle | a rule to decide with | 39 |

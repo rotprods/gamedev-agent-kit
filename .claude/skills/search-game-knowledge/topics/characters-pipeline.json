@@ -488,6 +488,23 @@
     "prueba de deformacion"
    ],
    "evidence": "idea"
+  },
+  {
+   "id": "tool:check-clothes",
+   "type": "tool",
+   "label": "check_clothes.py",
+   "summary": "Finds in Blender, pose by pose, skin through cloth, holes over hidden skin, loose cloth and bad weights. In the skill make-a-game-person. Tried on made shapes only.",
+   "tags": [
+    "clothes",
+    "blender",
+    "checking"
+   ],
+   "aliases": [
+    "clothes clipping test",
+    "piel atraviesa la ropa",
+    "comprobar ropa"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -694,6 +711,12 @@
    "to": "workflow:character-build-order",
    "rel": "part_of",
    "why": "Final check of each level"
+  },
+  {
+   "from": "symptom:holes-under-clothes",
+   "to": "tool:check-clothes",
+   "rel": "measured_by",
+   "why": "looks in from outside at every cut edge of the hidden skin"
   }
  ]
 }

@@ -95,6 +95,20 @@ The origin of the object becomes its pivot in the engine. For something that sta
 mesh so that its lowest point is at zero. For a rig, select the armature and its meshes, and export `.fbx`
 with `bake_anim=True` as well.
 
+## Check the file before the export
+
+Save the `.blend` and check what a picture does not show. `$SKILL` is the folder of this file:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P $SKILL/scripts/check_blend.py -- scene.blend
+python3 $SKILL/scripts/check_blend.py prop.blend --asset          # with the bpy module; no camera or light needed
+python3 $SKILL/scripts/check_blend.py head.blend --keys Head=52   # the object still has its shape keys
+```
+
+It finds empty material slots, lost or blank pictures, colour spaces that are wrong, scale that was not applied, broken drivers, modifiers
+that work only in the viewport, and shape keys that the export would drop. A line that starts with `note` can be on purpose. It opens the
+file with scripts off. We ran it with the `bpy` module 5.0.1, not with the first form or with Blender 4.
+
 ## Common mistakes
 
 | Symptom | Cause |

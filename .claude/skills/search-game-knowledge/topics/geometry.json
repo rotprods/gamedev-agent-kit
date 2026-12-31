@@ -435,6 +435,24 @@
    "label": "Match the camera first",
    "summary": "Render at the picture's pixel size and solve pose and field of view from landmarks or search before judging any shape. Freeze the camera afterwards.",
    "evidence": "read"
+  },
+  {
+   "id": "tool:check-glb",
+   "type": "tool",
+   "label": "check_glb.py",
+   "summary": "Checks an exported .glb or .gltf without an engine: size, axes, origin, UVs, textures, weights, animation, faces against normals. In the skill game-asset-conventions. Tried on 82 published models.",
+   "tags": [
+    "gltf",
+    "export",
+    "checking"
+   ],
+   "aliases": [
+    "validate glb",
+    "comprobar glb",
+    "revisar exportacion",
+    "wrong size in engine"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -515,6 +533,12 @@
    "to": "technique:camera-match",
    "rel": "improves",
    "why": "independent check of scale"
+  },
+  {
+   "from": "symptom:stray-vertex-bounds",
+   "to": "tool:check-glb",
+   "rel": "measured_by",
+   "why": "a wrong size shows when you give --size"
   }
  ]
 }
