@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `model-monument`: `stones.py` places flat stones that fit on a wall and leaves its openings clean, for rubble masonry. `model-natural-place`: how to
+  build a narrow tree that does not look like a sleeve.
 - `game-studio`: an agent that did not write the seven skills compared them with the guides. Sixteen corrections, three of them serious: a
   sound check that could not read the files that ship, a limit of time with no source, and a test result told wrongly. The skills still
   have not been used for real work.

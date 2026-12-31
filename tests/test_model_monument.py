@@ -200,3 +200,47 @@ def test_skill_is_wired():
     text = (skill / "SKILL.md").read_text()
     for path in SCRIPTS.glob("*.py"):
         assert f"scripts/{path.name}" in text
+
+
+@pytest.fixture(scope="module")
+def stones():
+    pytest.importorskip("scipy")
+    return load("stones")
+
+
+def test_stones_fit_and_leave_the_door_free(stones):
+    import numpy as np
+
+    place, size = stones.fit(stones.wall_with_door())
+    centre = place[:, :3, 3]
+    assert 300 < len(size) < 600
+    away = np.linalg.norm(centre[:, None] - centre[None], axis=2) + np.eye(len(size)) * 9
+    assert (away > 0.70 * (size[:, None] + size[None])).all()
+    edge = np.minimum(abs(centre[:, 0] - 1.5), abs(centre[:, 0] - 2.5))
+    beside = centre[:, 2] < 2
+    assert not ((abs(centre[:, 0] - 2) < 0.5) & beside).any()
+    assert (edge[beside] > 0.85 * size[beside]).all()
+
+
+def test_stones_look_out_and_lie_level(stones):
+    import numpy as np
+
+    place, size = stones.fit(stones.wall_with_door())
+    turn = place[:, :3, :3] / size[:, None, None]
+    assert np.allclose(turn @ turn.transpose(0, 2, 1), np.eye(3))
+    assert np.allclose(np.linalg.det(turn), 1)
+    assert (turn[:, 1, 2] < -0.9).all()  # the wall looks to -Y
+    assert np.median(abs(turn[:, 2, 0])) < 0.3
+    again, _ = stones.fit(stones.wall_with_door())
+    assert np.array_equal(place, again)
+
+
+def test_a_stone_is_closed_with_a_flat_face(stones):
+    import numpy as np
+
+    v, f = stones.stone(4)
+    a, b, c = v[f].transpose(1, 0, 2)
+    assert (np.cross(a, b) * c).sum() / 6 > 0.5
+    pairs = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    assert (np.unique(pairs, axis=0, return_counts=True)[1] == 2).all()
+    assert v[:, 2].max() < 0.40 < -v[:, 2].min()
