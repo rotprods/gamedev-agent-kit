@@ -8,7 +8,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
   the source pages and in the graph.
 - [x] An agent that did not write them has tried to break the three new programs, and each fault in the code has a test.
 - [x] Both plugins install from the public address.
-- [ ] It has a tag and a release.
+- [x] It has a tag and a release.
 
 ## Version 0.6.0 is done when
 
