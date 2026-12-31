@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Three guides: light and materials, performance, and programs for textures, light and rigs. Written from source code and
+  documents. No effect was drawn or timed for them.
+- Skill `game-asset-conventions`: `check_texture.py` checks an exported texture: size, channels, colour space, seams, normals and
+  sprite cells. **Packed textures are now called `_ORM`,** in the order that glTF and Godot read. Before, the name was `_RMA`.
 - New skill `search-game-knowledge` and page `docs/knowledge.md`: a graph of what the kit knows, from the symptom to the cause and
   the fix, with the evidence of each piece. It needs only Python and no network.
 - Four guides: from a generated mesh to a game asset, modelling engines made for agents, from one picture to named parts that

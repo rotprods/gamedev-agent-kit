@@ -1,0 +1,740 @@
+{
+ "topic": "performance",
+ "guide": "performance.md",
+ "nodes": [
+  {
+   "id": "principle:measure-first",
+   "type": "principle",
+   "label": "Measure before optimizing",
+   "summary": "Fix device, build and camera route, record median and slowest 1 % in milliseconds, then change one thing and compare numbers and pictures.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "profiling",
+    "benchmark",
+    "medir antes",
+    "optimizar"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:frame-time",
+   "type": "metric",
+   "label": "Frame time",
+   "summary": "Milliseconds per frame. 60 fps is 16.7 ms and 30 fps is 33.3 ms. Report the median and the slowest 1 %, not average frames per second.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "fps",
+    "ms per frame",
+    "tiempo de frame"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:timing-noise",
+   "type": "metric",
+   "label": "Timing noise",
+   "summary": "Run the same build twice before comparing. Other programs on the machine can move a timing by several milliseconds, more than the gain being tested.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "noisy benchmark",
+    "ruido de medida"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "workflow:small-window-test",
+   "type": "workflow",
+   "label": "Small window test",
+   "summary": "Turn V-Sync off and render in a very small window. A large speed-up points to pixel cost; little change points to CPU or vertex cost.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "fill rate test",
+    "CPU or GPU",
+    "cuello de botella"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:draw-calls",
+   "type": "metric",
+   "label": "Draw call count",
+   "summary": "Number of draw commands. In Three.js with WEBGL_multi_draw a whole BatchedMesh counts as one, and renderer.info resets on every render call.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "renderer.info",
+    "llamadas de dibujo"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js"
+  },
+  {
+   "id": "tool:three-gputimer",
+   "type": "tool",
+   "label": "Three.js GPUTimer",
+   "summary": "From r188, measures GPU time of WebGPURenderer passes in milliseconds; needs timestamp queries, else returns null. resolveTimestampsAsync no longer works.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "timestamp query",
+    "GPU time",
+    "tiempo de GPU"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js"
+  },
+  {
+   "id": "symptom:cpu-limited",
+   "type": "symptom",
+   "label": "Slow with many objects",
+   "summary": "Frame time stays high at a small window and falls when objects are hidden: draw commands, scripts or physics are the limit.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "CPU bound",
+    "va lento con muchos objetos"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:gpu-pixel-limited",
+   "type": "symptom",
+   "label": "Slow at high resolution",
+   "summary": "Much faster in a small window: overdraw, shadows, post effects or heavy shaders are the limit.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "GPU bound",
+    "fill rate",
+    "overdraw",
+    "va lento a pantalla completa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:stutter",
+   "type": "symptom",
+   "label": "Single slow frames",
+   "summary": "The average is fine but some frames are slow, often when objects, shaders or textures are created during play.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "hitch",
+    "stutter",
+    "tirones"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:texture-memory",
+   "type": "symptom",
+   "label": "Out of texture memory",
+   "summary": "Crashes, reloads or blurry textures. PNG and JPG unpack to 4 bytes per texel whatever their file size.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "out of memory",
+    "VRAM",
+    "sin memoria"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:slow-load",
+   "type": "symptom",
+   "label": "Slow to start",
+   "summary": "Long download or decoding before the first frame.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "loading time",
+    "carga lenta"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:hidden-geometry-drawn",
+   "type": "symptom",
+   "label": "Turning away does not help",
+   "summary": "Triangles do not fall when the camera looks away: groups are too large or bounds are wrong.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "culling not working",
+    "no descarta"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:lod-flicker",
+   "type": "symptom",
+   "label": "Level of detail flicker",
+   "summary": "A model jumps back and forth between levels at a switch distance.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "popping",
+    "LOD parpadea"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:frustum-culling",
+   "type": "technique",
+   "label": "Frustum culling",
+   "summary": "Engines skip objects outside the view by their bounds. Split large meshes and groups into cells so that there is something to skip.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "view culling",
+    "descarte por cámara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:occlusion-culling",
+   "type": "technique",
+   "label": "Occlusion culling",
+   "summary": "Skips objects hidden behind others. Pays in rooms and streets; can cost more than it saves in open ground.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "ocultación",
+    "hidden object culling"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:instancing",
+   "type": "technique",
+   "label": "Instancing in cells",
+   "summary": "One geometry drawn many times. Three.js InstancedMesh and Godot MultiMesh are culled as one object, so make one group per cell and kind.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "InstancedMesh",
+    "MultiMesh",
+    "instancias",
+    "forest"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js"
+  },
+  {
+   "id": "technique:batching",
+   "type": "technique",
+   "label": "Draw call batching",
+   "summary": "Joins different meshes that share a material. Three.js BatchedMesh culls and sorts each instance on the CPU by default.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "BatchedMesh",
+    "lotes",
+    "SRP Batcher"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js"
+  },
+  {
+   "id": "risk:stale-instance-bounds",
+   "type": "risk",
+   "label": "Old instance bounds",
+   "summary": "Three.js computes the bounding sphere of an InstancedMesh or BatchedMesh once; setMatrixAt does not reset it. Call computeBoundingSphere after moving instances.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "computeBoundingSphere",
+    "desaparecen instancias"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js"
+  },
+  {
+   "id": "technique:lod",
+   "type": "technique",
+   "label": "Levels of detail",
+   "summary": "Fewer triangles for far objects. Three.js LOD uses distance over camera zoom and has zero hysteresis by default; Godot builds levels on import.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "LOD",
+    "niveles de detalle"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:godot-fade-mobile",
+   "type": "risk",
+   "label": "Godot range fade on Mobile",
+   "summary": "In Mobile and Compatibility renderers a visibility range fade mode acts as disabled and also turns hysteresis off.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "visibility range",
+    "fade_mode",
+    "Godot móvil"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/godotengine/godot"
+  },
+  {
+   "id": "technique:impostors",
+   "type": "technique",
+   "label": "Impostors",
+   "summary": "Pictures that replace far objects; views from many directions if the camera moves around. Check that crowns keep their covered area.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "billboard",
+    "octahedral",
+    "impostores"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:impostor-thinning",
+   "type": "risk",
+   "label": "Impostor crowns thin out",
+   "summary": "An alpha cut on blended views can lose much of a tree outline; one project measured only 41 to 60 % kept.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "thin trees far away",
+    "copas finas"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/duolahypercho/earthonline"
+  },
+  {
+   "id": "technique:baked-lighting",
+   "type": "technique",
+   "label": "Baked lighting",
+   "summary": "Computes static light once into lightmaps and probes. Costs a second UV set, memory and bake time.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "lightmap",
+    "luz horneada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:object-pooling",
+   "type": "technique",
+   "label": "Object pooling",
+   "summary": "Create bullets, effects and enemies at load and reuse them, resetting all state. Addresses single slow frames, not a slow average.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "ObjectPool",
+    "reserva de objetos"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:quantization",
+   "type": "technique",
+   "label": "Vertex quantization",
+   "summary": "Stores attributes in fewer bits with no decoder. gltfpack uses one 14-bit position grid for the whole file, sized by the largest axis.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "KHR_mesh_quantization",
+    "cuantización"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/zeux/meshoptimizer"
+  },
+  {
+   "id": "technique:meshopt-compression",
+   "type": "technique",
+   "label": "meshopt compression",
+   "summary": "EXT_meshopt_compression covers geometry, morph targets and animation, decodes fast and needs gzip or Brotli on top.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "EXT_meshopt_compression",
+    "KHR_meshopt_compression",
+    "comprimir malla"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/zeux/meshoptimizer"
+  },
+  {
+   "id": "technique:draco",
+   "type": "technique",
+   "label": "Draco compression",
+   "summary": "KHR_draco_mesh_compression: often small static geometry, slower to decode, and may change vertex order and count.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "KHR_draco_mesh_compression"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/google/draco"
+  },
+  {
+   "id": "tool:gltfpack",
+   "type": "tool",
+   "label": "gltfpack",
+   "summary": "Command line optimizer for glTF. Merges meshes by default: -kn keeps named nodes, -km materials, -ke extras, -cc adds meshopt compression.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "meshoptimizer",
+    "optimizar glb"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/zeux/meshoptimizer"
+  },
+  {
+   "id": "risk:merged-parts",
+   "type": "risk",
+   "label": "Named parts lost by optimizing",
+   "summary": "Game code that looks for parts by name fails after meshes are merged. Keep named nodes and test the code, not only the picture.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "nodes merged",
+    "piezas fusionadas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:ktx2",
+   "type": "technique",
+   "label": "KTX2 texture compression",
+   "summary": "KHR_texture_basisu keeps textures compressed on the GPU. ETC1S for calm colour, UASTC for normals and packed data. Sizes are multiples of 4.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "Basis Universal",
+    "ETC1S",
+    "UASTC",
+    "texturas comprimidas"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/KhronosGroup/KTX-Software"
+  },
+  {
+   "id": "risk:uastc-fallback",
+   "type": "risk",
+   "label": "No memory saving on old GPUs",
+   "summary": "Without BC7 or ASTC the glTF specification says UASTC data maps should be unpacked to plain RGBA to avoid artifacts.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "fallback RGBA",
+    "móvil antiguo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:texture-atlas",
+   "type": "technique",
+   "label": "Texture atlas",
+   "summary": "Unique props share one texture and material. Needs padding; small mipmaps mix neighbours.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "texture sheet",
+    "hoja de texturas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:texture-array",
+   "type": "technique",
+   "label": "Texture array",
+   "summary": "Separate layers for tiling surfaces that share a material, with no bleeding between layers.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "array texture",
+    "capas de textura"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:foliage-wind",
+   "type": "technique",
+   "label": "Foliage wind",
+   "summary": "Vertex motion that is still at the root, with a phase per plant, applied in the shadow pass and faded out far away.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "tree sway",
+    "viento en árboles"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:voice-limit",
+   "type": "technique",
+   "label": "Audio voice limit",
+   "summary": "Cap voices per group and in total so important sounds are heard and audio CPU stays flat.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "max voices",
+    "concurrency",
+    "voces de audio"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:gpu-vertex-limited",
+   "type": "symptom",
+   "label": "GPU limited by triangles",
+   "summary": "Many triangles, or tiny triangles far away: the vertex work of the GPU is the limit. A smaller window does not help.",
+   "tags": [
+    "performance",
+    "triangles"
+   ],
+   "aliases": [
+    "too many triangles",
+    "demasiados triángulos"
+   ],
+   "evidence": "idea"
+  }
+ ],
+ "edges": [
+  {
+   "from": "principle:measure-first",
+   "to": "metric:frame-time",
+   "rel": "measured_by",
+   "why": "A change counts only with a before and after time."
+  },
+  {
+   "from": "principle:measure-first",
+   "to": "metric:timing-noise",
+   "rel": "requires",
+   "why": "A gain smaller than the noise proves nothing."
+  },
+  {
+   "from": "workflow:small-window-test",
+   "to": "symptom:gpu-pixel-limited",
+   "rel": "precedes",
+   "why": "It finds pixel limits."
+  },
+  {
+   "from": "symptom:gpu-pixel-limited",
+   "to": "workflow:small-window-test",
+   "rel": "measured_by",
+   "why": "A small window makes it much faster."
+  },
+  {
+   "from": "symptom:cpu-limited",
+   "to": "workflow:small-window-test",
+   "rel": "measured_by",
+   "why": "A small window changes little."
+  },
+  {
+   "from": "metric:frame-time",
+   "to": "tool:three-gputimer",
+   "rel": "measured_by",
+   "why": "GPU share in WebGPURenderer."
+  },
+  {
+   "from": "technique:instancing",
+   "to": "symptom:cpu-limited",
+   "rel": "fixes",
+   "why": "Fewer commands for equal meshes."
+  },
+  {
+   "from": "technique:batching",
+   "to": "symptom:cpu-limited",
+   "rel": "fixes",
+   "why": "Fewer commands for different meshes."
+  },
+  {
+   "from": "technique:frustum-culling",
+   "to": "symptom:hidden-geometry-drawn",
+   "rel": "fixes",
+   "why": "Smaller groups can be skipped."
+  },
+  {
+   "from": "technique:lod",
+   "to": "symptom:gpu-vertex-limited",
+   "rel": "fixes",
+   "why": "fewer triangles far away"
+  },
+  {
+   "from": "technique:object-pooling",
+   "to": "symptom:stutter",
+   "rel": "fixes",
+   "why": "No creation during action."
+  },
+  {
+   "from": "technique:ktx2",
+   "to": "symptom:texture-memory",
+   "rel": "fixes",
+   "why": "Stays compressed on the GPU."
+  },
+  {
+   "from": "technique:meshopt-compression",
+   "to": "symptom:slow-load",
+   "rel": "fixes",
+   "why": "Fewer bytes to download."
+  },
+  {
+   "from": "technique:draco",
+   "to": "symptom:slow-load",
+   "rel": "fixes",
+   "why": "Fewer bytes to download."
+  },
+  {
+   "from": "technique:quantization",
+   "to": "symptom:slow-load",
+   "rel": "fixes",
+   "why": "Smaller file without a decoder."
+  },
+  {
+   "from": "technique:baked-lighting",
+   "to": "metric:frame-time",
+   "rel": "improves",
+   "why": "Static light is not computed each frame."
+  },
+  {
+   "from": "technique:occlusion-culling",
+   "to": "metric:frame-time",
+   "rel": "improves",
+   "why": "Only where much is hidden."
+  },
+  {
+   "from": "technique:impostors",
+   "to": "technique:lod",
+   "rel": "part_of",
+   "why": "The farthest level."
+  },
+  {
+   "from": "technique:impostors",
+   "to": "risk:impostor-thinning",
+   "rel": "causes",
+   "why": "Alpha cut loses coverage."
+  },
+  {
+   "from": "technique:instancing",
+   "to": "symptom:hidden-geometry-drawn",
+   "rel": "causes",
+   "why": "One large group is never culled."
+  },
+  {
+   "from": "technique:instancing",
+   "to": "risk:stale-instance-bounds",
+   "rel": "causes",
+   "why": "Bounds are not reset on movement."
+  },
+  {
+   "from": "technique:lod",
+   "to": "symptom:lod-flicker",
+   "rel": "causes",
+   "why": "Without hysteresis."
+  },
+  {
+   "from": "risk:godot-fade-mobile",
+   "to": "symptom:lod-flicker",
+   "rel": "causes",
+   "why": "Hysteresis is off."
+  },
+  {
+   "from": "technique:batching",
+   "to": "metric:draw-calls",
+   "rel": "measured_by",
+   "why": "But one multi-draw counts once."
+  },
+  {
+   "from": "tool:gltfpack",
+   "to": "technique:quantization",
+   "rel": "implements",
+   "why": "Default output."
+  },
+  {
+   "from": "tool:gltfpack",
+   "to": "technique:meshopt-compression",
+   "rel": "implements",
+   "why": "With -c, -cc or -cz."
+  },
+  {
+   "from": "tool:gltfpack",
+   "to": "risk:merged-parts",
+   "rel": "causes",
+   "why": "Merges meshes by default."
+  },
+  {
+   "from": "technique:meshopt-compression",
+   "to": "technique:draco",
+   "rel": "alternative_to",
+   "why": "Use one for geometry."
+  },
+  {
+   "from": "technique:ktx2",
+   "to": "risk:uastc-fallback",
+   "rel": "causes",
+   "why": "On GPUs without BC7 or ASTC."
+  },
+  {
+   "from": "technique:texture-atlas",
+   "to": "technique:batching",
+   "rel": "improves",
+   "why": "A shared material allows joining."
+  },
+  {
+   "from": "technique:texture-array",
+   "to": "technique:texture-atlas",
+   "rel": "alternative_to",
+   "why": "For tiling surfaces."
+  },
+  {
+   "from": "technique:foliage-wind",
+   "to": "technique:frustum-culling",
+   "rel": "conflicts_with",
+   "why": "vertex motion can leave the bounds; enlarge them by the largest movement"
+  },
+  {
+   "from": "technique:voice-limit",
+   "to": "metric:frame-time",
+   "rel": "improves",
+   "why": "Bounds audio CPU."
+  }
+ ]
+}

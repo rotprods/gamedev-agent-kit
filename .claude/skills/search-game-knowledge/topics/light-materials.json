@@ -1,0 +1,728 @@
+{
+ "topic": "light-materials",
+ "guide": "light-and-materials.md",
+ "nodes": [
+  {
+   "id": "workflow:light-before-detail",
+   "type": "workflow",
+   "label": "Light before detail",
+   "summary": "Order: tone curve, sky, sun shadow, ambient occlusion, roughness, marks, mirrors, scattering, fog, particles, blur and grading.",
+   "tags": [
+    "lighting"
+   ],
+   "aliases": [
+    "order of work",
+    "orden de trabajo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:tone-and-exposure",
+   "type": "technique",
+   "label": "Exposure and tone curve",
+   "summary": "Set first. Three.js has no tone mapping by default; ACES carries an exposure factor, so match a grey ball before comparing curves.",
+   "tags": [
+    "lighting",
+    "post"
+   ],
+   "aliases": [
+    "tone mapping",
+    "exposure",
+    "exposicion"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:agx-tonemapping",
+   "type": "technique",
+   "label": "AgX curve",
+   "summary": "Film-like curve that fades very bright colours towards white. Godot 4.8 gives it its own white value, 16.29.",
+   "tags": [
+    "post"
+   ],
+   "aliases": [
+    "AgX"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:aces-tonemapping",
+   "type": "technique",
+   "label": "ACES fitted curve",
+   "summary": "High contrast curve. Three.js divides exposure by 0.6 and Godot multiplies by 1.8. Bright coloured light can stay a pure hue.",
+   "tags": [
+    "post"
+   ],
+   "aliases": [
+    "ACES"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hdri-sky",
+   "type": "technique",
+   "label": "HDRI sky light",
+   "summary": "One panorama for background, ambient light and reflections. In Three.js set both rotations and both intensities together.",
+   "tags": [
+    "lighting"
+   ],
+   "aliases": [
+    "HDRI",
+    "environment map",
+    "cielo",
+    "IBL"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:pmrem",
+   "type": "technique",
+   "label": "Prefiltered environment (PMREM)",
+   "summary": "Three.js blurs the sky by roughness by itself; face size is the panorama width divided by four, rounded down to a power of two.",
+   "tags": [
+    "lighting"
+   ],
+   "aliases": [
+    "PMREM",
+    "radiance"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:sun-shadows",
+   "type": "technique",
+   "label": "Fitted and cascaded sun shadows",
+   "summary": "Fit the shadow area to the view. Three.js r188 offers the CSM and SunLight addons; defaults differ a lot, so set them.",
+   "tags": [
+    "shadows"
+   ],
+   "aliases": [
+    "CSM",
+    "cascaded shadow maps",
+    "sombras del sol"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:contact-shadows",
+   "type": "technique",
+   "label": "Screen-space contact shadows",
+   "summary": "Short march in the depth buffer toward the sun. One city game uses 0.85 m with 0.5 m thickness, faded from 45 to 80 m.",
+   "tags": [
+    "shadows"
+   ],
+   "aliases": [
+    "contact shadow",
+    "sombra de contacto"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/duolahypercho/earthonline"
+  },
+  {
+   "id": "technique:contact-hardening",
+   "type": "technique",
+   "label": "Contact-hardening shadows",
+   "summary": "Edge sharp at the contact and softer far away, about 9 mm per metre for the sun. Three.js PCFShadowMap does not do it.",
+   "tags": [
+    "shadows"
+   ],
+   "aliases": [
+    "PCSS",
+    "penumbra"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:ambient-occlusion",
+   "type": "technique",
+   "label": "Ambient occlusion",
+   "summary": "Dims indirect light only. Three.js r188 has GTAONode for WebGPU, default radius 0.25, no temporal filter.",
+   "tags": [
+    "lighting",
+    "post"
+   ],
+   "aliases": [
+    "AO",
+    "GTAO",
+    "SSAO",
+    "oclusion ambiental"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "principle:ao-only-indirect",
+   "type": "principle",
+   "label": "AO only on indirect light",
+   "summary": "Do not multiply the final picture or sunlight by AO. Where baked and screen AO overlap, take the minimum, not the product.",
+   "tags": [
+    "lighting"
+   ],
+   "aliases": [
+    "dirty corners",
+    "min AO"
+   ],
+   "evidence": "reported",
+   "url": "https://google.github.io/filament/Filament.md.html"
+  },
+  {
+   "id": "risk:webgl-passes-removed",
+   "type": "risk",
+   "label": "WebGL AO and SSR passes gone in r188",
+   "summary": "GTAOPass, SSAOPass, SAOPass and SSRPass exist in Three.js r187 and are absent in r188; older code fails to import them.",
+   "tags": [
+    "threejs",
+    "upgrade"
+   ],
+   "aliases": [
+    "GTAOPass 404",
+    "SSRPass missing"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:material-ranges",
+   "type": "technique",
+   "label": "Plausible material values",
+   "summary": "Non-metal base colour 50 to 240 sRGB, metal 170 to 255, default reflectance 4%, water 2%, skin 2.8%.",
+   "tags": [
+    "materials"
+   ],
+   "aliases": [
+    "PBR values",
+    "albedo range",
+    "color base"
+   ],
+   "evidence": "reported",
+   "url": "https://google.github.io/filament/Filament.md.html"
+  },
+  {
+   "id": "technique:noise-three-scales",
+   "type": "technique",
+   "label": "Noise at three scales",
+   "summary": "Vary tone over metres, patches over decimetres and grain over millimetres, read in world or object space.",
+   "tags": [
+    "materials",
+    "procedural"
+   ],
+   "aliases": [
+    "procedural noise",
+    "roughness variation",
+    "ruido"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:band-limited-noise",
+   "type": "technique",
+   "label": "Fade noise below two pixels",
+   "summary": "Shader noise has no mipmaps; fade each scale out before its wavelength reaches two pixels, using screen derivatives.",
+   "tags": [
+    "materials",
+    "aliasing"
+   ],
+   "aliases": [
+    "fwidth",
+    "antialiasing noise"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:surface-imperfections",
+   "type": "technique",
+   "label": "Imperfections with a cause",
+   "summary": "Rubbing, dust, rain runs and splash, each with its own place, colour and roughness change, driven by one mask.",
+   "tags": [
+    "materials"
+   ],
+   "aliases": [
+    "wear",
+    "dirt",
+    "grime",
+    "desgaste",
+    "suciedad"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:planar-reflection",
+   "type": "technique",
+   "label": "Planar reflection",
+   "summary": "Draws the scene again from a mirrored camera. Three.js Reflector defaults to 512 px with 4 MSAA samples.",
+   "tags": [
+    "reflections"
+   ],
+   "aliases": [
+    "mirror",
+    "Reflector",
+    "reflejo plano"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:back-light-scattering",
+   "type": "technique",
+   "label": "Back light through thin parts",
+   "summary": "Three.js MeshSSSNodeMaterial fakes light through ears and leaves with a thickness colour; it is not skin diffusion.",
+   "tags": [
+    "materials",
+    "skin"
+   ],
+   "aliases": [
+    "translucency",
+    "subsurface",
+    "SSS",
+    "dispersion subsuperficial"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:subsurface-scattering",
+   "type": "technique",
+   "label": "Subsurface skin diffusion",
+   "summary": "Light moves sideways under the surface. Godot supports it only in Forward+. Burley has two width fits; do not mix them.",
+   "tags": [
+    "materials",
+    "skin"
+   ],
+   "aliases": [
+    "skin shader",
+    "piel",
+    "Burley"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:volumetric-light",
+   "type": "technique",
+   "label": "Volumetric light",
+   "summary": "Beams in fog or dust. Shorten range before adding steps, dither the ray start. Cost grows with pixels times steps.",
+   "tags": [
+    "post",
+    "atmosphere"
+   ],
+   "aliases": [
+    "god rays",
+    "volumetric fog",
+    "rayos de luz",
+    "niebla"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:soft-particles",
+   "type": "technique",
+   "label": "Soft particles",
+   "summary": "Fade a sprite where it nears geometry, so no hard line appears. Three.js r188 ships softParticles for node materials.",
+   "tags": [
+    "particles"
+   ],
+   "aliases": [
+    "depth fade",
+    "particulas"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "risk:particle-overdraw",
+   "type": "risk",
+   "label": "Particle overdraw",
+   "summary": "Large transparent sprites cost by covered pixels: 200 sprites at a tenth of the screen each are 20 full screens.",
+   "tags": [
+    "performance",
+    "particles"
+   ],
+   "aliases": [
+    "fill rate"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:motion-blur",
+   "type": "technique",
+   "label": "Motion blur",
+   "summary": "Runs on HDR colour before tone mapping. A 180 degree shutter is a streak of half the movement of one frame.",
+   "tags": [
+    "post"
+   ],
+   "aliases": [
+    "shutter",
+    "desenfoque de movimiento"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:threejs-blur-scale",
+   "type": "risk",
+   "label": "Raw velocity over-blurs in Three.js",
+   "summary": "By reading r188, clip-space velocity passed raw to motionBlur gives a streak of two frames; scale by (0.25,-0.25). Not run.",
+   "tags": [
+    "threejs",
+    "post"
+   ],
+   "aliases": [
+    "motion blur too strong",
+    "velocity units"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/mrdoob/three.js/tree/r188"
+  },
+  {
+   "id": "technique:color-grading",
+   "type": "technique",
+   "label": "Colour grading",
+   "summary": "After tone mapping: exposure, white balance, contrast, colour. It cannot repair wrong light.",
+   "tags": [
+    "post"
+   ],
+   "aliases": [
+    "LUT",
+    "grading",
+    "etalonaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:custom-shader",
+   "type": "technique",
+   "label": "Custom shader",
+   "summary": "Worth it when standard parameters cannot express an effect that depends on position, time, depth or view angle.",
+   "tags": [
+    "shaders"
+   ],
+   "aliases": [
+    "shader propio",
+    "onBeforeCompile",
+    "TSL"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:grey-and-mirror-ball",
+   "type": "metric",
+   "label": "Grey ball and mirror ball",
+   "summary": "Put a mid-grey rough ball and a mirror ball in the scene: sun direction, sky ratio and shadows must agree.",
+   "tags": [
+    "checking"
+   ],
+   "aliases": [
+    "chrome ball",
+    "bola gris"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:pass-frame-time",
+   "type": "metric",
+   "label": "Milliseconds per effect",
+   "summary": "GPU time with the effect on minus off, same camera path and device. A 60 fps frame has 16.7 ms in total.",
+   "tags": [
+    "performance"
+   ],
+   "aliases": [
+    "frame budget",
+    "GPU ms"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:looks-plastic",
+   "type": "symptom",
+   "label": "Everything looks like plastic",
+   "summary": "Same highlight everywhere: nothing to reflect, one constant roughness, or metallic values between 0 and 1.",
+   "tags": [
+    "materials"
+   ],
+   "aliases": [
+    "plastico"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:objects-float",
+   "type": "symptom",
+   "label": "Objects seem to float",
+   "summary": "No dark contact under them: shadow bias too high, no ambient occlusion or no contact shadow.",
+   "tags": [
+    "shadows"
+   ],
+   "aliases": [
+    "peter panning",
+    "flotan"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:shadow-acne",
+   "type": "symptom",
+   "label": "Stripes on lit surfaces",
+   "summary": "The surface shadows itself. Tighten the shadow area and raise normal bias before plain bias.",
+   "tags": [
+    "shadows"
+   ],
+   "aliases": [
+    "shadow acne",
+    "rayas en sombras"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:shimmer",
+   "type": "symptom",
+   "label": "Surface sparkles in motion",
+   "summary": "Detail smaller than a pixel: noise without a filter, normal maps without mipmaps, or very low roughness.",
+   "tags": [
+    "aliasing"
+   ],
+   "aliases": [
+    "sparkle",
+    "centelleo",
+    "fireflies"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "symptom:washed-highlights",
+   "type": "symptom",
+   "label": "Highlights burn or keep a pure hue",
+   "summary": "No tone mapping, tone mapped twice, or a per-channel curve on bright coloured light.",
+   "tags": [
+    "post"
+   ],
+   "aliases": [
+    "clipping",
+    "quemado"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "license:apache-earthonline",
+   "type": "license",
+   "label": "earthonline is Apache-2.0",
+   "summary": "LICENSE file of duolahypercho/earthonline at 0293a06 is Apache 2.0, seen 31 December 2026. It has a NOTICE file.",
+   "tags": [
+    "license"
+   ],
+   "aliases": [
+    "Apache-2.0"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/duolahypercho/earthonline"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:tone-and-exposure",
+   "to": "workflow:light-before-detail",
+   "rel": "part_of",
+   "why": "first step"
+  },
+  {
+   "from": "technique:tone-and-exposure",
+   "to": "technique:hdri-sky",
+   "rel": "precedes",
+   "why": "the curve changes how later light looks"
+  },
+  {
+   "from": "technique:agx-tonemapping",
+   "to": "technique:tone-and-exposure",
+   "rel": "part_of",
+   "why": "one choice of curve"
+  },
+  {
+   "from": "technique:aces-tonemapping",
+   "to": "technique:tone-and-exposure",
+   "rel": "part_of",
+   "why": "one choice of curve"
+  },
+  {
+   "from": "technique:agx-tonemapping",
+   "to": "technique:aces-tonemapping",
+   "rel": "alternative_to",
+   "why": "pick one"
+  },
+  {
+   "from": "technique:aces-tonemapping",
+   "to": "symptom:washed-highlights",
+   "rel": "causes",
+   "why": "bright coloured light keeps a pure hue (earthonline)"
+  },
+  {
+   "from": "technique:agx-tonemapping",
+   "to": "symptom:washed-highlights",
+   "rel": "fixes",
+   "why": "bright colours fade to white"
+  },
+  {
+   "from": "technique:hdri-sky",
+   "to": "technique:pmrem",
+   "rel": "requires",
+   "why": "rough materials need blurred levels"
+  },
+  {
+   "from": "technique:hdri-sky",
+   "to": "symptom:looks-plastic",
+   "rel": "fixes",
+   "why": "gives surfaces something to reflect"
+  },
+  {
+   "from": "technique:hdri-sky",
+   "to": "metric:grey-and-mirror-ball",
+   "rel": "measured_by",
+   "why": "shows direction and agreement"
+  },
+  {
+   "from": "technique:hdri-sky",
+   "to": "technique:sun-shadows",
+   "rel": "precedes",
+   "why": "sun direction comes from the sky image"
+  },
+  {
+   "from": "technique:sun-shadows",
+   "to": "symptom:shadow-acne",
+   "rel": "causes",
+   "why": "when the area is wide and bias is zero"
+  },
+  {
+   "from": "technique:contact-shadows",
+   "to": "technique:sun-shadows",
+   "rel": "improves",
+   "why": "adds the small contacts cascades miss"
+  },
+  {
+   "from": "technique:contact-shadows",
+   "to": "symptom:objects-float",
+   "rel": "fixes",
+   "why": "dark contact"
+  },
+  {
+   "from": "technique:contact-hardening",
+   "to": "technique:sun-shadows",
+   "rel": "improves",
+   "why": "edge width follows distance"
+  },
+  {
+   "from": "technique:ambient-occlusion",
+   "to": "symptom:objects-float",
+   "rel": "fixes",
+   "why": "darkens contacts in indirect light"
+  },
+  {
+   "from": "technique:ambient-occlusion",
+   "to": "principle:ao-only-indirect",
+   "rel": "requires",
+   "why": "otherwise corners look dirty"
+  },
+  {
+   "from": "risk:webgl-passes-removed",
+   "to": "technique:ambient-occlusion",
+   "rel": "conflicts_with",
+   "why": "no WebGL AO addon in r188"
+  },
+  {
+   "from": "technique:material-ranges",
+   "to": "symptom:looks-plastic",
+   "rel": "fixes",
+   "why": "metallic and base colour stay physical"
+  },
+  {
+   "from": "technique:noise-three-scales",
+   "to": "symptom:looks-plastic",
+   "rel": "fixes",
+   "why": "roughness is no longer constant"
+  },
+  {
+   "from": "technique:noise-three-scales",
+   "to": "symptom:shimmer",
+   "rel": "causes",
+   "why": "fine octaves alias"
+  },
+  {
+   "from": "technique:band-limited-noise",
+   "to": "symptom:shimmer",
+   "rel": "fixes",
+   "why": "removes detail under a pixel"
+  },
+  {
+   "from": "technique:surface-imperfections",
+   "to": "technique:noise-three-scales",
+   "rel": "improves",
+   "why": "places variation where there is a cause"
+  },
+  {
+   "from": "technique:planar-reflection",
+   "to": "metric:pass-frame-time",
+   "rel": "costs",
+   "why": "second draw of the scene"
+  },
+  {
+   "from": "technique:subsurface-scattering",
+   "to": "technique:back-light-scattering",
+   "rel": "alternative_to",
+   "why": "sideways diffusion versus light through thin parts"
+  },
+  {
+   "from": "technique:volumetric-light",
+   "to": "metric:pass-frame-time",
+   "rel": "costs",
+   "why": "pixels times ray steps"
+  },
+  {
+   "from": "risk:threejs-blur-scale",
+   "to": "technique:motion-blur",
+   "rel": "part_of",
+   "why": "unit trap"
+  },
+  {
+   "from": "technique:motion-blur",
+   "to": "technique:color-grading",
+   "rel": "precedes",
+   "why": "blur runs on HDR before tone mapping"
+  },
+  {
+   "from": "technique:color-grading",
+   "to": "technique:tone-and-exposure",
+   "rel": "requires",
+   "why": "grades the mapped image"
+  },
+  {
+   "from": "technique:custom-shader",
+   "to": "metric:pass-frame-time",
+   "rel": "costs",
+   "why": "paid on every covered pixel"
+  },
+  {
+   "from": "technique:custom-shader",
+   "to": "symptom:shimmer",
+   "rel": "causes",
+   "why": "shader detail has no mipmaps"
+  },
+  {
+   "from": "technique:contact-shadows",
+   "to": "license:apache-earthonline",
+   "rel": "licensed_under",
+   "why": "the values come from that code"
+  },
+  {
+   "from": "technique:soft-particles",
+   "to": "metric:pass-frame-time",
+   "rel": "costs",
+   "why": "reads scene depth for every sprite pixel"
+  },
+  {
+   "from": "risk:particle-overdraw",
+   "to": "metric:pass-frame-time",
+   "rel": "costs",
+   "why": "covered pixels"
+  }
+ ]
+}

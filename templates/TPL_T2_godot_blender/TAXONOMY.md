@@ -11,7 +11,7 @@
 |--------|-----|---------|
 | `_BC` | Base Color / Albedo | `Content/Textures/T_Barrel_BC.png` |
 | `_N` | Normal | `Content/Textures/T_Barrel_N.png` |
-| `_RMA` | Roughness + Metallic + AO pack | `Content/Textures/T_Barrel_RMA.png` |
+| `_ORM` | AO, roughness and metallic pack, in R, G and B | `Content/Textures/T_Barrel_ORM.png` |
 
 ## Materials
 - `M_` master · `MI_` instance

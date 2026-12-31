@@ -88,3 +88,10 @@ def test_the_topics_of_the_kit_are_good_and_the_page_is_up_to_date():
         assert kb.problems(topic) == [], topic["topic"]
     page = (ROOT / "docs/knowledge.md").read_text(encoding="utf-8")
     assert page == kb.page(kb.merge(topics)), "run knowledge.py page docs/knowledge.md"
+
+
+def test_the_skills_that_the_graph_names_exist():
+    have = {p.parent.name for p in ROOT.glob("**/skills/*/SKILL.md") if "upstream" not in p.parts}
+    for node in kb.merge(kb.load())["nodes"]:
+        if node.startswith("skill:"):
+            assert node.split(":")[1] in have, node

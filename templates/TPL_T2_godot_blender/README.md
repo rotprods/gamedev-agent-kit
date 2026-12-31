@@ -4,7 +4,7 @@ Starter layout for a game modelled in Blender and built in Godot 4.
 
 ```
 Content/Props/            exported SM_*.glb files
-Content/Textures/         T_*_BC, T_*_N, T_*_RMA
+Content/Textures/         T_*_BC, T_*_N, T_*_ORM
 ThirdParty/               one folder per pack, each with a licence file and MANIFEST.json
 01_CODE/GodotProject/     the Godot project
 TAXONOMY.md               naming rules
