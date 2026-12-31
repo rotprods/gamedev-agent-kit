@@ -56,5 +56,8 @@ Las [guías](docs/guides/README.md) explican cómo hacer cada tipo de trabajo, y
 Tu agente puede buscar en español por lo que se ve mal: hay [otro grafo](docs/knowledge.md) que lleva del síntoma a la causa y al
 arreglo. Por ejemplo: `python3 .claude/skills/search-game-knowledge/scripts/knowledge.py search juego lento`.
 
+Este repositorio es de lectura y uso libre (MIT). No se aceptan contribuciones de fuera: si quieres cambiar algo, haz tu
+propia copia.
+
 [Conectar tu primer programa](docs/getting-started.md) · [Seguridad](SECURITY.md) ·
-[Colaborar](CONTRIBUTING.md) · Licencia MIT
+[Cómo se trabaja aquí](CONTRIBUTING.md) · Licencia MIT

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install two hooks in this copy of the repository:
 #   pre-commit  writes the generated parts of the documents (scripts/sync_docs.py)
-#   pre-push    runs every check (scripts/ci_local.sh)
+#   pre-push    looks for private things in what is sent (scripts/check_public.py), then runs every check
+#               (scripts/ci_local.sh)
 # Usage (repo root): bash scripts/install_local_ci_hook.sh
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,7 +24,7 @@ if [ "${USED%/}" != "${HOOK_DIR%/}" ]; then
   echo "Nothing installed: your git runs the hooks in ${USED}, so hooks put here would never run." >&2
   echo "Run these yourself, or call them from the hooks in that folder:" >&2
   echo "  before each commit  python3 scripts/sync_docs.py" >&2
-  echo "  before each push    bash scripts/ci_local.sh" >&2
+  echo "  before each push    python3 scripts/check_public.py --pre-push "$1", and bash scripts/ci_local.sh" >&2
   exit 1
 fi
 
@@ -54,8 +55,10 @@ if [ "$(git diff | git hash-object --stdin)" != "${before}" ]; then
 fi
 EOF
 
-install_hook pre-push "bash scripts/ci_local.sh" << 'EOF'
+install_hook pre-push "python3 scripts/check_public.py --pre-push, then bash scripts/ci_local.sh" << 'EOF'
 set -eu
 cd "$(git rev-parse --show-toplevel)"
-exec bash scripts/ci_local.sh
+# git tells on standard input what it is about to send. That can be another branch than the one in the folder.
+python3 scripts/check_public.py --pre-push "$1"
+exec bash scripts/ci_local.sh < /dev/null
 EOF

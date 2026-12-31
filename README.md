@@ -156,7 +156,10 @@ uv sync --all-extras --dev
 bash scripts/ci_local.sh
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [what is missing](ROADMAP.md). The checks look at names, files,
+You can read, copy and use everything here under the MIT licence. Contributions from outside are not accepted:
+fork it if you want to change it.
+
+How the owner and their agents work is in [CONTRIBUTING.md](CONTRIBUTING.md). See also [what is missing](ROADMAP.md). The checks look at names, files,
 graphs and Python code. They do not open the game programs.
 
 ## Licence

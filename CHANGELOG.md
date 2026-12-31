@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- This repository does not accept contributions from outside. The licence does not change.
+- `check_public.py` also looks at the author, committer, message and files of each commit before it is pushed, and finds email
+  addresses, more kinds of keys, links to private storage and chat sessions, and GPS positions in photos and videos. Your own list
+  of private words now goes outside the repository. Run `bash scripts/install_local_ci_hook.sh` again to get the new hook.
 - `model-monument`: `stones.py` places flat stones that fit on a wall and leaves its openings clean, for rubble masonry. `model-natural-place`: how to
   build a narrow tree that does not look like a sleeve.
 - Eight lessons from modelling real places: compare each version with the one before, judges need photos of the place, a repeated number is no

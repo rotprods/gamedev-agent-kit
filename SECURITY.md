@@ -30,5 +30,9 @@ can. So:
 
 - `scripts/policy_guard.py` answers whether the policies in `policies/` allow an action. It is advice for
   agents that call it. It cannot stop a program that does not.
-- `scripts/check_public.py` looks for keys, home folders and links that leave the repository.
+- It does not accept contributions from outside. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- `scripts/check_public.py` looks for private things before each push: keys, email addresses, home folders, links to
+  private storage and chat sessions, positions in photos, and the owner's own list of words. It reads the files and
+  the author, committer, message and files of each new commit. It runs only where the hook is installed, and it
+  does not see text inside pictures, compressed files, or a change made on the GitHub website or through its API.
 - `lab/bridges/middleware` has no authentication and listens only on `127.0.0.1` by default.

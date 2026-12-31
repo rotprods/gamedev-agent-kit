@@ -1,5 +1,11 @@
 # Contributing
 
+**This repository does not accept contributions from outside.** You can read it, copy it, fork it and use it
+under the [MIT licence](LICENSE), without asking. Pull requests and issues from other people are not reviewed. To
+report a security problem, see [SECURITY.md](SECURITY.md).
+
+The rest of this page is for the owner and for the agents that work for the owner.
+
 ## Set up
 
 You need Python 3.11 or later, [uv](https://docs.astral.sh/uv/) and git.
@@ -16,6 +22,33 @@ The last command runs every check. To run it by itself before each push:
 ```bash
 bash scripts/install_local_ci_hook.sh
 ```
+
+Do this in each new copy, and again when that script changes.
+
+## Keep private things out
+
+This repository is public, and a pushed branch is public at once, also without a pull request. Deleting it
+later does not take it back. What is private goes to a private repository or to private storage, never here.
+
+- Names of clients, unpublished projects, private repositories and people do not go in files, branch names,
+  commit messages or pull requests.
+- Commit with a `noreply` address: `git config user.email`. GitHub shows yours in **Settings, Emails**.
+- Do not put links to chat sessions in commit messages. Some agents add one by themselves.
+- Take the position out of photos before you add them.
+
+`scripts/check_public.py` looks for these things in the files and in each commit that you push, also in files that a later
+commit deleted. It cannot know your names, so give it a list, outside this repository, with one on each line:
+
+```bash
+mkdir -p ~/.config/gamedev-agent-kit
+nano ~/.config/gamedev-agent-kit/private-words.txt
+```
+
+You can also name another file in `KIT_PRIVATE_WORDS_FILE`, or put the words in `KIT_PRIVATE_WORDS` with commas between them. Do not add
+the list here, not even encrypted or as hashes. Without a list the check warns and goes on.
+
+If it finds something in a commit that you have not pushed, make the commit again without it. If the commit
+is already pushed, stop and tell the owner. Do not push with `--no-verify`.
 
 ## Add or change a skill
 

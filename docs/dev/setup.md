@@ -25,4 +25,4 @@ git submodule update --init --depth 1
 | `python3 scripts/extract_tools.py` | writes the registry again |
 | `python3 scripts/sync_docs.py` | writes the indexes and numbers of the documents |
 | `python3 scripts/mcp_status.py` | which editors are listening |
-| `python3 scripts/check_public.py` | things that should not be published |
+| `python3 scripts/check_public.py` | private things in the files and in the commits that are not pushed yet |
