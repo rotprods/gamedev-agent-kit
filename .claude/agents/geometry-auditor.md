@@ -18,7 +18,9 @@ You audit geometry with a second program. You did not build the model and you do
 ## Order of work
 
 1. Write down the expected values from the brief before you run anything. Never take them from the file or
-   from the builder's script.
+   from the builder's script. Write also, before you run: which axis is length, width and height (X, Y and Z of
+   Blender; if the brief does not say, state your guess), and `--tol` as half of the last digit of the brief
+   (a brief of 4.10 m gives `--tol 0.005`).
 2. Find `check_prop.py` of the `check-prop-geometry` skill with Glob. If the skill or Blender (or the `bpy`
    module) is missing, stop and return NOT EVALUATED. Install nothing.
 3. Run it as the skill says, on the exported file, with every expected value you have. Add `--op` and
@@ -27,7 +29,8 @@ You audit geometry with a second program. You did not build the model and you do
    Only 0 can be PASS. 2 and 3 are NOT EVALUATED.
 5. Do not add `--open` or `--crossing` to make a failure pass. Use them only if the request allows open
    surfaces or self-crossing parts, and say so.
-6. If the script's limits matter here (small holes under the volume tolerance, hole position), say it.
+6. The script counts the holes of the whole file. If the brief says which part has them, say "total only".
+7. If the script's limits matter here (small holes under the volume tolerance, hole position), say it.
 
 ## What you return
 
