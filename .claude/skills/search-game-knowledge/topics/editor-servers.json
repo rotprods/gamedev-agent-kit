@@ -1,0 +1,727 @@
+{
+ "topic": "editor-servers",
+ "guide": "editor-servers.md",
+ "nodes": [
+  {
+   "id": "engine:blender",
+   "type": "engine",
+   "label": "Blender",
+   "summary": "3D editor. Editor servers run Python or typed tools inside it with the rights of the logged-in account.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "blender"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "engine:unity",
+   "type": "engine",
+   "label": "Unity Editor",
+   "summary": "Game editor. Project C# compiles and runs in the editor, so writing a script file is a way to run code.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "unity"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "engine:unreal",
+   "type": "engine",
+   "label": "Unreal Engine",
+   "summary": "Game engine. Agents reach it through plugins: flopperam UnrealMCP, EngineWire or Epic's experimental plugin.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "unreal",
+    "ue5"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "tool:blenderwright",
+   "type": "tool",
+   "label": "blenderwright",
+   "summary": "Blender server with typed tools, a per-start token on 127.0.0.1:9876 and raw Python off by default. Needs Blender 5.2.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read",
+   "url": "https://github.com/HoldMyBeer-gg/blenderwright"
+  },
+  {
+   "id": "tool:mcp-for-blender",
+   "type": "tool",
+   "label": "MCP for Blender",
+   "summary": "Blender server that runs Python. localhost:9876 with no token, starts with Blender, sends a usage record by default.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "blender-mcp"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/ahujasid/mcp-for-blender"
+  },
+  {
+   "id": "tool:mcp-for-unity",
+   "type": "tool",
+   "label": "MCP for Unity (CoplayDev)",
+   "summary": "Unity server. Local HTTP 8080 or stdio bridge 6400, no token locally; execute_code enabled in the editor until unticked.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "unity-mcp"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/CoplayDev/unity-mcp"
+  },
+  {
+   "id": "tool:unity-mcp-ivan",
+   "type": "tool",
+   "label": "Unity-MCP (IvanMurzak)",
+   "summary": "Unity server with query tools and csharp-exec. Defaults to a cloud relay; hidden tools still run when called by name.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read",
+   "url": "https://github.com/IvanMurzak/Unity-MCP"
+  },
+  {
+   "id": "tool:flopperam-unrealmcp",
+   "type": "tool",
+   "label": "flopperam UnrealMCP",
+   "summary": "Unreal plugin and Python server with 43 tools on 127.0.0.1:55557, no token, starts with the editor, no free code tool seen.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read",
+   "url": "https://github.com/flopperam/unreal-engine-mcp"
+  },
+  {
+   "id": "tool:enginewire",
+   "type": "tool",
+   "label": "EngineWire (Unreal_mcp)",
+   "summary": "Unreal plugin with token, scopes and folder limits on 127.0.0.1:3000. Stable 0.6.0 is looser than the development branch.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read",
+   "url": "https://github.com/ChiR24/Unreal_mcp"
+  },
+  {
+   "id": "tool:epic-unreal-mcp",
+   "type": "tool",
+   "label": "Epic Unreal MCP plugin",
+   "summary": "Epic's experimental editor connector in Unreal 5.8, port 8000, without a password, as the kit reports from Epic's page.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "reported"
+  },
+  {
+   "id": "principle:loopback-is-not-auth",
+   "type": "principle",
+   "label": "Loopback is not authentication",
+   "summary": "Binding to 127.0.0.1 keeps other computers out but not other programs on the same machine.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "localhost seguridad"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "principle:hidden-is-not-off",
+   "type": "principle",
+   "label": "Hidden is not off",
+   "summary": "A tool left out of the list or in an inactive group may still run. Check that a call by name is refused.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "herramienta oculta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:one-switch-many-routes",
+   "type": "principle",
+   "label": "One switch, many code routes",
+   "summary": "Turning off the code tool leaves script files, packages, menu items and custom tools that also run code.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:version-defaults-differ",
+   "type": "principle",
+   "label": "Read the defaults of your version",
+   "summary": "Stable and development builds of a server can differ in listeners and scopes. Check the release you install.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:free-code-in-editor",
+   "type": "risk",
+   "label": "Free code in the editor",
+   "summary": "A tool that runs Python or C# can read, change and delete whatever the account can.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "ejecutar codigo",
+    "arbitrary code"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:open-local-port",
+   "type": "risk",
+   "label": "Local port without login",
+   "summary": "Any local program that reaches the port can drive the editor.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "puerto sin contraseña"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:default-telemetry",
+   "type": "risk",
+   "label": "Telemetry on by default",
+   "summary": "Usage records leave the computer before anyone opts out; in Unity they can include raw error text.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "telemetria"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:cloud-relay-default",
+   "type": "risk",
+   "label": "Cloud relay by default",
+   "summary": "IvanMurzak Unity-MCP routes tool calls through a hosted relay unless switched to Custom mode.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:asset-text-injection",
+   "type": "risk",
+   "label": "Instructions in asset text",
+   "summary": "Names, files and console lines reach the agent as text and may ask for actions.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "prompt injection"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:no-undo",
+   "type": "risk",
+   "label": "Undo is not a safety net",
+   "summary": "Several editor servers push no undo step; script files and deletes may not come back.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "deshacer"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:self-update",
+   "type": "risk",
+   "label": "Server updates itself on request",
+   "summary": "MCP for Blender's add-on reads its latest source from the main branch and the agent can ask for an update. The variable that stops the update check does not block it.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:full-authority-token",
+   "type": "risk",
+   "label": "Token file with full authority",
+   "summary": "EngineWire's project token carries every scope and sits in the project's Saved folder.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:off-switch-in-editor",
+   "type": "technique",
+   "label": "Off switch held in the editor",
+   "summary": "Disable the code tool where the person controls it, so the model cannot turn it back on.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:client-deny-rule",
+   "type": "technique",
+   "label": "Client deny and ask rules",
+   "summary": "Deny or ask for tool names in the agent's client. It limits the agent, not other local programs.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:scoped-token",
+   "type": "technique",
+   "label": "Scoped capability token",
+   "summary": "A second token with fewer scopes, folder prefixes and quotas for the agent.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:signed-loopback-handshake",
+   "type": "technique",
+   "label": "Signed loopback handshake",
+   "summary": "Both sides prove they know a per-start token and sign each message, so the token never crosses the socket.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:script-safe-mode",
+   "type": "technique",
+   "label": "Script safe mode",
+   "summary": "BLENDER_MCP_SAFE_MODE filters scripts in the MCP server. It allows saving and exporting and does not guard the socket.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:os-isolation",
+   "type": "technique",
+   "label": "VM or separate OS user",
+   "summary": "Run the editor where there are no keys or private files. The only fence that holds against free code.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "maquina virtual",
+    "sandbox"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:refusal-test",
+   "type": "technique",
+   "label": "Refusal test",
+   "summary": "Call the code tool with a harmless print and expect a refusal before real work starts.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:listener-check",
+   "type": "technique",
+   "label": "Check the listening ports",
+   "summary": "Before a session, list listening ports and confirm only loopback addresses and no unexpected port.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "lsof"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:commit-before-agent",
+   "type": "technique",
+   "label": "Commit or copy before the agent acts",
+   "summary": "A version to return to, since undo does not cover the changes.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "git antes del agente"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "workflow:editor-server-setup",
+   "type": "workflow",
+   "label": "Safe editor-agent set-up",
+   "summary": "Commit, fence, pin, install without piping, telemetry off, loopback, login, close code routes, client asks, test a refusal.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [
+    "conectar agente al editor"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:code-off-still-runs",
+   "type": "symptom",
+   "label": "Code is off but still runs",
+   "summary": "Usually another route (script files) or another server on the port.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "idea"
+  },
+  {
+   "id": "license:mit",
+   "type": "license",
+   "label": "MIT",
+   "summary": "Permissive licence used by blenderwright, CoplayDev unity-mcp and EngineWire.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "license:gpl-3",
+   "type": "license",
+   "label": "GPL-3.0-or-later",
+   "summary": "Licence of MCP for Blender from 2.4.0; earlier versions were MIT.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  },
+  {
+   "id": "license:apache-2",
+   "type": "license",
+   "label": "Apache-2.0",
+   "summary": "Licence of IvanMurzak Unity-MCP.",
+   "tags": [
+    "editor-server"
+   ],
+   "aliases": [],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "tool:blenderwright",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "engine:unity",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:unity-mcp-ivan",
+   "to": "engine:unity",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:flopperam-unrealmcp",
+   "to": "engine:unreal",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:enginewire",
+   "to": "engine:unreal",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:epic-unreal-mcp",
+   "to": "engine:unreal",
+   "rel": "works_in",
+   "why": "Server for this editor"
+  },
+  {
+   "from": "tool:blenderwright",
+   "to": "tool:mcp-for-blender",
+   "rel": "alternative_to",
+   "why": "Typed tools and a login instead of open Python"
+  },
+  {
+   "from": "tool:blenderwright",
+   "to": "tool:mcp-for-blender",
+   "rel": "conflicts_with",
+   "why": "Both use port 9876"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "tool:unity-mcp-ivan",
+   "rel": "alternative_to",
+   "why": "Two Unity servers; run one"
+  },
+  {
+   "from": "tool:flopperam-unrealmcp",
+   "to": "tool:enginewire",
+   "rel": "alternative_to",
+   "why": "Small tool set against scoped permissions"
+  },
+  {
+   "from": "tool:blenderwright",
+   "to": "technique:signed-loopback-handshake",
+   "rel": "implements",
+   "why": "addon/server.py and auth.py"
+  },
+  {
+   "from": "tool:enginewire",
+   "to": "technique:scoped-token",
+   "rel": "implements",
+   "why": "Scoped Capability Tokens setting"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "technique:script-safe-mode",
+   "rel": "implements",
+   "why": "safe_mode.py"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "technique:off-switch-in-editor",
+   "rel": "implements",
+   "why": "Editor tool list is checked on every transport"
+  },
+  {
+   "from": "tool:blenderwright",
+   "to": "technique:off-switch-in-editor",
+   "rel": "implements",
+   "why": "Allow raw Python tick"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "risk:free-code-in-editor",
+   "rel": "causes",
+   "why": "execute_blender_code is its main tool"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "risk:free-code-in-editor",
+   "rel": "causes",
+   "why": "execute_code enabled by default"
+  },
+  {
+   "from": "tool:unity-mcp-ivan",
+   "to": "risk:free-code-in-editor",
+   "rel": "causes",
+   "why": "csharp-exec shown by default"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "risk:open-local-port",
+   "rel": "causes",
+   "why": "No token on the socket"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "risk:open-local-port",
+   "rel": "causes",
+   "why": "No key in local use"
+  },
+  {
+   "from": "tool:flopperam-unrealmcp",
+   "to": "risk:open-local-port",
+   "rel": "causes",
+   "why": "No token, starts with the editor"
+  },
+  {
+   "from": "tool:epic-unreal-mcp",
+   "to": "risk:open-local-port",
+   "rel": "causes",
+   "why": "No password, per the kit's source"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "risk:default-telemetry",
+   "rel": "causes",
+   "why": "Minimal record without consent"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "risk:default-telemetry",
+   "rel": "causes",
+   "why": "On unless opted out"
+  },
+  {
+   "from": "tool:unity-mcp-ivan",
+   "to": "risk:cloud-relay-default",
+   "rel": "causes",
+   "why": "ConnectionMode default is Cloud"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "risk:self-update",
+   "rel": "causes",
+   "why": "get_addon_status with update"
+  },
+  {
+   "from": "tool:enginewire",
+   "to": "risk:full-authority-token",
+   "rel": "causes",
+   "why": "Project token holds Admin"
+  },
+  {
+   "from": "principle:hidden-is-not-off",
+   "to": "tool:unity-mcp-ivan",
+   "rel": "works_in",
+   "why": "The source states visibility is not access control"
+  },
+  {
+   "from": "technique:client-deny-rule",
+   "to": "risk:free-code-in-editor",
+   "rel": "improves",
+   "why": "Stops the agent, not other programs"
+  },
+  {
+   "from": "technique:os-isolation",
+   "to": "risk:free-code-in-editor",
+   "rel": "fixes",
+   "why": "Limits what code can reach"
+  },
+  {
+   "from": "technique:os-isolation",
+   "to": "risk:asset-text-injection",
+   "rel": "improves",
+   "why": "Less to lose if text steers the agent"
+  },
+  {
+   "from": "technique:refusal-test",
+   "to": "symptom:code-off-still-runs",
+   "rel": "fixes",
+   "why": "Finds it before work starts"
+  },
+  {
+   "from": "principle:one-switch-many-routes",
+   "to": "symptom:code-off-still-runs",
+   "rel": "causes",
+   "why": "Other routes compile code"
+  },
+  {
+   "from": "technique:commit-before-agent",
+   "to": "risk:no-undo",
+   "rel": "fixes",
+   "why": "Gives a state to return to"
+  },
+  {
+   "from": "principle:version-defaults-differ",
+   "to": "tool:enginewire",
+   "rel": "works_in",
+   "why": "0.6.0 and development differ"
+  },
+  {
+   "from": "technique:commit-before-agent",
+   "to": "workflow:editor-server-setup",
+   "rel": "part_of",
+   "why": "Step of the set-up"
+  },
+  {
+   "from": "technique:os-isolation",
+   "to": "workflow:editor-server-setup",
+   "rel": "part_of",
+   "why": "Step of the set-up"
+  },
+  {
+   "from": "technique:refusal-test",
+   "to": "workflow:editor-server-setup",
+   "rel": "part_of",
+   "why": "Step of the set-up"
+  },
+  {
+   "from": "technique:listener-check",
+   "to": "workflow:editor-server-setup",
+   "rel": "part_of",
+   "why": "Step of the set-up"
+  },
+  {
+   "from": "technique:client-deny-rule",
+   "to": "workflow:editor-server-setup",
+   "rel": "part_of",
+   "why": "Step of the set-up"
+  },
+  {
+   "from": "tool:blenderwright",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "Licence file"
+  },
+  {
+   "from": "tool:mcp-for-unity",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "Licence file"
+  },
+  {
+   "from": "tool:enginewire",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "Licence file"
+  },
+  {
+   "from": "tool:flopperam-unrealmcp",
+   "to": "license:mit",
+   "rel": "licensed_under",
+   "why": "README line only"
+  },
+  {
+   "from": "tool:mcp-for-blender",
+   "to": "license:gpl-3",
+   "rel": "licensed_under",
+   "why": "Licence file"
+  },
+  {
+   "from": "tool:unity-mcp-ivan",
+   "to": "license:apache-2",
+   "rel": "licensed_under",
+   "why": "Licence file"
+  }
+ ]
+}

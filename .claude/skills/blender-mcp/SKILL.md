@@ -10,7 +10,8 @@ The project is now called MCP for Blender. Almost everything goes through one to
 about to call one, write bpy instead.
 
 This page is for version 2.7. If you have `get_viewport_screenshot` and not `look`, yours is 1.x: ask the
-user to run `uvx mcp-for-blender@latest update` and to restart Blender and the client.
+user to run `uvx mcp-for-blender@latest update` and to restart Blender and the client. `get_addon_status` with `update` does it too:
+it changes the server and the add-on, so ask first. `BLENDERMCP_NO_UPDATE_CHECK=1` does not stop it.
 
 ## Which tool
 

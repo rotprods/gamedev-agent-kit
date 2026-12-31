@@ -2,7 +2,7 @@
 
 <!-- Made by knowledge.py, of the skill search-game-knowledge. Do not edit. -->
 
-It comes from a graph of 356 pieces of knowledge and 340 relations.
+It comes from a graph of 448 pieces of knowledge and 447 relations.
 To ask it from your agent, use the skill
 [search-game-knowledge](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/search-game-knowledge/SKILL.md).
 
@@ -10,34 +10,37 @@ To ask it from your agent, use the skill
 
 | Evidence | What it means | Pieces |
 |---|---|---|
-| measured | we have a number of our own | 30 |
-| read | we saw it in the code or the document of the source | 199 |
+| measured | we have a number of our own | 34 |
+| read | we saw it in the code or the document of the source | 234 |
 | computed | we worked it out from a formula, and did not see it in a game | 3 |
-| reported | its author says so, and we did not check it | 28 |
-| idea | nobody here has tried it | 96 |
+| reported | its author says so, and we did not check it | 53 |
+| idea | nobody here has tried it | 124 |
 
 ## The kinds of pieces
 
 | Kind | What it is | How many |
 |---|---|---|
-| technique | a way to do something | 147 |
-| tool | a program, library or service | 36 |
-| asset | a model, texture, sound or set of them | 5 |
-| workflow | steps in an order | 17 |
-| principle | a rule to decide with | 19 |
-| risk | what can go wrong before it does | 38 |
-| license | what you may do with something | 19 |
-| symptom | what you see or hear when something is wrong | 49 |
+| technique | a way to do something | 166 |
+| tool | a program, library or service | 46 |
+| asset | a model, texture, sound or set of them | 18 |
+| workflow | steps in an order | 23 |
+| principle | a rule to decide with | 32 |
+| risk | what can go wrong before it does | 55 |
+| license | what you may do with something | 26 |
+| symptom | what you see or hear when something is wrong | 53 |
 | metric | what you measure, and its limit | 20 |
 | engine | a game engine or 3D program | 4 |
-| skill | a skill of this kit | 2 |
+| skill | a skill of this kit | 5 |
 
 ## Symptoms
 
 | You see | Causes | Try | More |
 |---|---|---|---|
 | Blinks look half closed | — | Latch the closed blink frame *(idea)* | [digital people](guides/digital-people.md) |
+| Build and review loop does not end | — | Limits before an agent starts *(idea)* | [agent roles](guides/agent-roles.md) |
+| Code is off but still runs | One switch, many code routes *(read)* | Refusal test *(idea)* | [editor servers](guides/editor-servers.md) |
 | Crowns thin far away | — | Coverage preserving mipmaps *(read)*<br>Keep leaf area when thinning *(idea)*<br>Impostor pass by weighted view share *(read)* | [cities and streets](guides/cities-and-streets.md) |
+| Every review says ready | — | NOT EVALUATED is a valid verdict *(idea)*<br>Blind visual judge *(idea)*<br>Absurd control item *(read)* | [agent roles](guides/agent-roles.md) |
 | Everything looks like plastic | — | HDRI sky light *(read)*<br>Plausible material values *(reported)*<br>Noise at three scales *(idea)* | [light and materials](guides/light-and-materials.md) |
 | Export writes nothing or blank maps | Export starts before the GPU device *(reported)*<br>Command line keeps old material files *(read)*<br>-t is taken by Godot *(reported)* | — | [texture light and rig tools](guides/texture-light-and-rig-tools.md) |
 | Eyes do not move | Photohuman *(read)* | — | [game characters](guides/game-characters.md) |

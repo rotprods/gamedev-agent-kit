@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Skills `performance-triage`, `playtest-probe` and `make-a-game-person`. Each was tried once in writing against the same question
+  without it, with a judge that did not know which was which. A fourth, for meshes made by AI, did not help and is not here.
+- Five definitions of subagents in `.claude/agents`: a judge of pictures, an auditor of geometry, one that measures
+  performance, one that plays and one that opens sources. None can write files with an edit tool. No orchestrator.
+- Guides: agent roles, chains of work, where to get assets and editor servers. `policies/AGENT_RULES.md` has the written rules.
+- `asset_sources.json`: 29 sites and what each one allows. An answer that nobody verified says so.
+- Corrected: Unity-MCP by IvanMurzak starts in cloud mode, and hiding a tool does not turn it off. MetaHuman outside Unreal is
+  reported as allowed since Unreal 5.6: the guide of characters said that it was not settled.
 - Four guides: foliage, cities and streets, ground and wear, and an atlas of 27 techniques. The tests of wear are ours, on one
   box. The rest was read in source code, and nobody has run it here.
 - Four lessons about wear seen from far away and about judges of images.

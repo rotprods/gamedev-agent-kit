@@ -20,6 +20,9 @@ Find the licence on the page of that asset before you download it. A free price 
 A web game sends its textures and models to every visitor, who can save them. That is why a store licence can allow
 a compiled game and not a web page.
 
+`asset_sources.json`, beside this file, has 29 sites with what each one allows. Trust an answer only if its key is in
+`verified_answers=`. The others are leads: open the page of the asset. The guide is `docs/guides/where-to-get-assets.md`.
+
 Sketchfab mixes several of these, so check each model. This is a first filter, not legal advice.
 
 ## Add one

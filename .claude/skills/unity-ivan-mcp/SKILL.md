@@ -19,8 +19,8 @@ unity-mcp-cli open ./MyProject
 unity-mcp-cli setup-mcp claude-code ./MyProject --transport stdio
 ```
 
-`--transport stdio` keeps everything on this computer. Without it the CLI connects through the cloud
-service of the project, which needs `unity-mcp-cli login`: ask the user before you choose that.
+The plugin starts in **Cloud** mode, through a relay at ai-game.dev. To stay on this computer, set the connection to
+**Custom** in Window, AI Game Developer, and use `--transport stdio`. Without both, ask the user first.
 `unity-mcp-cli setup-skills claude-code ./MyProject` writes skills that match the installed version.
 Prefer them to this page.
 
@@ -39,6 +39,10 @@ Prefer them to this page.
 
 Some tools are installed but hidden: `screenshot-game-view`, `screenshot-scene-view`, `script-read`,
 `script-update-or-create`. Call them by name, or show them with `tool-set-visibility`.
+
+Hidden is not off: a hidden tool runs when it is called by name, and the server has no switch to turn one off. To block code
+and deletions, deny `csharp-exec`, `script-update-or-create`, `script-delete`, `package-add` and `package-remove`
+in the client.
 
 ## RQL that you need every day
 

@@ -32,6 +32,7 @@ Other ports that you may meet:
 | 6400 | the bridge of CoplayDev inside Unity, when the client talks to it by stdio |
 | 9876 | also blenderwright, another server for Blender. Use one or the other |
 | 3000 | EngineWire, another server for Unreal, and many web projects |
+| 8090, 8091 | a second listener of EngineWire, on by default in 0.6.0 |
 
 blenderwright and EngineWire are not pinned here. Both ask for a token: a refusal can mean a wrong token and
 not a closed port.

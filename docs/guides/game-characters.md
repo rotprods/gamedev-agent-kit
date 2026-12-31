@@ -66,12 +66,17 @@ Three.js take GLB. Outside Unreal, plan to rebuild skin, eye and hair materials.
 against engine documents. Photohuman's author reports its GLB tried in Blender 4.5, Godot 4.3 and Three.js, not in
 Unity or Unreal (**read**).
 
-### MetaHuman outside Unreal: not settled
+### MetaHuman outside Unreal: reported as allowed since Unreal 5.6
 
-A copy of the Unreal EULA marked "Last updated: December 10, 2026" (**read**, a third party's copy) never uses the word
-"MetaHuman". It sets a 5% royalty above 1 million USD of lifetime revenue per royalty product, none on linear products
-such as rendered video, and asks paid seats only from 10 million USD of yearly gross revenue. Press reports from 2025 say MetaHumans may be sold in Unity or Godot games (**reported**). Get Epic's answer in
-writing before you ship one outside Unreal. Each engine version keeps the EULA it came with (**reported**).
+Since Unreal 5.6 the licence of the engine covers MetaHuman, and exported characters may be used in games made with Unity or
+Godot (**reported**: [CG Channel](https://www.cgchannel.com/2025/06/you-can-now-sell-metahumans-or-use-them-in-unity-or-godot/),
+[Digital Production](https://digitalproduction.com/2025/06/05/metahumans-graduate-ready-for-unity-godot-and-the-fab-cash-register/);
+[Epic's page](https://www.unrealengine.com/eula/mhc) could not be opened here). Older answers in forums say the opposite. Two
+things to check before you ship one:
+
+- which version made the character: each engine version keeps the licence it came with (**reported**);
+- whether your company needs paid seats. A copy of the Unreal licence dated 10 December 2026 (**read**, a third party's copy)
+  asks for them for work on royalty free products by companies with 10 million USD or more of gross revenue in 12 months.
 
 OpenRigLogic, Epic's library that evaluates the face rig, is MIT (**read**). That licence covers the code, not a
 character. Use its `5.8` branch; `main` is experimental (**read**).

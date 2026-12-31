@@ -21,12 +21,14 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 - [An open world city and a street that looks alive](guides/cities-and-streets.md)
 - [Art direction with agents](guides/art-direction-with-agents.md)
 - [Car paint and sun shadows](guides/car-paint-and-sun-shadows.md)
+- [Chains of work, from input to result](guides/chains-of-work.md)
 - [Find wrong geometry before you render it](guides/geometry-checks.md)
 - [From a generated mesh to a game asset](guides/ai-meshes.md)
 - [From one picture to named parts that move](guides/from-picture-to-parts.md)
 - [Ground and wear](guides/ground-and-wear.md)
 - [Hands, first person and characters](guides/first-person-and-characters.md)
 - [Keep the rules of the game out of the engine](guides/game-rules-in-cpp.md)
+- [Letting an agent drive an editor without giving it the whole computer](guides/editor-servers.md)
 - [Light and materials in real time](guides/light-and-materials.md)
 - [Make it look real](guides/make-it-look-real.md)
 - [Model an asset with code](guides/model-an-asset.md)
@@ -41,6 +43,8 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 - [Unreal Engine with agents](guides/unreal-with-agents.md)
 - [Water that the camera can cross](guides/water.md)
 - [When something goes wrong](guides/troubleshooting.md)
+- [Where to get game assets, and what you may do with them](guides/where-to-get-assets.md)
+- [Which jobs deserve a separate agent in a small game project](guides/agent-roles.md)
 <!-- /auto:guides -->
 On GitHub:
 

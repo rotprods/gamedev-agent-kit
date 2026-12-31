@@ -18,6 +18,8 @@ can. So:
 - Keep the ports on `127.0.0.1`. As they come, the servers that this repository pins let any program on your
   computer use them without a password. Close them when you finish. Unity-MCP by IvanMurzak can ask for one: set
   Authorization Token to `token` in its window. Some servers that are not pinned here ask for one from the start.
+- Unity-MCP by IvanMurzak sends its calls through a relay on the internet unless you choose Custom mode in its window. MCP for
+  Unity sends usage records unless `DISABLE_TELEMETRY=true` is set for the server and for Unity.
 - MCP for Blender sends an anonymous usage record unless you set `DISABLE_TELEMETRY=true`. It sends prompts and
   screenshots only if you accept that in the add-on preferences.
 - Some tools of MCP for Blender cost money: `generate_3d`, `generate_image`, `generate_video`,

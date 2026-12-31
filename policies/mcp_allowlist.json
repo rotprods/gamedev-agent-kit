@@ -57,7 +57,7 @@
         "ALLOW_MCP_RUN",
         "OPERATOR_CONFIRM"
       ],
-      "note": "script-execute runs any C# inside the editor"
+      "note": "csharp-exec runs any C# inside the editor. Set the plugin to Custom mode: its default is a relay on the internet"
     },
     "mcp-unreal": {
       "runtime": "ALLOW",

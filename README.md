@@ -15,7 +15,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->20<!-- /auto:skill-count -->, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->23<!-- /auto:skill-count -->, ready to use |
 | [Learnings](learnings/README.md) | <!-- auto:lesson-count -->75<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
@@ -80,6 +80,9 @@ content works without it.
 | [game-asset-conventions](.claude/skills/game-asset-conventions/SKILL.md) | names, units and Git LFS |
 | [third-party-game-assets](.claude/skills/third-party-game-assets/SKILL.md) | licences of downloaded assets |
 | [game-visual-qa](.claude/skills/game-visual-qa/SKILL.md) | checking that a scene looks right |
+| [performance-triage](.claude/skills/performance-triage/SKILL.md) | finding why a game is slow before changing anything |
+| [playtest-probe](.claude/skills/playtest-probe/SKILL.md) | testing that a game starts, responds and holds, without calling it fun |
+| [make-a-game-person](.claude/skills/make-a-game-person/SKILL.md) | a human character: permission, licences, route and how to accept it |
 | [game-audio-check](.claude/skills/game-audio-check/SKILL.md) | checking a sound effect, a loop or a voice before you call it done |
 | [search-game-knowledge](.claude/skills/search-game-knowledge/SKILL.md) | finding why something looks or runs wrong, and which technique, tool or licence fits |
 | [check-prop-geometry](.claude/skills/check-prop-geometry/SKILL.md) | size, holes, loose pieces and open edges of an exported model |
