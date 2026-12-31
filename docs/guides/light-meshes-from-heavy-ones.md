@@ -70,7 +70,7 @@ Guards for a collapse ([Sculta](https://github.com/wrong-nebula/sculta)):
 | Face turning | the new normal dotted with the old one stays over 0.25 (about 75 degrees) |
 | New vertex | solve for the best point only if the determinant is over 1e-8, and keep it within the edge's box plus 25 % |
 | Self crossing | if the input had none, refuse collapses that would make one, and test the result again |
-| Lower bound | keep at least 5 % of the triangles |
+| Lower bound | a ratio under 5 % is raised to 5 %; a triangle-count target has no such floor (minimum 4) |
 
 If the last test fails, retry with half as many collapses, and give back the input if none passes. It can drop UVs: unwrap after.
 **Check:** a torus at 10 % is still closed with one hole through it.
@@ -152,7 +152,7 @@ from LOD0 (step 5).
   middle 28 mm in at 0.72 of the radius, hub 18 mm in at 0.24. Make spokes by giving every fourth segment the alloy material
   and the rest a dark one. Depth still catches light.
 - Before decimating, measure each tyre's largest radius on LOD0 about its spin axis. Afterwards pull vertices outside it back.
-  Check: the lowest tyre vertex is at the same height on every level.
+  Check: no tyre vertex is lower than on LOD0 (a coarse tyre may sit a few mm higher).
 - At LOD1, delete thin grille bars that would break into shards; the dark housing behind reads as the opening.
 - Under a number plate, find the surface behind it with a ray, never delete it, pin its vertices within 0.28 m, and seat the
   plate 3.5 to 7.5 mm proud. Check: a ray from the plate hits within 3 to 9 mm.
@@ -168,24 +168,25 @@ Bake after the geometry is final, into one atlas (theirs: 4096 px, Blender Cycle
 |---|---|
 | R | ambient occlusion within 1.0 m, with a road plane under the car. 1 is open |
 | G | cavity = 1 - occlusion measured within 4 cm |
-| B | convex edge = `smoothstep(0.02, 0.25, 1 - cos(t)) * (1 - G)`; `t`: angle of true normal to traced 1 cm bevel normal |
+| B | convex edge = `smoothstep(0.02, 0.25, 1 - cos(t)) * (1 - G)`; `t`: angle of shading normal to traced 1 cm bevel normal |
 | A | dirt, below |
 
 ```
 dirt = 0.5*low + 0.3*down + 0.4*G + 0.2*(1 - R) + 0.25*up*R
-# low: 1 under 0.12 m above ground, 0 over 0.6 m
-# down, up: how much the face points down or up, 0 to 1
+# low = 1 - smoothstep(0.12, 0.60, height above the road in metres)
+# down = smoothstep(0.15, 0.85, -nz); up = smoothstep(0.55, 0.95, nz); nz: up part of the normal, -1..1
+# the source clamps dirt to 0..1
 ```
 
-The traced bevel also works across split vertices and separate parts. **Computed:** the two edge limits are
-angles of 11.5 and 41.4 degrees, and the dirt terms can add up to 1.65, so clamp to 0..1 (**idea**). The shape of `low`
-between its limits is yours to choose. **Check:** show each channel alone on the model. Tune thresholds for each object.
+The traced bevel also works across split vertices and separate parts. **Computed:** the two edge limits are angles of 11.5 and
+41.4 degrees, and the dirt terms can reach 1.4 (a face cannot point both down and up). **Check:** show each channel alone on the
+model. Tune thresholds for each object.
 
 ## 9. Refuse a broken file
 
 Read the shipped GLB and stop the build if any line fails (their animals):
 
-- one mesh, one primitive, exactly the expected vertex attributes;
+- one mesh, one primitive, one material, exactly the expected vertex attributes;
 - at most 256 joints, in the same order in every level;
 - the named animation clips only in LOD0, with `LINEAR` or `STEP` interpolation;
 - no compression extensions.

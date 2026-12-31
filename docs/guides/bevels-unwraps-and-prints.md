@@ -161,9 +161,9 @@ D_cut = D_shaft + 2 * c_radial + u
 # D_cut: diameter of the cutter; c_radial: gap on each side; u: measured undersize of a bore's diameter. All in mm.
 ```
 
-Store `u` by printer, nozzle, material and bore direction: vertical if `|axis z| >= 0.996`, horizontal if `<= 0.087`. A
-missing entry is reported as missing, never borrowed from another direction. **Check:** ask for a horizontal bore when only
-vertical data exists. The answer must be "missing".
+Store `u` by printer, nozzle, material and bore direction: vertical if `|axis z| >= 0.996`, horizontal if `<= 0.087`, and angled
+(a third entry) between them. A missing entry is reported as missing, never borrowed from another direction. **Check:** ask for
+a horizontal bore when only vertical data exists. The answer must be "missing".
 
 ### A round hole made of N flats is too small
 
@@ -179,12 +179,11 @@ unless `u` was measured on holes with the same `N` and so already contains the l
 
 ### Refine facets at export only
 
-Slicers print the facets they get, but the working mesh can stay light. On tagged curved faces, split edges, with new points
-on the true surface, until the gap to it is at most `max(0.01 mm, longest_side * 0.0001)` (0.75 of that on spheres and tori),
-with at most 12 rounds and 500,000 triangles. Split a shared edge once so the mesh stays closed, pin a split that would fold,
-and write the original if refinement adds a self crossing. Computed: a cylinder 40 mm across needs 100 sides for 0.01 mm; 24
-sides are 0.17 mm off.
-**Check:** export it, count facets and test that the file is closed.
+Slicers print the facets they get, but the working mesh can stay light. On tagged curved faces, split edges, with new points on
+the true surface, until the gap to it is at most `max(0.01 mm, longest side of the whole part's box * 0.0001)` (0.75 of that on
+spheres and tori), with at most 12 rounds and 500,000 triangles. Split a shared edge once so the mesh stays closed, pin a split
+that would fold, and write the original if refinement adds a self crossing. Computed: a cylinder 40 mm across needs 100 sides
+for 0.01 mm; 24 sides are 0.17 mm off. **Check:** export it, count facets and test that the file is closed.
 
 ### Two colours must not open the part
 
@@ -202,9 +201,9 @@ materials fits the printer.
 | OBJ, STL, PLY, OFF | none: the reader guesses |
 
 Metres written to STL arrive 1000 times too small. Pass the unit; read the **file's** box in mm. A guess by size (Sculta:
-largest side 2.0 or more is mm, less is metres) misreads a 1.5 mm part and a 3 m model. On STEP **import**, take the unit of
-the geometry's context, not the first one in the file, then measure a known side. Use a part only if the importer reports no
-skipped faces and no open solids.
+largest side 2.0 or more is mm, less is metres) misreads a 1.5 mm part and a 3 m model. On STEP **import**, take the unit of the
+geometry's context, not the first one in the file (idea: Sculta takes the first), then measure a known side. Use a part only if
+the importer reports no skipped faces and no open solids.
 
 ## When it looks wrong
 

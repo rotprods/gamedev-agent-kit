@@ -136,7 +136,8 @@ half = true half width of a vein, d = true width of a dot, alpha = specular roug
 | Canopy surface | beyond | a height surface over the terrain, not trees |
 
 - Near leaf meshes, triangles per leaf: about 30 up to 6 m, 12 from 6 to 12 m, 6 from 12 to 20 m (idea).
-- Switch by size on screen, not by distance, with a dithered cross fade. A crown is never half one level.
+- Switch by size on screen, not by distance, with a dithered cross fade. A crown is never half one level. The plan's one
+  exception: near leaves give way to shoot cards at 20 m by distance.
 
 ### Keep the area when you drop leaves
 
@@ -281,16 +282,17 @@ Stored per vertex: the branch base; a lever `L` in metres, (distance out along t
 branch; a flutter `f`, 0 on wood and 1 at a leaf tip.
 
 ```
-sway   = w * (r^2 * H * 0.012)                          trunk lean
-bob    = n3(0.9*t) * L * 0.06                           vertical part x 1.6
-leaf   = f * (n3(2.2*t) * 0.12 + n3(6*t) * 0.03)        metres
-gain   = max(1 + (n1(0.04 * (p - w*s*t)) - 0.5) * 3.2 * G, 0.15)
-offset = gain * (sway + bob + leaf)
-w = unit wind direction; r = vertex height / tree height H (m); t = time, s; p = position, m; s = gust speed, m/s
-G = gust strength (we assume 0 to 1); n1 = noise 0 to 1; n3 = noise vector around zero
+a      = S * max(1 + (n1(0.04 * (p - w*s*t)) - 0.5) * 3.2 * G, 0.15)
+sway   = a * (0.6*w + 1.6*slow) * r^2 * H * 0.012       trunk lean, metres
+bob    = a * L * 0.06 * (n3(0.9*t) * (1,1,1.6) + 0.3*w) branch
+leaf   = f * (a + 0.3*S) * (n3(2.2*t) * 0.12 + n3(6*t) * 0.03)
+offset = sway + bob + leaf
+w = unit wind direction; r = vertex height / tree height H (m); t = time, s; p = where the plant stands, m
+S = wind strength 0 to 1; G = gust strength 0 to 1; s = gust speed, m/s; slow = horizontal noise vector at time 0.35*t
+n1 = noise 0 to 1; n3 = noise colour minus 0.5
 ```
 
-- Our reading: `gain` multiplies the whole offset and the phase shifts the noise lookup. We assume `n3` runs from -1 to 1.
+- The branch phase and base shift the noise lookup of `bob`. `n3` is centred on zero, about -0.5 to 0.5 (read).
 - Gusts are about 25 m wide. 0.9, 2.2 and 6 are not hertz. Tilt each copy of a tree about its foot.
 - **Check in a clip:** the gust front crosses downwind, trunk feet stay still, neighbours are out of step.
 - **Bounds:** build them from the motion's own terms at the largest wind, or shadows of moving blades are clipped (read,

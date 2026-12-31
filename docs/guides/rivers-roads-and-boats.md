@@ -54,7 +54,7 @@ Computed: a 4 x 4 km map at the 2 % threshold starts a river 2.8 m wide and 0.8 
 follow Leopold and Maddock's river measurements; the factors are the source's. To us large rivers look deep for their width:
 lower the depth factor for broad shallow ones.
 
-- Along a river the source uses `A = total A x share^(1/0.6)` (Hack's law), `share` at least 0.05. We read `share` as distance
+- Along a river the source uses `A = total A x share^(1/0.6)` (Hack's law), `share` at least 0.05. `share` is the flat distance
   from the source over river length. **Idea:** if you kept `A` from step 1, use that.
 - The source puts the surface 10 cm above the filled ground. Carve the bed below it ([why](natural-places.md)).
 
@@ -75,10 +75,11 @@ Turn each channel into a curve whose points hold width, speed and height. Mesh, 
 1. A cubic Bezier. Tangent direction: the mean of the two neighbour chords. Handle: 0.39 times the segment's chord. Four points in
    a diamond then give nearly a circle (computed: 0.5515 of the radius against 0.5523).
 2. Sample every `16 / 2^(subdivisions + 1)` metres: 4 m at 1.
-3. Offset left and right by the radius times a per-point factor, blended with smoothstep.
+3. Offset left and right by **half** the radius (the radius is the full width) times a per-point factor, blended with smoothstep.
 4. On each edge, where a point steps backwards against the spline direction, repeat the last good point. This stops folds on
    tight bends.
-5. Smooth each edge 5 times: `p[i] = (p[i-1] + p[i+1]) / 2`, updating in place. From a copy, a zigzag never dies (computed).
+5. Smooth each edge 5 times: `p[i] = (p[i-1] + p[i+1]) / 2`, all read from the old list (the source). A point-to-point zigzag
+   survives this (computed); to remove one use `p[i-1]/4 + p[i]/2 + p[i+1]/4` (idea).
 6. Store per vertex: position across the river, a 1 to 0 fade across the ribbon for soft edges, and speed.
 
 **A river above sea level** in an ocean system: draw the ribbon into a "base water height" channel as `ribbon y - sea level`,
@@ -148,11 +149,11 @@ Search over **cell and heading** together (A*).
 
 Points that are right at grid nodes still sink into the crests between.
 
-1. Trace the ground every 1 m between route points.
-2. For each stretch, lift it by 10 cm plus the largest rise of the ground above its straight line.
-3. Raise the lower end of any stretch that is now too steep, and repeat until none is.
-4. Straighten: merge points only if the ground stays within 25 cm of the straight line, look at most 64 steps ahead, and keep
-   the turn radius.
+1. First straighten the searched path: merge points only if the run is clear and within the grade, the ground stays within
+   25 cm of the straight line, and the turn radius holds. Look at most 64 steps ahead.
+2. Trace the ground every 1 m between the route points.
+3. For each stretch, lift it by 10 cm plus the largest rise of the ground above its straight line.
+4. Raise the lower end of any stretch that is now too steep, and repeat until none is.
 
 Fill the gaps this leaves under the road with a bank or a wall.
 
@@ -170,10 +171,10 @@ pushes in [surf and shore](surf-and-shore.md). In addition:
   and the error grows with time. **Check:** set gravity scale 0.5 and chop 2, wait 60 s, compare the queried height with a ray
   cast on the drawn mesh.
 - The query includes the river's base height, and drag is relative to water plus flow.
-- **A cheap boat** for large numbers: one sample of height and normal, filtered to the boat's width. Push up with `1.5 * d^3`
-  m/s2 (`d` = depth of the sample point in metres), drag 3 up, 2 sideways, 1 forward, at 0.3 m below the centre of mass, and
-  turn towards the water normal with torque `8 x cross(boat up, normal)`. A second sample a boat length away gives pitch.
-  The push equals gravity only at `d` = 1.87 m (computed): offset the sample point to set the waterline.
+- **A cheap boat** for large numbers: one sample of height and normal, filtered to the boat's width. Only while `d > 0` (`d` =
+  depth of the sample point, m), push up with `1.5 * d^3` m/s2, drag 3 up, 2 sideways, 1 forward, at 0.3 m below the centre of
+  mass, and turn towards the water normal with torque `8 x cross(boat up, normal)`. A second sample a boat length away gives
+  pitch. The push equals gravity only at `d` = 1.87 m (computed): offset the sample point to set the waterline.
 - **Server without a GPU:** Crest's baked wave loop holds one sea level and no depth damping, so rivers at other heights and
   calm shallows will not match the clients.
 
