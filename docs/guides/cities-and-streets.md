@@ -94,9 +94,13 @@ A window is a flat pane whose shader draws a room behind it (interior mapping).
 
 1. Give each pane: position inside its window, window size in metres, a room seed. The source packs these into unused
    vertex bytes of the glass (read).
-2. Follow the view ray into a virtual box and take the first wall, floor or ceiling.
+2. Follow the view ray into a virtual box and take the first wall, floor or ceiling. Make the box wider than the glass, or
+   its side walls hardly show (done: 0.3 m more on each side, 0.4 m below, 0.25 m above, 1.5 m deep). Curtains and one
+   piece of furniture are planes inside the box: test them on the same ray and keep the nearest hit.
 3. Split wide glass into rooms and tall glass into storeys (the source splits over 4.8 m wide and 4.6 m high).
-4. **By day, scale the room by glass transmittance squared**: light goes in and comes back.
+4. **By day, scale the room by glass transmittance squared**: light goes in and comes back. The room is already dim before
+   that: its colours times 0.6 near the window and times 0.25 at the back. Done so, a room had 0.26 of the luminance of
+   the sunlit wall, and 0.37 without the square.
 
    Read values: clear double 0.79 (room shows 0.62), low-e 0.64 (0.41), grey or bronze tint 0.40 (0.16), reflective
    about 0.25 (0.06, an estimate there).
@@ -111,7 +115,8 @@ A window is a flat pane whose shader draws a room behind it (interior mapping).
 - Near ground floors can use a real room: a box of about 88 triangles plus one furniture group, instanced, within 58 m
   (read; its document says 56). Culled on the GPU into a fixed set of 17 indirect draws.
 - **Check:** walk past. Back wall and side wall move at different speeds. No room crosses a floor. At noon the room is
-  darker than the street.
+  darker than the street. To test the shader, build the same room as a real box behind clear glass: in three views their
+  corners fell on the same pixel.
 
 ## Facades: one cause for each mark
 
@@ -123,17 +128,21 @@ Every mask reads it, so a building ages as one thing.
 
 | Mark | Cause, then place |
 |---|---|
-| Soot | shelter from rain: under eaves and ledges |
-| Sun fade, repaint patches | orientation and paint age: sunny sides; square patches on render |
-| Rust, cavity dirt | fixings and joints, with a short bleed below; inner corners |
+| Soot | shelter from rain, by rays 10 to 45 degrees off the vertical: under eaves and ledges. Count only what stands out 6 cm or more, or every window frame gets a dirty outline (seen with frames of 3.5 cm) |
+| Sun fade, repaint patches | orientation and paint age: sunny sides against shaded ones (on one facade alone it changed luminance by 4.5 % and did not show); square patches on render |
+| Rust, cavity dirt | fixings and joints, with a short bleed below, beside the pipe and not behind it; inner corners |
 | Run-off | a real sill or coping above: below its ends, fading down |
-| Foot splash, damp | height over the real ground; sea distance: lowest part of the wall |
+| Foot splash, damp | height over the real ground, step or pavement: splash fades in about 0.2 m; damp ends in a tide line near 0.5 m, where the coat falls off (our values, one house); sea distance |
 
-- **No streak without something above it that sheds water.** Change roughness with each layer. Turn each noise lattice
+- **No streak without something above it that sheds water.** Find the ledge in the mesh and start its random numbers from
+  its own position: then a sill that goes takes its streaks away and moves no other. Change roughness with each layer. Turn each noise lattice
   off the wall's axes, or soft rectangles line up with the windows (read).
 - The source cannot yet draw sill drips on all buildings: one mesh family has no per face coordinates (read,
   `facade_age.wgsl`). Plan those coordinates when you build the mesh.
 - **Check:** clay view with masks only. Hide the sills: their streaks must go too.
+- [`wall_wear.py`](../../plugins/game-studio/skills/build-city-block/scripts/wall_wear.py) does this table in Blender for one
+  flat wall: it finds sills, pipes and brackets by their shape and writes colour, roughness and one mask for each mark.
+  Tried on one house of six openings, in 3 seconds.
 
 ## People and traffic as simple rules
 
