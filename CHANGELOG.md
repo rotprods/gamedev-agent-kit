@@ -12,6 +12,8 @@
   that is lost, never below a quarter of them, only a short lawn fades into the ground, and wind no longer stretches a blade.
 - "Ground and wear", "car paint", "textures from formulas": an old car was made from them. Nothing was wrong. New: push a dent along one direction,
   and how much dust shows from far away.
+- The subagents `blind-visual-judge` and `geometry-auditor` were used in real work for the first time. The auditor found a wrong width that we had
+  planted. The judge saw faults that the numbers had passed. What was unclear in their instructions is corrected.
 - `check_grain.py --smooth` is for clean paint and gloss plastic, which are flat on purpose.
 
 ## 0.8.0 (2026-12-31)

@@ -16,8 +16,9 @@ by their shape:
   fade     where the sun of the scene reaches
 
 Take a piece away and run it again: its mark goes, and nothing else changes. --only and --without
-take names of marks. Writes wear_colour.png, wear_rough.png and one picture for each mask. --save
-adds the UV layer "wear" and a material that uses both maps. --base is the colour of the clean wall.
+take names of marks. Writes wear_colour.png, wear_rough.png, wear_normal.png (the edges of the coat
+that fell off; green points up) and one picture for each mask. --save adds the UV layer "wear" and a
+material that uses the three maps. --base is the colour of the clean wall.
 
 The sizes were set by eye on one lime-washed house. It does not know rain that wind drives, a wall
 that is curved or leans, or a pipe inside the wall. Exit code: 0 done, 2 wrong use or no such wall.
@@ -31,6 +32,7 @@ from pathlib import Path
 import numpy as np
 
 STEP = 0.0125  # metres for each pixel
+COAT = 0.01  # metres that the wall loses where its coat fell off
 OUT = 0.06  # a piece that stands out less makes no shelter: every frame would get a dirty outline
 MARKS = ("fade", "soot", "damp", "flake", "splash", "leak", "runoff", "rust")
 
@@ -171,7 +173,7 @@ def compute(wall, others, sun=None):
     m["splash"] = np.exp(-up / 0.16) * (0.55 + 0.6 * n2) + (n4 > 0.66) * np.exp(-up / 0.28) * 0.8
     loose = noise(x, z, 0.11, 7, 0.9) * 0.7 + n3 * 0.3 - 0.66
     loose += 0.18 * np.exp(-(((over - tide) / 0.14) ** 2)) - 0.18 * (over > tide + 0.2)
-    m["flake"] = np.clip(loose / 0.03, 0, 1) * (over < tide + 0.2)
+    m["flake"] = np.clip(loose / 0.012, 0, 1) * (over < tide + 0.2)
 
     found = {"ledges": [], "pipes": [], "brackets": []}
     run, rust, leak = np.zeros_like(x), np.zeros_like(x), np.zeros_like(x)
@@ -257,6 +259,13 @@ def compose(masks, place, base=(230, 196, 138), marks=MARKS):
     return np.clip(colour, 0, 1), np.clip(rough, 0, 1)
 
 
+def relief(flake, step):
+    """Normals: right, up, outwards. Only fallen coat has depth; the other marks are films."""
+    up, right = np.gradient(-COAT * flake, step)
+    n = np.dstack([-right, -up, np.ones_like(up)])
+    return n / np.linalg.norm(n, axis=2, keepdims=True)
+
+
 def _triangles(bpy, name):
     """Triangles in the world: of the wall, and of all the rest that the render draws."""
     wall, others = [], []
@@ -290,12 +299,11 @@ def frame(tri):
     return origin, axes
 
 
-def _picture(bpy, name, a, path):
-    colour = a.ndim == 3
+def _picture(bpy, name, a, path, colour=False):
     rgba = np.ones((*a.shape[:2], 4), np.float32)
     if colour:
         a = np.where(a <= 0.0031308, a * 12.92, 1.055 * np.maximum(a, 0) ** (1 / 2.4) - 0.055)
-    rgba[..., :3] = a if colour else a[..., None]
+    rgba[..., :3] = a if a.ndim == 3 else a[..., None]
     image = bpy.data.images.new(name, rgba.shape[1], rgba.shape[0])
     if not colour:
         image.colorspace_settings.name = "Non-Color"
@@ -305,8 +313,8 @@ def _picture(bpy, name, a, path):
     return image
 
 
-def _apply(bpy, wall, origin, axes, box, colour, rough):
-    """Give the wall a UV layer "wear" and a material with the two maps."""
+def _apply(bpy, wall, origin, axes, box, colour, rough, normal):
+    """Give the wall a UV layer "wear" and a material with the three maps."""
     mesh, world = wall.data, np.array(wall.matrix_world)
     points = np.empty(len(mesh.vertices) * 3)
     mesh.vertices.foreach_get("co", points)
@@ -322,10 +330,16 @@ def _apply(bpy, wall, origin, axes, box, colour, rough):
     where = nodes.new("ShaderNodeUVMap")
     where.uv_map = "wear"
     shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    for image, slot in ((colour, "Base Color"), (rough, "Roughness")):
+    slots = ((colour, "Base Color"), (rough, "Roughness"), (normal, "Normal"))
+    for image, slot in slots:
         node = nodes.new("ShaderNodeTexImage")
         node.image, node.extension = image, "EXTEND"
         links.new(where.outputs[0], node.inputs[0])
+        if slot == "Normal":
+            bend = nodes.new("ShaderNodeNormalMap")
+            bend.uv_map = "wear"
+            links.new(node.outputs[0], bend.inputs["Color"])
+            node = bend
         links.new(node.outputs[0], shader.inputs[slot])
         image.pack()
     mesh.materials.clear()
@@ -356,12 +370,14 @@ def main(argv):
     masks, place, found = compute(wall, others, sun)
     marks = [k for k in MARKS if k in args.only and k not in args.without]
     colour, rough = compose(masks, place, base, marks)
+    normal = relief(masks["flake"] * ("flake" in marks), place[0][0, 1] - place[0][0, 0])
     args.out.mkdir(parents=True, exist_ok=True)
     for k in marks:
         _picture(bpy, f"mask_{k}", masks[k], args.out / f"mask_{k}.png")
     maps = [
-        _picture(bpy, "wear_colour", colour, args.out / "wear_colour.png"),
+        _picture(bpy, "wear_colour", colour, args.out / "wear_colour.png", True),
         _picture(bpy, "wear_rough", rough, args.out / "wear_rough.png"),
+        _picture(bpy, "wear_normal", normal * 0.5 + 0.5, args.out / "wear_normal.png"),
     ]
     if args.save:
         flat = wall.reshape(-1, 3)[:, [0, 2]]
