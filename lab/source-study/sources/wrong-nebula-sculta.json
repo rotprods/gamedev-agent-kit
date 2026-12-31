@@ -6,10 +6,10 @@
  "why": "strong, readable guard code for booleans, decimation, UV and print checks; do not take its benchmark headlines at face value",
  "read": {
   "text_kb": 9768,
-  "read_kb": 511,
+  "read_kb": 913,
   "files": 456,
-  "opened": 24,
-  "whole": 6
+  "opened": 45,
+  "whole": 14
  },
  "date": "2026-12-31",
  "graph": {
@@ -109,6 +109,72 @@
     "label": "Benchmark verifier",
     "does": "trimesh pass gate",
     "file": "bench/verify.py"
+   },
+   {
+    "id": "bevel-pro",
+    "label": "Profiled bevel",
+    "does": "contact limit, superellipse rails, corner patches",
+    "file": "crates/sculta-core/src/bevel_pro.rs"
+   },
+   {
+    "id": "bevel-gate",
+    "label": "Bevel postcheck",
+    "does": "refuses open or folded results",
+    "file": "crates/sculta-core/src/ops.rs"
+   },
+   {
+    "id": "uv-solve",
+    "label": "Chart solver",
+    "does": "LSCM, relaxation, fold repair, cuts",
+    "file": "crates/sculta-core/src/uv.rs"
+   },
+   {
+    "id": "uv-pack",
+    "label": "Atlas packer",
+    "does": "MaxRects with several orders and heuristics",
+    "file": "crates/sculta-core/src/uv.rs"
+   },
+   {
+    "id": "facets",
+    "label": "Print facet refiner",
+    "does": "splits curved faces at export",
+    "file": "crates/sculta-core/src/print_facets.rs"
+   },
+   {
+    "id": "export-core",
+    "label": "Format writers",
+    "does": "GLB, STL, OBJ, 3MF, STEP",
+    "file": "crates/sculta-core/src/export.rs"
+   },
+   {
+    "id": "export-3mf",
+    "label": "Slicer 3MF",
+    "does": "per-material objects and slicer settings",
+    "file": "crates/sculta-print/src/export_3mf.rs"
+   },
+   {
+    "id": "orient",
+    "label": "Auto orient",
+    "does": "scores bed poses with the print audit",
+    "file": "crates/sculta-print/src/orient.rs"
+   },
+   {
+    "id": "fits",
+    "label": "Fit tables",
+    "does": "ISO 286 and fasteners",
+    "file": "crates/sculta-cad/src/fits.rs"
+   },
+   {
+    "id": "calib",
+    "label": "Fit calibration",
+    "does": "measured bore undersize per setup",
+    "file": "crates/sculta-print/src/calibration.rs"
+   },
+   {
+    "id": "step-in",
+    "label": "STEP import",
+    "does": "tessellates and reports losses",
+    "file": "crates/sculta-cad/src/step_import.rs"
    }
   ],
   "edges": [
@@ -219,6 +285,48 @@
     "to": "export",
     "rel": "checks",
     "why": "loads exported GLB"
+   },
+   {
+    "from": "bevel-pro",
+    "to": "bevel-gate",
+    "rel": "checks",
+    "why": "closed and non-crossing"
+   },
+   {
+    "from": "uv-solve",
+    "to": "uv-pack",
+    "rel": "feeds",
+    "why": "charts"
+   },
+   {
+    "from": "facets",
+    "to": "export-core",
+    "rel": "feeds",
+    "why": "3MF only"
+   },
+   {
+    "from": "facets",
+    "to": "export-3mf",
+    "rel": "feeds",
+    "why": "finer mesh for slicer"
+   },
+   {
+    "from": "calib",
+    "to": "fits",
+    "rel": "configures",
+    "why": "process correction beside design fit"
+   },
+   {
+    "from": "orient",
+    "to": "export-3mf",
+    "rel": "feeds",
+    "why": "posed mesh"
+   },
+   {
+    "from": "step-in",
+    "to": "export-core",
+    "rel": "feeds",
+    "why": "scene"
    }
   ]
  },
@@ -486,24 +594,355 @@
    "file": "crates/sculta-core/src/invariants.rs",
    "line": 519,
    "value": 2
+  },
+  {
+   "title": "Uniform bevel limit found from corner velocities",
+   "kind": "technique",
+   "text": "Give every new corner a displacement vector per unit of bevel amount. For each old face edge u to v, approach = rate_u·e - rate_v·e; if positive the two corners meet at t = length/approach. The smallest t over all edges is the contact limit: apply min(amount, contact*(1-margin)) to all selected edges together, or refuse. Then check that no face triangle flipped or collapsed. Faces slide by offset/sin(angle between selected edge and rail), and rails with sin <= 1e-4 are refused.",
+   "why": "A bevel wider than the geometry allows crosses itself. Clamping each edge on its own gives uneven widths.",
+   "how_to_check": "Bevel a box edge with a huge width: the reported applied value is just under the contact value and the solid stays closed.",
+   "engines": "Any mesh kernel or Blender add-on; Blender calls it clamp overlap",
+   "file": "crates/sculta-core/src/bevel_pro.rs",
+   "line": 1505,
+   "value": 5
+  },
+  {
+   "title": "Bevel postconditions: refuse, do not return a torn solid",
+   "kind": "check",
+   "text": "If the input was closed, the output must be closed with no non-manifold edge, else it is an error with advice (smaller width, fewer edges, bevel before fine detail). Only when the width was clamped does the costly self-intersection test run, and it rejects only a clean input made self-intersecting, naming a point. In one generic test a torus cut and stacked gear bevels hit these errors.",
+   "why": "A width squeezed to about zero tears the surface or folds faces, and the next boolean then fails with a misleading hint.",
+   "how_to_check": "Run bevel on a gear three times with growing width; expect an error text, never an open mesh.",
+   "engines": "Blender scripts, any bevel step in a pipeline",
+   "file": "crates/sculta-core/src/ops.rs",
+   "line": 1035,
+   "value": 4
+  },
+  {
+   "title": "Bevel size measures converted by the angle between normals",
+   "kind": "number",
+   "text": "With alpha the angle between the two face normals and d the slide along each face: chord width = 2 d cos(alpha/2), so d = w/(2 cos(alpha/2)); distance from the old edge to the chamfer plane = d sin(alpha/2), so d = depth/sin(alpha/2). Percent is a fraction of each sliding leg. Degenerate angles are errors.",
+   "why": "One 'width' means different things on 90 degree and 150 degree edges.",
+   "how_to_check": "On a cube (alpha 90) width w gives offset 0.707 w.",
+   "engines": "Any tool",
+   "file": "crates/sculta-core/src/bevel_pro.rs",
+   "line": 1220,
+   "value": 3
+  },
+  {
+   "title": "Predictable triangle counts after a box bevel",
+   "kind": "check",
+   "text": "With s segments, bevelling 4 vertical edges of a box gives 12 + 16 s triangles and all edges gives 12 + 24 s + 8 s² triangles. The test also counts triangles inside each exported file (STL header at byte 80, OBJ corners minus 2 per face, 3MF v3 attributes, GLB index accessors) and demands the same number.",
+   "why": "A silent fallback or lost faces in export shows as a count mismatch.",
+   "how_to_check": "Run the two formulas on your own bevel; parse the exported file, not the in-memory mesh.",
+   "engines": "Any exporter",
+   "file": "crates/sculta-core/tests/bevel_export_tris.rs",
+   "line": 125,
+   "value": 3
+  },
+  {
+   "title": "Custom bevel profile can silently become circular",
+   "kind": "trap",
+   "text": "In edge selections other than vertical and rim, a non-circular shape goes to the profiled engine inside `if let Ok`. If that returns an error, code falls through to a general path that takes no shape argument, and no warning says so. Also a width of 1e-7 or less returns the input unchanged as success. Read from code, not run.",
+   "why": "A fallback that drops a parameter looks like success.",
+   "how_to_check": "Ask for shape 0.8 on a hard junction and compare the cross-section with shape 0.5.",
+   "engines": "Any kernel with fallback paths",
+   "file": "crates/sculta-core/src/ops.rs",
+   "line": 1157,
+   "value": 2
+  },
+  {
+   "title": "One number for bevel profile: superellipse shape",
+   "kind": "technique",
+   "text": "Profile x^r + y^r = 1 with r = -2 ln2 / ln(shape): the curve meets the diagonal at sqrt(shape) in both coordinates. 0.5 is a circular arc, 0.25 a straight chamfer, 0 and 1 are the two sharp corners. Points are spaced by arc length (256-step table) and the second half mirrors the first.",
+   "why": "One slider covers chamfer, round and squircle with even segments.",
+   "how_to_check": "shape 0.25 gives collinear points; 0.5 gives equal angles.",
+   "engines": "Any",
+   "file": "crates/sculta-core/src/bevel_pro.rs",
+   "line": 994,
+   "value": 3
+  },
+  {
+   "title": "Bevel corner patch by Laplace relaxation",
+   "kind": "technique",
+   "text": "Where strips meet, each sector is an h x h quad block (h = segments/2); odd counts add joining quads and one centre polygon. Interior points solve mean-of-neighbours with over-relaxation factor 2/(1+sin(pi/n)), at most 200+20n sweeps. A 3-strip corner instead projects relaxed directions onto x^r+y^r+z^r=1, which cannot fold, and spreads boundary error smoothly.",
+   "why": "Rounded corners without hand-made cases for every valence.",
+   "how_to_check": "Bevel a cube with 6 segments: corners are sphere-like, no folds.",
+   "engines": "Any mesh generator",
+   "file": "crates/sculta-core/src/bevel_pro.rs",
+   "line": 2388,
+   "value": 3
+  },
+  {
+   "title": "LSCM with safe pins, then accept only if better",
+   "kind": "technique",
+   "text": "Flat projection on the chart's mean normal comes first. For curved charts, pin the two boundary vertices farthest apart (sampled about 48), keep their flat positions unless that gap is under 25 percent of the 3D gap, solve by preconditioned conjugate gradient from the flat start. Take the result only if it has fewer folded triangles, or zero folds and no worse stretch. Vertices used only by degenerate triangles are snapped onto a neighbour.",
+   "why": "A conformal solve can fold or collapse on bad input; comparing with a cheap baseline makes the step never harmful.",
+   "how_to_check": "Unwrap a mesh with slivers: no chart is worse than planar projection.",
+   "engines": "Any unwrapper",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 574,
+   "value": 3
+  },
+  {
+   "title": "Gated relaxation for texel density",
+   "kind": "technique",
+   "text": "After LSCM, if the chart has no folds, at most 8000 triangles and area-weighted density variation above 0.08, run 5 as-rigid-as-possible passes with 0.65 damping, stopping at any flip. Keep it only if variation drops below 0.95 of before and stretch rises by at most 0.004.",
+   "why": "LSCM keeps angles but lets texel density drift on doubly curved charts.",
+   "how_to_check": "Report density variation before and after on a sphere cap.",
+   "engines": "Any unwrapper",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 835,
+   "value": 4
+  },
+  {
+   "title": "Repair a folded chart by halving it over the surface",
+   "kind": "process",
+   "text": "If a solved chart has bad triangles, take two faces far apart (two farthest-point walks), give each face to the nearer one, split into connected parts and solve again. Step cost = centroid distance * (1 + 2*(1 - n1·n2)), so cuts follow creases. A single face is laid on a circle by arc length with a 2 percent minimum arc. It always ends.",
+   "why": "Guarantees a fold-free atlas without manual seams.",
+   "how_to_check": "Feed a closed torus at a seam angle of 180: result still has no negative UV area.",
+   "engines": "Any unwrapper",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 1126,
+   "value": 4
+  },
+  {
+   "title": "Cut long charts before packing",
+   "kind": "technique",
+   "text": "All charts share one texel density, so one long strip sets the atlas size. Limit = sqrt(total area) * a policy factor; exact unrolled cylinder or cone bands get at least 1.5 * sqrt(area) or 2.4 * their short side. Longer charts are sliced into ceil(long/limit) bands, only if every part is shorter by the required ratio, with bounded depth.",
+   "why": "A single long band wastes most of the texture.",
+   "how_to_check": "Unwrap a long thin tube and compare used atlas area.",
+   "engines": "Any atlas packer",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 1215,
+   "value": 3
+  },
+  {
+   "title": "Try cheap cuts on concave charts, solve only the best 3",
+   "kind": "technique",
+   "text": "For a chart that fills little of its rectangle, score 28 cuts (U, V, +45, -45 at 7 fractions) from per-face sums, run the real solve on the top 3, and keep a cut only if the sum of padded child rectangles beats the parent by a set ratio and no child folds.",
+   "why": "L-shaped and ring charts pack badly.",
+   "how_to_check": "Compare fill ratio with the split on and off.",
+   "engines": "Any unwrapper",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 3451,
+   "value": 3
+  },
+  {
+   "title": "Box projection that neither mirrors nor turns walls",
+   "kind": "technique",
+   "text": "Face normal by Newell's method picks the axis. The sign of U flips with the face direction (top: -x when facing down; +Y face: -x; -X face: -y), and V is Z on all walls, so brick courses align and text is not mirrored. Scale 1 means 1 UV unit per model unit. Trap: with an atlas rectangle every face is stretched to fill it by its own box, so density differs per face; only the grain axis keeps world scale and then leaves the rectangle.",
+   "why": "Tiling materials without an unwrap.",
+   "how_to_check": "Put a text texture on all four walls of a cube.",
+   "engines": "Unity, Unreal, Blender scripts",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 3967,
+   "value": 3
+  },
+  {
+   "title": "ISO 286 fits with the class rule",
+   "kind": "number",
+   "text": "Clearance min = hole lower - shaft upper, max = hole upper - shaft lower; min >= 0 is clearance, max <= 0 interference, else transition. Example table values for over 6 to 10 mm: IT6 9 um, IT7 15 um, g upper -5 um, so H7/g6 gives 5 to 29 um. For hole K up to IT8 above 3 mm, ES = -ei_k + (IT_n - IT_n-1). Nominal 1 to 500 mm, grades 5 to 11. These are machining fits, far tighter than a printer holds.",
+   "why": "Lets an agent compute a fit instead of guessing a gap.",
+   "how_to_check": "10 mm H7/g6 must give 5 and 29 um.",
+   "engines": "CAD and CNC",
+   "file": "crates/sculta-cad/src/fits.rs",
+   "line": 58,
+   "value": 3
+  },
+  {
+   "title": "Metric screw hole table for scripts",
+   "kind": "number",
+   "text": "Clearance holes close/normal/loose in mm: M2 2.2/2.4/2.6, M3 3.2/3.4/3.6, M4 4.3/4.5/4.8, M5 5.3/5.5/5.8, M6 6.4/6.6/7.0, M8 8.4/9/10. Tap drill M3 2.5, M4 3.3, M5 4.2. Socket head counterbore diameter x depth: M3 6.0 x 3.2, M4 7.6 x 4.3, M5 9.2 x 5.3. Nut across flats M3 5.5, M4 7, M5 8.",
+   "why": "Agents invent hole sizes.",
+   "how_to_check": "Compare with ISO 273 before use in a real part.",
+   "engines": "CAD, printing",
+   "file": "crates/sculta-cad/src/fits.rs",
+   "line": 364,
+   "value": 3
+  },
+  {
+   "title": "Keep fit clearance and printer undersize as two numbers",
+   "kind": "process",
+   "text": "Cutter diameter = shaft + 2 * radial clearance + measured diametral bore undersize. The measured value is keyed by printer, nozzle, material and bore direction (vertical if |axis z| >= 0.996, horizontal if <= 0.087). A missing entry is reported as missing and never borrowed from another direction.",
+   "why": "Printed holes shrink differently by direction; one global 'tolerance' hides what was measured and what was designed.",
+   "how_to_check": "Ask for a horizontal bore with only vertical data: status must say missing.",
+   "engines": "3D printing",
+   "file": "crates/sculta-print/src/calibration.rs",
+   "line": 233,
+   "value": 4
+  },
+  {
+   "title": "Facet tolerance applied at print export only",
+   "kind": "technique",
+   "text": "Faces tagged with their exact surface are refined at export: allowed gap = max(0.01 mm, longest side * 0.0001), 0.75 of that on spheres and tori, at most 12 rounds and 500000 triangles. Shared edges split once, so the mesh stays closed; splits that would fold are pinned; if refinement adds a self-intersection the original is written.",
+   "why": "Slicers print the facets they get; the modelling mesh can stay light.",
+   "how_to_check": "Export a 40 mm cylinder of 24 sides to 3MF and count facets; check watertight.",
+   "engines": "Printing export, high-poly bake source",
+   "file": "crates/sculta-core/src/print_facets.rs",
+   "line": 70,
+   "value": 4
+  },
+  {
+   "title": "A round hole drawn as an N-gon is too small",
+   "kind": "trap",
+   "text": "Circle vertices lie on the radius, so the flats sit at r*cos(pi/N): a shaft of the nominal size does not pass. The kernel offers the segment count from a chord error: N = ceil(pi / acos(1 - tol/R)), cap 1024. Default cylinder cap is 128 and the gear bore is fixed at 32 sides. The N-gon consequence is derived from the code.",
+   "why": "Fit errors that no watertight check finds.",
+   "how_to_check": "M5, 32 sides: clear diameter = D*0.9952; measure the flats of the export.",
+   "engines": "Any mesh modelling for fits",
+   "file": "crates/sculta-core/src/primitives.rs",
+   "line": 133,
+   "value": 3
+  },
+  {
+   "title": "Multi-material 3MF writes open sub-meshes",
+   "kind": "trap",
+   "text": "The print exporter splits each part by material slot, writes each slot's faces as its own object type=\"model\" and joins them with components. A closed part with two colours therefore becomes two open meshes. The 3MF core spec asks model meshes to be manifold (spec rule from memory; not run). Extruder numbers also wrap silently with slot % slots.",
+   "why": "Slicers may report or 'repair' the shells.",
+   "how_to_check": "Open a two-colour cube export and check each object for boundary edges; check the material count against the printer's slots.",
+   "engines": "3MF export; prefer per-triangle properties on one closed mesh",
+   "file": "crates/sculta-print/src/export_3mf.rs",
+   "line": 967,
+   "value": 3
+  },
+  {
+   "title": "Know which export formats carry a unit",
+   "kind": "trap",
+   "text": "3MF and STEP declare the unit and leave coordinates alone; glTF is scaled to metres; OBJ, STL, PLY and OFF carry no unit and are written in model units, and the plain byte export assumes metres. A part built in metres lands 1000 times too small in a slicer through STL.",
+   "why": "Most common wrong-size export.",
+   "how_to_check": "Read the box of the exported file and compare with the intended millimetres.",
+   "engines": "All exporters",
+   "file": "crates/sculta-core/src/export.rs",
+   "line": 5488,
+   "value": 3
+  },
+  {
+   "title": "Unit guess by size for unlabelled meshes",
+   "kind": "number",
+   "text": "With no unit given: largest side >= 2.0 is read as mm, below 2.0 as metres (x1000) with a warning; a metres input over 5 m also warns. A 1.5 mm part or a 3 m model is misread, so pass the unit.",
+   "why": "A rule to imitate only with the warning.",
+   "how_to_check": "Feed a 1.9 and a 2.1 unit box and see the scale.",
+   "engines": "Print tools",
+   "file": "crates/sculta-print/src/units.rs",
+   "line": 128,
+   "value": 2
+  },
+  {
+   "title": "STEP unit taken from the first matching entity",
+   "kind": "trap",
+   "text": "The importer walks entities by id and returns on the first that is either an inch/foot conversion unit or any SI length unit. An inch file whose base millimetre unit has a lower id than the conversion unit would load as millimetres. Unknown defaults to metres. Derived from code, not run.",
+   "why": "Scale errors of 25.4 on import.",
+   "how_to_check": "Import an inch STEP and measure a known side; better, follow the unit of the geometric context.",
+   "engines": "STEP import",
+   "file": "crates/sculta-cad/src/step_import.rs",
+   "line": 3810,
+   "value": 2
+  },
+  {
+   "title": "Importer returns what it lost",
+   "kind": "check",
+   "text": "STEP import reports skipped faces counted by surface kind and the names of solids that are empty or not manifold; watertight is true only if both lists are empty. One summary line says what is missing.",
+   "why": "A partial import otherwise looks complete.",
+   "how_to_check": "Require both lists empty before using an imported part.",
+   "engines": "Any importer",
+   "file": "crates/sculta-cad/src/step_import.rs",
+   "line": 111,
+   "value": 3
+  },
+  {
+   "title": "Print orientation: candidates and weighted score",
+   "kind": "process",
+   "text": "Down directions: 6 axes, up to 16 area-weighted face-normal clusters (normals bucketed by rounding x24, merged within 8 degrees), then convex hull facets; drop those within 3 degrees; at most 24. Score adds 1e6 for not fitting, 5e5 bed adhesion, 1e5 per other critical, 5e4 per floating island, 10 per mm2 overhang, 0.2 per mm3 support proxy, minus 0.05 per mm2 bed contact. Yaw (90 steps and minimum rectangle) is tried only when it does not fit; wall thickness runs only on the winner.",
+   "why": "Deterministic orientation an agent can explain.",
+   "how_to_check": "Upside-down L bracket must flip onto the flange.",
+   "engines": "3D printing",
+   "file": "crates/sculta-print/src/orient.rs",
+   "line": 926,
+   "value": 3
+  },
+  {
+   "title": "Candidate cap can starve the hull resting faces",
+   "kind": "trap",
+   "text": "6 axes plus 16 normal clusters are added first and the list stops at 24, so on organic shapes hull facets, the true stable resting faces, get very few slots. Derived from code.",
+   "why": "A better pose may never be scored.",
+   "how_to_check": "Log the source of each candidate on a figurine mesh.",
+   "engines": "Any candidate search with a cap",
+   "file": "crates/sculta-print/src/orient.rs",
+   "line": 818,
+   "value": 2
+  },
+  {
+   "title": "Support volume proxy",
+   "kind": "number",
+   "text": "Sum over faces with normal z below -sin(overhang limit) of area * (-n_z) * (centroid height above the bed), skipping bridge faces and faces within max(half layer, 0.05 mm) of the bed.",
+   "why": "A cheap ranking number for support need, without a slicer.",
+   "how_to_check": "Compare two orientations of a T bracket.",
+   "engines": "3D printing",
+   "file": "crates/sculta-print/src/orient.rs",
+   "line": 866,
+   "value": 2
+  },
+  {
+   "title": "Gear backlash and printable thread numbers",
+   "kind": "number",
+   "text": "Gear: addendum = module, dedendum 1.25 module, each tooth thinned by 0.04 module of arc (0.08 per pair), teeth 4 to 200, tip trimmed so flanks never cross. Thread: 8 rings per pitch (fewer aliases the helix), profile phases 0.12 root, 0.32 flank, 0.12 crest, faded over 0.35 pitch at both ends so caps are circles. The thread has no mating clearance built in.",
+   "why": "Ready numbers for generated mechanisms.",
+   "how_to_check": "Mesh two gears at module*(z1+z2)/2 and test for overlap.",
+   "engines": "CAD, printing",
+   "file": "crates/sculta-core/src/primitives.rs",
+   "line": 2776,
+   "value": 2
+  },
+  {
+   "title": "Keep UVs through a bevel by sampling one island",
+   "kind": "technique",
+   "text": "Fit uv = c0 + cx x + cy y per source face by least squares in the face plane, and sample new strip and corner points from a donor face. Edges count as continuous only if both endpoint UVs agree within 0.0001; at a seam vertex one donor is chosen (largest UV area, then lowest index) for the whole centre polygon.",
+   "why": "Averaging corner UVs across a seam smears the texture over the new faces.",
+   "how_to_check": "Bevel a textured box whose faces are separate islands and view a checker.",
+   "engines": "Any bevel or remesh that must keep UVs",
+   "file": "crates/sculta-core/src/bevel_pro.rs",
+   "line": 308,
+   "value": 3
+  },
+  {
+   "title": "Unroll cylinders and cones exactly, not by solving",
+   "kind": "technique",
+   "text": "Faces tagged with their exact surface get closed-form UVs: cylinder (r * angle, height); cone polar with radius = slant distance to apex and angle = sin(half angle) * turn. Partial arcs stay one chart. The chart is accepted only with no folded triangle, else the general solver runs.",
+   "why": "Zero stretch and one seam on the most common curved parts.",
+   "how_to_check": "Density spread near 0 on a tube.",
+   "engines": "Any procedural modeller that knows its primitives",
+   "file": "crates/sculta-core/src/uv.rs",
+   "line": 1509,
+   "value": 3
   }
  ],
  "not_read": [
   {
-   "what": "boolean.rs (about 75% unread): splitting, classification, localized splice, T-junction passes",
-   "why": "595 KB; read the control flow and guards"
+   "what": "crates/sculta-core/src/render.rs (rasteriser)",
+   "why": "pixel code and speed work, outside the question; camera and checksum files were read"
   },
   {
-   "what": "uv.rs most of LSCM, developable and quad-grid unwraps; bevel_pro, mesh, primitives, render, export (nearly all), import, step_brep, formats",
-   "why": "outside the question or budget"
+   "what": "uv.rs: analytic cylinder, cone, sphere, torus and quad-grid unwraps (about 1640-2580); uv_policy models",
+   "why": "budget"
   },
   {
-   "what": "sculta-cad, sculta-cli, sculta-mcp, sculta-server, pipeline.rs (nearly all), research/rag, tests",
-   "why": "not reached; cad fits and STEP import may hold more"
+   "what": "bevel_pro.rs: UV sampling internals (330-795), vertex cap emission (2000-2160); ops.rs bevel paths after 1200",
+   "why": "budget"
   },
   {
-   "what": "print orient, export_3mf, profiles, the middle of the thin wall sampler",
-   "why": "printer specific"
+   "what": "export.rs: GLB packing and tangents, analytic STEP (step_brep.rs), formats/, import.rs",
+   "why": "budget"
+  },
+  {
+   "what": "cnc_dfm.rs, step tessellation body, nurbs, workplane, sketch solver, joints sweep",
+   "why": "budget or off the question"
+  },
+  {
+   "what": "research/rag/build_rag.py, rest of query_rag.py",
+   "why": "generic retrieval"
+  },
+  {
+   "what": "sculta-print 3MF deflate code and tests, heatmap, mcp, main",
+   "why": "not useful here"
   }
  ]
 }

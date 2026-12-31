@@ -17,7 +17,7 @@ Nothing here was installed or run. A number is what the code or its author says.
 | [Ameobea/three-good-godrays](ameobea-three-good-godrays.md) | adopt | all of it | 11 | Small, complete and current pass for Three.js; clear formulas |
 | [Ameobea/three-hex-tiling](ameobea-three-hex-tiling.md) | learn | all of it | 10 | Short and easy to patch in, but data maps go through a colour curve and the texture scale changes |
 | [amirmushichge/blender-cinematic-loops](amirmushichge-blender-cinematic-loops.md) | learn | all of it | 9 | Small, careful loop, camera and render-safety scripts; no licence. |
-| [azakhary/humanoit](azakhary-humanoit.md) | learn | 3 % | 30 | Code is MIT and worth adapting in parts; it is tied to its own body data and Epic-licensed character assets. |
+| [azakhary/humanoit](azakhary-humanoit.md) | learn | 5 % | 56 | Code is MIT and worth adapting in parts; it is tied to its own body data and Epic-licensed character assets. |
 | [Bndrwe/bob](bndrwe-bob.md) | learn | 9 % | 25 | Young engine with copyable check maths and report design; verify its silent limits before relying on it. |
 | [ChiR24/Unreal_mcp](chir24-unreal-mcp.md) | learn | 2 % | 65 | Deep, code-backed Unreal editor craft and picture checks; take the method and traps, not the server. |
 | [chr15m/jsfxr](chr15m-jsfxr.md) | adopt | 67 % | 10 | Tiny, public domain, fully readable synth. |
@@ -40,14 +40,14 @@ Nothing here was installed or run. A number is what the code or its author says.
 | [duolahypercho/earthonline: water and surf](duolahypercho-earthonline-water-and-surf.md) | learn | under 1 % | 29 | The surf, wet sand, bathymetry and underwater methods are worth re-writing; the code is tied to one city and full of switches. |
 | [EddizEge/nobody: life, mouth, cloth and sweat](eddizege-nobody-life-mouth-cloth-and-sweat.md) | learn | 14 % | 28 | Methods carry over; the constants and tables belong to one head. |
 | [EddizEge/nobody: skin, eyes, hair and passes](eddizege-nobody-skin-eyes-hair-and-passes.md) | learn | 20 % | 57 | Very strong techniques with numbers, but heavily fitted to one invented face and written in Turkish. |
-| [firtoz/leonida-unfolded](firtoz-leonida-unfolded.md) | link | 7 % | 27 | Strong WebGPU streaming, memory and benchmark methods; GPL code, and it reads commercial game files, so take ideas only. |
+| [firtoz/leonida-unfolded](firtoz-leonida-unfolded.md) | link | 13 % | 53 | Strong WebGPU streaming, memory and benchmark methods; GPL code, and it reads commercial game files, so take ideas only. |
 | [gamedev-skills/awesome-gamedev-agent-skills](gamedev-skills-awesome-gamedev-agent-skills.md) | learn | 33 % | 55 | rewrite the checks and processes in our words; the hook and full pack are not needed |
 | [genex-games/genex-desktop](genex-games-genex-desktop.md) | adopt | 2 % | 60 | MIT, deep and tested-minded playtest, motion-check and judging code; adopt the mechanisms and thresholds, not the app. |
 | [gokayfem/image-to-sculpt](gokayfem-image-to-sculpt.md) | adopt | 84 % | 15 | Complete, readable pipeline with numbers and a no-API synthetic test; the best source of the six. |
 | [gregzaal/Gaffer](gregzaal-gaffer.md) | link | 42 % | 13 | Well-worn HDRI node chain and light tools worth knowing as recipes; UI add-on, GPL, not for scripted rigs. |
 | [hexgrad/kokoro](hexgrad-kokoro.md) | adopt | 20 % | 10 | Small local voice with Spanish through eSpeak; needs your own checks. |
 | [HoldMyBeer-gg/blenderwright](holdmybeer-gg-blenderwright.md) | learn | 7 % | 15 | Small typed handlers whose comments record real Blender 5.x faults; good rules for writing safe tools. |
-| [img2threejs/img2threejs](img2threejs-img2threejs.md) | learn | 11 % | 56 | Best mined for checks, rig order and effect contracts; the whole pipeline is heavy and tied to its own spec format. |
+| [img2threejs/img2threejs](img2threejs-img2threejs.md) | learn | 16 % | 81 | Best mined for checks, rig order and effect contracts; the whole pipeline is heavy and tied to its own spec format. |
 | [jaisurya-dev-art/rigby2d](jaisurya-dev-art-rigby2d.md) | adopt | 2 % | 10 | Text work file with rules, checker, headless autorig and lint: an agent can drive it. |
 | [kanaworksai-hue/sozai-search-mcp](kanaworksai-hue-sozai-search-mcp.md) | adopt | 27 % | 10 | Small standard-library fetcher and measurer with real safety checks and size handling. |
 | [makehumancommunity/mpfb2](makehumancommunity-mpfb2.md) | adopt | 7 % | 27 | Scriptable people with CC0 output; link and call it, do not copy its code. |
@@ -61,8 +61,8 @@ Nothing here was installed or run. A number is what the code or its author says.
 | [super3/photohuman](super3-photohuman.md) | adopt | 8 % | 57 | MIT, small dependency-free JS with measured numbers; adopt the evaluation and export methods, learn the rest. |
 | [TokisanGames/Terrain3D](tokisangames-terrain3d.md) | adopt | 24 % | 25 | Working MIT clipmap terrain; code and documents give exact numbers. Link the add-on for Godot; learn the method elsewhere. |
 | [VAST-AI-Research/UniRig](vast-ai-research-unirig.md) | adopt | 25 % | 11 | Voxel skinning, class naming and several concrete merge traps that change how an agent rigs. |
-| [ViniCortez/VibeTextureDesigner](vinicortez-vibetexturedesigner.md) | adopt | 14 % | 18 | Code plus measured numbers for masks, wear shares and texture checks; small enough to reuse in parts. |
+| [ViniCortez/VibeTextureDesigner](vinicortez-vibetexturedesigner.md) | adopt | 34 % | 46 | Code plus measured numbers for masks, wear shares and texture checks; small enough to reuse in parts. |
 | [wave-harmonic/crest](wave-harmonic-crest.md) | adopt | 54 % | 50 | MIT, shipped ocean code with working constants for LOD, foam, shallows, queries and waterline; built for Unity built-in pipeline, no WebGL. |
 | [wgsxm/PartCrafter](wgsxm-partcrafter.md) | learn | 25 % | 10 | Small useful input rules and part-overlap check; the rest is the network. |
 | [wojtekpil/Godot-Octahedral-Impostors](wojtekpil-godot-octahedral-impostors.md) | learn | all of it | 10 | Full baker with parallax and shadow card, but Godot 3 only and no mipmaps |
-| [wrong-nebula/sculta](wrong-nebula-sculta.md) | learn | 5 % | 24 | strong, readable guard code for booleans, decimation, UV and print checks; do not take its benchmark headlines at face value |
+| [wrong-nebula/sculta](wrong-nebula-sculta.md) | learn | 9 % | 53 | strong, readable guard code for booleans, decimation, UV and print checks; do not take its benchmark headlines at face value |
