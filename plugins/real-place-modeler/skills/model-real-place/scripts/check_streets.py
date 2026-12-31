@@ -10,13 +10,15 @@ Each name is an object, a collection or a pattern with *. Give --ground and at l
 
 It finds road that floats over or sinks under the ground, T-junctions, cracks, small holes, steps,
 triangles turned down, grade and cross slope over a limit, surfaces in the same place, and
-buildings that float or are buried. Limits are options, in metres, or percent for slopes.
+buildings that float or are buried. Limits are options, in metres, percent for slopes and square
+metres for --hole.
 
 It does NOT check: bridges, tunnels and stairs (leave them out, they are meant to leave the
 ground); gaps wider than --gap; holes larger than --hole (a tree pit looks the same); instances
 made by nodes; a building whose base follows the slope (only its lowest 5 cm are compared); the
 cross slope where the walk has no clear direction, such as a square. A surface steeper than
-60 degrees is read as a side face. It does not know if the heights of the ground are true.
+60 degrees is read as a side face. A face turned down is read as the underside of a slab if its
+own object has a top within 3 m above it. It does not know if the heights of the ground are true.
 
 Exit code 0: no fault. 1: faults. 2: wrong use, or it cannot run.
 """
@@ -36,6 +38,7 @@ from mathutils.kdtree import KDTree
 WELD = 0.001  # metres: closer than this is the same point
 FAR = 2e4  # metres: further out, single precision no longer holds millimetres
 LEVEL = 1.0  # metres: further apart in height is another level, not a step
+SLAB = 3.0  # metres: a face turned down this near under a top of its object is its underside
 DOWN, UP = Vector((0, 0, -1)), Vector((0, 0, 1))
 LIMITS = {"float": 0.25, "sink": 0.01, "gap": 0.05, "step": 0.02, "kerb": 0.2, "hole": 0.5,
           "grade": 35.0, "cross": 4.0, "flicker": 0.002, "lift": 0.05, "bury": 3.0,
@@ -51,7 +54,12 @@ def pick(names):
     for name in names:
         group = bpy.data.collections.get(name)
         things = group.all_objects if group else bpy.context.scene.objects
-        hits = [o for o in things if group or fnmatch.fnmatchcase(o.name, name)]
+        hits = [
+            o for o in things if group or o.name == name or fnmatch.fnmatchcase(o.name, name)
+        ]
+        copies = [o.name for o in hits if o.instance_type != "NONE"]
+        if copies:
+            raise CannotRunError(f"{copies[0]} is an instance: make it real, or it is not judged")
         hits = [o for o in hits if o.type in {"MESH", "CURVE", "SURFACE"}]
         if not hits:
             raise CannotRunError(f"no mesh is called '{name}', as object or as collection")
@@ -148,7 +156,7 @@ def surfaces(tris, names, faults):
     under = np.zeros(len(tris), bool)
     for i in np.flatnonzero(down):
         c = tris[i].mean(axis=0)
-        under[i] = cast(above[names[i]], c[0], c[1], c[2] + WELD, UP, LEVEL) is not None
+        under[i] = cast(above[names[i]], c[0], c[1], c[2] + WELD, UP, SLAB) is not None
         if not under[i]:
             faults.add("turned down", size[i] / 2, c, names[i])
     top = up | (down & ~under)
@@ -247,14 +255,16 @@ def seams(o, points, edges, names, kinds, everything, faults):
         for v, w in ((a, b), (b, a)):
             links.setdefault(v, []).append(w)
             of_kind.setdefault(v, set()).add(kinds[t])
-        box = np.array([points[a][:2], points[b][:2]])
-        lo = np.floor((box.min(0) - o.gap) / size).astype(int)
-        hi = np.floor((box.max(0) + o.gap) / size).astype(int)
-        if np.prod(hi - lo + 1) > 1e5:
-            raise CannotRunError("a border edge is too long to search: check the scale")
-        for x in range(lo[0], hi[0] + 1):
-            for y in range(lo[1], hi[1] + 1):
-                cells.setdefault((x, y), []).append((a, b))
+        start, line = points[a][:2], points[b][:2] - points[a][:2]
+        count = max(1, math.ceil(np.linalg.norm(line) / (4 * size)))
+        cuts = start + line * (np.arange(count + 1) / count)[:, None]
+        near = set()  # in short pieces: the box round a long slanted edge is mostly empty
+        for p, q in zip(cuts, cuts[1:]):
+            lo = np.floor((np.minimum(p, q) - o.gap) / size).astype(int)
+            hi = np.floor((np.maximum(p, q) + o.gap) / size).astype(int)
+            near |= {(x, y) for x in range(lo[0], hi[0] + 1) for y in range(lo[1], hi[1] + 1)}
+        for cell in near:
+            cells.setdefault(cell, []).append((a, b))
     for v in links:
         p = points[v]
         along, queue = {v: 0.0}, [v]  # the border next to v is near it, and is not a seam
@@ -399,8 +409,10 @@ def check(o):
         names = np.concatenate([g[1] for g in got])
         kinds = np.concatenate([[g[2]] * len(g[0]) for g in got])
         top, under, normal = surfaces(tris, names, faults) if len(tris) else (np.array([]),) * 3
-        if not top.any():
-            raise CannotRunError("no road or walk surface to judge (only side faces, or none)")
+        for kind in ("road", "walk"):
+            if (kind == "road" and o.roads) or (kind == "walk" and o.walks):
+                if not len(tris) or not (top & (kinds == kind)).any():
+                    raise CannotRunError(f"no {kind} surface to judge (only side faces, or none)")
         low = {n: bvh(tris[under & (names == n)]) for n in set(names[under])}
         everything = bvh(tris)
         tris, names, kinds, normal = tris[top], names[top], kinds[top], normal[top]
