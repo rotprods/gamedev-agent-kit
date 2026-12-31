@@ -1,0 +1,587 @@
+{
+ "topic": "ai-meshes",
+ "guide": "ai-meshes.md",
+ "nodes": [
+  {
+   "id": "tool:trellis2",
+   "type": "tool",
+   "label": "TRELLIS.2",
+   "summary": "Image to textured GLB with base colour, metallic and roughness. No normal map, collision or rig. Stated need: Linux and an NVIDIA GPU with 24 GB.",
+   "tags": [
+    "image-to-3d"
+   ],
+   "aliases": [
+    "image to 3d",
+    "imagen a 3d"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/microsoft/TRELLIS.2"
+  },
+  {
+   "id": "tool:partcrafter",
+   "type": "tool",
+   "label": "PartCrafter",
+   "summary": "One image to 1-16 separate untextured marching-cubes meshes. Its MIT repository holds a file under a Tencent licence that excludes the EU.",
+   "tags": [
+    "parts"
+   ],
+   "aliases": [
+    "image to parts",
+    "separar piezas"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/wgsxm/PartCrafter"
+  },
+  {
+   "id": "tool:unirig",
+   "type": "tool",
+   "label": "UniRig",
+   "summary": "Predicts skeleton and skin weights for humans, animals and objects. MIT, with a GPL-3.0 folder. Public checkpoint trained on Articulation-XL2.0.",
+   "tags": [
+    "rig"
+   ],
+   "aliases": [
+    "auto rig",
+    "rigging automatico",
+    "skinning"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/VAST-AI-Research/UniRig"
+  },
+  {
+   "id": "tool:hy-motion",
+   "type": "tool",
+   "label": "HY-Motion 1.0",
+   "summary": "Text to human body motion. Licence excludes the EU, the UK and South Korea, outputs included. 24-26 GB of GPU memory.",
+   "tags": [
+    "motion"
+   ],
+   "aliases": [
+    "text to animation",
+    "animacion desde texto"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/Tencent-Hunyuan/HY-Motion-1.0"
+  },
+  {
+   "id": "tool:trellis-mac-ports",
+   "type": "tool",
+   "label": "TRELLIS.2 Mac ports",
+   "summary": "Community ports (trellis-mac, trellis-silicon) that run TRELLIS.2 on Apple silicon with 24 GB or more, in minutes per asset. Code not audited.",
+   "tags": [
+    "mac"
+   ],
+   "aliases": [
+    "trellis apple silicon",
+    "trellis en mac"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/sanchez-kim/trellis-silicon"
+  },
+  {
+   "id": "tool:sculta",
+   "type": "tool",
+   "label": "Sculta",
+   "summary": "Rust script modelling engine for agents: polygon booleans, strict checks, lint, many export formats. Version 0.6.0 read, not run.",
+   "tags": [
+    "cad",
+    "agent"
+   ],
+   "aliases": [
+    "modeling engine",
+    "motor de modelado"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/wrong-nebula/sculta"
+  },
+  {
+   "id": "tool:bob",
+   "type": "tool",
+   "label": "Bob",
+   "summary": "Script modelling engine for agents with its own language, renderer and rigs. STEP with flat faces only. Read, not run.",
+   "tags": [
+    "cad",
+    "agent"
+   ],
+   "aliases": [
+    "bob cad"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/Bndrwe/bob"
+  },
+  {
+   "id": "license:trellis-noncommercial-deps",
+   "type": "license",
+   "label": "TRELLIS.2 non-commercial dependencies",
+   "summary": "nvdiffrast and nvdiffrec renderutils allow research or evaluation only. The GLB export imports nvdiffrast.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "nvdiffrast license",
+    "licencia no comercial"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:background-removers",
+   "type": "license",
+   "label": "Background remover licences",
+   "summary": "RMBG-1.4 (PartCrafter) and RMBG-2.0 (reported for TRELLIS.2) are reported as non-commercial; cards not opened. BiRefNet is MIT on GitHub.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "rmbg",
+    "quitar fondo"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "license:hunyuan-territory",
+   "type": "license",
+   "label": "Tencent territory limit",
+   "summary": "HY-Motion excludes EU, UK and South Korea (clauses 1(l), 5(c)). The HunyuanDiT text inside PartCrafter excludes the EU.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "territory",
+    "europa",
+    "licencia tencent"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "license:dinov3",
+   "type": "license",
+   "label": "DINOv3 licence",
+   "summary": "Gated image encoder of TRELLIS.2 with its own terms, including trade control and ITAR limits. A person has to accept them.",
+   "tags": [
+    "licence"
+   ],
+   "aliases": [
+    "dinov3"
+   ],
+   "evidence": "read",
+   "url": "https://github.com/facebookresearch/dinov3"
+  },
+  {
+   "id": "workflow:generated-mesh-cleanup",
+   "type": "workflow",
+   "label": "Generated mesh cleanup",
+   "summary": "Order: scale, loose pieces, holes, retopology, UV, bake, painted light, back side, collision, geometry check, rig test, export.",
+   "tags": [
+    "pipeline"
+   ],
+   "aliases": [
+    "clean ai mesh",
+    "limpiar malla ia"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:high-to-low-bake",
+   "type": "technique",
+   "label": "Bake from source to game mesh",
+   "summary": "Keep the generated mesh as source and bake colour, roughness, metallic, normal and occlusion onto a lighter copy with new UVs.",
+   "tags": [
+    "bake"
+   ],
+   "aliases": [
+    "normal map bake",
+    "hornear mapas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:alpha-cutout-input",
+   "type": "technique",
+   "label": "Cut-out input picture",
+   "summary": "Give an RGBA picture whose alpha is not all 255: TRELLIS.2 skips background removal, though it still loads the remover.",
+   "tags": [
+    "input"
+   ],
+   "aliases": [
+    "transparent background",
+    "fondo transparente"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pose-test",
+   "type": "technique",
+   "label": "Extreme pose test",
+   "summary": "Arms up, elbows and knees bent, head turned, crouch. Shows wrong skin weights at fingers, thighs and armpits.",
+   "tags": [
+    "rig"
+   ],
+   "aliases": [
+    "deformation test",
+    "probar rig"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:silent-dummy-part",
+   "type": "risk",
+   "label": "Failed part saved as one point",
+   "summary": "PartCrafter replaces a part that fails to decode with a one-vertex mesh and saves it without an error.",
+   "tags": [
+    "failure"
+   ],
+   "aliases": [
+    "missing part",
+    "falta una pieza"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:unsafe-checkpoint",
+   "type": "risk",
+   "label": "Checkpoint and script execution",
+   "summary": "HY-Motion loads with weights_only=False, UniRig shell scripts use eval, installers clone unpinned code. Run isolated.",
+   "tags": [
+    "security"
+   ],
+   "aliases": [
+    "pickle",
+    "seguridad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:baked-light",
+   "type": "symptom",
+   "label": "Shadows painted in the colour",
+   "summary": "Shadows that stay in place while a light turns are in the base colour. Repaint or flatten them.",
+   "tags": [
+    "texture"
+   ],
+   "aliases": [
+    "baked lighting",
+    "sombras pintadas"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:wrong-bone-follows",
+   "type": "symptom",
+   "label": "Mesh follows the wrong bone",
+   "summary": "UniRig copies weights from the nearest point, so surfaces that are close can take each other's bones.",
+   "tags": [
+    "rig"
+   ],
+   "aliases": [
+    "bad weights",
+    "pesos mal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:script-as-source",
+   "type": "technique",
+   "label": "Script as source of the model",
+   "summary": "Keep the modelling script, patch it and rebuild, instead of editing the mesh or sending the whole script again.",
+   "tags": [
+    "agent"
+   ],
+   "aliases": [
+    "parametric",
+    "modelo por script"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:text-report-per-part",
+   "type": "technique",
+   "label": "Text report before pictures",
+   "summary": "One line per part with faces, closed, pieces, genus, volume and box, read before any render.",
+   "tags": [
+    "agent",
+    "check"
+   ],
+   "aliases": [
+    "mesh report"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:transactional-edit",
+   "type": "technique",
+   "label": "All or nothing edit",
+   "summary": "A step that fails a check restores the last good state and writes no file.",
+   "tags": [
+    "agent"
+   ],
+   "aliases": [
+    "rollback",
+    "deshacer"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:intent-assertions",
+   "type": "technique",
+   "label": "Intent assertions",
+   "summary": "Script asserts that parts stand on the floor, keep a clearance and swing without hitting. Both engines have them.",
+   "tags": [
+    "check"
+   ],
+   "aliases": [
+    "assert clearance",
+    "holgura"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:refuse-approximate-boolean",
+   "type": "technique",
+   "label": "Refuse a moved-tool boolean",
+   "summary": "Sculta strict mode rolls back a boolean that needed the tool moved. Bob moves it without a warning that we found.",
+   "tags": [
+    "boolean"
+   ],
+   "aliases": [
+    "boolean retry"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:closed-but-wrong-boolean",
+   "type": "risk",
+   "label": "Closed solid with wrong volume",
+   "summary": "Sculta issue 928: a union gains volume in 0.4.8-0.5.0 and edge checks pass. Compare volumes.",
+   "tags": [
+    "boolean"
+   ],
+   "aliases": [
+    "boolean volume",
+    "booleana mal"
+   ],
+   "evidence": "reported",
+   "url": "https://github.com/wrong-nebula/sculta/issues/928"
+  },
+  {
+   "id": "risk:export-drops-data",
+   "type": "risk",
+   "label": "Export drops data",
+   "summary": "Both engines export only the last part by default. Sculta drops PBR maps and skeletons of a loaded GLB.",
+   "tags": [
+    "export"
+   ],
+   "aliases": [
+    "missing parts on export",
+    "solo sale una pieza"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:union-volume-bounds",
+   "type": "metric",
+   "label": "Volume bounds of a union or cut",
+   "summary": "A union lies between the larger input and their sum; a cut between A minus B and A. Catches gross boolean errors.",
+   "tags": [
+    "check"
+   ],
+   "aliases": [
+    "volume check"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "tool:trellis2",
+   "to": "license:trellis-noncommercial-deps",
+   "rel": "requires",
+   "why": "export imports nvdiffrast"
+  },
+  {
+   "from": "tool:trellis2",
+   "to": "license:dinov3",
+   "rel": "requires",
+   "why": "gated image encoder"
+  },
+  {
+   "from": "tool:trellis2",
+   "to": "license:background-removers",
+   "rel": "requires",
+   "why": "pipeline loads a remover"
+  },
+  {
+   "from": "tool:partcrafter",
+   "to": "license:background-removers",
+   "rel": "requires",
+   "why": "script always loads RMBG-1.4"
+  },
+  {
+   "from": "tool:partcrafter",
+   "to": "license:hunyuan-territory",
+   "rel": "licensed_under",
+   "why": "notice in a transformer source file"
+  },
+  {
+   "from": "tool:hy-motion",
+   "to": "license:hunyuan-territory",
+   "rel": "licensed_under",
+   "why": "the whole licence"
+  },
+  {
+   "from": "tool:trellis-mac-ports",
+   "to": "tool:trellis2",
+   "rel": "alternative_to",
+   "why": "run it on a Mac"
+  },
+  {
+   "from": "tool:partcrafter",
+   "to": "tool:trellis2",
+   "rel": "alternative_to",
+   "why": "parts in place of one textured mesh"
+  },
+  {
+   "from": "tool:trellis2",
+   "to": "workflow:generated-mesh-cleanup",
+   "rel": "precedes",
+   "why": "raw output needs cleanup"
+  },
+  {
+   "from": "tool:partcrafter",
+   "to": "workflow:generated-mesh-cleanup",
+   "rel": "precedes",
+   "why": "raw output needs cleanup"
+  },
+  {
+   "from": "workflow:generated-mesh-cleanup",
+   "to": "tool:unirig",
+   "rel": "precedes",
+   "why": "rig a clean mesh"
+  },
+  {
+   "from": "technique:high-to-low-bake",
+   "to": "workflow:generated-mesh-cleanup",
+   "rel": "part_of",
+   "why": "the bake step"
+  },
+  {
+   "from": "technique:alpha-cutout-input",
+   "to": "tool:trellis2",
+   "rel": "improves",
+   "why": "avoids the remover at run time"
+  },
+  {
+   "from": "technique:high-to-low-bake",
+   "to": "symptom:baked-light",
+   "rel": "fixes",
+   "why": "only after the colour is repaired"
+  },
+  {
+   "from": "tool:partcrafter",
+   "to": "risk:silent-dummy-part",
+   "rel": "causes",
+   "why": "except block and dummy mesh"
+  },
+  {
+   "from": "tool:unirig",
+   "to": "symptom:wrong-bone-follows",
+   "rel": "causes",
+   "why": "nearest-point transfer"
+  },
+  {
+   "from": "technique:pose-test",
+   "to": "symptom:wrong-bone-follows",
+   "rel": "measured_by",
+   "why": "the test shows it"
+  },
+  {
+   "from": "tool:hy-motion",
+   "to": "risk:unsafe-checkpoint",
+   "rel": "causes",
+   "why": "unrestricted torch load"
+  },
+  {
+   "from": "tool:unirig",
+   "to": "risk:unsafe-checkpoint",
+   "rel": "causes",
+   "why": "eval in shell scripts"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "technique:script-as-source",
+   "rel": "implements",
+   "why": "model is a script"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "technique:text-report-per-part",
+   "rel": "implements",
+   "why": "eval report"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "technique:intent-assertions",
+   "rel": "implements",
+   "why": "assert and clearance functions"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "risk:export-drops-data",
+   "rel": "causes",
+   "why": "last part is the default export"
+  },
+  {
+   "from": "tool:bob",
+   "to": "technique:script-as-source",
+   "rel": "implements",
+   "why": "model is a script"
+  },
+  {
+   "from": "tool:bob",
+   "to": "technique:text-report-per-part",
+   "rel": "implements",
+   "why": "eval report"
+  },
+  {
+   "from": "tool:bob",
+   "to": "technique:intent-assertions",
+   "rel": "implements",
+   "why": "assert and clearance functions"
+  },
+  {
+   "from": "tool:bob",
+   "to": "risk:export-drops-data",
+   "rel": "causes",
+   "why": "last part is the default export"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "technique:transactional-edit",
+   "rel": "implements",
+   "why": "restores previous geometry on failure"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "technique:refuse-approximate-boolean",
+   "rel": "implements",
+   "why": "SCULTA_BOOLEAN_APPROXIMATE"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "risk:closed-but-wrong-boolean",
+   "rel": "causes",
+   "why": "issue 928"
+  },
+  {
+   "from": "metric:union-volume-bounds",
+   "to": "risk:closed-but-wrong-boolean",
+   "rel": "fixes",
+   "why": "detects it"
+  },
+  {
+   "from": "tool:sculta",
+   "to": "tool:bob",
+   "rel": "alternative_to",
+   "why": "same kind of engine"
+  }
+ ]
+}
