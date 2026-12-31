@@ -35,6 +35,19 @@ To say that a change is better, take both pictures with the same camera, exposur
 defect that you want to remove, change one thing, and keep or undo it. Then compare them without knowing which is
 new, and again in the other order. If the choice changes, the judge cannot tell: measure it, move closer or ask a person.
 
+Two captures of the same thing are never equal, so a difference can be noise. `check_captures.py`, in the folder `scripts` of this skill
+(it needs `numpy` and `pillow`) refuses captures that prove nothing, and measures that noise:
+
+```bash
+python3 $SKILL/scripts/check_captures.py gate shots/*.png --size 1920x1080 --log run.log
+python3 $SKILL/scripts/check_captures.py floor a1.png a2.png a3.png -o floor.json   # nothing changed between them
+python3 $SKILL/scripts/check_captures.py compare before.png after.png --floor floor.json
+```
+
+`gate` finds pictures that do not open, are one flat colour, have another size or are a copy of another one. `compare` names the
+parts of the picture that changed more than the noise. It says that something changed, not that it is better. Take the floor again
+for each camera. Discard the first capture after a start: shaders and textures are still arriving.
+
 ## What one picture hides
 
 - **Movement:** record a short clip that turns around the subject or walks past it. Look for shimmer, objects that
