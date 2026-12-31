@@ -1,7 +1,7 @@
 {
   "name": "real-place-modeler",
   "description": "Model real places in Blender at 1:1 from open data and photos: buildings inside and out, natural places and monuments. With reusable taste files, a measured check and a loop of builder, art director and judge.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": { "name": "rotprods", "url": "https://github.com/rotprods" },
   "license": "MIT",
   "keywords": ["blender", "3d", "architecture", "lidar", "openstreetmap", "photorealism", "landscape", "monument", "game-assets"]

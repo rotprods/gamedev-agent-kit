@@ -2,6 +2,13 @@
 
 What is missing, most useful first. Each line is done when somebody has run it and shown the result.
 
+## Version 0.6.0 is done when
+
+- [x] The programs that need Blender pass their tests inside Blender itself (5.3.1, on macOS), and not only with the module `bpy`.
+- [x] The plugin installs from the public address with the command of the README.
+- [ ] An agent that did not write them has checked a sample of the claims of the fourteen new guides against their sources.
+- [ ] It has a tag and a release.
+
 ## Version 0.5.0 is done when
 
 - [x] An agent that did not write them has checked a sample of the claims of each new guide against its sources, and another has looked for contradictions
@@ -44,6 +51,8 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The guides that come from reading source code: foliage, streets, light, performance, people, sound. Each says what
   nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
+- [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion and `check_captures.py` on captures of a real game.
+- [ ] The fourteen guides of version 0.6.0, followed in an engine. Most of them were read, not run.
 - [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion, and `check_blend.py` in Blender itself and not in its module.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.
 - [ ] The rock method and `rock_from_photos.py`, with a new real place.
