@@ -137,6 +137,8 @@ Stop if a level of detail is missing: a silent `try` gave 22 million triangles i
 ## Before you say that it is done
 
 - All tests pass **and** somebody opened every view.
+- The export has the same plants as the scene, **kind included**: `check_copies.py` of `model-real-place`. In one of ours the totals were
+  right, and a part that asked for 4 shrubs of one species had 191.
 - Somebody rebuilt it in a clean copy from your instructions only.
 - The hand over says what is measured, inferred and invented, the decisions with their other options, and the worst
   defect left.
