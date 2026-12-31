@@ -2,7 +2,7 @@
 
 What went wrong while making games and 3D scenes with AI agents, and how not to repeat it.
 
-There are <!-- auto:lesson-count -->79<!-- /auto:lesson-count --> lessons. Each one is a short file about one thing that happened.
+There are <!-- auto:lesson-count -->80<!-- /auto:lesson-count --> lessons. Each one is a short file about one thing that happened.
 
 | Evidence | What it means |
 |---|---|
@@ -34,6 +34,7 @@ There are <!-- auto:lesson-count -->79<!-- /auto:lesson-count --> lessons. Each 
 |---|---|---|
 | [Do not accept a picture because its brightness and contrast are normal](checking/brightness-does-not-say-that-a-picture-can-be-read.md) | Any renderer or engine | measured |
 | [Check a guide against its source, not against the notes about it](checking/check-a-guide-against-its-source-not-its-notes.md) | any guide written by agents from other people's code | measured |
+| [Check between the angles that a thing was made for](checking/check-between-the-angles-that-a-thing-was-made-for.md) | any 3D program or engine | measured |
 | [Check every combination of swappable parts](checking/check-every-combination-of-swappable-parts.md) | Blender 4.5 | measured |
 | [Do not trust an image measure until it predicts a new pair](checking/check-that-a-measure-predicts-the-judges.md) | Blender 5.3.1, Python | measured |
 | [Do not save a mesh with bad numbers](checking/do-not-save-a-mesh-with-bad-numbers.md) | Python, NumPy, Blender 5.3 | measured |
@@ -146,6 +147,7 @@ There are <!-- auto:lesson-count -->79<!-- /auto:lesson-count --> lessons. Each 
 
 <!-- auto:programs -->
 - **AI judges:** [give-a-judge-a-good-copy](checking/give-a-judge-a-good-copy.md)
+- **any 3D program or engine:** [check-between-the-angles-that-a-thing-was-made-for](checking/check-between-the-angles-that-a-thing-was-made-for.md)
 - **any checking program:** [try-a-check-on-files-that-are-known-to-be-good](checking/try-a-check-on-files-that-are-known-to-be-good.md)
 - **any engine:** [encoded-loop-changes-length](checking/encoded-loop-changes-length.md), [spring-filter-fixed-step](game-code/spring-filter-fixed-step.md), [follow-the-ground-between-the-points-of-a-road](real-places/follow-the-ground-between-the-points-of-a-road.md)
 - **any guide written by agents from other people's code:** [check-a-guide-against-its-source-not-its-notes](checking/check-a-guide-against-its-source-not-its-notes.md)

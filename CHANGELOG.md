@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `game-studio`: an agent used four of the seven skills for the first time, on a 40 m street with a tree and sounds. What it had to guess is now
+  written: which programs check a street, the ratio of sun to sky without a photo, old stone paving, limits for far trees, and what to do
+  with no game yet.
+- A lesson: check between the angles that a thing was made for.
+
 ## 0.7.0 (2026-12-31)
 
 Fifteen more guides, a second plugin with seven workflows, and three programs that check a game, a texture and a street. Agents that had
