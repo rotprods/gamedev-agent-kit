@@ -139,6 +139,22 @@ class Bad(unittest.TestCase):
     def test_root_moves(self):
         self.assertIn("MOTION", codes(changed(0, hinge=GOOD["parts"][1]["hinge"])))
 
+    def test_unit_scales_the_gap(self):
+        def lifted(unit, factor, up):
+            data = copy.deepcopy(GOOD)
+            data["unit"] = unit
+            for part in data["parts"]:
+                part.pop("hinge", None)
+                part["size"] = [v * factor for v in part["size"]]
+                part["at"] = [v * factor for v in part["at"]]
+            data["parts"][1]["at"][2] += up * factor
+            return codes(data)
+
+        for unit, factor in (("mm", 1), ("cm", 0.1), ("m", 0.001)):
+            self.assertNotIn("TOUCH", lifted(unit, factor, 0.5), unit)
+            self.assertIn("TOUCH", lifted(unit, factor, 40), unit)
+        self.assertIn("UNIT", codes({**GOOD, "unit": "ells"}))
+
     def test_exit_codes(self):
         self.assertEqual(run(json.dumps(changed(1, parent="x"))), 1)
         self.assertEqual(run("{"), 2)

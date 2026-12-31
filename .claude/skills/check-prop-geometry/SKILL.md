@@ -59,7 +59,8 @@ python3 "$SKILL/scripts/check_parts.py" parts.json
 ```
 
 It finds a part whose parents go round in a circle, a name written twice, a hinge far from its part, an axis whose length is
-not 1, limits without the rest pose, a critical size that nobody knows and a part that does not touch its parent. The form of
+not 1, limits without the rest pose, a critical size that nobody knows and a part more than 1 mm from its parent. The unit
+of the list is mm, cm or m. The form of
 the list is in `$SKILL/scripts/parts_example.json`.
 
 After you build, look for gaps and for parts in the air:
@@ -102,7 +103,7 @@ before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. In tests wit
 pairs of boxes, on a grid or turned and up to 100 m from the origin, it found the 291 that overlap and gave no false alarm in
 the 575 that only touch. Files exported by other programs were not tried.
 
-`check_parts.py` has 23 tests on written examples. `check_gaps.py --selftest` has 9 cases, with `bpy` on Linux. Neither was used
+`check_parts.py` has 24 tests on written examples. `check_gaps.py --selftest` has 9 cases, with `bpy` on Linux. Neither was used
 yet in a whole job.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
