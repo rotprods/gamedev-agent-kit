@@ -168,6 +168,8 @@ does not reset it. After moving instances, call `computeBoundingSphere()`. (read
 - In the Khronos lamp example memory fell from 96 to 21 MB, the file only from 13 to 10 MB (reported).
 - **Worse when:** ETC1S on detailed or normal maps leaves blocks. On a device without BC7 or ASTC, the specification says
   UASTC data maps should be unpacked to plain RGBA, so they save no memory there. (read)
+- In Unity, glTFast does not compress images that are inside a `.glb` (reported: a 2048 px PNG costs 21.3 MB in the build).
+  Write `.gltf` with separate images, or shrink them first.
 - Three.js: call `detectSupport(renderer)` on the `KTX2Loader` before loading (read).
 - **Texture sheets (atlases)** let unique props share a material, so they can be batched. They do not work for surfaces
   that repeat: use a texture array or a separate material. Small mipmaps mix neighbours: leave padding and fill it with the

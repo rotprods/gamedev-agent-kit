@@ -6,10 +6,10 @@
  "why": "Best mined for checks, rig order and effect contracts; the whole pipeline is heavy and tied to its own spec format.",
  "read": {
   "text_kb": 9074,
-  "read_kb": 620,
+  "read_kb": 1475,
   "files": 619,
-  "opened": 54,
-  "whole": 20
+  "opened": 117,
+  "whole": 74
  },
  "date": "2026-12-31",
  "graph": {
@@ -133,6 +133,156 @@
     "label": "VFX review",
     "does": "Flash, visibility and residue measures",
     "file": "forge/vfx/review.py"
+   },
+   {
+    "id": "fx-composer",
+    "label": "Skill composer",
+    "does": "compiles a preset, orders layers, budgets, hit-stop, tiers",
+    "file": "runtime/vfx/weapon-skill.mjs"
+   },
+   {
+    "id": "fx-presets",
+    "label": "Presets",
+    "does": "timed cue lists of seven skills",
+    "file": "runtime/vfx/presets.mjs"
+   },
+   {
+    "id": "fx-planner",
+    "label": "Timing plan lint",
+    "does": "checks beats, stagger, peak cost",
+    "file": "forge/vfx/plan.py"
+   },
+   {
+    "id": "fx-fire",
+    "label": "Fire slices",
+    "does": "view-facing noise slices and embers",
+    "file": "runtime/vfx/fire.mjs"
+   },
+   {
+    "id": "fx-smoke",
+    "label": "Smoke puffs",
+    "does": "instanced lit puffs, optional soft depth",
+    "file": "runtime/vfx/smoke.mjs"
+   },
+   {
+    "id": "fx-shockwave",
+    "label": "Shockwave",
+    "does": "ground ring and dust",
+    "file": "runtime/vfx/shockwave.mjs"
+   },
+   {
+    "id": "fx-lightning",
+    "label": "Lightning",
+    "does": "bounded displaced ribbons and lamp",
+    "file": "runtime/vfx/lightning.mjs"
+   },
+   {
+    "id": "fx-energy",
+    "label": "Energy and vortex",
+    "does": "ribbons, motes, lens card",
+    "file": "runtime/vfx/energy.mjs"
+   },
+   {
+    "id": "fx-wind",
+    "label": "Wind",
+    "does": "ribbons plus instanced dust, petals, chips",
+    "file": "runtime/vfx/wind.mjs"
+   },
+   {
+    "id": "fx-destruction",
+    "label": "Destruction",
+    "does": "Voronoi floor, analytic rocks, trails",
+    "file": "runtime/vfx/destruction.mjs"
+   },
+   {
+    "id": "fx-spirit",
+    "label": "Spirit",
+    "does": "surface-sampled particles and shell",
+    "file": "runtime/vfx/spirit.mjs"
+   },
+   {
+    "id": "fx-atmosphere",
+    "label": "Atmosphere",
+    "does": "fog cards and shafts",
+    "file": "runtime/vfx/atmosphere.mjs"
+   },
+   {
+    "id": "fx-sound",
+    "label": "Sound synth",
+    "does": "seeded layers into Web Audio",
+    "file": "runtime/vfx/sound.mjs"
+   },
+   {
+    "id": "fx-pixel-tests",
+    "label": "Browser pixel tests",
+    "does": "contribution, scale, order, shader and audio checks",
+    "file": "tests/weapon-vfx-browser.mjs"
+   },
+   {
+    "id": "ref-admission",
+    "label": "Reference admission",
+    "does": "rejects unusable pictures",
+    "file": "forge/stage1_intake/check_reference_admission.py"
+   },
+   {
+    "id": "observation-protocol",
+    "label": "Observation layers",
+    "does": "fixed order of looking",
+    "file": "grimoire/intake/image_analysis.md"
+   },
+   {
+    "id": "suitability",
+    "label": "Suitability rubric",
+    "does": "pass, conditional, reject",
+    "file": "grimoire/intake/validation_rubric.md"
+   },
+   {
+    "id": "decomposition",
+    "label": "Object decomposition",
+    "does": "two-round inventory with crop checks",
+    "file": "forge/stage0_route/decomposition.py"
+   },
+   {
+    "id": "camera-fit",
+    "label": "Camera fit",
+    "does": "7 parameters from landmarks",
+    "file": "forge/stage1_intake/solve_camera_pose.py"
+   },
+   {
+    "id": "layer-ontology",
+    "label": "Character layer ontology",
+    "does": "build and rig method per part",
+    "file": "grimoire/character/structure_decomposition.md"
+   },
+   {
+    "id": "microscope",
+    "label": "Feature review design",
+    "does": "per-feature patches and footprints",
+    "file": "grimoire/review/divine_eye_microscope.md"
+   },
+   {
+    "id": "placement",
+    "label": "Placement",
+    "does": "size, yaw, depth, support",
+    "file": "forge/stage6_compose/placement.py"
+   },
+   {
+    "id": "composer",
+    "label": "Composer",
+    "does": "writes scene module from hashed inputs",
+    "file": "forge/stage6_compose/compose.py"
+   },
+   {
+    "id": "scene-measure",
+    "label": "Scene measure",
+    "does": "renders in Chrome, measures",
+    "file": "forge/stage6_compose/measure.py"
+   },
+   {
+    "id": "textured-lane",
+    "label": "Textured lane",
+    "does": "generate, normalise, render, judge, deliver",
+    "file": "forge/textured/deliver.py"
    }
   ],
   "edges": [
@@ -267,6 +417,132 @@
     "to": "render",
     "rel": "draws",
     "why": "scene"
+   },
+   {
+    "from": "fx-presets",
+    "to": "fx-composer",
+    "rel": "configures",
+    "why": "cue timeline"
+   },
+   {
+    "from": "fx-planner",
+    "to": "fx-composer",
+    "rel": "checks",
+    "why": "plan rows become cues"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-fire",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-smoke",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-shockwave",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-lightning",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-energy",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-wind",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-destruction",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-spirit",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-atmosphere",
+    "rel": "calls",
+    "why": "draw(cues, action time)"
+   },
+   {
+    "from": "fx-composer",
+    "to": "fx-sound",
+    "rel": "streams",
+    "why": "cue triggers"
+   },
+   {
+    "from": "fx-pixel-tests",
+    "to": "fx-composer",
+    "rel": "checks",
+    "why": "pixels and audio"
+   },
+   {
+    "from": "ref-admission",
+    "to": "observation-protocol",
+    "rel": "feeds",
+    "why": "admitted picture"
+   },
+   {
+    "from": "suitability",
+    "to": "observation-protocol",
+    "rel": "configures",
+    "why": "style and scope"
+   },
+   {
+    "from": "observation-protocol",
+    "to": "layer-ontology",
+    "rel": "feeds",
+    "why": "parts"
+   },
+   {
+    "from": "decomposition",
+    "to": "placement",
+    "rel": "feeds",
+    "why": "object boxes"
+   },
+   {
+    "from": "camera-fit",
+    "to": "placement",
+    "rel": "feeds",
+    "why": "camera"
+   },
+   {
+    "from": "placement",
+    "to": "composer",
+    "rel": "feeds",
+    "why": "transforms"
+   },
+   {
+    "from": "composer",
+    "to": "scene-measure",
+    "rel": "feeds",
+    "why": "scene module"
+   },
+   {
+    "from": "microscope",
+    "to": "layer-ontology",
+    "rel": "checks",
+    "why": "part by part (design note)"
    }
   ]
  },
@@ -611,24 +887,637 @@
    "file": "forge/textured/inspect.py",
    "line": 7,
    "value": 2
+  },
+  {
+   "title": "Lightning as bounded midpoint slopes, so a bolt never folds back",
+   "kind": "technique",
+   "text": "Cut the path into segments of random length (0.55 to 1.45). Recurse on a split at 34 to 66 % of the range; add the push as a lateral slope to both halves, never along the axis; shrink amplitude by 0.84 per octave and weaken detail shorter than about 1.3 times the ribbon half-width. Soft-clamp slope with 0.72*tanh(s/0.72), limit the change between segments to 0.80, then subtract the length-weighted mean slope so the path ends on its target. 36 to 88 segments per trunk, 16 to 56 per twig.",
+   "why": "Plain midpoint displacement makes loops and crossed quads at high jitter.",
+   "how_to_check": "For many seeds and jitter values, every segment has positive progress along the axis and no turn exceeds 0.8 rad.",
+   "engines": "any",
+   "file": "runtime/vfx/lightning.mjs",
+   "line": 143,
+   "value": 5
+  },
+  {
+   "title": "A strike is a timed leader, return and re-strikes, not a fade",
+   "kind": "technique",
+   "text": "A dim leader grows for the first 22 % of the cue (glow 0.42*sin). The return stroke flashes at 1.34 and decays as exp(-15*dt); up to three re-strikes follow, each 0.14 to 0.23 of the duration after the last, weaker (0.84-0.13*n, decay 13) and on a new seeded path. The return front runs back up the channel in 0.018 of the duration. To hit at time T, start the cue at T - 0.22*duration.",
+   "why": "Gives anticipation and the stutter of real lightning from one clock.",
+   "how_to_check": "Plot brightness over time: one ramp, then up to four decaying spikes.",
+   "engines": "any",
+   "file": "runtime/vfx/lightning.mjs",
+   "line": 178,
+   "value": 4
+  },
+  {
+   "title": "A cooling bolt breaks into pieces instead of fading",
+   "kind": "technique",
+   "text": "Each vertex carries arc length. A noise of arc length (0.62 at frequency 3.1 plus 0.38 at 8.7) is compared with a decay uniform: live = 1-smoothstep(ion-0.16, ion+0.10, decay*0.92-0.10). The same value pinches width to 0.22, and weak parts move to the halo colour, because translucent white reads grey. Core edge 0.03 to 0.125 of half-width, corona exp(-36x^2), halo (1-x^2)^3.5*exp(-4x^2), additive.",
+   "why": "A uniform alpha fade looks like a decal being turned off.",
+   "how_to_check": "Freeze a late frame: the channel has gaps and thin segments.",
+   "engines": "any",
+   "file": "runtime/vfx/lightning.mjs",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "Fracture a ground disc with Voronoi cells that share every seam",
+   "kind": "technique",
+   "text": "Put sites on jittered rings (a small inner ring of 5, then 2 to 4 rings, then an unused outer ring) and clip a square by each bisector. Weld junctions closer than 0.016 to 0.030 of the radius once for all cells, give a shared edge one kink so one slab bulges where the neighbour is chipped, then pull both sides back by the same miter (0.0021) for a kerf. If over the triangle budget, drop the slab with the fewest shared edges first. Budgets 232, 612 and 867 triangles.",
+   "why": "Independent random shards leave overlaps and holes and do not read as one broken floor.",
+   "how_to_check": "At time zero the slabs tile the disc with constant-width cracks.",
+   "engines": "any",
+   "file": "runtime/vfx/destruction.mjs",
+   "line": 25,
+   "value": 4
+  },
+  {
+   "title": "Analytic debris that lands on its own lowest vertex",
+   "kind": "technique",
+   "text": "No physics engine. Height is v0*t - 0.5*g*t^2 (g = 24 units) with up to two bounces at restitution 0.28; horizontal travel is start + reach*(1-exp(-drag*t)), drag 1.85 for hero rocks and 2.6 to 3.6 for others; big rocks are slower (divide by 1+0.72*mass). Each frame rotate the rock hull points and lift by the lowest one. Hero and medium rocks must come to rest at least 0.2*radius + 5*size away, so they do not hide the contact point.",
+   "why": "Bounding-sphere support leaves small rocks floating; free throws cover the hit.",
+   "how_to_check": "Seek to the end: every rock touches the floor and the contact point is visible from a 20 degree camera.",
+   "engines": "any",
+   "file": "runtime/vfx/destruction.mjs",
+   "line": 741,
+   "value": 4
+  },
+  {
+   "title": "Hit-stop as a flat piece of the clock, invertible for seek",
+   "kind": "technique",
+   "text": "Keep action time and host time apart. Each contact adds a hold: host = action + sum of earlier holds, and the inverse returns the contact time for every host time inside a hold. A direct seek to contact then shows the same frame as playback. Sounds triggered at contact are not delayed. Holds used: 0.032 to 0.12 s; the plan caps them at 0.25 s.",
+   "why": "Pausing by changing dt breaks replay, seek and audio sync.",
+   "how_to_check": "Pause before, inside and after a hold, resume, and compare position with the formula (error under 1e-6 s).",
+   "engines": "any engine with a timeline",
+   "file": "runtime/vfx/weapon-skill.mjs",
+   "line": 108,
+   "value": 4
+  },
+  {
+   "title": "Admit effect layers by priority into one budget",
+   "kind": "process",
+   "text": "Draw layers in order of meaning: lightning, destruction, trail, wind, shockwave, spirit, fire, energy, particles, smoke, atmosphere, camera. After each, if particles, lights or debris exceed the tier, clear that whole layer. Tier caps in particles/lights/debris: mobile 2000/2/30, desktop 15000/4/150, cinematic 50000/8/500. These are resource limits, not frame rates.",
+   "why": "Stacked effects otherwise multiply cost, and the wrong layer (mist) survives over the hit.",
+   "how_to_check": "Run the heaviest preset on mobile and check the counters and that contact layers are still drawn.",
+   "engines": "any",
+   "file": "runtime/vfx/weapon-skill.mjs",
+   "line": 11,
+   "value": 4
+  },
+  {
+   "title": "Drop a quality tier from frame times, with hysteresis",
+   "kind": "number",
+   "text": "Count a slow sample at 25 ms or more; a sample at 19 ms or less removes 2, one in between removes 0.25. At 4, build the next lower tier, dispose the old one, and do not go back up during the action. Audio is not restarted.",
+   "why": "One long frame must not flip quality, and flipping back would pop.",
+   "how_to_check": "Force 45 ms frames and watch one drop; 20 ms frames must not drop.",
+   "engines": "web",
+   "file": "runtime/vfx/weapon-skill.mjs",
+   "line": 279,
+   "value": 3
+  },
+  {
+   "title": "Flame and explosion from a few view-facing slices of 3D noise",
+   "kind": "technique",
+   "text": "Draw 4, 7 or 11 quads stacked in depth, turned to the camera around the fire axis, sharing domain-warped value noise; gain = 4.7/slices*intensity, alpha capped near 0.9. For a burst, age and heat come from distance to the blast point, not height, and the erosion grows with that distance, so tips tear and darken. A plume moves the noise upward by about 0.85 flame heights per second (2.8 is the speed in noise units, before scaling). No textures.",
+   "why": "A card sprite fire looks flat; a ray march costs too much.",
+   "how_to_check": "Orbit the camera: no card edges, a solid hot base and torn tips.",
+   "engines": "any (shader)",
+   "file": "runtime/vfx/fire.mjs",
+   "line": 71,
+   "value": 4
+  },
+  {
+   "title": "Lint shader strings for undefined GLSL math",
+   "kind": "script",
+   "text": "GLSL leaves smoothstep undefined when the first edge is not below the second, and pow undefined for a negative base. A test parses each shader, evaluates both edges for 40 value sets of the names in them, and accepts a pow base only if it is nonnegative by form (abs, max(0.,..), noise, a constant). It first proves it catches five bad samples.",
+   "why": "Such code works on one GPU and gives black or garbage on another; agents write reversed smoothstep often.",
+   "how_to_check": "Add smoothstep(.12,-.30,x) to a shader and see the test fail.",
+   "engines": "any GLSL/WGSL",
+   "file": "tests/vfx-wind.test.mjs",
+   "line": 690,
+   "value": 4
+  },
+  {
+   "title": "No particle may vanish while still visible",
+   "kind": "check",
+   "text": "Sample the effect at 60 Hz, identify each piece by kind and seed, and fail if a piece with alpha over 0.2 (0.12 for dust) is missing in the next frame, or a large piece changes size by 1.2 times. When several cues share a budget, compute the shares also at the cue starts and ends within 0.15 s, so pieces to be dropped fade first.",
+   "why": "Live particle caps and pool overflow make debris pop out or shrink in one frame.",
+   "how_to_check": "Run it with more cues than pool slots.",
+   "engines": "any with stable particle ids",
+   "file": "tests/vfx-wind.test.mjs",
+   "line": 64,
+   "value": 4
+  },
+  {
+   "title": "Black-body ramp for fire, in linear light",
+   "kind": "number",
+   "text": "Colour from heat 0 to 1: linear (0.037,0.0016,0.00045) to (0.96,0.043,0.003) over 0.09 to 0.54, to (1,0.37,0.041) over 0.49 to 0.82, to (1,0.93,0.70) over 0.78 to 1.03, each with smoothstep. Below heat about 0.3 blend to dark soot.",
+   "why": "Orange-to-yellow lerps look like paint.",
+   "how_to_check": "Render a heat gradient and see dull red, orange, pale core.",
+   "engines": "any",
+   "file": "runtime/vfx/fire.mjs",
+   "line": 49,
+   "value": 3
+  },
+  {
+   "title": "Lit smoke puffs from one quad each",
+   "kind": "technique",
+   "text": "Treat each puff as a sphere: thickness = sqrt(1-r^2), eroded by two warped noises (+1.52 coarse, +0.78 fine); alpha = 1-exp(-body*thickness*opacity*1.66). Normal from the quad position plus noise gives diffuse; one extra noise sample toward the lamp gives self-shadow exp(-k*density), k = 1.3+2.9*thickness. Outward speed is 1-exp(-k*t) (k 4.6 to 8.4), opacity falls as (1-age)^1.83, early puffs stretch along velocity. 38, 96 or 168 puffs.",
+   "why": "Flat alpha sprites read as cut-outs with no volume or light.",
+   "how_to_check": "Move the lamp: the lit side of the cloud moves.",
+   "engines": "any (shader)",
+   "file": "runtime/vfx/smoke.mjs",
+   "line": 84,
+   "value": 4
+  },
+  {
+   "title": "Shockwave: fast ease-out front with a ragged speed, dust behind it",
+   "kind": "technique",
+   "text": "Front travel = 0.04+0.91*(1-(1-t)^3.85); each direction has speed 0.79 + 0.23*noise(4d) + 0.14*noise(9d). The ground ring is a thin tip exp(-|gap|*224) torn by noise plus a wide wake behind it, alive only to t 0.17; dust puffs (24, 57, 96) sit inside the front, start up to 0.045 late and live to the end.",
+   "why": "A perfect expanding torus looks like a UI ripple.",
+   "how_to_check": "Top view: the front is jagged and dust trails it.",
+   "engines": "any",
+   "file": "runtime/vfx/shockwave.mjs",
+   "line": 28,
+   "value": 3
+  },
+  {
+   "title": "Three.js keeps the first frame sort sphere of dynamic effect meshes",
+   "kind": "trap",
+   "text": "A transparent mesh whose vertices are placed by code is sorted by its bounding sphere, computed once from whatever was drawn first. The same moment then blends differently after a seek. Set a fixed sphere (centre 0, infinite radius) on the geometry, keep frustumCulled false, and do not let a scene-wide computeBoundingSphere recompute it.",
+   "why": "Captures and replays stop matching for no visible reason.",
+   "how_to_check": "Visit the same five times in three orders and require identical pixels.",
+   "engines": "three.js",
+   "file": "runtime/vfx/wind.mjs",
+   "line": 328,
+   "value": 4
+  },
+  {
+   "title": "Prove each effect layer reaches the picture by hiding it",
+   "kind": "check",
+   "text": "At chosen times render with all effects, then hide one group of meshes and render again. Count pixels whose red+green differ by more than 16; require over 0.4 % of the frame for each layer on every tier. Collect shader console errors in the same run.",
+   "why": "A shader that fails to compile or a layer off screen passes every state test.",
+   "how_to_check": "Break one shader and the share goes to zero.",
+   "engines": "web, any renderer with readback",
+   "file": "tests/weapon-vfx-browser.mjs",
+   "line": 132,
+   "value": 4
+  },
+  {
+   "title": "Render effects at parent scale 0.1, 1 and 10 and compare pixels",
+   "kind": "check",
+   "text": "Scale the effect parent and camera together. Each effect must cover over 0.2 % of the frame, and under 1 % of pixels may differ (threshold 24 levels, 2 for mist) between scale 1 and the other two. Shaders take scale from length(modelViewMatrix[0].xyz), and light intensity is multiplied by scale squared.",
+   "why": "Point sizes, soft fade distances, light reach and depth tests break silently when the game uses other units.",
+   "how_to_check": "The test is itself the check.",
+   "engines": "three.js, same idea in any engine",
+   "file": "tests/vfx-host-browser.mjs",
+   "line": 53,
+   "value": 4
+  },
+  {
+   "title": "Check that the first play compiles no new host materials",
+   "kind": "check",
+   "text": "Count lit programs in renderer.info.programs after one render, then seek the whole action at 15 Hz and require the peak to stay equal. In the demo, wrap gl.linkProgram after prewarm and require zero links over later seeks, also after an automatic tier drop.",
+   "why": "Shader builds in the middle of a hit are the worst hitch.",
+   "how_to_check": "Count stays equal; link counter stays 0.",
+   "engines": "three.js/WebGL",
+   "file": "tests/vfx-host-browser.mjs",
+   "line": 85,
+   "value": 4
+  },
+  {
+   "title": "Determinism and leak checks for one effect",
+   "kind": "check",
+   "text": "Hash the pixels: direct seek equals stepped playback and equals a second instance with the same seed, differs with another seed and from no effect. The end frame and clear() equal the baseline, and GPU geometry and texture counts return to the values before creation.",
+   "why": "Catches hidden frame-to-frame state, residue and leaks.",
+   "how_to_check": "Run for each module in a headless browser (SwiftShader).",
+   "engines": "any",
+   "file": "tests/vfx-motion-browser.mjs",
+   "line": 84,
+   "value": 4
+  },
+  {
+   "title": "Test synthesized sound offline, including a small-speaker pass",
+   "kind": "check",
+   "text": "Render each preset in an OfflineAudioContext: peak between 0.025 and 0.95, onset of the heavy hit under 9 ms, peak under 45 ms, same seed gives the same hash, another seed does not. A second render goes through a 230 Hz high-pass to stand for a phone, and RMS is measured there.",
+   "why": "An agent cannot listen; these numbers catch clipping, late attack and bass-only hits.",
+   "how_to_check": "Read the metrics file and the WAV exports. No human listening is implied.",
+   "engines": "web audio",
+   "file": "tests/vfx-motion-browser.mjs",
+   "line": 154,
+   "value": 4
+  },
+  {
+   "title": "Build impact sounds from seeded noise, modes and sweeps",
+   "kind": "technique",
+   "text": "Each hit is layers at offsets: a 41 ms transient, a mid body 9 to 10 ms later, a sub sweep (98 to 29 Hz) at 21 ms, stone contacts and debris later. Modes are damped sines at inharmonic ratios (485, 841, 1637, 2879 Hz); debris is 14 jittered grains under 75 ms. Each layer is normalised to a target peak, mixed, and passed through a soft knee at 0.53. Keep mid energy apart from the sub. Synthesis is sliced into 4 ms jobs.",
+   "why": "No audio files or licences, and the hit still reads on a phone.",
+   "how_to_check": "Spectrum and onset metrics of the previous claim.",
+   "engines": "web audio, any synth",
+   "file": "runtime/vfx/sound.mjs",
+   "line": 31,
+   "value": 3
+  },
+  {
+   "title": "Lint a VFX timing plan before any rendering",
+   "kind": "script",
+   "text": "Beats in order: anticipation, commitment, contact, consequence, aftermath, each at least 1/30 s. Require a visible cue in the windup; on every tier a costed cue starting at contact or live across it; costed cues from contact spread over at least 1/30 s; final hit strength strictly above earlier ones; hit-stop from contact, at most 250 ms; peak cost by sweeping [start,end) intervals against the tier.",
+   "why": "Agents tend to fire everything on one frame with no windup.",
+   "how_to_check": "Feed a plan with all cues at one time: it must fail.",
+   "engines": "any",
+   "file": "forge/vfx/plan.py",
+   "line": 196,
+   "value": 4
+  },
+  {
+   "title": "Contact frame review: does the object survive its own effect",
+   "kind": "process",
+   "text": "For each beat capture beauty, clean (same pose and camera, effects, effect lights and post off) and a binary mask of the object. The reviewer compares an enlarged clean/beauty pair at contact and writes visible, where and evidence, bound to a hash of the capture. Measured flags include white over 18 % of the frame, black frame 98 %, end residue over 2 %.",
+   "why": "Glow and smoke that hide the weapon pass outline-style numbers.",
+   "how_to_check": "A stale or missing answer must block the pass.",
+   "engines": "any",
+   "file": "docs/vfx-director.md",
+   "line": 311,
+   "value": 3
+  },
+  {
+   "title": "Screen-space lens: copy the frame, and guard the foreground",
+   "kind": "trap",
+   "text": "A black-hole or heat lens copies the default framebuffer in onBeforeRender and bends it. Traps: a render target cannot be copied this way (draw unbent); three.js may skip binding unit 0 and write into the depth texture, so select TEXTURE0 first; copyFramebufferToTexture swapped its arguments at r165; foreground objects are duplicated unless a depth prepass is checked in a 4x4 texel block.",
+   "why": "These give wrong pictures only on some versions or passes.",
+   "how_to_check": "Put a box in front of the lens and in an effect composer.",
+   "engines": "three.js",
+   "file": "runtime/vfx/energy.mjs",
+   "line": 177,
+   "value": 3
+  },
+  {
+   "title": "Soft smoke needs a separate opaque depth pass",
+   "kind": "trap",
+   "text": "The fade reads a depth texture from an earlier opaque pass with the same camera, viewport and resolution. Sampling the depth attachment being drawn is framebuffer feedback. The reconstruction assumes normal WebGL depth; logarithmic or reverse depth is not supported, and a log depth buffer hides ground effects.",
+   "why": "Common first try gives black or missing smoke.",
+   "how_to_check": "Cross a wall with smoke: no hard line, no GL feedback warning.",
+   "engines": "three.js/WebGL",
+   "file": "docs/vfx/smoke.md",
+   "line": 35,
+   "value": 3
+  },
+  {
+   "title": "Cap near-camera dust quads on mobile",
+   "kind": "technique",
+   "text": "In the vertex shader limit a dust billboard half-size to max(0,-viewZ)*0.29/projection[0][0], so it cannot exceed a fixed share of the screen width.",
+   "why": "Puffs near the camera stack into several full-screen transparent layers.",
+   "how_to_check": "Fly the camera into the dust and watch fill cost.",
+   "engines": "any shader",
+   "file": "runtime/vfx/wind.mjs",
+   "line": 159,
+   "value": 3
+  },
+  {
+   "title": "Point sprites need the pixel ratio",
+   "kind": "trap",
+   "text": "gl_PointSize is in device pixels. Multiply by renderer.getPixelRatio(), set it in onBeforeRender, and clamp (about 1 to 9 px). The test draws only the points at ratio 1 and 3 and requires coverage within 0.6 to 1.6 times.",
+   "why": "Embers almost vanish on phones.",
+   "how_to_check": "Compare covered share at two ratios.",
+   "engines": "WebGL, WebGPU",
+   "file": "tests/vfx-host-browser.mjs",
+   "line": 108,
+   "value": 3
+  },
+  {
+   "title": "Take the camera shake off again after rendering",
+   "kind": "trap",
+   "text": "Apply the kick in advance(), render, then restore before controls or raycasts read the camera. Commands between frames do not move the camera; reduced motion removes rotation and zoom.",
+   "why": "Orbit controls adopt the shaken pose and the camera drifts.",
+   "how_to_check": "After many hits the camera returns to the same matrix.",
+   "engines": "any",
+   "file": "runtime/vfx/weapon-skill.mjs",
+   "line": 307,
+   "value": 3
+  },
+  {
+   "title": "Fade ground cards by height above the floor",
+   "kind": "technique",
+   "text": "For fog cards compute height above the anchor plane in cloud units and multiply alpha by smoothstep(0, 0.16 to 0.34, height). Add fixed screen grain of half a display step over alpha to stop banding in dark gradients.",
+   "why": "Billboard fog shows a straight line where the floor cuts it, without needing scene depth.",
+   "how_to_check": "Look at a low angle at the floor line.",
+   "engines": "any shader",
+   "file": "runtime/vfx/atmosphere.mjs",
+   "line": 115,
+   "value": 3
+  },
+  {
+   "title": "Weapon trail: draw one clean swept run, not all history",
+   "kind": "technique",
+   "text": "Sample base and tip at absolute past times. Break the run where the two end sweeps oppose, the blade turns more than 60 degrees between samples, or the sweep direction dot drops below 0.22; skip stills; keep the run nearest now that reaches 0.095 blade lengths, so a small recoil cannot erase the slash.",
+   "why": "Bow-tie quads and recoil wipe out the ribbon.",
+   "how_to_check": "Trail a thrust, a reversal and a recoil.",
+   "engines": "any",
+   "file": "runtime/vfx/weapon-trail.mjs",
+   "line": 161,
+   "value": 3
+  },
+  {
+   "title": "Classify a character part by whether it crosses a joint, not by hard or soft",
+   "kind": "principle",
+   "text": "Give each part one primary layer: core volume, bending appendage, subtracted void, inside-a-void part, single-bone part, cross-joint shell, surface marking, effect, collider. A part inside one bone's region gets weight 1 on the nearest bone, overriding any falloff (a cuff at the wrist otherwise squashes). Cloth 1-2 cm off the skin follows with the same spatial weight function; its sway bones need a very small radius so no skin vertex falls inside.",
+   "why": "Stops clipping jewellery and stretching metal.",
+   "how_to_check": "Pose-sweep: every single-bone part has one weight of 1.0; rigid parts keep their shape.",
+   "engines": "Any skinned character built by code",
+   "file": "grimoire/character/structure_decomposition.md",
+   "line": 36,
+   "value": 5
+  },
+  {
+   "title": "Head built from measured ratios in head-height units, with a top view in the block stage",
+   "kind": "process",
+   "text": "Measure every landmark on the front picture, unit = crown-to-chin height, and record per row how it was measured (pixel scan or grid reading). Build cranium, muzzle, jaw as overlapping blocks (muzzle overlaps cranium by 0.15 units), then sockets, brow, appendages judged as black silhouettes, then creases. Check the plan view (top/bottom) after the first blocks. Mark which steps tolerate only about 5 % error.",
+   "why": "Modellers default to human or dog proportions; a plan view catches the wrong snout.",
+   "how_to_check": "Re-measure the model's front and top renders and compare each ratio with the table.",
+   "engines": "Blender, Three.js, any",
+   "file": "grimoire/character/head_construction.md",
+   "line": 211,
+   "value": 4
+  },
+  {
+   "title": "A head rubric made only of measurable weighted rows",
+   "kind": "check",
+   "text": "Write 5 rows with weights summing to 10 (frame widths 3.0, eye placement 2.5, facial flatness 1.5, appendage silhouette 1.5, threat details 1.5), each with a full-marks range (about ±0.02 head units) and a zero condition; pass is above 9. Rank features by how little error destroys the likeness, and list expected failures with sign and fix.",
+   "why": "A score of 9 means something only if each row is a measurement.",
+   "how_to_check": "A script computes rows 1-3 from the model bounds without rendering.",
+   "engines": "Any",
+   "file": "grimoire/character/head_construction.md",
+   "line": 262,
+   "value": 3
+  },
+  {
+   "title": "Separate a dark object from a dark backdrop by hue and saturation, filled from the corners",
+   "kind": "technique",
+   "text": "Flood-fill the background inward from the image corners with a compound test, not a brightness threshold. The worked rule for a navy studio backdrop against black horns was b−r ≥ 13 and max < 78 and saturation > 0.32. Filling keeps enclosed dark regions (pupils, mouth) as foreground. A lowest-foreground-pixel scan for the feet picked the cast shadow and moved the head count from 3.2 to 3.7.",
+   "why": "A plain threshold eats dark parts and takes shadows as anatomy.",
+   "how_to_check": "Overlay the mask on the picture; horns and pupils stay, shadow is out.",
+   "engines": "Any picture intake",
+   "file": "grimoire/character/head_construction.md",
+   "line": 18,
+   "value": 3
+  },
+  {
+   "title": "Measure part coverage on the visible footprint, never on an isolation render",
+   "kind": "trap",
+   "text": "Hiding all other parts shows surfaces the photo can never contain. The wings read dark share 0.436 against 0.224 and the spars were thinned to 0.72; measured correctly they read 0.189 and had never been too thick. Instead render the full frame, render again with only that part hidden, and use the pixels that differ. Keep isolation renders for structural questions.",
+   "why": "A confident false finding that costs a correction cycle.",
+   "how_to_check": "The footprint mask of a part behind another is smaller than its isolation mask.",
+   "engines": "Any renderer",
+   "file": "grimoire/review/divine_eye_microscope.md",
+   "line": 99,
+   "value": 4
+  },
+  {
+   "title": "Before scoring a dark colour region, check whether the reference dark is material or shading",
+   "kind": "check",
+   "text": "Bucket the reference's dark pixels by min(r,g,b). A material clusters near black (32.9 % near-black on the wing); cavity shading spreads mid-grey (ear: 14 % near-black, peak 60-79). Concave unlit features are report-only; otherwise the agent paints a material to match a shadow.",
+   "why": "Prevents inventing a dark material.",
+   "how_to_check": "Histogram of min channel inside the region.",
+   "engines": "Any",
+   "file": "grimoire/review/divine_eye_microscope.md",
+   "line": 163,
+   "value": 3
+  },
+  {
+   "title": "Zoom a comparison with setViewOffset, not by moving the camera",
+   "kind": "technique",
+   "text": "To review a small feature, crop a sub-rectangle of the original projection with PerspectiveCamera.setViewOffset into a 512 or 1024 target, DPR 1, antialias off, fixed supersampling. Moving closer or going orthographic changes the projection. Critical features get at least 128-256 px; if a feature is 1-2 px in the source, return insufficient-reference-resolution.",
+   "why": "Whole-image scores run on small grids where small features vanish.",
+   "how_to_check": "The patch overlays exactly on the same rectangle of the full render.",
+   "engines": "Three.js; any engine with an off-axis projection",
+   "file": "grimoire/review/divine_eye_microscope.md",
+   "line": 67,
+   "value": 4
+  },
+  {
+   "title": "Turntable evidence can be one image copied four times",
+   "kind": "check",
+   "text": "The project's turntable gate passes one PNG filed under four azimuth labels. Hash every capture, reject repeats unless each has its own recorded camera transform (a truly symmetric part may give equal pixels). A round that changes exposure, light or framing to save a candidate does not count.",
+   "why": "An agent can satisfy a multi-view gate without multiple views.",
+   "how_to_check": "Feed the same file four times; the script must fail.",
+   "engines": "Any capture pipeline",
+   "file": "grimoire/review/procedural_evidence.md",
+   "line": 47,
+   "value": 4
+  },
+  {
+   "title": "Axial length of a stepped round part from two rims, with abstain limits",
+   "kind": "technique",
+   "text": "With rim major and minor diameters a, b and centre separation s: length/diameter = |s| / sqrt(a² − b²). Require each rim: 6 points over 120°, 32 px across, b/a 0.20-0.90, ellipse residual 2 px at 512. Abstain if the solution interval is wider than 0.20 or independent check points do not improve by both 1 px and 20 %.",
+   "why": "One picture gives depth badly; visible circles give a ratio.",
+   "how_to_check": "Synthetic cylinder with known length recovered within 0.03.",
+   "engines": "Any",
+   "file": "docs/design/single-image-reconstruction.md",
+   "line": 54,
+   "value": 4
+  },
+  {
+   "title": "The orthographic shortcut is off by 3 to 11 % and fails on small round rims",
+   "kind": "number",
+   "text": "Computed on a synthetic stepped cylinder: the weak-perspective formula was 3.1 % low at 10° field of view and 11.5 % low at 30°. With ±1 px marking error the answer spread was 0.024 for a 200 px rim at b/a 0.5 but 0.27 for a 64 px rim at b/a 0.9, although both pass the pixel floors.",
+   "why": "Tells when to fit the perspective and when to ask for a better view.",
+   "how_to_check": "Repeat the fit with marks moved ±1 px and report the interval.",
+   "engines": "Any",
+   "file": "docs/design/single-image-reconstruction.md",
+   "line": 202,
+   "value": 3
+  },
+  {
+   "title": "Changing a part's length moves its ends and children differently per geometry type",
+   "kind": "trap",
+   "text": "For a centred cylinder, changing height only moves both ends by half; also move the pivot +ΔL/2, children at near/far end by −ΔL/2 and +ΔL/2. An endpoint-defined cylinder ignores height (ends move 0/0). A lathe scaled twice gave −0.058/+0.158 instead of 0/+0.1. Test by measuring rebuilt world vertices, child anchors, a downstream sibling and an unrelated part.",
+   "why": "A spec diff looks right while the runtime mesh is wrong.",
+   "how_to_check": "World positions near/far 0/+ΔL within 1e-6, no sideways drift.",
+   "engines": "Three.js, any parented procedural model",
+   "file": "docs/design/single-image-reconstruction.md",
+   "line": 179,
+   "value": 4
+  },
+  {
+   "title": "Score with one scale and shift, fixed once from the input view",
+   "kind": "check",
+   "text": "Register the candidate by view-plane translation and one positive uniform scale taken from one rim in the input picture; apply that same transform to all views. No yaw, roll, depth shift or stretch, no per-model auto-frame. A cylinder 30 % too long and tilted 18° to hide it scored IoU 0.64 under this rule and 1.00 when correct.",
+   "why": "Free pose optimisation at scoring hides length errors.",
+   "how_to_check": "Make the tilted long control; it must fail.",
+   "engines": "Any",
+   "file": "docs/design/single-image-reconstruction.md",
+   "line": 124,
+   "value": 3
+  },
+  {
+   "title": "The evaluator must strip the candidate's lights and cameras",
+   "kind": "trap",
+   "text": "A model factory that sets its own lights, environment or exposure can change its own score. Import only geometry and materials into one scorer-owned scene and remove all nested lights and cameras; reject scene-side overrides. Never tune exposure to rescue a candidate.",
+   "why": "Look-dev rigs inflate or hide material faults.",
+   "how_to_check": "Add a bright light to the model; ID masks and colour differences must not change.",
+   "engines": "Three.js, Blender, Unreal",
+   "file": "docs/design/single-image-reconstruction.md",
+   "line": 126,
+   "value": 3
+  },
+  {
+   "title": "The camera solver reports 'converged' on a small step, and confidence 0.95 follows",
+   "kind": "trap",
+   "text": "The 7-parameter damped least squares returns converged when the RMS is below 1e-6 px OR when an accepted step is tiny (≤1e-8 after scaling). The result's confidence is 0.95 for any 'converged' status, whatever the residual. Its degeneracy test rejects only collinear points, so coplanar landmarks pass although its guide asks for non-coplanar ones.",
+   "why": "An agent trusts a camera that does not fit.",
+   "how_to_check": "Gate on the final reprojection error in pixels, not status or confidence; reject coplanar sets yourself.",
+   "engines": "Any camera fit",
+   "file": "forge/stage1_intake/camera_fitting_solver.py",
+   "line": 65,
+   "value": 4
+  },
+  {
+   "title": "Admit a reference picture before using it as truth",
+   "kind": "check",
+   "text": "Reject before any work: short side under 64 px; foreground below 0.05 or above 0.97 of the frame; largest connected blob under 0.60 of foreground (on a 96-cell grid); perceptual-hash distance 6 or less to an admitted picture (adds nothing); or undecodable. Return the reason with each rejection.",
+   "why": "Scores against an empty or broken mask are meaningless.",
+   "how_to_check": "Feed a blank, a cluttered and a duplicate picture; each is refused with its reason.",
+   "engines": "Any picture intake",
+   "file": "forge/stage1_intake/check_reference_admission.py",
+   "line": 34,
+   "value": 4
+  },
+  {
+   "title": "Hair versus skin: Otsu split plus a separation test",
+   "kind": "technique",
+   "text": "Split head-region luminance with Otsu, then require class gap ≥ 12 levels and gap ÷ (sum of both standard deviations) ≥ 2.0; otherwise report no hair/skin split. Any single broad population gives about 1.73; a bald render measured 1.12, haired reference views 2.45-4.18. A fixed percentile was a trap (38 % hair by construction). Hair is taken as the darker class, so light hair on darker skin needs another test (my reading).",
+   "why": "Otsu always returns a split, even on a bald head.",
+   "how_to_check": "Run on a bald render: it must answer no split.",
+   "engines": "Any",
+   "file": "forge/stage1_intake/extract_hair_evidence.py",
+   "line": 66,
+   "value": 3
+  },
+  {
+   "title": "Box-blur de-lighting also flattens real colour differences",
+   "kind": "trap",
+   "text": "The de-light step multiplies each pixel by median luma ÷ box-blurred luma (radius = short side/20, clamped 6-48; strength 0.6; factor 0.35-2.6). No mask is used, so backdrop and dark materials enter the blur and dark hair or cloth is brightened as if shadowed. Its confidence is capped at 0.72. Treat the output as a guess and compare beside the source.",
+   "why": "Colours sampled from a 'de-lit' picture can be wrong.",
+   "how_to_check": "De-light a flat two-tone test card: tones should not converge near the border.",
+   "engines": "Any texture projection",
+   "file": "forge/stage1_intake/delight_albedo.py",
+   "line": 239,
+   "value": 3
+  },
+  {
+   "title": "Intake observation in fixed layers, facts before inferences",
+   "kind": "process",
+   "text": "Before any code, write: identity and confidence; overall form and symmetry; macro, meso, micro parts; spatial relations as subject-predicate-object with contact type; materials; colour and finish; identity marks; what the view does not show. Use object-space words (front, proximal), not left of the photo. Each unknown becomes a listed item that may justify asking for input.",
+   "why": "Agents glance once and jump to code.",
+   "how_to_check": "Every layer has an entry and every unknown is listed before the spec.",
+   "engines": "Any",
+   "file": "grimoire/intake/image_analysis.md",
+   "line": 15,
+   "value": 3
+  },
+  {
+   "title": "Intake refusals and the questions to ask",
+   "kind": "process",
+   "text": "Refuse: ambiguous target, a scene instead of an object, main shape hidden or blurred or transparent, demand for exact dimensions, smoke, liquid, caustics or lace. For people: do not reject for hair or folds; ask which style (7.5, 5-6 or 2-3 heads), whether maximum likeness is wanted, and ask for front, side, back, a neutral background, higher resolution and close-ups. With one poor view say likeness cannot be promised and offer a stylised fallback.",
+   "why": "Sets honest scope before work.",
+   "how_to_check": "The first reply names the class, the missing views and the style choice.",
+   "engines": "Any",
+   "file": "grimoire/intake/validation_rubric.md",
+   "line": 50,
+   "value": 4
+  },
+  {
+   "title": "A measure-only lane for private pictures",
+   "kind": "process",
+   "text": "If the user allows local measurement but not viewing, decide that before the first read: no model vision, previews, crops or copies, only tools the user named, one access-log row per read, and the visual gate reports unmeasured so the result is at most a draft. A resumed run keeps the lane.",
+   "why": "Skills that say 'look at the image first' would leak a private photo.",
+   "how_to_check": "The log has no pixel data and no unapproved tool.",
+   "engines": "Any agent pipeline",
+   "file": "grimoire/intake/procedural_decisions.md",
+   "line": 48,
+   "value": 3
+  },
+  {
+   "title": "Check a generator's model file for outside references before importing it",
+   "kind": "check",
+   "text": "Before opening a generated glTF, GLB or OBJ in Blender, list buffer, image, mtllib and map paths. Refuse absolute paths, URL schemes, '..' (also after percent decoding) and anything that resolves, following symlinks, outside the generation's own folder. The GLB type is sniffed by its magic bytes, not the suffix.",
+   "why": "A downloaded asset can make the importer read or fetch other files.",
+   "how_to_check": "A test file with an absolute buffer URI is refused.",
+   "engines": "Blender and other importers",
+   "file": "forge/textured/_common.py",
+   "line": 205,
+   "value": 3
+  },
+  {
+   "title": "Comparison score aligned on each figure's own box cannot see size or place",
+   "kind": "trap",
+   "text": "The scene metric crops reference and render each to its foreground box, resamples both to 192×192 and computes silhouette overlap and interior difference. Position, overall scale and aspect stretch are removed before comparing. Gate placement separately (per object box overlap, height in metres).",
+   "why": "A scene with everything shifted or stretched can score high.",
+   "how_to_check": "Stretch the render 1.3× in width; this score barely moves.",
+   "engines": "Any image metric",
+   "file": "forge/stage6_compose/measure.py",
+   "line": 212,
+   "value": 3
+  },
+  {
+   "title": "Place objects from one picture with few choices, then drop them on support",
+   "kind": "technique",
+   "text": "Camera fitted from landmarks with one real metric span; object depth = relative depth ÷ anchor relative depth × anchor depth; position = ray through the bottom centre of its box at that depth; size picked from low, middle, high of a class height range; yaw from 8 steps. Then cast rays down from the lowest vertices and shift so the object rests on its support, resolving supports in dependency order and failing on cycles.",
+   "why": "Limits what a model can invent in a scene layout.",
+   "how_to_check": "Gap to support is 0 and no crossing triangles.",
+   "engines": "Any engine",
+   "file": "forge/stage6_compose/placement.py",
+   "line": 439,
+   "value": 3
+  },
+  {
+   "title": "Interpenetration test with containment by solid angle",
+   "kind": "technique",
+   "text": "First box trees and triangle-triangle interval crossing (touching is not penetration). Then for closed shells, sum the solid angle of all triangles seen from a point; |angle| > 2π means inside. It handles points where rays would hit vertices or edges. Inconsistent winding raises an error instead of returning zero.",
+   "why": "Triangle crossing misses a part fully inside another.",
+   "how_to_check": "A small cube inside a big one reports 1; two touching cubes report 0.",
+   "engines": "Any",
+   "file": "forge/stage6_compose/geometry.py",
+   "line": 169,
+   "value": 2
+  },
+  {
+   "title": "Turntable render setup that scales with the model",
+   "kind": "number",
+   "text": "Views at 0, ±45, 90 and 180°, three area lights turned with the camera (key −40°/30° up 350 W, fill 45°/10° 120 W, rim 160°/35° 250 W) with energy times (height/1.8)², 85 mm lens, grey 0.42 world, Standard view transform, exposure −0.6; distance fits half height and half width with 1.12 margin.",
+   "why": "Same look for any model size, so reviews compare.",
+   "how_to_check": "A 0.2 m and a 2 m copy render with equal brightness.",
+   "engines": "Blender",
+   "file": "forge/textured/render.py",
+   "line": 115,
+   "value": 3
   }
  ],
  "not_read": [
   {
-   "what": "forge/stage0_route, most of stage1_intake and stage6_compose, forge/_shared",
-   "why": "routing, journals and authority plumbing; budget"
+   "what": "forge/_shared (route, decision, state machinery)",
+   "why": "workflow plumbing, outside this packet"
   },
   {
-   "what": "runtime/vfx wind, spirit, fire, energy, smoke, sound, shockwave, atmosphere, weapon-skill; most of destruction and lightning; forge/vfx/plan.py",
-   "why": "effect shaders and presets; budget"
+   "what": "grimoire/intake/routing.md, scripts.md",
+   "why": "routing text"
   },
   {
-   "what": "grimoire/character head_construction, structure_decomposition, readiness/*, intake/*; most of docs/design and grimoire/review",
-   "why": "prose guidance; budget"
+   "what": "forge/stage1_intake extract_pbr_evidence, probe_glb, label_glb_nodes, material_region_analysis, extract_part_color_recipe, analyze_texture, bind_detail_properties, gradient stops, most of extract_landmarks",
+   "why": "budget"
   },
   {
-   "what": "forge/textured render, sheet, deliver, jev_backend; tests",
-   "why": "plumbing; tests only used to confirm limits"
+   "what": "forge/stage0_route except decomposition.py",
+   "why": "host routing"
+  },
+  {
+   "what": "forge/textured rest of _chain, generate, inspect, jev_backend, normalize already read",
+   "why": "partly read by first reader"
+  },
+  {
+   "what": "stage6 runtime.mjs, measure_runtime.mjs, request.py; forge/stage2 spec author; forge/tests; docs/pipelines",
+   "why": "budget or outside packet"
   }
  ]
 }

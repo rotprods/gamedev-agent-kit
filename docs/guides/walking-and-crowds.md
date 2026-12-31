@@ -202,7 +202,8 @@ Its author reports 0.2 to 0.8, 0.45 to 0.83 and 0.14 for hand written sums of si
 In our own version of test and recipe (no bumps, 100 seeds) only about half of the noise paths passed at 2 s, and over 90 % at
 5 s (computed). The source expects that: it draws again with another seed, up to 24 times, until one passes. Do the same, or use 5 s
 or more. 12 frames is half a second at 24 fps; at 60 fps it did not catch a sine, so resample
-to 24 fps first (computed).
+to 24 fps first (computed). The kit's `check_motion.py` has looser limits and catches only the plain
+machine kinds. Framing, routes and jitter: [game cameras](game-cameras.md).
 
 ## Not done
 

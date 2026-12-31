@@ -53,6 +53,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
   nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
 - [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion and `check_captures.py` on captures of a real game.
+- [ ] The fifteen guides after version 0.6.0, and `check_streets.py`, reviewed by an agent that did not write them.
 - [ ] The fourteen guides of version 0.6.0, followed in an engine. Most of them were read, not run.
 - [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion, and `check_blend.py` in Blender itself and not in its module.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+Not reviewed yet by an agent that did not write it.
+
+- Fifteen guides from the second readings: effects by formula, game cameras, steady and cheap pictures, rain and old paving, rivers,
+  roads and boats, several players, many agents in one scene, a person up close, stairs and shop fronts, light meshes from heavy ones,
+  bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not
+  run, except the sums and the small tests that each one names.
+  Extended with them: foliage, clothes and rigs, from a picture to parts, and editors that say success.
+- `search-game-knowledge`: about 250 more pieces and 230 relations.
+- `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
+- Three lessons: try a new check on files known to be good, follow the ground between the points of a road, and test the colour of a video
+  with colours instead of grey.
+- `model-real-place`: `check_streets.py` measures streets on real ground: road off the ground, cracks, steps, doubled surfaces, slopes.
+
 ## 0.6.0 (2026-12-31)
 
 More to read and more to check with. Fourteen guides come from reading other projects, six new programs find faults that a picture hides, and

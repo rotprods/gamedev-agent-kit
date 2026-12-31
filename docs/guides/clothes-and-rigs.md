@@ -1,11 +1,12 @@
 # Clothes, skin weights and face shapes on a scripted character
 
-For people built in code: body, clothes, hidden skin, bones, export. Route and permission come first:
+For people built in code: body, clothes, hidden skin, bones, cloth motion, export. Route and permission come first:
 [game characters](game-characters.md).
 
 **How far to trust it.** We ran none of these tools and built no character. Everything is **read**: seen in the source of
 open projects, not run by us. **Author** marks a number its author measured, **computed** our own arithmetic, **idea**
-something nobody tried. MPFB's code is GPL v3, so this page takes method only. Calling it from your scripts inside Blender
+something nobody tried. Constants from humanoit and Photohuman are hand tuned to one
+template: expect to retune. MPFB's code is GPL v3, so this page takes method only. Calling it from your scripts inside Blender
 is its normal use (idea; not legal advice).
 
 ## Decide first
@@ -13,10 +14,12 @@ is its normal use (idea; not legal advice).
 | Question | Why it matters |
 |---|---|
 | Parametric body, a mesh made by your own code, or a generated mesh? | Steps 1 to 3 need a parametric body. For a generated mesh, start at [AI meshes](ai-meshes.md) |
+| Licensed or drafted garments? | Step 3 or step 4 |
+| Must cloth swing on its own? | Then add step 8 on top of skin weights |
 | Which engine, and does it need A or T pose? | The rest pose must be set before face shapes are loaded |
 | Face capture or speech? | Then plan 52 ARKit shapes or visemes, and keep the helper geometry until they are copied |
 
-Short of time: a preset body, licensed garments, one outfit, two check poses (arms up, crouch).
+Short of time: a preset body, licensed garments, one outfit, no cloth simulation, two check poses (arms up, crouch).
 
 ## 1. Build the person by script (MPFB)
 
@@ -94,7 +97,40 @@ Then repair, in this order:
 
 Check: a refit onto the source body moves nothing. On a larger body the skin gap stays close to the old one.
 
-## 4. Hide the skin under clothes, without holes
+## 4. Or draft the garment from body girths
+
+A shirt that follows the body, as [humanoit](https://github.com/azakhary/humanoit) makes it.
+
+1. **Measure the unposed body.** Girth = perimeter of the convex hull of the vertices within 9 mm of a cut plane.
+2. **Draft the torso.** Each panel takes a quarter of the girth plus ease (the extra room a garment has over the body).
+
+| Measure | Rule |
+|---|---|
+| Collar | smallest of 5 neck slices (20 to 60 % of the way from neck joint to head joint) x 1.04 |
+| Chest height | shoulder height minus (0.42 x upper arm girth + 30 mm) |
+| Waist, seat | waist at least 0.84 x chest, seat at least the waist |
+
+3. **Solve the sleeve cap.** The cap is the top of the sleeve that joins the armhole. Keep the sleeve width
+   fixed and search for the cap height:
+
+```
+w      = (upper arm girth + ease) / 2                       half width of the flat sleeve, mm
+target = (front half + back half of the armhole seam)/2 + 3   length of half a cap, mm
+curve  = an S of two quadratic Beziers from the underarm (0, 0) through about (0.5 w, 0.44 h) to the top (w, h)
+h      = bisect 24 times between 30 and 230 mm until length(curve) = target
+```
+
+   Half a cap serves the front half of the armhole, its mirror the back half. If the two halves differ, half of the
+   difference is left over in each seam (computed). If `target` is outside the lengths at 30 and 230 mm,
+   stop with an error.
+4. **Mesh each panel.** Ear clip the outline, add a triangular lattice, drop points closer than 0.56 x spacing to the outline,
+   flip to Delaunay. Both sides of a seam get `round(longer length / spacing)` stitches by arc length. A panel without holes
+   has `2V - 2 - B` triangles (`V` vertices, `B` on the edge). Refuse it otherwise: the outline overlaps or is broken.
+5. **Start the drape untangled.** Slice the posed body every 18 mm without the arms, lay the panels on the convex outlines
+   of the slices, offset by the layer, then push out to 4 mm clearance. On a solver-only copy of the skin, open 14 mm
+   between arm and ribs at the armpit. Carry one "up" direction from chest to cuff, or the sleeve twists at the elbow.
+
+## 5. Hide the skin under clothes, without holes
 
 **Simple and safe (MPFB).** For each face that touches the delete list but has a vertex outside it, drop all of that face's
 vertices from the list. The mask shrinks by one ring, so no hole opens at neck or cuff. Keep one mask per garment.
@@ -115,7 +151,16 @@ outline, and skin pixels over cloth. [img2threejs](https://github.com/img2threej
 the image border; what it cannot reach is a hole. It fails when the largest is over 4 px and holes exceed 0.01 of the figure.
 It also fails when the figure was not separated from the background: a gradient once passed as a perfect figure (author).
 
-## 5. Bones and weights
+## 6. Bones and weights
+
+**Sort parts by whether they cross a joint**, not by hard or soft ([img2threejs](https://github.com/img2threejs/img2threejs)):
+
+| Part | Examples | Weights |
+|---|---|---|
+| Inside one bone's region | watch, cuff, button | 1 on the nearest bone, over any falloff, or a cuff squashes at the wrist |
+| Shell across a joint | sleeve, loose cloth 1 to 2 cm off the skin | same function of position as the skin |
+
+Check: sweep the poses; single-bone parts keep their shape.
 
 - **Clothes take their weights from the binding:** for each bone, `sum(w_k * body weight of v_k) / sum(w_k)`. No surface
   transfer is needed, so cloth and body bend alike.
@@ -134,7 +179,7 @@ It also fails when the figure was not separated from the background: a gradient 
   974 to 287 pixels; dark creases rose 16 % (author).
 - **Give joints something to bend:** at least 3 separate edge rings within 0.35 of the bone length around each joint.
 
-## 6. Skin a mesh your own code made (Three.js)
+## 7. Skin a mesh your own code made (Three.js)
 
 A wrong order looks plausible and deforms wrongly.
 
@@ -148,7 +193,42 @@ A wrong order looks plausible and deforms wrongly.
 Check: at rest every vertex matches the unskinned mesh. Turn one bone 90 degrees and compare one vertex with a hand calculation.
 For clips: every track must move its bone (a wrong name plays as stillness), and a planted foot slides at most 0.01 of height.
 
-## 7. Export face shapes
+## 8. Let the cloth move: store only its offset from the skinned pose
+
+Skinning alone stays the fallback. Method from [Photohuman](https://github.com/super3/photohuman):
+simulate a coarse sheet, and keep for each of its vertices only how far it is from where the skeleton puts it.
+
+```
+offset[i] = inverse(R[i]) * (sim[i] - skinned[i])                        kept in the rest pose, metres
+drawn[j]  = skinned_render[j] + R[j] * sum over i of (w[j][i] * offset[i])
+
+i = sheet vertex, j = drawn vertex, R = its rotation from skinning, w = binding weight
+```
+
+- With a still body the picture equals the resting drape. Sleep the solver after 1.9 s under 0.015 m/s, wake it over
+  0.025 m/s, and fade the offsets out over 0.25 s to switch it off.
+- **Smooth the sheet's skin weights first** (8 rounds of neighbour averaging, factor 0.6, not near the collar), or the
+  armpit shows a jagged edge with the arm up.
+
+**Guards against jumps and tunnelling** (cloth ending on the wrong side of a limb):
+
+| When | Do |
+|---|---|
+| A limb moves more than 3.5 cm in one solver step | add substeps, up to 10 |
+| The body moves more than `max(4 cm, 5 m/s x dt)` in one frame (`dt` in s) | reset to the drape: it was a teleport |
+| One frame takes over 0.15 s | fade the offsets out |
+| Body shape changes | fade out, rebuild when the body is quiet |
+
+**Two contact planes per cloth vertex, for arm against trunk:** from the nearest body vertex of its own part (arm or trunk)
+and of the other part. Update both by walking at most two mesh edges a step, with no new search.
+
+- The other part may push at most 4 mm per step, and never straight against the own plane.
+- A vertex deep behind the skin keeps its old contact. A new search walks round to the far side of the arm.
+
+Check: teleport the character, pause, drag a body slider, then raise and lower both arms many times. No sleeve sticks.
+To drape once and keep it still, see [likeness and soft parts](likeness-and-soft-parts.md).
+
+## 9. Export face shapes
 
 On a copy, in order:
 
@@ -162,7 +242,28 @@ On a copy, in order:
 
 Check after reimport: shape count per mesh, and `jawOpen` and `eyeBlink` present on lashes and teeth where they should be.
 
-## 8. Import faults
+## 10. Check the dressed person by number
+
+The kit's
+[check_clothes.py](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/make-a-game-person/scripts/check_clothes.py),
+of the skill make-a-game-person, reads a `.blend` (with the `bpy` module, or inside Blender):
+
+```
+python3 check_clothes.py person.blend --body Body --garment Shirt Trousers --poses poses.json
+```
+
+`poses.json` holds degrees about each bone's own axes, from the rest pose:
+`{"crouch": {"thigh.L": [90, 0, 0]}, "arms up": {"upper_arm.L": [0, 0, 90]}}`. `--frames` and `--action` check animation.
+
+- It reports skin through cloth, holes where skin was hidden, cloth too far from the body (over 8 cm, or a gap that grows
+  by over 5 cm in a pose), bad weights, and leftovers such as visible helper vertices or hidden objects.
+- Raise `--max-gap` for a coat or skirt (idea). If skin is deleted for good, name real openings (eyes, mouth) with
+  `--open-group`.
+- Exit code 0 = no fault found, 1 = faults, 2 = it could not check. With no pose given it checks the rest pose only.
+- It does not check looks, folds, garment through garment, cloth simulation or the engine's import. Read the full list at the
+  top of the file, and still look at renders.
+
+## 11. Import faults
 
 | What you see | Cause and fix |
 |---|---|
@@ -182,6 +283,7 @@ lines of every garment, material and mesh file you use.
 
 ## Not done
 
-- Distance limits are the authors' settings. Hair, cloth simulation and outfit swaps: not covered.
+- Distance limits are the authors' settings. Cloth frame cost is not known.
+- Hair, outfit swaps, gathers and pleats: not covered.
 
 [Sources, one by one](../sources/README.md)

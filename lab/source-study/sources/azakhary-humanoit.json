@@ -6,10 +6,10 @@
  "why": "Code is MIT and worth adapting in parts; it is tied to its own body data and Epic-licensed character assets.",
  "read": {
   "text_kb": 18644,
-  "read_kb": 528,
+  "read_kb": 997,
   "files": 3011,
-  "opened": 78,
-  "whole": 59
+  "opened": 121,
+  "whole": 94
  },
  "date": "2026-12-31",
  "graph": {
@@ -127,6 +127,114 @@
     "label": "Editor commands",
     "does": "permission-gated agent tools over the editor",
     "file": "src/automation/editor.js"
+   },
+   {
+    "id": "measure-shirt",
+    "label": "Body girth measure",
+    "does": "reads neck, chest, waist, seat and arm girths from the unposed body",
+    "file": "src/clothing/dress-shirt.js"
+   },
+   {
+    "id": "draft",
+    "label": "Parametric shirt draft",
+    "does": "writes panels, seam spans, collar and cuffs in mm",
+    "file": "src/clothing/dress-shirt.js"
+   },
+   {
+    "id": "pattern",
+    "label": "Pattern model",
+    "does": "panels of lines and quadratics with seams, pins, validation",
+    "file": "src/clothing/pattern.js"
+   },
+   {
+    "id": "draft-ui",
+    "label": "2D pattern editor",
+    "does": "draw, cut, sew, pin and mirror panels",
+    "file": "src/clothing/draft.js"
+   },
+   {
+    "id": "mesher",
+    "label": "Pattern mesher",
+    "does": "triangulates panels and pairs stitches",
+    "file": "src/clothing/pattern-mesh.js"
+   },
+   {
+    "id": "wrap-start",
+    "label": "Start-pose arrangement",
+    "does": "wraps panels on body sections and sleeves on arm bones",
+    "file": "src/clothing/pattern-fit.js"
+   },
+   {
+    "id": "gather",
+    "label": "Gathers and pleats",
+    "does": "opens surplus cloth into folds",
+    "file": "src/clothing/pattern-gathers.js"
+   },
+   {
+    "id": "precision",
+    "label": "Precision handles",
+    "does": "solves compact kernels for point edits",
+    "file": "src/head/precision.js"
+   },
+   {
+    "id": "smoothing",
+    "label": "Curvature-keeping smoothing",
+    "does": "moving least squares levels and local strokes",
+    "file": "src/head/smoothing.js"
+   },
+   {
+    "id": "wrap-layer",
+    "label": "Scan wrap layer",
+    "does": "per-vertex offsets and eye aim, carries facial joints",
+    "file": "src/head/wrap.js"
+   },
+   {
+    "id": "tissue",
+    "label": "Brow tissue solver",
+    "does": "cage, skull, muscle cables, energy solve",
+    "file": "src/head/tissue/index.js"
+   },
+   {
+    "id": "lips",
+    "label": "Lip contact",
+    "does": "closes lips after skinning",
+    "file": "src/head/lip-contact.js"
+   },
+   {
+    "id": "dentition",
+    "label": "Procedural dentition",
+    "does": "crowns and gums batched per arch",
+    "file": "src/head/dentition.js"
+   },
+   {
+    "id": "nails",
+    "label": "Nail shells",
+    "does": "plate geometry and materials on measured beds",
+    "file": "src/extremities/finger-nails.js"
+   },
+   {
+    "id": "nail-seat",
+    "label": "Nail seating",
+    "does": "grooves skin around the nail",
+    "file": "src/extremities/nail-seat.js"
+   },
+   {
+    "id": "foot",
+    "label": "Foot posing",
+    "does": "toe separation, webs, relax and floor",
+    "file": "src/extremities/foot-rig.js"
+   },
+   {
+    "id": "headfit",
+    "label": "Agent head fit tool",
+    "does": "preview, review and apply with tokens",
+    "file": "src/automation/headfit.js"
+   },
+   {
+    "id": "render-lab",
+    "label": "Lighting lab",
+    "does": "masks and gates before colour transfer",
+    "file": "scripts/fit/render-lab/confidence.mjs"
    }
   ],
   "edges": [
@@ -225,6 +333,90 @@
     "to": "compare",
     "rel": "feeds",
     "why": "captures to compare"
+   },
+   {
+    "from": "measure-shirt",
+    "to": "draft",
+    "rel": "feeds",
+    "why": "girths set panel sizes"
+   },
+   {
+    "from": "draft",
+    "to": "pattern",
+    "rel": "feeds",
+    "why": "generated panels"
+   },
+   {
+    "from": "draft-ui",
+    "to": "pattern",
+    "rel": "configures",
+    "why": "user edits"
+   },
+   {
+    "from": "pattern",
+    "to": "mesher",
+    "rel": "feeds",
+    "why": "outlines and seams"
+   },
+   {
+    "from": "wrap-start",
+    "to": "mesher",
+    "rel": "calls",
+    "why": "places vertices"
+   },
+   {
+    "from": "mesher",
+    "to": "gather",
+    "rel": "calls",
+    "why": "after stitching"
+   },
+   {
+    "from": "wrap-layer",
+    "to": "precision",
+    "rel": "feeds",
+    "why": "offsets stay on top of each other"
+   },
+   {
+    "from": "precision",
+    "to": "smoothing",
+    "rel": "feeds",
+    "why": "smoothing follows point edits"
+   },
+   {
+    "from": "tissue",
+    "to": "lips",
+    "rel": "feeds",
+    "why": "posed face before contact"
+   },
+   {
+    "from": "dentition",
+    "to": "lips",
+    "rel": "feeds",
+    "why": "teeth envelope limits lips"
+   },
+   {
+    "from": "nails",
+    "to": "nail-seat",
+    "rel": "feeds",
+    "why": "plate rim drives grooves"
+   },
+   {
+    "from": "nail-seat",
+    "to": "foot",
+    "rel": "draws",
+    "why": "seats on posed digits"
+   },
+   {
+    "from": "headfit",
+    "to": "wrap-layer",
+    "rel": "configures",
+    "why": "applies reviewed offsets"
+   },
+   {
+    "from": "render-lab",
+    "to": "headfit",
+    "rel": "checks",
+    "why": "judges likeness renders"
    }
   ]
  },
@@ -558,32 +750,310 @@
    "file": "scripts/qa/quality.mjs",
    "line": 53,
    "value": 2
+  },
+  {
+   "title": "Draft a shirt from measured body girths",
+   "kind": "technique",
+   "text": "Measure the unposed body: girth = convex hull perimeter of the vertices within 9 mm of a cut plane. Collar = smallest of 5 neck slices (20 to 60% from neck to head joint) x 1.04; chest is measured at shoulder height minus (0.42 x bicep girth + 30 mm). Each torso panel takes a quarter of girth plus ease; waist is never under 0.84 x chest and seat never under waist. Lengths get extra cloth: front depth + 42 mm, back + 32 mm (all scaled by (neck - hip height)/515 mm).",
+   "why": "Garments generated by an agent fit any body and do not change size when the arm is raised.",
+   "how_to_check": "Draft for two different bodies: seams match in length and the quarter girths follow the body.",
+   "engines": "any engine; own garment generator",
+   "file": "src/clothing/dress-shirt.js",
+   "line": 82,
+   "value": 5
+  },
+  {
+   "title": "Solve the sleeve cap height from the armhole",
+   "kind": "technique",
+   "text": "Target cap length = mean of front and back armhole lengths + 3 mm ease. Keep the sleeve width (bicep girth + ease, halved) fixed and bisect the cap height 24 times between 30 and 230 mm until half a cap, an S of two quadratic curves, has the target length.",
+   "why": "Sleeve and armhole sew without gathers or tears on any body.",
+   "how_to_check": "Compare cap arc length with armhole arc length: they differ by the 3 mm ease.",
+   "engines": "any pattern-based garment",
+   "file": "src/clothing/dress-shirt.js",
+   "line": 240,
+   "value": 4
+  },
+  {
+   "title": "Fit a fold profile to the surplus cloth",
+   "kind": "technique",
+   "text": "For gathers, the fold cross-section is a cosine wave; for a pleat it is up, then back by min(0.18 x width, 0.25 x surplus). Bisect the fold height 20 times until the profile arc length equals the cut length. Walk the profile at constant material speed, fade it over a set reach, and where two gathers overlap take the larger weight, never the sum.",
+   "why": "Gathered cuffs and pleats start with the right amount of cloth instead of stretched triangles.",
+   "how_to_check": "Arc length of the folded edge equals the flat cut length; corners are not moved twice.",
+   "engines": "any cloth solver",
+   "file": "src/clothing/pattern-gathers.js",
+   "line": 20,
+   "value": 3
+  },
+  {
+   "title": "Mesh a pattern panel and verify with Euler's count",
+   "kind": "technique",
+   "text": "Ear-clip the outline, then add a triangular lattice (row step spacing x sqrt(0.75)), rejecting points closer than 0.56 x spacing to the outline or a pin, and flip interior edges to Delaunay. Both sides of a seam get the same stitch count: round(max(length_a, length_b)/spacing), sampled by arc length. Final check: triangle count must equal 2V - 2 - B (V vertices, B boundary vertices), else refuse the panel.",
+   "why": "Catches overlapping or broken outlines before the simulator sees them.",
+   "how_to_check": "Feed a self-touching outline: the count check throws.",
+   "engines": "any triangulator",
+   "file": "src/clothing/pattern-mesh.js",
+   "line": 240,
+   "value": 4
+  },
+  {
+   "title": "Wrap the start pose on convex body sections",
+   "kind": "technique",
+   "text": "Slice the posed body every 18 mm, without arm vertices. For each slice build front and back convex half-outlines, split each in 40 equal arc steps, and offset outward by the garment layer. Anchor the side seam at mid depth, not at the extreme-X vertex, which jumps between front and back. Then push any remaining vertex to 4 mm clearance (6 passes) before binding pins to skin triangles.",
+   "why": "A closed, untangled first pose; the solver does not spend minutes on a bad start.",
+   "how_to_check": "Orbit the unsimulated garment: no crossings, side seams stay on the sides.",
+   "engines": "any engine",
+   "file": "src/clothing/pattern-fit.js",
+   "line": 27,
+   "value": 3
+  },
+  {
+   "title": "Make room for cloth at the armpit before draping",
+   "kind": "technique",
+   "text": "Arms down can touch or pass through the ribs. On a copy of the skin used only by the solver, push arm and trunk vertices apart until there is 14 mm between them, half each side, only where their normals face each other. Fade from 8 to 50 mm below the armpit, spread over 8 neighbour passes, repeat up to 3 rounds.",
+   "why": "Stops two layers of cloth starting entangled under the arm.",
+   "how_to_check": "Lower the arms fully and drape: sleeve and body panels stay on their own sides.",
+   "engines": "any engine with a cloth collider",
+   "file": "src/clothing/dress-shirt.js",
+   "line": 771,
+   "value": 4
+  },
+  {
+   "title": "Transport one direction down the sleeve",
+   "kind": "trap",
+   "text": "Picking a new front axis at the elbow can flip the cuff. Carry the chest's up vector to the upper arm, map sleeve x once around the tube, and round the elbow with a quadratic fillet of half-width 0.45 x the shorter arm bone, slerping the frame. Then move cap vertices onto the armhole and diffuse that offset over 16 passes.",
+   "why": "Sleeves twisted or with one stretched row, which becomes the rest shape for good.",
+   "how_to_check": "Bend the elbow 90 degrees and check that the cuff seam has not rotated.",
+   "engines": "any engine",
+   "file": "src/clothing/pattern-sleeve.js",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "Precise face handles: solve all together, zero is a pin",
+   "kind": "technique",
+   "text": "Each handle has a compact kernel f(d) = (1-d)^4 (4d+1) with d = distance/radius (default 23 mm, range 4 to 90). Solve all handles as one linear system (LU with row pivoting, factored once per layout), so each edited point reaches its exact target and zero-offset points stay still. Cap the result at 24 mm and 256 points.",
+   "why": "Local likeness corrections that do not drift when handles overlap.",
+   "how_to_check": "Set two near handles to different targets: both vertices land exactly.",
+   "engines": "any mesh editor or likeness fitter",
+   "file": "src/head/precision.js",
+   "line": 63,
+   "value": 5
+  },
+  {
+   "title": "Smooth skin without shrinking it",
+   "kind": "technique",
+   "text": "For each vertex fit a quadratic height field over neighbours in its tangent frame (radius 2.9 sigma, weights area x Gaussian x normal agreement, skip normals with dot under 0.35) and move only along the normal to the fitted height, limited by 0.65*tanh(d/0.65) mm. Precompute three cumulative levels (sigma 5.2, 7.5, 9 mm) and let the slider or paint interpolate between them.",
+   "why": "Laplacian smoothing flattens cheeks and chin; this keeps broad curvature.",
+   "how_to_check": "Smooth a sphere patch: radius stays; bumps under sigma disappear.",
+   "engines": "any mesh tool",
+   "file": "src/head/smoothing.js",
+   "line": 158,
+   "value": 4
+  },
+  {
+   "title": "Guard sculpt strokes against slow collapse",
+   "kind": "check",
+   "text": "Accept a brush step only if, for every incident triangle, dot(n_before, n_after) >= 0.55 x |n_before|^2, where before is the start of the whole stroke, not the last dab. If it fails, halve the step down to 1/16. Walk the footprint over mesh edges, not by distance, so the other side of a crease is not touched.",
+   "why": "Per-dab checks let a long drag turn triangles over little by little.",
+   "how_to_check": "Drag one spot for a long time: no inverted triangles.",
+   "engines": "any sculpt or auto-correct loop",
+   "file": "src/head/relax.js",
+   "line": 36,
+   "value": 4
+  },
+  {
+   "title": "Displacements must carry the joints that lie on the skin",
+   "kind": "trap",
+   "text": "A scan-fit offset layer moves skin, but facial joints that lie on that skin stay behind, so a blink bends the lids about the old place. For each facial joint within 0.1 template units (cm) of the skin, move it by the Gaussian-weighted (0.15) mean offset of nearby vertices; parents whose children all ride take their average. Store offsets as int16 steps of 3 micrometres.",
+   "why": "Expressions break after a likeness wrap although the neutral face looks right.",
+   "how_to_check": "Wrap to a very different face, then blink: the lid margin follows the globe.",
+   "engines": "any facial rig with joints on the surface",
+   "file": "src/head/wrap.js",
+   "line": 117,
+   "value": 4
+  },
+  {
+   "title": "Transfer an edited feature by fixed-point compensation",
+   "kind": "technique",
+   "text": "When the receiving head applies its own anatomy layers after a blend, do not copy the donor's final shape. Iterate 3 times: delta += goal - finish(delta, receiver), stop under 1e-6, and store the result in each region's local rotated frame.",
+   "why": "Copying a nose between heads otherwise applies the receiver's offsets twice.",
+   "how_to_check": "Blend a feature at weight 1 and compare the region with the donor.",
+   "engines": "any layered character creator",
+   "file": "src/head/identity.js",
+   "line": 193,
+   "value": 2
+  },
+  {
+   "title": "Muscle-driven brow with a small tetrahedral cage",
+   "kind": "technique",
+   "text": "A cage of 23 x 18 columns at 6 mm and 4 depth layers slides on a registered skull. Muscles are tension-only cables with rest length x (1 - ratio x activation) (ratios 0.16 to 0.33). Volume energy per tet is (J-1)^2/J plus 12 x (J-1.45)^4 above 1.45, J<=0.2 rejected. Solve from rest each time (no hysteresis) with L-BFGS (5 pairs, at most 52 iterations, Armijo 1e-4), then spread to the dense skin with cubic B-splines and bisect the amount down if any face folds.",
+   "why": "Forehead wrinkles and frown bulge from anatomy, without sculpted shapes.",
+   "how_to_check": "Full corrugator: brow moves down and in, minJ stays above 0.2, no hysteresis when released.",
+   "engines": "offline or editor; heavy for a game",
+   "file": "src/head/tissue/elastic.js",
+   "line": 39,
+   "value": 3
+  },
+  {
+   "title": "Wrap a muscle over bone with an upper hull",
+   "kind": "technique",
+   "text": "A cable over the orbital rim: sample bone height at 24 steps between the ends and take the upper convex hull of those heights; that taut polyline is the muscle length, and it is differentiable for the solver.",
+   "why": "Muscles cut through bone if modelled as straight lines.",
+   "how_to_check": "Move the insertion: the path slides over the rim without jumping inside.",
+   "engines": "any rig or soft-body solver",
+   "file": "src/head/tissue/path.js",
+   "line": 6,
+   "value": 2
+  },
+  {
+   "title": "Lips meet along the surface, never across the gap",
+   "kind": "technique",
+   "text": "Close lips from two paired seam paths: move upper 40% and lower 60% of the gap, with 0.2 to 0.56 mm extra pressure that is zero at the corners. Spread it by shortest path over mesh edges within 17 mm, cached on the template, so the jaw cannot swap the lips. Start the speech seal at 0.72 of the closing shape and cut reach by up to 78% when the jaw opens past 0.2.",
+   "why": "Open lips on p, b, m, or lips that stick and drag the chin.",
+   "how_to_check": "Play m at several jaw openings: seal closes when nearly shut and releases when wide.",
+   "engines": "any face rig",
+   "file": "src/head/lip-contact.js",
+   "line": 99,
+   "value": 3
+  },
+  {
+   "title": "Teeth that never interpenetrate",
+   "kind": "technique",
+   "text": "Place crowns along an arch by arc length with real sizes (upper central 8.42 wide x 9.89 high x 6.69 mm deep, lateral 6.72, canine 7.16, then 7.03, 6.80, 10.3, 9.86). Squash any lateral extent beyond 0.452 x width into a limit of 0.048 x width with tanh, so each crown stays inside its station. Sample thin incisal edges in parallel strips across thickness, not a radial fan.",
+   "why": "Procedural teeth that overlap or show slivers along the cutting edge.",
+   "how_to_check": "No crown pair intersects at any spacing setting.",
+   "engines": "any procedural mouth",
+   "file": "src/head/dentition.js",
+   "line": 292,
+   "value": 3
+  },
+  {
+   "title": "Nail as one closed shell with a soft contact clamp",
+   "kind": "technique",
+   "text": "Build nail, side folds and underside as one shell (thickness 0.45 mm, thumb 0.54) over the measured bed. Where it meets skin use lift(x)=0 below -0.08 mm, x above 0.08, (x+0.08)^2/0.32 between, not max(x,0). Fit a gentle C-section from 3 samples across the bed (rise clamped to 0.10 to 0.48 of the radius); do not project the whole nail on the skin.",
+   "why": "A hard clamp leaves a ridge that breaks the highlight; projected nails copy skin triangles and hook the tip.",
+   "how_to_check": "Sweep a strip light over the nail: the reflection stays one line.",
+   "engines": "any character pipeline",
+   "file": "src/extremities/finger-nail-plate.js",
+   "line": 6,
+   "value": 4
+  },
+  {
+   "title": "Recipe for a nail material",
+   "kind": "number",
+   "text": "Free margin = nail colour 82% toward cool white, darker by up to 0.52 x sheer, polish mixed in. Roughness = 0.37 - 0.13 x polish - 0.30 x gloss, clamped 0.1 to 0.9; clearcoat = 0.32 + 0.55 x polish + gloss; clearcoat roughness about 0.19; normal strength 0.52 - 0.43 x polish.",
+   "why": "Nails that look like painted skin or plastic.",
+   "how_to_check": "Compare bare and polished under one key light.",
+   "engines": "any PBR engine with clearcoat",
+   "file": "src/extremities/finger-nails.js",
+   "line": 54,
+   "value": 2
+  },
+  {
+   "title": "Press the skin around a nail into grooves",
+   "kind": "technique",
+   "text": "Depress the bed up to 1.65 mm (more in the middle: x(1-0.68u^2)), then shape the surrounding skin by signed distance to the nail rim, out to 4.4 units: a crease below the bevel, a rounded bank up to 1.87 mm on the sides, fading at the free edge. Add local subdivision only there and never push a loaded pad through the floor.",
+   "why": "Nails that look glued on top of the finger.",
+   "how_to_check": "Grazing light shows a groove around the nail in every pose.",
+   "engines": "own skin deformer",
+   "file": "src/extremities/nail-seat.js",
+   "line": 26,
+   "value": 2
+  },
+  {
+   "title": "Change finger shape on skin, bounded by the bones",
+   "kind": "technique",
+   "text": "Width belongs to skin: measure section centre and radius where mesh edges cross planes (the bone is often a mm off-centre) and scale about that centre. To move a knuckle, shift joints, skin and nail bed with one field, and scale all shifts together so no segment loses more than 30% or gains more than 45% of its length.",
+   "why": "Hand proportion sliders that collapse the short middle bone or thicken one side only.",
+   "how_to_check": "Extreme opposite sliders: no segment under 70% of its length, total length unchanged.",
+   "engines": "any hand rig",
+   "file": "src/extremities/finger-shape.js",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "Toes: reduce the bend until the floor is clear",
+   "kind": "technique",
+   "text": "When relaxing toes, do not clamp vertices to the floor, which flattens the pad. Bisect the curl (9 steps) until no vertex goes below, and share one clearance budget among toes that share a vertex. Then check neighbour gaps (0.065 mm) and bisect the whole relax amount (8 steps). Release middle toes first; aim at angles from lift progress so scrubbing does not add up.",
+   "why": "Flat clipped toe pads and toes through each other.",
+   "how_to_check": "Scrub back and forth: the same pose gives the same result.",
+   "engines": "any foot rig",
+   "file": "src/extremities/relax.js",
+   "line": 206,
+   "value": 3
+  },
+  {
+   "title": "Separate a row of toes as one chain",
+   "kind": "technique",
+   "text": "Compute a signed gap for each neighbour pair, then relax offsets over 7 alternating passes. A chain is solvable only if the largest running sum of gaps fits the travel: add at most 5 mm per side, else scale all gaps down. Margin 0.46 mm times the artist's spacing factor (at least 0.5).",
+   "why": "Clamping pairs one by one pushes a toe into the next one.",
+   "how_to_check": "Set all toes to converge: none crosses.",
+   "engines": "any digit or strand spacing",
+   "file": "src/extremities/foot-rig.js",
+   "line": 99,
+   "value": 2
+  },
+  {
+   "title": "Apply only the latest reviewed candidate",
+   "kind": "process",
+   "text": "Agent tool for a risky fit: preview returns an id and a fit id only if every safety flag is clean; apply accepts only that id, and only if the character, the file hash, the folder and a snapshot of the state are unchanged, and no motion is running. Any new attempt deletes the older id.",
+   "why": "An agent cannot apply a stale or failed result.",
+   "how_to_check": "Edit the character between preview and apply: apply is refused.",
+   "engines": "any editor MCP server",
+   "file": "src/automation/headfit.js",
+   "line": 162,
+   "value": 4
+  },
+  {
+   "title": "Prove a map reached the shader before comparing",
+   "kind": "check",
+   "text": "Before scoring a normal map, check the override is on, the array texture has the expected size, strength and green sign uniforms match the saved look, and count non-flat texels. Then score off and on on one fixed set of visible pixels, with absolute error and 1.5 mm local contrast separately, per region; switching the map off must give the baseline pixels.",
+   "why": "A map that silently failed to load scores as 'no visible effect'.",
+   "how_to_check": "Break the attachment: the check throws instead of reporting zero change.",
+   "engines": "any render comparison",
+   "file": "scripts/fit/render-lab/normal-score.mjs",
+   "line": 22,
+   "value": 4
+  },
+  {
+   "title": "Block colour transfer from a photo until lighting gates pass",
+   "kind": "process",
+   "text": "Render shadow, specular, scatter and two relight probes. Exclude a pixel when shadow >0.008 or >3% of its linear value, specular >0.024 or 6%, scatter >0.004 or 1.7%, relight change >0.32, facing <0.29, or a model to photo gap over 1.15 stops. Allow transfer only if geometry is approved, cameras align and the private renderer matches the editor (mean difference <=0.35 bytes, changed pixels <=0.5%).",
+   "why": "Shadows and highlights painted into albedo.",
+   "how_to_check": "Relight the result: no painted shadow stays.",
+   "engines": "any likeness texture pipeline",
+   "file": "scripts/fit/render-lab/confidence.mjs",
+   "line": 29,
+   "value": 4
+  },
+  {
+   "title": "Fit key light elevation from up and down facing skin",
+   "kind": "technique",
+   "text": "Inside 9 mm cells, compare the darkness of the quarter of pixels facing most up with the quarter facing most down, in stops. The ratio cancels albedo and exposure, so it measures light direction. Skip cells with albedo difference over 0.12 stop or under 14 pixels; hold out a quarter of cells; keep a new rig only if the held-out score improves 4% and global error does not worsen.",
+   "why": "Light direction cannot be recovered from mean brightness.",
+   "how_to_check": "Render with a known key, run the fit, recover the elevation.",
+   "engines": "any render-to-photo match",
+   "file": "scripts/fit/render-lab/angular.mjs",
+   "line": 42,
+   "value": 3
   }
  ],
  "not_read": [
   {
-   "what": "src/head (about 60 files)",
-   "why": "read budget"
+   "what": "src/clothing: shader*, night/*, fitted*.js, wardrobe.js, shawl*, couture*, tailored.js, trousers.js, loose*.js, knit*, jacket*, sweater*; dress-shirt.js lines 441-639; pattern-weld, seated-pleats, pattern-buttons",
+   "why": "budget; mostly single garments and shading"
   },
   {
-   "what": "src/portrait",
-   "why": "eyes and skin, largely covered by the kit guide"
+   "what": "src/extremities: toe-plates.js past line 200, nail-bed.js, hand-landmarks end, hand-detail, sculpt, lower-leg*, leg*, calf*, knee, foot-detail, foot-skin, veins, folds, toe-occlusion",
+   "why": "budget; leg and surface colour work"
   },
   {
-   "what": "most of src/automation",
-   "why": "only editor.js, review-capture.js, head-field.js read"
+   "what": "src/head: dentition-related files (occlusion, occlusal, crown-transfer, jaw, proportions, regions, strokes, performance, smile, neck, weld, coupling, dmt), anatomy.js from line 186",
+   "why": "budget"
   },
   {
-   "what": "most of src/clothing: garment builders, shaders, pattern and draft, night",
-   "why": "read budget"
-  },
-  {
-   "what": "most of src/extremities: leg anatomy, sculpt, foot detail",
-   "why": "read budget"
-  },
-  {
-   "what": "most of scripts/qa and scripts/fit, hair panels and lock motion, most docs",
-   "why": "UI tests and budget"
+   "what": "src/automation (all but headfit.js), src/conform, src/wardrobe, scripts/fit/skin-transfer, camera-fit, beard, lip studies",
+   "why": "budget"
   }
  ]
 }

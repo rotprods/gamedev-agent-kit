@@ -9,7 +9,7 @@ take the check-harness ideas and evidence gates, not the studio roles
 | Repository | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), commit `abc0de79d6` |
 | Licence | MIT |
 | Verdict | **learn**: take the ideas, not the code |
-| Read | 7 %: 495 of 7011 KB of text, on 2026-12-31 |
+| Read | 12 %: 867 of 7011 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -30,6 +30,14 @@ flowchart LR
   n11["Hooks"]
   n12["Receipts"]
   n13["Studio tests"]
+  n14["bot.js (BOT.end, BOT.lose)"]
+  n15["one-shot-run.sh"]
+  n16["window.game"]
+  n17["TSV rows"]
+  n18["config values with min, max, step"]
+  n19["tune.js panel"]
+  n20["one-shot-tune.sh"]
+  n21["feel-log.md"]
   n1 -->|feeds| n0
   n2 -->|configures| n0
   n3 -->|calls| n4
@@ -44,6 +52,14 @@ flowchart LR
   n12 -->|feeds| n3
   n13 -->|checks| n3
   n3 -->|calls| n9
+  n15 -->|configures| n6
+  n14 -->|feeds| n6
+  n6 -->|calls| n16
+  n6 -->|streams| n17
+  n18 -->|feeds| n19
+  n19 -->|feeds| n20
+  n20 -->|checks| n18
+  n20 -->|streams| n21
 ```
 
 - **Game brief**: person's words, features, keep pins (`.claude/docs/templates/game-brief.md`)
@@ -60,6 +76,14 @@ flowchart LR
 - **Hooks**: commit, push, read, write guards (`.claude/settings.json`)
 - **Receipts**: content hashes of reviewed files (`.claude/scripts/review-receipts.sh`)
 - **Studio tests**: text-reading specs and rubric for skills (`studio-tests/README.md`)
+- **bot.js (BOT.end, BOT.lose)**: plays the game by returning keys (`.claude/scripts/one-shot-run.sh`)
+- **one-shot-run.sh**: injects driver and bot, sets seed, cap and limit (`.claude/scripts/one-shot-run.sh`)
+- **window.game**: step, state, scene, events (`.claude/scripts/one-shot-driver.js`)
+- **TSV rows**: loop, pressure, frametime, noexit, nonfinite (`.claude/scripts/one-shot-driver.js`)
+- **config values with min, max, step**: all tunable numbers (`.claude/docs/templates/one-shot-lean/tune.js`)
+- **tune.js panel**: live sliders, copies a block (`.claude/docs/templates/one-shot-lean/tune.js`)
+- **one-shot-tune.sh**: checks and writes tuned values (`.claude/scripts/one-shot-tune.sh`)
+- **feel-log.md**: date, value change, the person's words (`.claude/scripts/one-shot-tune.sh`)
 
 ## What we took from it
 
@@ -132,6 +156,34 @@ For a mashup, name for each system which parent leads it: input and camera go to
 
 - Solves: Stops two half games glued together.
 - Check: Each system in the brief names one genre.
+
+### Two scripted players: one must win, one must lose
+
+The game folder holds bot.js with window.BOT.end and window.BOT.lose. The check calls the bot once per fixed step (60 a second) with a frozen {scene, copy of state}; it returns the keys to hold, so it can play but never change the game. The run ends 300 steps after results or over, half a second after leaving it, or at a 600 s cap, and a throwing bot is its own result row. The repository ships no bot: the builder writes it per game. [`one-shot-driver.js:559`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L559)
+
+- Solves: Proves that both endings can be reached through the real controls.
+- Check: Run BOT.end and BOT.lose; each must report an end row with the expected scene. A missing bot is 'not assessed', never a pass.
+
+### Pity timers raise the real drop rate above the table
+
+The economy template lists 12% rare with a 10-drop pity and 3% legendary with a 30-drop pity beside rates that sum to 100%. With independent pity counters the mean number of draws is (1-(1-p)^N)/p, so the effective rates are about 16.6% and 5.0%, not 12% and 3%. About 41% of legendaries come from the pity (0.97^29). Tune with the effective rate, or solve for a lower base rate. [`economy-model.md:90`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/docs/templates/economy-model.md#L90)
+
+- Solves: An economy balanced on the written rate hands out far more rare items than planned.
+- Check: Simulate 100,000 draws with the pity and compare the observed rate with the design target. The figures here are computed from the formula, not simulated.
+
+### A tuned value is only valid against the value it replaced
+
+The tweak panel builds a slider for every config entry with value, min, max and step, and buttons for every word entry with options. A value saved in localStorage is stored as {value, was}; it is applied only while the config still holds 'was' and the value still fits, otherwise it is dropped. Save also copies a text block of 'key old → new' lines. The panel works only on file: or localhost, is left out of shared builds and hides its hint under automation. [`tune.js:45`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/docs/templates/one-shot-lean/tune.js#L45)
+
+- Solves: Stale browser tuning silently overriding an edited config file.
+- Check: Save a value, change the same key in the config, reload: the file's value must win.
+
+### Prove every level or board can be cleared
+
+Three proofs by genre. Made levels: a level is saved only after its maker plays it to the goal. Physics puzzles, which no solver can search: fixed time step and a recorded input clear kept per level. Logic puzzles: a solver shows the board is solvable by reasoning from the first move, with a safe first click and no guess. Generated runner chunks must each be passable at the current speed. [`physics-puzzle.md:4`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/genres/chipsets/physics-puzzle.md#L4)
+
+- Solves: Unwinnable content that only a player discovers.
+- Check: Replay each recorded clear in CI; run the solver over many seeds and fail on any unsolved board.
 
 ### Offline audio trap: param.value applies at time 0
 
@@ -217,6 +269,83 @@ Every formula needs: named expression, variable table with types and ranges, cla
 - Solves: Balance bugs hide at the ends of the variable ranges.
 - Check: Evaluate the formula at all range corners.
 
+### A script writes tuned values back and refuses the unsafe ones
+
+The pasted block is applied by a script, one row per line: set, same, moved (the file no longer holds the old value), out_of_range, unknown, unreadable, bad_line, other_game. It writes only the number, keeps the comment and line ends, refuses a block from another game, and logs date, key, old, new and the person's words. Widening min or max happens only when the person asks. [`one-shot-tune.sh:178`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-tune.sh#L178)
+
+- Solves: An agent that retypes tuning numbers by hand can miss one, overwrite a newer value or leave the range.
+- Check: Feed a block with one stale, one out-of-range and one good line: only the good one changes.
+
+### Judge a physics shot only when everything is at rest
+
+Run physics on a fixed step, never the frame rate, so the same shot gives the same result. Judge only after all bodies have come to rest; a wobbling tower can still fall. Keep a recorded clear for each level. [`physics-puzzle.md:15`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/genres/chipsets/physics-puzzle.md#L15)
+
+- Solves: False misses, and a puzzle that cannot be solved twice.
+- Check: Run the recorded shot at two different frame rates and compare the final state.
+
+### Count the steps of the core loop from the game itself
+
+The game logs loop events of kind act, result and reward, and keeps state.beat (show, try, test). The check reports how often each happened, the step of the first reward, acts after it (repeat), deaths, restarts, acts inside the try beat, and whether each ending had something gained. [`one-shot-driver.js:609`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L609)
+
+- Solves: A build that renders and takes input but never rewards, never repeats or cannot restart.
+- Check: A bot run must show act, result and reward above 0 and a restart after a loss.
+
+### End screen with no exit, failure with no recovery
+
+Two rows cost a few lines. noexit: an end scene was reached and never left during the extra steps. norecover: the game set state.staged while showing a planned failure and the run ended with it still set. Both are skipped after a crash. [`one-shot-driver.js:702`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L702)
+
+- Solves: Soft locks after winning, dying or a scripted setback.
+- Check: Plant a results screen that ignores input; the row must appear.
+
+### Scan the live state for NaN and Infinity
+
+Every 60 steps and at the end, walk the game state to depth 4 and the first 200 keys of each object, and report each path holding a non-finite number once. [`one-shot-driver.js:544`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L544)
+
+- Solves: A NaN in a position or timer spreads quietly and shows later as a vanished object or a dead control.
+- Check: Set one value to 0/0 in a test build; the path must be named.
+
+### Headless resize wipes the canvas before the picture
+
+Headless Chrome can set the window to its final size just before taking the screenshot. A game that resizes its canvas on that event has then cleared it. The driver draws and measures the frame again on every resize and keeps the last measurement. [`one-shot-driver.js:717`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L717)
+
+- Solves: Black or empty screenshots from a game that works.
+- Check: Fire a resize just before capture and compare with the earlier frame.
+
+### Answer "too easy" with a rule, then with numbers
+
+When the complaint is that the game is too easy or every part is the same, add at least one rule that raises pressure or gives a new choice (an escalating threat, a chase, a new hazard or tool), and only then move numbers. Plain tuning goes into config values, never into game code. [`one-shot-4-change.md:69`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills/prototype/references/one-shot-4-change.md#L69)
+
+- Solves: Raising health and damage makes the same play longer, not harder or more varied.
+- Check: The change list for such a note names a new rule, not only values.
+
+### Balance verdict is healthy only if every value had a target
+
+Each data value is compared with its target (a registry value or a design range). A value with no target is listed as 'no stated range, not judged' and the verdict is NOT ASSESSED, not HEALTHY. A range is never inferred from the data itself. A registry value beats a stale range in a design doc. The spec is a text test; the skill was not run. [`balance-check.md:213`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/studio-tests/skills/analysis/balance-check.md#L213)
+
+- Solves: An agent invents a plausible range and passes its own numbers.
+- Check: Add an orphan stat to a fixture: the verdict must not be HEALTHY.
+
+### Depth-lane brawlers need line-up help
+
+In a side view with a strip of depth, a swing can look like a hit and miss because the fighter stands a little higher or lower. Attacks should nudge the attacker into line with the enemy they face. [`beat-em-up.md:26`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/genres/chipsets/beat-em-up.md#L26)
+
+- Solves: The old complaint of the genre: hits that visibly connect and do nothing.
+- Check: Offset the target by half the depth tolerance and attack; it must connect.
+
+### A # comment breaks a .gdextension file
+
+A .gdextension file uses Godot's ConfigFile format, where only ';' starts a comment. A '#' after a value becomes part of the next key, swallows the [libraries] header, and the extension fails to load. Also: an extension built for a later 4.x does not load in an earlier one. [`godot-gdextension-specialist.md:250`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/godot-gdextension-specialist.md#L250)
+
+- Solves: A silent native-library load failure from an innocent comment.
+- Check: Lint .gdextension files for '#'.
+
+### Rules for hand-editing Godot scene files
+
+Never change format=, never reuse an ext_resource or sub_resource id, drop unique_id= when copying a node (4.6+), never invent a uid://, never hand-edit TileMapLayer or GridMap data, commit and move .uid files with their script. Then run godot --headless --path . --import and open the scene once. [`godot-gdscript-specialist.md:261`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/godot-gdscript-specialist.md#L261)
+
+- Solves: A broken hand edit can drop references with no error.
+- Check: A script can check duplicate ids and orphan .uid files, then run the headless import.
+
 ### Only one thing in the commit hook blocks
 
 The pack's commit gate exits 2 only for data files that are not valid JSON (or cannot be checked). Missing design sections, hard-coded gameplay numbers and unowned TODOs are warnings; the push hook only warns on protected branches, with the blocking line commented out. All other 'gates' are prose or LLM verdicts. [`validate-commit.sh:491`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/hooks/validate-commit.sh#L491)
@@ -231,9 +360,72 @@ For each currency state faucet rate, sink capacity and projected surplus over ti
 - Solves: Late-game inflation appears when one-off sinks are exhausted.
 - Check: Simulate until the shop is empty and watch the balance.
 
+### Live sliders must give the keyboard back to the game
+
+A focused range slider takes the arrow keys. The panel blurs the slider on pointerup and each option button after its click, stops keydown from leaving the panel, and listens for its toggle key on the capture phase so it runs before the game's handlers. Slider values are rounded to the number of decimals of the step. [`tune.js:121`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/docs/templates/one-shot-lean/tune.js#L121)
+
+- Solves: After one drag the character no longer moves, or the sliders move instead.
+- Check: Drag a slider, then press an arrow: the game must react and the value must stay.
+
+### Changing digits need one width
+
+For each font that draws a digit, measure '0' to '9' with measureText. A spread under 0.01 px is tabular; anything more is proportional. [`one-shot-driver.js:590`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L590)
+
+- Solves: Scores and timers that jitter as they count.
+- Check: Read the digits row for every HUD font.
+
+### Starting economy targets are placeholders, not results
+
+The template proposes a sink-to-source ratio of 0.7 to 0.9, wealth Gini under 0.4 with a warning above 0.5, and under 5% of players at the currency cap with a warning above 10%. All are bracketed defaults with no data behind them; its simulation section is empty. [`economy-model.md:60`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/docs/templates/economy-model.md#L60)
+
+- Solves: Gives a first band to measure a simulated economy against.
+- Check: Simulate play sessions and report the three figures.
+
+### Hit areas smaller than the sprite, pickup areas larger
+
+Put the player's hit area a little inside the sprite and the catch area for pickups a little outside it. Bullet games shrink it to a small core and draw enemy shots over every effect; each pattern leaves a way through and no spot is safe from all patterns. [`arcade-classic.md:27`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/genres/chipsets/arcade-classic.md#L27)
+
+- Solves: A near miss looks like one, and a grab that looks like a grab counts.
+- Check: Draw the hit shapes over a capture.
+
+### Shown odds and softened misses contradict each other
+
+The tactics sheet asks that the shown hit chance is the real one and also that a run of misses is softened. Softening changes the real probability after a miss. Either show the adjusted chance for the next roll or say that the number is the base chance. [`tactical-rpg.md:11`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/genres/chipsets/tactical-rpg.md#L11)
+
+- Solves: Players, and tests, find a hit rate that differs from the screen.
+- Check: Roll many attacks at a shown 50% and compare, split by the previous result.
+
+### A bot partner or rival needs written limits
+
+Rivals react after a human delay, miss sometimes and never see through walls. A co-op partner never gets the player caught, never blocks a door and revives them. The sheets give no delay or accuracy numbers. [`co-op.md:11`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/genres/chipsets/co-op.md#L11)
+
+- Solves: Perfect or clumsy bots make one-player modes feel unfair.
+- Check: Log the bot's reaction times and line-of-sight checks in a bot run.
+
+### Do not edit Unity YAML while an editor may be open
+
+With the Editor reachable (open, or through its command line or MCP tools), change scenes and prefabs through it: its next save can overwrite a file edit. If unsure, treat it as reachable. With none, keep every fileID and guid, never invent a GUID or touch .meta files, and open the scene afterwards. [`unity-specialist.md:106`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/unity-specialist.md#L106)
+
+- Solves: Edits that vanish or conflict, and broken references.
+- Check: After an edit, open the scene and check for missing references.
+
+### Unreal GAS tags match only their own parents
+
+Applying 'Stunned' and checking 'Status.Stunned' are two different tags; hierarchical matching only matches a tag to its parents. Apply and query the same full tag. A stacking rule governs one effect only: several effects pushing an attribute out of range must be clamped in the AttributeSet. [`ue-gas-specialist.md:127`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/ue-gas-specialist.md#L127)
+
+- Solves: A stun or buff that applies and is never detected.
+- Check: Grep applied and queried tag names and compare the full strings.
+
+### Per-pass frame budget as a first split
+
+At 60 frames per second the agents propose: opaque geometry 4-6 ms, shadows 2-3, transparency and particles 1-2, post 1-2, UI under 1 to 2; draw calls under 2000 on PC and 500 on mobile; variants under 500 per shader. These are unsourced starting targets. [`unity-shader-specialist.md:146`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/agents/unity-shader-specialist.md#L146)
+
+- Solves: Gives each pass a number to be judged against before profiling exists.
+- Check: Compare with a GPU profile on the target machine.
+
 ## What nobody has read
 
-- most of the 69 genre chipsets: same form; 21 read
-- .claude/docs (templates, effects-map, config docs), docs/, UPGRADING, CHANGELOG: process and reference text
-- most SKILL.md files, engine-specialist agents, studio-tests specs: same pattern; samples read
-- yaml-helper.sh, session hooks, config, test-scaffold and registry scripts; bot-player and tune.js templates: plumbing, or outside the budget
+- genre sheets mmo, party-game, cozy-cleanup, skate-and-surf, sailing, pet-raising, hidden-object; parts of puzzle-platformer, co-op, sandbox, parkour: same form, low yield
+- .claude/docs/effects-map.md (beyond its head), other docs, UPGRADING, yaml-helper and config scripts: settings documentation and plumbing
+- agents: live-ops, lead, engine, gameplay, ui, tools, ux, accessibility, sound, prototyper; tails of godot-specialist and godot-shader: outside budget
+- most studio-tests specs, team-* and process skills, prototype references 1-9 and card files: process text

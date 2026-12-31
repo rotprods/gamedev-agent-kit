@@ -6,10 +6,10 @@
  "why": "The comments record measured Unity faults: sprite import, sRGB captures, console filters, compile timing.",
  "read": {
   "text_kb": 10024,
-  "read_kb": 171,
+  "read_kb": 645,
   "files": 1238,
-  "opened": 24,
-  "whole": 7
+  "opened": 63,
+  "whole": 31
  },
  "date": "2026-12-31",
  "graph": {
@@ -91,6 +91,72 @@
     "label": "ReadConsole",
     "does": "reads log entries with filters neutralised",
     "file": "MCPForUnity/Editor/Tools/ReadConsole.cs"
+   },
+   {
+    "id": "vfx-router",
+    "label": "manage_vfx router",
+    "does": "normalises keys and routes particle_, vfx_, line_, trail_ actions",
+    "file": "MCPForUnity/Editor/Tools/Vfx/ManageVFX.cs"
+   },
+   {
+    "id": "particle-ops",
+    "label": "Particle writers",
+    "does": "write Shuriken modules",
+    "file": "MCPForUnity/Editor/Tools/Vfx/ParticleWrite.cs"
+   },
+   {
+    "id": "vfx-graph-ops",
+    "label": "VFX Graph ops",
+    "does": "set parameters, send events",
+    "file": "MCPForUnity/Editor/Tools/Vfx/VfxGraphWrite.cs"
+   },
+   {
+    "id": "material-guard",
+    "label": "Renderer material guard",
+    "does": "replaces missing or wrong-pipeline materials",
+    "file": "MCPForUnity/Editor/Helpers/RendererHelpers.cs"
+   },
+   {
+    "id": "pipeline-util",
+    "label": "Pipeline detector",
+    "does": "names the active pipeline and default shaders",
+    "file": "MCPForUnity/Editor/Helpers/RenderPipelineUtility.cs"
+   },
+   {
+    "id": "volume-ops",
+    "label": "Volume ops",
+    "does": "post-processing volumes and profiles",
+    "file": "MCPForUnity/Editor/Tools/Graphics/VolumeOps.cs"
+   },
+   {
+    "id": "feature-ops",
+    "label": "Renderer feature ops",
+    "does": "edits URP renderer data",
+    "file": "MCPForUnity/Editor/Tools/Graphics/RendererFeatureOps.cs"
+   },
+   {
+    "id": "anim-ops",
+    "label": "Animation ops",
+    "does": "clips, controllers, blend trees, layers",
+    "file": "MCPForUnity/Editor/Tools/Animation/ControllerCreate.cs"
+   },
+   {
+    "id": "physics-ops",
+    "label": "Physics ops",
+    "does": "bodies, joints, queries, simulate, validate",
+    "file": "MCPForUnity/Editor/Tools/Physics/PhysicsSimulationOps.cs"
+   },
+   {
+    "id": "ui-ops",
+    "label": "UI Toolkit ops",
+    "does": "writes UXML, attaches and renders panels",
+    "file": "MCPForUnity/Editor/Tools/ManageUI.cs"
+   },
+   {
+    "id": "texture-ops",
+    "label": "Texture ops",
+    "does": "patterns, gradients, noise, import settings",
+    "file": "MCPForUnity/Editor/Tools/ManageTexture.cs"
    }
   ],
   "edges": [
@@ -171,6 +237,36 @@
     "to": "console",
     "rel": "calls",
     "why": "errors after a change"
+   },
+   {
+    "from": "vfx-router",
+    "to": "particle-ops",
+    "rel": "calls",
+    "why": "particle_ actions"
+   },
+   {
+    "from": "vfx-router",
+    "to": "vfx-graph-ops",
+    "rel": "calls",
+    "why": "vfx_ actions"
+   },
+   {
+    "from": "particle-ops",
+    "to": "material-guard",
+    "rel": "calls",
+    "why": "before every edit"
+   },
+   {
+    "from": "material-guard",
+    "to": "pipeline-util",
+    "rel": "calls",
+    "why": "mismatch test and default material"
+   },
+   {
+    "from": "pipeline-util",
+    "to": "volume-ops",
+    "rel": "configures",
+    "why": "volume types exist only on SRP"
    }
   ]
  },
@@ -350,20 +446,366 @@
    "file": "MCPForUnity/Editor/Tools/ManageScene.cs",
    "line": 918,
    "value": 2
+  },
+  {
+   "title": "VolumeProfile.Add by script does not save the effect in the asset",
+   "kind": "trap",
+   "text": "Symptom: Bloom or Vignette set by a tool works, then is gone or 'missing' after a restart or domain reload. Cause: the tool calls VolumeProfile.Add on a profile asset and only SetDirty; the new VolumeComponent is never added as a sub-asset (AssetDatabase.AddObjectToAsset). The same code base does add sub-assets for blend trees and renderer features. Fix (from Unity knowledge, not in this code): AddObjectToAsset(component, profile) after Add, then SaveAssets.",
+   "why": "A look that vanishes on reload passes every check in the same session.",
+   "how_to_check": "Open the .asset text: each entry of components must point to a document in the same file. Restart the editor and list the effects.",
+   "engines": "Unity URP and HDRP",
+   "file": "MCPForUnity/Editor/Tools/Graphics/VolumeOps.cs",
+   "line": 181,
+   "value": 5
+  },
+  {
+   "title": "A wrong enum name writes index 0 and reports success",
+   "kind": "trap",
+   "text": "Symptom: a setting becomes its first enum value after a typo. Cause: the generic SerializedProperty writer tries the name against enumNames, then coerces the string to int with default 0, writes it and returns true. Booleans and numbers use the same coerce-with-default, so bad text becomes false or 0. An int is also taken as the index into enumNames, not the enum's numeric value.",
+   "why": "A tool can change a render pipeline asset to a wrong value and list it under 'changed'.",
+   "how_to_check": "Send a nonsense enum name: the call must fail. Read every written property back and compare.",
+   "engines": "Unity editor scripting",
+   "file": "MCPForUnity/Editor/Tools/Graphics/GraphicsHelpers.cs",
+   "line": 197,
+   "value": 4
+  },
+  {
+   "title": "A wrong vector shape becomes zeros, a wrong colour white",
+   "kind": "trap",
+   "text": "The VFX tools parse with 'or default' helpers. A Vector4 needs 4 elements, so a 3-element value sent to a Vector3 or Vector2 VFX Graph parameter parses to null and becomes (0,0,0), and the call answers 'Set'. A bad colour becomes white, a bad curve a constant, an unknown MinMaxCurve mode its default. No call checks that the VFX parameter exists (HasFloat and the like), so a misspelt name is silent too.",
+   "why": "The agent tunes an effect that never receives the value.",
+   "how_to_check": "Set a Vector3 with three numbers and read it with GetVector3. Call HasVector3 before every set.",
+   "engines": "Unity VFX Graph; any tool with lenient parsing",
+   "file": "MCPForUnity/Editor/Tools/Vfx/VfxGraphWrite.cs",
+   "line": 122,
+   "value": 4
+  },
+  {
+   "title": "Scripted transitions wait for exit time",
+   "kind": "trap",
+   "text": "Transitions are created with hasExitTime true, exitTime 0.75 and duration 0.25 unless the caller says otherwise, even when it adds conditions. Symptom: a jump or hit reacts only after three quarters of the clip has played. Also, an unknown condition mode falls back to Greater, and the parameter name of a condition is not checked. Fix: for input-driven transitions set hasExitTime false and verify each condition parameter exists.",
+   "why": "Input lag that looks like a game code bug.",
+   "how_to_check": "Dump the controller: any transition with conditions and hasExitTime true is suspect; every condition parameter must be in the parameter list.",
+   "engines": "Unity Mecanim",
+   "file": "MCPForUnity/Editor/Tools/Animation/ControllerCreate.cs",
+   "line": 167,
+   "value": 4
+  },
+  {
+   "title": "Assigning a clip can turn it into a legacy clip",
+   "kind": "trap",
+   "text": "If the target has no Animator, the tool adds the old Animation component and writes m_Legacy = true into the clip asset itself. That clip can then no longer be used in Animator states or blend trees. Looping also differs: legacy playback reads wrapMode (m_WrapMode), which clip.wrapMode does not serialise, while Mecanim reads the clip setting loopTime.",
+   "why": "One 'assign' call changes a shared asset and breaks another character.",
+   "how_to_check": "Grep .anim files for 'm_Legacy: 1' after an agent session. For Mecanim, add the Animator first.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Animation/ClipCreate.cs",
+   "line": 413,
+   "value": 4
+  },
+  {
+   "title": "Preset clips overwrite the object's own scale and rotation",
+   "kind": "trap",
+   "text": "Position presets take the target's localPosition as offset so the object does not jump to the origin. Scale and rotation presets get no offset: pulse, blink, elastic, grow and shrink key scale around 1, and sway or wiggle key Euler angles around 0. An object with scale 0.3 or a turned object snaps when the clip starts.",
+   "why": "Animation curves are absolute values, not additions.",
+   "how_to_check": "Apply each preset to an object with scale 0.3 and rotation 90 and sample time 0: the transform must not change.",
+   "engines": "Unity; any keyframe generator",
+   "file": "MCPForUnity/Editor/Tools/Animation/ClipPresets.cs",
+   "line": 177,
+   "value": 4
+  },
+  {
+   "title": "Adding a URP renderer feature by script takes four steps",
+   "kind": "technique",
+   "text": "There is no public add call. Create the feature ScriptableObject, AddObjectToAsset it to the renderer data, append it to the serialised list m_RendererFeatures, append its local file ID to m_RendererFeatureMap, then SetDirty and SaveAssets. Removing needs a second DeleteArrayElementAtIndex when the first only nulls the slot, plus the map entry and RemoveObjectFromAsset. The renderer to edit comes from m_RendererDataList at m_DefaultRendererIndex.",
+   "why": "Lets an agent add full-screen passes such as outlines without the inspector.",
+   "how_to_check": "Restart the editor: the feature list has no 'missing' entry and the pass shows in the Frame Debugger.",
+   "engines": "Unity URP",
+   "file": "MCPForUnity/Editor/Tools/Graphics/RendererFeatureOps.cs",
+   "line": 122,
+   "value": 4
+  },
+  {
+   "title": "A UI Toolkit render to texture is one call late, then can be stale",
+   "kind": "trap",
+   "text": "In Edit mode, a PanelSettings.targetTexture assigned in a call is still blank when read in the same call. The tool keeps one RenderTexture per PanelSettings, leaves it assigned after the first call (the on-screen UI is redirected), reads it on the second and detaches it. The third call re-attaches the old texture and reads it at once, so it can return the previous picture with content present. In Play mode it instead queues a WaitForEndOfFrame screen capture and returns 'pending'.",
+   "why": "An agent judges a UI picture that does not show its last edit.",
+   "how_to_check": "Change a label colour, render twice, and take only the call with no 'just assigned' note; check PanelSettings.targetTexture is null afterwards.",
+   "engines": "Unity UI Toolkit",
+   "file": "MCPForUnity/Editor/Tools/ManageUI.cs",
+   "line": 850,
+   "value": 4
+  },
+  {
+   "title": "Scene load guards only the active scene",
+   "kind": "trap",
+   "text": "Before OpenScene in Single mode the tool refuses when the active scene is dirty. Single mode closes every loaded scene, and the tool also opens scenes additively, so unsaved edits in a non-active scene can be lost. Fix: loop over SceneManager.sceneCount and refuse if any scene isDirty.",
+   "why": "Silent loss of an agent's or a person's edits.",
+   "how_to_check": "Dirty an additive scene, then load another: the call must refuse.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/ManageScene.cs",
+   "line": 393,
+   "value": 4
+  },
+  {
+   "title": "Settle props by stepping physics in Edit mode",
+   "kind": "technique",
+   "text": "SyncTransforms, set Physics.simulationMode to Script, call Physics.Simulate(fixedDeltaTime) 1 to 100 times, restore the mode in a finally block, then report position and velocity of awake non-kinematic bodies (50 at most). The moved poses stay in the scene and this code records no Undo, so save or copy transforms first.",
+   "why": "Drop rocks or crates into a natural rest without entering Play mode.",
+   "how_to_check": "Step until no awake body remains; compare with saved transforms.",
+   "engines": "Unity 3D physics",
+   "file": "MCPForUnity/Editor/Tools/Physics/PhysicsSimulationOps.cs",
+   "line": 38,
+   "value": 4
+  },
+  {
+   "title": "new Keyframe(t,v) eases; linear motion needs tangents",
+   "kind": "technique",
+   "text": "A Keyframe made from time and value has zero in and out tangents, so speed falls to zero at every key. A spin or slide that must be constant needs outTangent of the first key and inTangent of the second set to (v1-v0)/duration; the preset code does this for rotate, spin and slide_in only. Effect tools default missing curve tangents to 0 as well.",
+   "why": "Looping spins stutter once per cycle.",
+   "how_to_check": "Sample the curve at 10 points: equal steps for linear motion.",
+   "engines": "Unity AnimationCurve; same idea in any Hermite curve",
+   "file": "MCPForUnity/Editor/Tools/Animation/ClipPresets.cs",
+   "line": 168,
+   "value": 3
+  },
+  {
+   "title": "Animator parameters and layers are copies",
+   "kind": "trap",
+   "text": "AnimatorController.parameters and .layers return arrays by value. Changing an element does nothing until the whole array is assigned back. The tools read the array, edit the last element and write it back for default values and layer weight.",
+   "why": "Silent no-op when setting a default value or layer weight by script.",
+   "how_to_check": "Re-load the controller and read defaultFloat and defaultWeight.",
+   "engines": "Unity editor scripting",
+   "file": "MCPForUnity/Editor/Tools/Animation/ControllerCreate.cs",
+   "line": 284,
+   "value": 3
+  },
+  {
+   "title": "Outside Play mode, Animator calls do not do what they report",
+   "kind": "trap",
+   "text": "The tool notes that SetFloat, SetBool and SetInteger do nothing in Edit mode and instead edits the default value in the controller asset, which every user of that controller shares. A trigger returns success with nothing done. Play and crossfade call the Animator in either mode and report success. Assigning a clip to an object that has an Animator also returns success while only giving advice.",
+   "why": "An agent believes it tested a state it never saw.",
+   "how_to_check": "Require Application.isPlaying for play checks; read the state hash after a frame.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Animation/AnimatorControl.cs",
+   "line": 92,
+   "value": 3
+  },
+  {
+   "title": "Find the Animator on the model root, never guess among several",
+   "kind": "process",
+   "text": "Imported models keep the Animator on a child. Use the one on the named object; else search children including inactive ones, and accept only if exactly one exists; otherwise fail and list their names. Say in the answer which object was really changed.",
+   "why": "Exact-object lookup fails on the normal rig setup; first-child search picks the wrong rig.",
+   "how_to_check": "Wrapper with two rigs: the call must refuse and name both.",
+   "engines": "Unity; any scene graph",
+   "file": "MCPForUnity/Editor/Tools/Animation/AnimatorResolver.cs",
+   "line": 37,
+   "value": 3
+  },
+  {
+   "title": "A blend tree is an asset inside the controller",
+   "kind": "technique",
+   "text": "Create the BlendTree, hide it in the hierarchy, call AssetDatabase.AddObjectToAsset(tree, controller), then set state.motion. Children go in by threshold (1D) or Vector2 position (2D). Note: this code never turns off useAutomaticThresholds, which by Unity's documented default spreads 1D thresholds evenly and can override the values passed (not run here).",
+   "why": "Without the sub-asset the tree is lost on reload.",
+   "how_to_check": "Read children[i].threshold back after adding all clips; restart and reopen.",
+   "engines": "Unity Mecanim",
+   "file": "MCPForUnity/Editor/Tools/Animation/ControllerBlendTrees.cs",
+   "line": 52,
+   "value": 3
+  },
+  {
+   "title": "Stats read from a recorder started this instant",
+   "kind": "trap",
+   "text": "Rendering counters are read by starting a ProfilerRecorder and reading CurrentValue on the next line, then disposing it; an invalid recorder is reported as 0. A recorder has had no frame to sample, so zeros or stale numbers can pass as a measurement (inferred from the code; not run).",
+   "why": "A performance budget check that always passes.",
+   "how_to_check": "Draw calls of a non-empty scene must be above zero; keep the recorder alive across at least one rendered frame.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Graphics/RenderingStatsOps.cs",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "Pipeline shader swap: the rule and its blind spot",
+   "kind": "check",
+   "text": "Active pipeline is read from the type name of the pipeline asset. A material counts as wrong when its shader name marks another pipeline (URP, HDRP, or Built-in by 'standard', 'legacy shaders/', 'mobile/', 'particles/', 'unlit/'). Before any particle, line or trail edit the tool silently replaces a wrong or missing material with a default one. Custom and Shader Graph names match none of the patterns, so an incompatible one passes.",
+   "why": "Pink or invisible effects after switching pipeline; and also your material being replaced.",
+   "how_to_check": "Diff sharedMaterial before and after a VFX edit; render and look for magenta.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Helpers/RenderPipelineUtility.cs",
+   "line": 278,
+   "value": 3
+  },
+  {
+   "title": "Legacy blend keys do not make a URP particle transparent",
+   "kind": "trap",
+   "text": "The fallback particle material gets renderQueue 3000, _Mode 2, _SrcBlend, _DstBlend and _ZWrite 0. These are Built-in property names; URP particle shaders also need _Surface and their transparency keyword, which the code does not set (inference from Unity, not run), so a new default material may draw opaque squares. It is also made with new Material and never saved as an asset, so a prefab cannot keep it.",
+   "why": "Particles look like solid cards.",
+   "how_to_check": "Create a particle in a URP project, render it against a dark wall and check soft edges; check the material has an asset path.",
+   "engines": "Unity URP",
+   "file": "MCPForUnity/Editor/Helpers/RenderPipelineUtility.cs",
+   "line": 337,
+   "value": 3
+  },
+  {
+   "title": "Small particle defaults, and why nothing may play",
+   "kind": "number",
+   "text": "Unity's raw particle system (size 1, speed 5, lifetime 5, 1000 max) makes a huge cloud. The tool starts with size 0.1, speed 1, lifetime 2 s, max 100, rate 20/s, shape radius 0.25, world space. It also sets playOnAwake false, so the effect does not start in the game unless something calls Play.",
+   "why": "Oversized effects, then effects that never start.",
+   "how_to_check": "Check playOnAwake before a Play-mode capture; rate x lifetime plus bursts must stay under maxParticles.",
+   "engines": "Unity Shuriken",
+   "file": "MCPForUnity/Editor/Helpers/RendererHelpers.cs",
+   "line": 310,
+   "value": 3
+  },
+  {
+   "title": "A UI that renders nothing: the PanelSettings that was picked",
+   "kind": "trap",
+   "text": "With no path given, attach takes the first PanelSettings found anywhere in the project, else creates a bare one with no theme style sheet. Symptom: invisible or unstyled text, or the scale and sort order of some unrelated UI. Fix (Unity knowledge): pass the PanelSettings explicitly and assign a theme style sheet.",
+   "why": "UI Toolkit fails with no error in the call.",
+   "how_to_check": "The PanelSettings asset has themeStyleSheet set; no 'No Theme Style Sheet' warning in the console.",
+   "engines": "Unity UI Toolkit",
+   "file": "MCPForUnity/Editor/Tools/ManageUI.cs",
+   "line": 352,
+   "value": 3
+  },
+  {
+   "title": "Linear gradient uses only the upper half of the palette",
+   "kind": "trap",
+   "text": "The generator takes nx and ny in 0..1, projects on the angle direction, then maps t = (dot + 1) / 2. At angle 0 dot is in 0..1, so t runs 0.5..1: a black to white gradient starts at mid grey. Fix: project the four corners and remap from their min to max.",
+   "why": "A generated ramp or mask with half the range.",
+   "how_to_check": "Read the first and last pixel: they must equal the first and last palette colour.",
+   "engines": "Any procedural texture code",
+   "file": "MCPForUnity/Editor/Tools/ManageTexture.cs",
+   "line": 642,
+   "value": 3
+  },
+  {
+   "title": "A physics audit script, and its blind spot",
+   "kind": "check",
+   "text": "Flag: non-convex MeshCollider on a non-kinematic Rigidbody; collider with no Rigidbody under an Animator; lossy scale axes differing by more than 0.01; Discrete detection on objects named bullet, projectile or fast; 2D and 3D physics on one object. The convex test looks only at the Rigidbody's own object, so child mesh colliders of a compound body pass. Fix that with GetComponentsInChildren.",
+   "why": "Cheap gate after an agent builds a scene.",
+   "how_to_check": "A concave MeshCollider on a child of a dynamic body must be flagged.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Physics/PhysicsValidationOps.cs",
+   "line": 114,
+   "value": 3
+  },
+  {
+   "title": "Stop a playing particle system before changing duration",
+   "kind": "trap",
+   "text": "The writer stops with StopEmittingAndClear when the request contains duration and the system is playing, writes, then plays again. Unity rejects a duration change on a playing system.",
+   "why": "An error or ignored value during live tuning.",
+   "how_to_check": "Change duration while playing and read it back.",
+   "engines": "Unity Shuriken",
+   "file": "MCPForUnity/Editor/Tools/Vfx/ParticleWrite.cs",
+   "line": 28,
+   "value": 2
+  },
+  {
+   "title": "Reading lighting settings can throw; bake only in Edit mode",
+   "kind": "trap",
+   "text": "Lightmapping.lightingSettings throws when the scene has no settings asset. Catch it, then assign a new LightingSettings. Refuse baking in Play mode and start BakeAsync, polling isRunning every 2 s, so the editor connection does not time out.",
+   "why": "A lighting script that fails on every new scene.",
+   "how_to_check": "Run on an empty new scene.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Graphics/LightBakingOps.cs",
+   "line": 401,
+   "value": 2
+  },
+  {
+   "title": "Volume effects added with overrides on all parameters",
+   "kind": "trap",
+   "text": "VolumeProfile.Add(type, true) marks every parameter as overriding, with its default value. A local or higher priority volume added this way also replaces the settings you did not mean to touch. Add with false and set overrideState only on the values you write.",
+   "why": "A grade that flips when the camera enters a box.",
+   "how_to_check": "List overridden parameters per effect: only the intended ones.",
+   "engines": "Unity URP and HDRP",
+   "file": "MCPForUnity/Editor/Tools/Graphics/VolumeOps.cs",
+   "line": 175,
+   "value": 2
+  },
+  {
+   "title": "Validate UXML before writing, then load it",
+   "kind": "check",
+   "text": "Parse the text as XML with the prefixes ui, uie, engine and editor pre-declared, and refuse to write on error. After import, load it as VisualTreeAsset and warn if null. Add editor-extension-mode=\"False\" to the root, which UI Builder needs.",
+   "why": "A broken file on disk that only the console reports.",
+   "how_to_check": "Write a file with an unclosed tag: nothing must change on disk.",
+   "engines": "Unity UI Toolkit",
+   "file": "MCPForUnity/Editor/Tools/ManageUI.cs",
+   "line": 1912,
+   "value": 2
+  },
+  {
+   "title": "Noise textures have no seed and no tiling",
+   "kind": "trap",
+   "text": "The Perlin generator adds a random offset on every call and sums octaves with halving amplitude and doubling frequency. The same request gives a different image, and the edges do not wrap.",
+   "why": "A rebuild changes the art; a ground texture shows seams.",
+   "how_to_check": "Generate twice and compare hashes; put the tile 2x2 and look at the joins.",
+   "engines": "Any",
+   "file": "MCPForUnity/Editor/Tools/ManageTexture.cs",
+   "line": 699,
+   "value": 2
+  },
+  {
+   "title": "Pixel arrays land bottom row first",
+   "kind": "trap",
+   "text": "The writer maps row y of the array to SetPixel row y. Unity's texture origin is bottom left (Unity knowledge), so data written top row first comes out upside down.",
+   "why": "Flipped icons, decals and masks.",
+   "how_to_check": "Send an asymmetric 2x2 pattern and view the file.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Helpers/TextureOps.cs",
+   "line": 102,
+   "value": 2
+  },
+  {
+   "title": "Sync transforms before a scripted query",
+   "kind": "technique",
+   "text": "Objects moved by script are not seen by the physics scene until Physics.SyncTransforms (Physics2D for 2D). The raycast tool calls it before every cast.",
+   "why": "A ground-snap ray that misses or hits the old pose.",
+   "how_to_check": "Move a collider and raycast in the same call.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Physics/PhysicsQueryOps.cs",
+   "line": 58,
+   "value": 2
+  },
+  {
+   "title": "Joint properties that do not exist are dropped in silence",
+   "kind": "trap",
+   "text": "Joint settings are applied by reflection over property and field names. A name that matches neither is skipped, a failed conversion only logs a warning, and the add call still returns success with no list of what was set.",
+   "why": "A hinge with default anchor and no limits, reported as configured.",
+   "how_to_check": "Read every requested property back; report unmatched names as errors.",
+   "engines": "Unity; any reflection setter",
+   "file": "MCPForUnity/Editor/Tools/Physics/JointOps.cs",
+   "line": 470,
+   "value": 2
   }
  ],
  "not_read": [
   {
-   "what": "Editor tools beyond the ranges cited (ManageScript, ManageScene, ManageUI, ManageTexture, Graphics, Animation, Physics, VFX)",
-   "why": "size; searched by comment words only, most files not opened"
+   "what": "ManageScene.cs (hierarchy paging, templates, validate/repair, screenshots), about 75% of it",
+   "why": "budget"
   },
   {
-   "what": "Server/src transport, CLI, telemetry; Editor windows, client configurators",
-   "why": "plumbing and UI"
+   "what": "ManageUI.cs UXML edit actions, stylesheet linking, modify visual element, PanelSettings property map",
+   "why": "budget"
   },
   {
-   "what": "unity-mcp-skill/references/tools-reference.md, resources-reference.md and most of workflows.md",
-   "why": "parameter catalogue and examples"
+   "what": "ManageTexture.cs create/modify paths and sprite settings",
+   "why": "budget; sprite traps already reported"
+  },
+  {
+   "what": "JointOps.cs lines 200-420, PhysicsQueryOps.cs after raycast, PhysicsMaterialOps, PhysicsSettingsOps, PhysicsForceOps, Rigidbody add/get",
+   "why": "budget"
+  },
+  {
+   "what": "ManageGraphics.cs router, ManageAnimation.cs router, Line/Trail write and read files, VfxGraphRead",
+   "why": "routing and thin wrappers"
+  },
+  {
+   "what": "workflows.md apart from short ranges; Server/src failure handling (transport, retries, plugin_hub, unity_connection)",
+   "why": "budget; not reached"
+  },
+  {
+   "what": "ManageScript.cs, ManageProBuilder.cs, ManageAsset.cs, ManageScriptableObject.cs, ProBuilder, prefab tools",
+   "why": "outside this packet"
   }
  ]
 }

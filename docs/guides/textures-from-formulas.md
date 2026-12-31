@@ -201,7 +201,8 @@ Repetition score: luminance at 1024 px or less, subtract a box blur of radius `m
 zero padding, then take each peak minus the highest value on a ring around it (8 px: idea). Under 0.12 there is none. Computed:
 noise repeated 4 x 4 scores near 1. A crashed check or a missing mask is a FAIL.
 
-A good score is not a good picture: compare with a reference under the same light.
+A good score is not a good picture: compare with a reference under the same light. How to compare grain, gloss
+and marks: [textures that match a scan](textures-that-match-a-scan.md).
 
 ## 9. Download textures safely
 

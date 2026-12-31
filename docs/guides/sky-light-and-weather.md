@@ -206,6 +206,7 @@ scaling are in [Lights as code](texture-light-and-rig-tools.md).
 
 ## Not done
 
-Falling rain, snow, lightning, stars, probes and global illumination are not covered.
+Falling rain and snow cover are in [rain, snow and old paving](rain-and-old-paving.md), lightning as an effect in
+[effects](effects.md). Stars, probes and global illumination are not covered.
 
 [Sources, one by one](../sources/README.md)

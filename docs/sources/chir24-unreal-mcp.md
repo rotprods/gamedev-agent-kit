@@ -9,7 +9,7 @@ Deep, code-backed Unreal editor craft and picture checks; take the method and tr
 | Repository | [ChiR24/Unreal_mcp](https://github.com/ChiR24/Unreal_mcp), commit `e2cef09126` |
 | Licence | MIT (LICENSE) |
 | Verdict | **learn**: take the ideas, not the code |
-| Read | 1 %: 492 of 40243 KB of text, on 2026-12-31 |
+| Read | 2 %: 898 of 40243 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -32,6 +32,19 @@ flowchart LR
   n13["Behaviour recipes"]
   n14["Looks"]
   n15["Content audit"]
+  n16["Weather cycle model"]
+  n17["Weather cycle compiler"]
+  n18["Weather cycle audit"]
+  n19["Surface weather"]
+  n20["Gameplay camera probe"]
+  n21["Camera measure"]
+  n22["Spring arm tuner"]
+  n23["Camera path planner"]
+  n24["Camera path judge"]
+  n25["Niagara audit"]
+  n26["Road planner"]
+  n27["River generator"]
+  n28["Water checks"]
   n0 -->|calls| n2
   n1 -->|checks| n0
   n2 -->|calls| n3
@@ -46,6 +59,12 @@ flowchart LR
   n15 -->|checks| n5
   n10 -->|calls| n2
   n12 -->|calls| n2
+  n16 -->|feeds| n17
+  n18 -->|checks| n17
+  n20 -->|feeds| n21
+  n22 -->|calls| n20
+  n24 -->|feeds| n23
+  n28 -->|checks| n27
 ```
 
 - **TypeScript MCP server**: gateway that exposes a small tool search surface (`src/tools`)
@@ -64,6 +83,19 @@ flowchart LR
 - **Behaviour recipes**: JSON features applied to Blueprints (`plugins/EngineWire/Source/EngineWire/Private/Domains/BlueprintGraph/Behaviour`)
 - **Looks**: stored pictures compared by perceptual error (`plugins/EngineWire/Source/EngineWire/Private/Domains/Inspect/Look`)
 - **Content audit**: finds assets that will draw wrong (`plugins/EngineWire/Source/EngineWire/Private/Domains/ControlActor/Placement/Audit`)
+- **Weather cycle model**: Sun position, Markov states, samples (`plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherModel.cpp`)
+- **Weather cycle compiler**: Keys a looping level sequence (`plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherCycleCompile.cpp`)
+- **Weather cycle audit**: Samples the sequence against rules (`plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherCycleAudit.cpp`)
+- **Surface weather**: Exposure, snow and wetness maps, overlay (`plugins/EngineWire/Source/EngineWirePhysics/Private/Weather/McpWeather.h`)
+- **Gameplay camera probe**: Fixed input script in PIE (`plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraProbe.cpp`)
+- **Camera measure**: Pops, jitter, occlusion, score (`plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraMeasure.cpp`)
+- **Spring arm tuner**: Coordinate descent on the score (`plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraTune.cpp`)
+- **Camera path planner**: Toric grid and dynamic programming (`plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathPlan.cpp`)
+- **Camera path judge**: Clearance, sight, frame (`plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathScene.cpp`)
+- **Niagara audit**: Bounds, effect type and channel rules (`plugins/EngineWire/Source/EngineWire/Private/Domains/NiagaraAuthoring/Audit/McpNiagaraAudit.cpp`)
+- **Road planner**: Grid traces, heading A*, smoothing, lift (`plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadRoute.cpp`)
+- **River generator**: Drainage to Water plugin rivers (`plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterRivers.cpp`)
+- **Water checks**: Shape, flow, ground, zone, material (`plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterChecks.cpp`)
 
 ## What we took from it
 
@@ -94,6 +126,55 @@ Symptom: instanced, spline, skeletal or Nanite meshes show the default grid or a
 
 - Solves: It passes every editor screenshot and breaks only after cooking.
 - Check: List materials on instanced or Nanite components and read their usage flags from the saved asset.
+
+### Gameplay camera test an agent can run
+
+In a running Play session, reset the pawn, tick the world 1 s at 60 Hz to settle (World.Tick plus ++GFrameCounter), then drive a fixed script: stand 0.5 s, forward 1.5, turn 180 deg/s while walking 1.0, strafe 1, back 1, pitch +60 deg/s 0.5, -120 0.5, +60 0.5, stand 0.5. Each step sample the camera manager's view. Flag: player outside 0.9 of the frame; camera moving over 30 cm more than the pawn in one step; turn over 720 deg/s; FOV step over 2 deg; all three sight lines to the pawn (centre and +-0.8 half height) blocked for 0.2 s or more; near-plane sphere overlapping ECC_Camera. [`McpGameCameraProbe.cpp:35`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraProbe.cpp#L35)
+
+- Solves: 'The camera feels bad' becomes numbers that can be compared before and after a change.
+- Check: Run twice from the same place: same samples. Put a pillar behind the start: 'occluded' appears.
+
+### Two-subject camera that holds screen positions (toric space)
+
+With alpha the angle between the camera-space rays to the two screen points and d the subject distance, the camera is A + T*d*sin(alpha+beta)/sin(alpha), T = cos(beta)*u + sin(beta)*(cos(phi)*side + sin(phi)*up). The rotation that maps the two rays onto the directions to the subjects puts both exactly on their screen points. Search only beta share 0.12..0.88 of (0, pi-alpha) and phi -25..80 deg, on one side of the line: the other side needs an upside-down camera. [`McpToric.cpp:54`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpToric.cpp#L54)
+
+- Solves: Framing is exact by construction while the subjects move; no look-at smoothing to tune.
+- Check: Project both subjects per frame: they sit on the asked screen points.
+
+### Bind light and fog float tracks to the component, never via RootComponent.X
+
+A float track on the actor binding with path RootComponent.Intensity resolves through an object property, and playing it writes the keyed float over the RootComponent pointer. Bind the component itself and add the property track there. When re-running, remove old tracks by property name on both bindings, or each run adds another. [`McpWeatherCycleCompile.cpp:59`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherCycleCompile.cpp#L59)
+
+- Solves: Corrupted actor pointer during play; duplicate tracks fighting.
+- Check: List track paths; none may start with an object property of the bound class.
+
+### GPU Niagara with the default fixed box vanishes
+
+A GPU emitter's particles cannot be read back, so it is culled by a fixed box. Left as made the box is -100..100 cm (a 2 m cube): the effect disappears when that cube leaves the view. Set FixedBounds to the real extent (and boundsMode fixed) on each GPU emitter or system. [`McpNiagaraAudit.cpp:56`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/NiagaraAuthoring/Audit/McpNiagaraAudit.cpp#L56)
+
+- Solves: Rain, waterfalls and sparks pop out of view when the camera turns.
+- Check: Script: GPU emitter and (dynamic bounds or box == +-100) is a defect.
+
+### Road planner: A* with heading, grade and turn radius
+
+Grid cell >= 0.48 x turn radius (also >= 1 m, at most 400 cells a side), turned so both ends are grid points. A* state is (cell, heading) with 16 headings (8 neighbours plus 8 knight moves). Reject an edge steeper than the limit anywhere or crossing closed cells; a turn needs min(|a|,|b|)/(2 tan(turn/2)) >= radius. Margin = max(half distance, 50 m, half the climb/grade). Grow obstacles by half road width except at the ends. Defaults: grade 10 %, width 6 m, radius 15 m. [`McpRoadPlan.h:11`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadPlan.h#L11)
+
+- Solves: Roads over terrain with switchbacks, found by script.
+- Check: Measure grade and corner radius on the laid points.
+
+### Rivers from the terrain's own drainage
+
+Fill depressions (Priority-Flood), send each cell to its steepest lower neighbour, take channels over a catchment threshold (default 2 % of the map). Width = 0.5*sqrt(A) clamped 100..20000, depth = 0.5*A^0.4 clamped 30..5000 (A m2 upstream, result cm), with A along the river = total x share^(1/0.6) (Hack's law, floor 0.05). Put the surface 10 cm above the filled bed. Leopold and Maddock exponents. [`McpWaterRivers.cpp:169`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterRivers.cpp#L169)
+
+- Solves: Rivers that run downhill where water would, with growing width.
+- Check: Run the river checks: no uphill, no buried points.
+
+### Script replies before shaders compile
+
+Material translation errors show at PostEditChange, but HLSL errors in a Custom node appear only at the next draw. Call ForceRecompileForRendering, wait with a ticker until the FMaterialResource says compilation is finished, then read GetCompileErrors; a missing game-thread shader map also counts as failed. Under -nullrhi nothing is compiled: report that, not success. [`McpMatCompileMat.cpp:41`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/MaterialAuthoring/Properties/McpMatCompileMat.cpp#L41)
+
+- Solves: 'Compiled' is reported and the default grey material renders.
+- Check: Put a syntax error in a Custom node: it must be reported in the reply.
 
 ### Make captures repeatable: hold the clock and the render-target size
 
@@ -172,6 +253,139 @@ They keep a golden list of user intents with kinds (exact, collision, ambiguous,
 - Solves: A cheap CI check for any tool or skill registry, including the hub's.
 - Check: Add a deliberately wrong confident hit and see the measure fail.
 
+### Camera jitter from the third difference
+
+d = p3 - 3p2 + 3p1 - p0 over four steps. For a step-to-step zig-zag |d| is 8 times the amplitude; for smooth motion it is near 0. Count jitter only when three values in a row exceed the limit (|d|/8 > 0.5 cm or 0.25 deg) and each points against the one before. A single start, stop or arm reaching its length gives only two, so it is not flagged. [`McpGameCameraMeasure.cpp:4`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraMeasure.cpp#L4)
+
+- Solves: Separates real shake from smooth fast motion and from single kinks, with no filter to tune.
+- Check: Add +-1 cm alternating noise to a path: flagged. A sharp stop: not flagged.
+
+### Tune the spring arm by coordinate descent on the probe
+
+Score = problem counts (clipping, pop, lost_player weighted 3) + 0.25 per hidden sample + 10 x (1 - seen share) per target + 20 x |ln(player height / wanted)|; wanted height is 0.3 of the frame. Each round try: collision on, arm length fitted as L + d*(h/want - 1) clamped 50..3000, x1.25, x0.8, socket +40 cm, position lag on/off/double speed, rotation lag on/off. Keep the best change only if the score drops; 3 rounds by default. [`McpGameCameraTune.cpp:110`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraTune.cpp#L110)
+
+- Solves: An agent can tune a third-person camera without looking at pictures.
+- Check: Start with a 1500 cm arm and no collision: the score must fall and both faults go.
+
+### Calm camera route by dynamic programming over time
+
+Grid 13 beta x 15 phi per time layer (0.25 s). A cell is unsafe if it clips, leaves the frame, is too occluded or rolls over 5 deg. Cell cost = 4*(distance from preferred beta 0.5, phi 12 deg)^2 + 6*occluded share + 0.5*(1 - clearance/1000 cm); step cost = squared angular speed; max 30 deg/s per angle. If no cell survives a layer, report the time instead of cutting through geometry. [`McpCameraPathPlan.cpp:17`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathPlan.cpp#L17)
+
+- Solves: One continuous shot with no whip and no clipping, deterministic, with a reason when impossible.
+- Check: Block the line with a wall: the error names the time.
+
+### Weather cycle on a level sequence: the order and the settings
+
+Make the sun and sky light Movable, set bUseTemperature on the sun and bRealTimeCapture on the sky light. Key on one looping sequence: a rotation-only transform section (pitch = -elevation, yaw = azimuth + 180), float tracks for sun Intensity and Temperature, sky Intensity, FogDensity, and visibility tracks for rain and snow. Keys every 30 min plus segment edges. Play with a LevelSequenceActor: bAutoPlay, LoopCount -1, StartTime = day length x startHour/24. Display rate 30 fps, default day 600 s. [`McpWeatherCycleCompile.cpp:198`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherCycleCompile.cpp#L198)
+
+- Solves: A day with weather without Blueprint Tick code.
+- Check: Audit the sequence (see the next check).
+
+### Weather state numbers and the Markov walk
+
+(sun share, sky share, fog density): clear 1, 1, 0.01; overcast 0.25, 0.7, 0.02; rain 0.1, 0.5, 0.04; storm 0.03, 0.3, 0.06; fog 0.3, 0.6, 0.25; snow 0.2, 0.8, 0.05. 3 h segments keep the state with p=0.6, else step to a neighbour (clear-overcast-rain-storm; fog and snow beside overcast). Blend 1 h with smoothstep about each boundary, including midnight. [`McpWeatherModel.cpp:54`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherModel.cpp#L54)
+
+- Solves: A believable seeded weather sequence that never jumps from clear to storm.
+- Check: Same seed gives the same day.
+
+### Sun, colour and sky curves against elevation
+
+Sun lux = noon value x smoothstep(E/10) x state share, 0 when E&lt;=0. Temperature = lerp(2000, 6500, smoothstep(E/45)). Sky = base x (0.03 + 0.97*smoothstep((E+6)/16)) x state share. Elevation E from declination 23.44*sin(360/365*(284+day)) and hour angle 15*(h-12). [`McpWeatherModel.cpp:125`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherModel.cpp#L125)
+
+- Solves: Dawn and dusk look right without hand keys; the sky stays dimly lit after sunset.
+- Check: At E=0 sun is 0 and sky is about 0.3 of base times the smoothstep.
+
+### Key sunrise and sunset exactly, linear for light, unwrapped yaw
+
+With cubic keys an intensity can dip below zero between keys, and a light can stay on after sunset. Bisect each horizon crossing (30 halvings) and add a key on both sides; use linear interpolation for scalar channels, cubic only for rotation. Unwrap yaw with a delta-angle sum, or the sun spins back a full turn at north. [`McpWeatherCycleCompile.cpp:109`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherCycleCompile.cpp#L109)
+
+- Solves: Negative light, light at night, a sun that whirls once a day.
+- Check: Sample 97 points across the loop: no direct light below -0.5 deg.
+
+### Audit a day sequence: jumps and loop seam
+
+Sample each channel 97 times. Where a step exceeds 5 % of the channel range, bisect 10 times toward the larger half; if the step is still over half the original, it is a real jump. Loop: angle seam &lt;= 0.5 deg, scalar seam &lt;= 1 % of range. Sun path within 1 deg elevation and 2 deg azimuth of the formula. Say 'inconclusive' when there is no sun track. [`McpWeatherCycleAudit.cpp:174`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Weather/McpWeatherCycleAudit.cpp#L174)
+
+- Solves: Finds pops that sampling alone cannot tell from a fast ramp.
+- Check: Key a step on fog: flagged. A steep linear ramp: not flagged.
+
+### Snow and wetness as a translucent overlay from a baked map
+
+Bake per mesh over lightmap UVs (else UV0): R snow depth / scale, G wetness; texture without sRGB, VectorDisplacement compression, no mips. Overlay material: translucent, DefaultLit, translucency lighting SurfacePerPixelLighting (volumetric gives no highlight). cover = saturate(R*scale/1 cm); opacity = lerp(0.45*G, 1, cover); colour lerps wet (0.01,0.012,0.015) to snow (0.86,0.9,0.95), roughness 0.06 to 0.85. Set with SetOverlayMaterial (5.1+). [`McpWeatherLook.cpp:69`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWirePhysics/Private/Weather/McpWeatherLook.cpp#L69)
+
+- Solves: Any mesh gets wet or snowed on without editing its own materials.
+- Check: Cover half a floor with a roof: the covered half stays dry.
+
+### Insert a Niagara module by its dependencies, not at the end
+
+Appending a force after Solve Forces and Velocity gives 'The module has unmet dependencies'. Walk the stack back along the parameter-map pins and insert before the first module that provides one of the new script's PostDependencies, or needs one of its PreDependencies. [`McpNiagaraModuleOrder.h:46`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/NiagaraGraph/McpNiagaraModuleOrder.h#L46)
+
+- Solves: Scripted stacks compile with errors or the force does nothing.
+- Check: Add a drag force to a fountain: no stack issue.
+
+### Say why no road exists
+
+If the search fails, run it again with the grade limit set to 1000 %. A path then means 'too steep, this one climbs N %: raise the limit or lower the radius'. No path means obstacles cut the ends apart. A stopped search says so and claims neither. [`McpRoadRoute.cpp:96`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadRoute.cpp#L96)
+
+- Solves: An agent can fix its own request instead of retrying blindly.
+- Check: Put a site on top of a mesa: the reply names the grade.
+
+### Road slabs sink into crests between grid points
+
+Trace the ground every 1 m between route points; lift each point by 10 cm plus the largest rise above the straight line, then raise the lower end of any stretch now steeper than the limit until none is. When straightening, merge points only if the ground stays within 25 cm of the straight line, look at most 64 steps ahead, and keep the corner radius. [`McpRoadGround.cpp:102`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadGround.cpp#L102)
+
+- Solves: Roads buried in bumps or cut 1 m into a hillside.
+- Check: Trace down along the road mesh: no point below ground.
+
+### Water splines need clamped tangents and the mesh content
+
+Set every river spline point to CurveClamped: auto curves overshoot between two falling points and the river flows uphill there. Before spawning, check the Water plugin's river mesh exists: without it the engine asserts and the editor closes. After editing points and RiverWidth/Depth metadata, call K2_SynchronizeAndBroadcastDataChange. [`McpWaterRivers.cpp:191`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterRivers.cpp#L191)
+
+- Solves: Uphill stretches and an editor crash from a script.
+- Check: Sample Z along the spline; it must never rise.
+
+### Checks for water bodies placed by script
+
+Sample the spline: self-crossing; rivers rising more than a tolerance in flow direction (direction from the sign of WaterVelocityScalar); ground above the surface (hidden water); surface more than 2 x depth + 3 m above ground (floating); lake shore with ground over 2 m below (a wall of water); no WaterZone containing it (not rendered); no water material. [`McpWaterChecks.cpp:149`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterChecks.cpp#L149)
+
+- Solves: Catches invisible or floating water without a screenshot.
+- Check: Each rule has a one-line fixture: move one point.
+
+### Post effects that read depth after TSR or TAA shake
+
+SceneDepth, normals and stencil are drawn at render resolution and jittered each frame. A post-process material placed after temporal AA that reads them flickers at every edge. Move BlendableLocation before the smoothing (the input is then linear scene light). [`McpMatCompileMat.cpp:132`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/MaterialAuthoring/Properties/McpMatCompileMat.cpp#L132)
+
+- Solves: Outlines or edge effects made the whole picture flicker.
+- Check: List post materials with SceneDepth/SceneTexture and their location when AA method is 2 or 4.
+
+### Thin translucent glass: opacity 0, shadow by pass switch
+
+Translucent, ThinTranslucent shading, per-pixel forward lighting, base colour 0, roughness 0.02, IOR 1.5, colour through the thin-translucent Transmittance output. Opacity must be 0 when drawn (it is coverage of an opaque layer: at 1 the glass renders black); use ShadowPassSwitch with 1 and bCastDynamicShadowAsMasked to get a shadow. Under Substrate use the coloured-transmittance blend mode. [`McpGlassMaterial.cpp:82`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireRendering/Private/Domains/Glass/McpGlassMaterial.cpp#L82)
+
+- Solves: Black or shadowless glass from script-made materials.
+- Check: Render a glass ball over a checker floor.
+
+### Camera envelope audit: replay the spring arm everywhere, no Play
+
+Take reachable stand points (up to 400) and, per pitch and many yaws, sweep a probe sphere from the arm origin to its end as SpringArm does. Count: arm crushed below a minimum fraction; head (0.8 half height) hidden; camera sphere (half near clip) overlapping; arm length jumping over a limit between neighbouring yaws. [`McpCamEnvelopeModel.cpp:27`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireGameplayAI/Private/Domains/Character/Envelope/McpCamEnvelopeModel.cpp#L27)
+
+- Solves: Finds the corners of a level where the third-person camera will fail, before anyone plays.
+- Check: Place the start in a narrow alcove: crush and pop faults name it.
+
+### Camera shake: numbers and a headless test
+
+Perlin shake: pitch and yaw at angle A, roll A/2, frequencies f, 1.13f, 0.87f per axis, single instance, then compile the Blueprint. Test by stepping it on a zeroed view with a fixed seed for 3 s: it moves over 0.05 deg, finishes, the last 0.1 s is at most half the peak, and at scale 0.25 the peak is 0.25 of full (2 % tolerance). [`McpJuiceShake.cpp:94`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireRendering/Private/Domains/Effect/Juice/McpJuiceShake.cpp#L94)
+
+- Solves: Shakes that never end, stack or ignore scale are caught without playing.
+- Check: Set blend-out to 0: the tail rule fails.
+
+### Niagara component setters accept any parameter name
+
+SetVariableFloat and friends add whatever name they are given, so a typo reads as success. Check the name against the system's exposed User.* parameters and its type first, and use SetVariablePosition for position-typed ones. Call Component->Modify, or the override is lost at the next start. [`McpEffectNiagaraRuntimeParams.cpp:63`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Effect/McpEffectNiagaraRuntimeParams.cpp#L63)
+
+- Solves: Parameter 'set' and nothing changes.
+- Check: Set a misspelt name: the tool must list the real ones.
+
 ### Batch rebuilds must trim memory and yield between frames
 
 In the authors' run, a list of Nanite mesh rebuilds left 48 earlier meshes loaded, 13 GB of memory, and 48 meshes in one call held the editor for 4 minutes. Their fix: trim mesh sources after each mesh and spread the work over frames. [`McpAssetNaniteRebuild.cpp:24`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/AssetWorkflow/Optimization/McpAssetNaniteRebuild.cpp#L24)
@@ -249,8 +463,102 @@ Gameplay features are stored as JSON recipes per domain. Applying one snapshots 
 - Solves: A reusable pattern for agents that write Blueprint logic without duplicating or breaking it.
 - Check: Apply the same recipe twice and count nodes.
 
+### Write tuned values to the Blueprint's arm template, not the live arm
+
+Values set on the live component vanish with the Play session. Write them to the SCS node's component template; if the arm is inherited, create an override in the child's InheritableComponentHandler so the parent Blueprint shared by other pawns is not changed. Do not compile during Play: compiling replaces the live pawn. A spring arm made in C++ has no template to write into. [`McpGameCameraTune.cpp:8`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraTune.cpp#L8)
+
+- Solves: Tuning that looks applied is lost, or changes every pawn of the parent class.
+- Check: Stop Play, start again, read the arm length.
+
+### Clearance must count meshes that have no collision
+
+A camera sphere test misses meshes with no collision, though they are drawn. Measure distance to the drawn static meshes (winding number: inside only above 0.75, because a flat sheet reads up to 0.5 near it), use a collision sphere for landscape and brushes, and report what was not measured (spline-bent meshes, beyond the nearest 96). [`McpCameraPathScene.cpp:192`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathScene.cpp#L192)
+
+- Solves: Camera goes through foliage or walls that pass every collision test.
+- Check: Put a NoCollision wall on the path: the sphere test passes, the mesh test fails.
+
+### Sample the last frame inside the playback range
+
+A Sequencer playback range excludes its end. A track evaluated at the upper bound gives nothing, so a check of 'the last frame' reads a default. Use upper bound minus one display frame. [`McpCameraPathScene.cpp:81`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathScene.cpp#L81)
+
+- Solves: False failures or silent zeros at the end of a shot.
+- Check: Evaluate at upper bound and at upper bound - 1 frame.
+
+### Exposure by particles traced both ways
+
+For each surface site (50 cm, cut down to 6 cm where exposure differs by over 0.2) shoot 192 directions in a flutter cone (15 deg snow, 3 deg rain; fall 1 and 6.5 m/s plus wind). Count a flake only if the trace down from the sky plane AND the trace up from the site are clear: a one-sided mesh only stops a trace on its face, so an interior ceiling with no roof is caught only by the upward trace. Skip sky domes. [`McpWeather.h:21`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWirePhysics/Private/Weather/McpWeather.h#L21)
+
+- Solves: Puddles and snow under roofs, in blockouts and interior kits.
+- Check: A lone downward-facing plane above a floor must keep it dry.
+
+### A sky sphere shelters the whole level in a sky trace
+
+A one-sided sky dome with collision blocks upward traces, so every point reads as covered. Treat as dome an actor whose footprint holds all others, rises above them, is hit from below over the middle but not from above, and is hit by level traces on all four sides; ignore it in the sky test. [`McpWeatherSky.cpp:102`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWirePhysics/Private/Weather/McpWeatherSky.cpp#L102)
+
+- Solves: Rain, snow or sun-exposure analysis returns zero everywhere.
+- Check: Trace up from open ground and print the hit actor.
+
+### Niagara scalability audit
+
+For each system flag: no Effect Type (nothing culls it); Effect Type whose settings have no distance cull; no instance cap. Create an Effect Type with cullByDistance, maxDistance, maxInstances and maxSystemInstances, then assign it to the system. [`McpNiagaraAudit.cpp:109`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/NiagaraAuthoring/Audit/McpNiagaraAudit.cpp#L109)
+
+- Solves: Effects simulate at any distance and in any number.
+- Check: Iterate the asset registry under /Game for NiagaraSystem.
+
+### Niagara stock module paths and their stages
+
+SpawnRate = emitter update; SpawnBurst_Instantaneous = emitter spawn; InitializeParticle (use Spawn/Initialization/V2 when the package exists) and AddVelocity[InCone|FromPoint] = particle spawn; forces (GravityForce, Drag, WindForce, CurlNoiseForce, VortexForce, PointAttractionForce), ScaleSpriteSize, Color, Collision, KillParticles, CameraOffset = particle update. Drag replaces DragForce on 5.7. Refuse unknown names: a typo must not become gravity. Inputs go by the name the stack returned. [`McpNiagaraParticleModules.cpp:43`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/NiagaraAuthoring/McpNiagaraParticleModules.cpp#L43)
+
+- Solves: Correct stage and path first time.
+- Check: Read the stack back and list module names.
+
+### Niagara edits need compile and save
+
+Marking the package dirty is not enough: compile after each stack edit (until then a new module's inputs cannot be listed or set) and save, or the edits vanish at the next editor start. A system built in code without the factory must be initialised and compiled too, with RF_Transactional. [`McpNiagaraContext.h:136`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/NiagaraAuthoring/McpNiagaraContext.h#L136)
+
+- Solves: Silently lost or inert effect edits.
+- Check: Restart the editor and read the stack.
+
+### One trace per cell misses walls
+
+A single ray at each cell centre lets a 4 m wall between two centres through. Overlap a box of the cell size from 30 cm above ground to vehicle height, ignoring volumes and anything that does not block WorldStatic. [`McpRoadGround.cpp:56`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadGround.cpp#L56)
+
+- Solves: Roads or paths planned through walls.
+- Check: Put a thin wall between two cell centres.
+
+### Validate a whole edit batch before the first write
+
+A material graph batch (max 200 steps, aliases $id) is checked for unknown edits and ids before anything runs, offers dryRun, stops at the first failure and returns the ids already made, and compiles once at the end. Auto layout: columns of 5 left of existing nodes, 400 px apart, 48 px gap. [`McpMatGraphBatch.cpp:54`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/MaterialAuthoring/McpMatGraphBatch.cpp#L54)
+
+- Solves: A typo at step 10 left steps 0-9 applied.
+- Check: Send a batch with a bad id last: nothing changes.
+
+### Guard senses computed outside the game, matching the Blueprint
+
+Light at a point: directional lux unless a trace to the sun is blocked; point and spot candela/d^2 with the engine's radius window and cone, unless blocked; plus an ambient; body light is the mean over points up the body. Sound: L - 20 log10(d/1 m), and the louder of that less a loss per wall or the path length round along the navmesh. [`McpStealthSenses.cpp:14`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireGameplayAI/Private/Domains/AI/Stealth/McpStealthSenses.cpp#L14)
+
+- Solves: A stealth level can be audited (which routes are dark and quiet) without playing it.
+- Check: Compare the value with the guard Blueprint's own at the same spot.
+
+### Edge wear and dirt from two baked masks
+
+With mask r = openness, g = edge, b = crack and height 0..1: worn = smoothstep(0.87,0.96,edge + (speckle-0.5)*0.12) + 0.3*sat((edge-0.76+(speckle-0.5)*0.4)*3); dirt = sat((1-open^1.3)*1.5 - 0.12 + 0.35*crack + 0.3*(1-height)^3 + 0.35*(coarse-0.5)). Add world-space noise for colour so copies differ; roughness +0.3 in dirt, -0.12 on worn. [`Finish.hlsl:30`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Resources/Materials/Finish.hlsl#L30)
+
+- Solves: Script-made props stop looking flat and identical.
+- Check: Render two copies side by side.
+
+### UE 5.9 Custom node picks a loop variable as the SceneTexture id
+
+In SceneTextureLookup(UV + At[i]*Px, 14, false) UE 5.9 takes the first whole-number name (i) as the texture id and reports a SceneColor lookup error. Compute float2 P first and pass P. [`McpMatCompileMat.cpp:29`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/MaterialAuthoring/Properties/McpMatCompileMat.cpp#L29)
+
+- Solves: A confusing compile error an agent cannot guess.
+- Check: Compile the two forms on 5.9.
+
 ## What nobody has read
 
-- Most of the 31 MB plugin source: Core, MCP transport, GameplayAI, Character, combat, GAS, Niagara, material authoring, roads, zones, weather cycle, camera planners, Glass and Toon: packet asked for sampling; reading budget spent on world, rendering and checking code
-- src/tools catalog records, most of the Resources recipes, add-on plugins, roadmap, API reference and security docs, the TypeScript ranker copies: repetitive records or outside the packet's want
-- Anything run in Unreal: not allowed; all claims come from reading code, and crash or timing remarks are the authors' own report
+- MaterialAuthoring node, connect and usage handlers; McpMatPrivate.h: budget
+- Niagara curves, param values, stack issues, renderers, graph handlers; Juice burst/shake effects: budget
+- GameplayAI: tactics, combat, boss, companion, racing line, flow field, crowd solver, playtest; ZoneGraph lanes: budget
+- EngineWireCharacter (rig, ragdoll, locomotion, facial); camera envelope audit and compile: budget
+- Resources/Recipes JSON, landscape erosion, interiors, floor plans, buildings, underwater: budget
+- weather surface sites, snow settling, probe, bake: budget

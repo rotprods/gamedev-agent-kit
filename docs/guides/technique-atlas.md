@@ -35,7 +35,7 @@ Cost words: **low** = hardly seen in a frame; **medium** = measure it; **high** 
 
 | Technique | For | Try first | Usual mistake | Cost | Detail |
 |---|---|---|---|---|---|
-| Particles | Showing an event and its cause | Spawn at the contact, short life, few layers | Hard line where a sprite cuts the ground | grows with overlapping pixels | [light and materials](light-and-materials.md) |
+| Particles | Showing an event and its cause | Spawn at the contact, short life, few layers | Hard line where a sprite cuts the ground | grows with overlapping pixels | [light and materials](light-and-materials.md), [effects](effects.md) |
 | Volumetric light | Beams and fog that tell something | Cheap height fog, then one local light | Fog hides silhouettes | medium to high | [light and materials](light-and-materials.md) |
 | Emissive glow and bloom | Screens, lamps, hot metal | Emission plus a real light; bloom only above white | White walls glow; glow used as light | low (emission), medium (bloom) | not covered yet |
 | Motion blur | Fast action and cutscenes | Check velocities; keep the interface sharp; add a switch | Blur where the player must aim | medium | [light and materials](light-and-materials.md) |

@@ -4,6 +4,8 @@ How the guides, skills and [agents](https://github.com/rotprods/gamedev-agent-ki
 linked guide says what was measured, read or only proposed. Numbers written in this page are starting points that
 nobody measured.
 
+Several agents on one scene: [many agents, one scene](many-agents-one-scene.md).
+
 A gate is a condition to go on. A step whose gate was not evaluated has not passed.
 
 ## 1. Prop, from a brief or a picture

@@ -63,6 +63,7 @@ lichen it can have. The material reads those numbers, so dirt always has a cause
   red, 0.34 for green and 0.46 for blue. They were fitted to one place by eye and are not physics.
 - Add a veil of the colour of the water that grows with the depth.
 - We chose this in place of a real volume to save noise and time. We did not try the volume.
+- Rivers over a whole map: [rivers, roads and boats](rivers-roads-and-boats.md).
 - For a beach with breaking waves see [surf and shore](surf-and-shore.md). Waves are smaller in the shallows. The light patterns on the bed are there only.
 - If the colour is wrong, [measure the depth first](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/light-and-materials/check-the-shape-when-the-colour-is-wrong.md).
 - A river needs a bed below its surface all the way. Ours had rock up to 1.5 m above the water, and it looked dry from

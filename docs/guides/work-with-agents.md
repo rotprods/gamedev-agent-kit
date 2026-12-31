@@ -13,6 +13,7 @@
   a case.
 - Corrections are reviewed too.
 - One session joins the parts, and runs tests that share a port or an editor one after the other.
+  What it may change: [many agents, one scene](many-agents-one-scene.md).
 - When the same defect is still there after two rounds, stop and say so.
 - Turn each "no" from the person in charge into a written rule on the same day.
 

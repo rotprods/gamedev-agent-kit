@@ -60,6 +60,7 @@ NOT_TOOLS = {
     "displacement_method", "firing_hz", "game_engine", "generate_from_tokens", "generate_music", "grip_y", "height_cm",
     "matrix_world", "max_num_expanded_coords", "n_y", "p_freq_limit", "reference_audio", "repaint_latent_crossfade_frames",
     "repaint_mode", "repaint_strength", "rest_load", "retake_seed", "retake_variance", "scale_z", "skin_mhmat",
+    "amount_mm", "get_var", "r_drawn", "replication_config", "set_multiplayer_authority", "str_to_var",
     "slip_angle", "sound_vol", "to_glb", "vertex_color_use_as_albedo", "w_i",
     # parameters
     "animation_type", "clip_ids", "dry_run", "render_path", "source_path", "output_folder",

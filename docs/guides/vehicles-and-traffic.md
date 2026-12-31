@@ -204,6 +204,7 @@ not raise or swing when the player looks up and only the ground is hit. **Check:
 **Shake.** Keep `trauma` from 0 to 1, falling by 1.25 per second, and use `shake = trauma^2`. Largest yaw and pitch 2.5 degrees,
 roll 3.5, noise at 14 Hz sampled from the clock. Crash trauma comes from speed change above `2 * g * dt` and is full at
 40 km/h; for a passenger, a quarter. **Check:** the same trace at 30 and 144 fps; no offset after 0.8 s.
+Take the offset off after drawing, before controls or ray casts read the camera ([game cameras](game-cameras.md)).
 
 ## Engine, road and crash sound
 
@@ -232,4 +233,4 @@ firing_hz = rpm / 60 * cylinders / 2          # four stroke engine
 
 No Unreal, Unity or Godot vehicle system was read: check what yours gives. Gears, parking and junction rules were not read.
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

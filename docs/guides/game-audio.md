@@ -297,4 +297,4 @@ Read on 2026-12-30 and 2026-12-31.
 | [godot-docs](https://github.com/godotengine/godot-docs), [godot](https://github.com/godotengine/godot) | `c8f23328`, `b729a56c` | not checked |
 | [FFmpeg](https://github.com/FFmpeg/FFmpeg), [Web Audio spec](https://github.com/WebAudio/web-audio-api) | `cf5d3bd7`, `f0d739d8` | not checked |
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

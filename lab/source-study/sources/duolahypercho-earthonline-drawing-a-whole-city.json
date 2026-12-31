@@ -7,10 +7,10 @@
  "why": "Strong, measured GPU-driven city techniques; take the ideas, never the Unreal-derived folders.",
  "read": {
   "text_kb": 127063,
-  "read_kb": 570,
+  "read_kb": 989,
   "files": 8322,
-  "opened": 52,
-  "whole": 27
+  "opened": 82,
+  "whole": 34
  },
  "date": "2026-12-31",
  "graph": {
@@ -110,6 +110,78 @@
     "label": "Traced reflections",
     "does": "rays, cap and history clamp",
     "file": "native/eo-render/src/rt_reflect.wgsl"
+   },
+   {
+    "id": "sun-cascades",
+    "label": "Sun cascades",
+    "does": "3 cascades to 160 m",
+    "file": "native/eo-render/src/look.rs"
+   },
+   {
+    "id": "far-shadow-rings",
+    "label": "Far sun rings",
+    "does": "Cached 2-ring depth maps, a tile a frame",
+    "file": "native/eo-render/src/far_shadow.rs"
+   },
+   {
+    "id": "lamp-shadow-atlas",
+    "label": "Lamp shadow atlas",
+    "does": "GPU-chosen lamp and headlight tiles",
+    "file": "native/eo-render/src/light_shadow.rs"
+   },
+   {
+    "id": "rt-sun-shadow",
+    "label": "Traced sun shadow",
+    "does": "Half-res trace, temporal, a-trous",
+    "file": "native/eo-render/src/rt_shadow.wgsl"
+   },
+   {
+    "id": "lit-fog",
+    "label": "Lit fog froxels",
+    "does": "Lamp and sun scatter in fog",
+    "file": "native/eo-render/src/lit_fog.wgsl"
+   },
+   {
+    "id": "glass-order",
+    "label": "Glass sort",
+    "does": "CPU order, GPU places commands",
+    "file": "native/eo-render/src/glass_runs.rs"
+   },
+   {
+    "id": "pane-weather",
+    "label": "Window weather",
+    "does": "Rain and fog on panes",
+    "file": "native/eo-render/src/pane_weather.wgsl"
+   },
+   {
+    "id": "reflect-pyramid",
+    "label": "Reflection pyramid",
+    "does": "Mips of history with Hi-Z",
+    "file": "native/eo-render/src/sky_reflect.rs"
+   },
+   {
+    "id": "far-city-rays",
+    "label": "Far city for mirrors",
+    "does": "Boxes in the ray scene",
+    "file": "native/eo-render/src/reflected_city.rs"
+   },
+   {
+    "id": "temporal-resolve",
+    "label": "Temporal resolve",
+    "does": "TAA/TSR, reads shadows, fog, velocity",
+    "file": "native/eo-render/src/sky_resolve.wgsl"
+   },
+   {
+    "id": "cmaa2",
+    "label": "CMAA2",
+    "does": "Spatial AA fallback with no history",
+    "file": "native/eo-render/src/cmaa2.wgsl"
+   },
+   {
+    "id": "leaf-fall",
+    "label": "Falling leaves",
+    "does": "Stateless leaf particles",
+    "file": "native/eo-render/src/props_leaf_fall.wgsl"
    }
   ],
   "edges": [
@@ -196,6 +268,72 @@
     "to": "refl",
     "rel": "feeds",
     "why": "lit hits and lamps"
+   },
+   {
+    "from": "far-shadow-rings",
+    "to": "sun-cascades",
+    "rel": "feeds",
+    "why": "takes over past the cascades"
+   },
+   {
+    "from": "far-shadow-rings",
+    "to": "lit-fog",
+    "rel": "feeds",
+    "why": "sun visibility for god rays"
+   },
+   {
+    "from": "sun-cascades",
+    "to": "lit-fog",
+    "rel": "feeds",
+    "why": "near sun visibility"
+   },
+   {
+    "from": "lamp-shadow-atlas",
+    "to": "lit-fog",
+    "rel": "feeds",
+    "why": "lamp visibility in fog"
+   },
+   {
+    "from": "lit-fog",
+    "to": "temporal-resolve",
+    "rel": "feeds",
+    "why": "added before history clipping"
+   },
+   {
+    "from": "rt-sun-shadow",
+    "to": "sun-cascades",
+    "rel": "checks",
+    "why": "replaces their term, falls back for leaf crowns"
+   },
+   {
+    "from": "far-city-rays",
+    "to": "glass-order",
+    "rel": "feeds",
+    "why": "what mirrors see far away"
+   },
+   {
+    "from": "reflect-pyramid",
+    "to": "temporal-resolve",
+    "rel": "streams",
+    "why": "built from resolved history"
+   },
+   {
+    "from": "glass-order",
+    "to": "temporal-resolve",
+    "rel": "feeds",
+    "why": "mirror hit distance for reprojection"
+   },
+   {
+    "from": "pane-weather",
+    "to": "glass-order",
+    "rel": "configures",
+    "why": "water on the drawn panes"
+   },
+   {
+    "from": "temporal-resolve",
+    "to": "cmaa2",
+    "rel": "configures",
+    "why": "CMAA2 is the no-history option"
    }
   ]
  },
@@ -556,24 +694,351 @@
    "file": "native/eo-render/src/light_field/history.wgsl",
    "line": 31,
    "value": 2
+  },
+  {
+   "title": "Far sun shadows: two cached rings drawn a quarter a frame",
+   "kind": "technique",
+   "text": "Past the cascades use ring 1 (2 km across at street level) and ring 2 (to the far plane), 4096 px Depth16 each, with a front and a back layer. A redraw fills the back in 2x2 scissored tiles, one tile a frame, culled per tile, then swaps. Redraw only when the sun turned 0.05 degree (about every 12 s at their clock) or the camera moved 0.125 of the radius; restart a redraw under way past 0.5 of the radius or 2 degrees. Fade by distance from 0.6 of 0.875 R to 0.875 R, centred on the eye, so a re-centre never steps.",
+   "why": "City-scale sun shadows at near-zero cost on most frames.",
+   "how_to_check": "Count tiles drawn while standing still: zero. Walk: no line or pop at the ring edge.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/far_shadow.rs",
+   "line": 110,
+   "value": 5
+  },
+  {
+   "title": "Cached lamp shadows: few new maps a frame, few redrawn",
+   "kind": "technique",
+   "text": "Street lamps get 512 px tiles in one Depth16 atlas, at most 48. A lamp keeps its tile and its map while it stays selected; at most 2 new maps are drawn a frame, nearest first. Only the 4 nearest lamps are redrawn every frame with cars and people, plus up to 8 headlight vehicles. Lamp cone 72 degrees from straight down, near 0.25 m, receiver bias 0.04 m plus 1.5 texels along the normal, 4 taps at 0.75 texel, rim fade from 0.85.",
+   "why": "Hundreds of lamps cannot each redraw a shadow map.",
+   "how_to_check": "Turn in place under lamps: new-map count never passes 2 a frame and settles to 0 when still.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/light_shadow.rs",
+   "line": 21,
+   "value": 4
+  },
+  {
+   "title": "Give the first cascades to what is near the lens",
+   "kind": "technique",
+   "text": "Three 3072 px cascades to 160 m normally use a half log, half uniform split. With a walker in shot the first two cascades end at 7.5 and 28.2 m (5 mm a texel on the body instead of 20 mm); with the player's car 12 and 28.2 m (8 mm); from a driver's seat 3.5 and 22 m (3 mm on the dash). The cost: beyond 28 m the street gets 12 cm a texel instead of 5 cm.",
+   "why": "Blocky self-shadows on the character the player looks at.",
+   "how_to_check": "Third-person close-up: sleeve shadow on the back has no blocks.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-look/src/shadow.rs",
+   "line": 70,
+   "value": 4
+  },
+  {
+   "title": "Micro-shadow: let the AO map darken low direct light",
+   "kind": "technique",
+   "text": "Multiply sun diffuse and specular by saturate(|n.l| + 2*ao^2 - 1) (Chan 2018). Open surfaces keep all light; mortar joints and paver gaps lose grazing light. Use scan AO divided by the set's mean (measured means: worn asphalt 0.64, red brick 0.91), never screen-space AO, and not where a height march already shadows.",
+   "why": "Under a low sun crevices stay as bright as faces.",
+   "how_to_check": "Low sun on brick: joints darken, a flat road does not.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/micro_shadow.rs",
+   "line": 15,
+   "value": 4
+  },
+  {
+   "title": "Sort glass by nearest point, then fix wide panes by their plane",
+   "kind": "technique",
+   "text": "Draw blended panes farthest first by the squared distance from eye to the nearest point of the glass, not the centre; skewed panes get a box turned about the vertical per separate piece (welded at 1 mm). A nearest point still fails for a long pane, so wide flat pieces within 40 m also order every pane they cover on screen by which side of their plane it is on (at most 10,000 pairs, about 0.1 ms), by topological sort with cycle counting. Equal keys sort by object id so order never flickers.",
+   "why": "Windows seen at an angle blend in the wrong order.",
+   "how_to_check": "Long shopfront at a shallow angle with small objects behind its far end.",
+   "engines": "any forward renderer",
+   "file": "native/eo-render/src/glass_runs/order.rs",
+   "line": 3,
+   "value": 4
+  },
+  {
+   "title": "Reproject a window's reflection by its mirror image, not the pane",
+   "kind": "technique",
+   "text": "In TAA, the reflection in glass moves like its mirror image, which lies on the eye ray at pane distance plus reflection hit distance. Reproject that point with the previous matrix and keep two history candidates (surface and mirror); pick by closeness to the current colour, and drop both when the smaller squared error passes 0.0025-0.04. Skip when the eye only rotated.",
+   "why": "A street reflected in a window trails for a dozen frames while walking.",
+   "how_to_check": "Walk past a traced window: the reflected tree does not smear.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_resolve.wgsl",
+   "line": 56,
+   "value": 4
+  },
+  {
+   "title": "Widen the history clip box for still pixels, tighten for motion",
+   "kind": "number",
+   "text": "Variance clipping in YCoCg with Karis range compression: box half-width 1.85-2.0 standard deviations when still, 0.95 by 1.2 px/frame of motion, 0.72 for moving objects or disocclusion. Blend weight 0.06 still up to 0.35, scaled by 1/(1+0.65*relative luma change) when still. A 1.25 still box clips thin wires and frond tips back to whichever side the sample fell.",
+   "why": "Stair steps on sub-pixel edges versus ghosting.",
+   "how_to_check": "Still camera on wires: smooth after ~16 frames; walking figure: no trail.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_resolve.wgsl",
+   "line": 27,
+   "value": 4
+  },
+  {
+   "title": "Reprojecting with an unjittered matrix blurs still pictures",
+   "kind": "trap",
+   "text": "The pixel shows a jittered point but the previous view-projection is unjittered, so the history is read about half a pixel off at a random offset each frame even when nothing moves. Fix: take the difference of the previous and current unjittered projections of the same point and add it to the pixel's uv.",
+   "why": "Permanent softness that looks like a filter problem.",
+   "how_to_check": "Still camera: sharpness with TAA equals a supersampled reference.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_resolve.wgsl",
+   "line": 2402,
+   "value": 4
+  },
+  {
+   "title": "A foot leaving still ground keeps its old picture",
+   "kind": "trap",
+   "text": "After a shoe or door moves off static ground, depth and velocity at that pixel are the ground's and correct, so nothing rejects the stale history for about a second when the camera is still. Fix: write a 'a mover wrote this' mark in the confidence buffer (lock channel = 1) and force disocclusion when it is found where no mover is in the 3x3.",
+   "why": "Ghost feet and doors with a still camera.",
+   "how_to_check": "Still camera, walker crossing: no lingering dark prints.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_resolve.wgsl",
+   "line": 2049,
+   "value": 4
+  },
+  {
+   "title": "Falling leaves with no state: share = rate x cycle / (slots x odds)",
+   "kind": "technique",
+   "text": "Each instance is a slot with a 14-26 s cycle hashed from instance id and cycle number. It picks one of at most 64 nearby trees with probability 1/sqrt(n) for the nearest (index = n*u^2) and then shows a leaf with chance rate*cycle/(slots*odds), so each tree sheds at its real rate whatever the slot count. Fall 0.8-1.5 m/s, drift 0.25-2.6 m/s with wind, rest 6-14 s; 55% flutter, 30% tumble, 15% spin. Release at least 2.4 m above ground.",
+   "why": "Particles with no buffers, deterministic for captures.",
+   "how_to_check": "Same clock gives the same frame; count leaves per tree per minute against its rate.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/props_leaf_fall.wgsl",
+   "line": 169,
+   "value": 4
+  },
+  {
+   "title": "Motion blur: dilate velocity at edges and spare the followed car",
+   "kind": "trap",
+   "text": "The blurred picture is resolved over jitter but depth and velocity are not, so a silhouette pixel takes the road's speed and a driven car's edge smears into scraps: take velocity from the nearest of the 3x3. Mark whether a speed is the object's own in the low bit; a followed car (own, under 0.5 px) takes nothing from the ground streaming past and gives it no colour. Clamp to 20 px at 1080p, zero on camera cuts, and use up to 14 taps a side so steps stay about 1.5 px.",
+   "why": "Broken car edges and checker patterns under a chase camera.",
+   "how_to_check": "Follow a car at speed: sharp silhouette, no dots along its shadow.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/motion_blur.wgsl",
+   "line": 85,
+   "value": 4
+  },
+  {
+   "title": "Light clusters filled by atomic append change their set every frame",
+   "kind": "trap",
+   "text": "When a cluster can keep only 32 lights and threads append in race order, the kept 32 differ frame to frame and run to run: lamps flicker. Fix: rank all frame lights by distance to the eye with ties broken by position, kind, intensity and slot, then write each cluster list in that order with a prefix sum per 64-light chunk. Shop and accent lights rank after all street lamps and headlamps by adding a large offset to their distance.",
+   "why": "Stable lighting and repeatable captures.",
+   "how_to_check": "Read back one crowded cluster list in two frames with a still camera: same order.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/light_shadow.wgsl",
+   "line": 10,
+   "value": 3
+  },
+  {
+   "title": "One stray vertex far underground killed city shadows",
+   "kind": "trap",
+   "text": "The far ring's radius and depth range came from the lowest and highest point of every object. A station model with escalator joints at y = -1704 m made every aerial view pick the far-plane ring and the city's shadows faded. Fix: take the floor from the terrain's lowest point, not from any object.",
+   "why": "A scene-wide bound is only as good as its worst mesh.",
+   "how_to_check": "Print the scene height range at load; fail if far outside the terrain.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/far_shadow.rs",
+   "line": 294,
+   "value": 3
+  },
+  {
+   "title": "Shadow ring radius grows with eye height, with hysteresis",
+   "kind": "number",
+   "text": "Ring 1 radius is 1000 m at street level and doubles each time eye height doubles past 150 m (about 6.7 times the height), capped at the far plane and snapped to it within 90%. Each step needs 10% hysteresis either side. The box is fitted in light space, centre snapped to whole texels, depth reach = height / sin(sun altitude), capped at 8000 m with altitude floored at 2 degrees.",
+   "why": "Views from towers keep resolvable shadows without redraw ping-pong.",
+   "how_to_check": "Hover at a step height: no repeated redraws.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-look/src/shadow.rs",
+   "line": 370,
+   "value": 3
+  },
+  {
+   "title": "Snap the light-space depth origin, not only the texel grid",
+   "kind": "technique",
+   "text": "With 16-bit shadow depth, snapping x and y to texels is not enough: as the camera moves, the depth of each point shifts by a fraction of one depth step. Round the light-space depth origin up to a multiple of 64 depth steps (about 0.3-0.5 m) so each still point keeps the same fraction.",
+   "why": "Removes shimmer of bias-marginal pixels while walking.",
+   "how_to_check": "Bounce the camera over a still scene and diff the shadow term.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-look/src/shadow.rs",
+   "line": 277,
+   "value": 3
+  },
+  {
+   "title": "Shadow bias pair computed from texel size and worst slope",
+   "kind": "number",
+   "text": "Protect receivers up to phi = clamp(max(55, 90 - sun altitude), ..75) degrees. Required depth error = 0.5 tan(phi) texels. Normal offset in texels = min((required - 0.25)/cos phi, (1.5 - required)/(1 - cos phi)); depth pull-back = max(0.25, required - offset*cos phi) texels. Multiply both by the texel's world size.",
+   "why": "One formula keeps acne and peter-panning in bounds for every cascade and ring instead of hand-tuned constants.",
+   "how_to_check": "Post on flat ground at low sun: no stripes, shadow gap under 1.5 texels.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-look/src/shadow.rs",
+   "line": 137,
+   "value": 3
+  },
+  {
+   "title": "A plain-glass shader halves the transparent pass",
+   "kind": "number",
+   "text": "Of 1,833 panes in San Francisco 1,825 are plain glass, yet all paid for one shader that handles signs, rails and textured sheets. A specialised plain shader does the same sums in about half the time (the author's figure). Since blended panes cannot be batched by shader, a small compute kernel writes each indirect command to its sorted place and neighbours with one shader become one draw.",
+   "why": "Specialise the common transparent case and keep sort order.",
+   "how_to_check": "Time the see-through pass with and without; images identical.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/glass_runs.rs",
+   "line": 6,
+   "value": 3
+  },
+  {
+   "title": "Per-pixel history confidence and thin-detail lock",
+   "kind": "technique",
+   "text": "A two-channel buffer keeps sample confidence (adds sample weight/10, decays with motion, disocclusion, reactivity) and a lock that grows by 0.18 and decays by 0.92 on still high-contrast pixels. Blend weight = max(base, min(w/(n+w), 0.85) during warm-up); the lock widens the clip box from about 1.65 to 1.85 and cuts the weight to 0.65. Current colour is rebuilt from 9 samples with exp(-2.29 d^2) Blackman-Harris weights, depth-edge and luma weighted.",
+   "why": "Upscaling keeps thin wires without ghosting.",
+   "how_to_check": "Debug-view lock: lit on wires and railings, black on moving objects.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_resolve.wgsl",
+   "line": 2117,
+   "value": 3
+  },
+  {
+   "title": "Tell one-pixel fireflies from rain streaks by z-score",
+   "kind": "technique",
+   "text": "In reactive pixels (water, rain) a lone bright pixel in a 3x3 has z = sqrt((9-k)/k): 2.8 for one pixel, 1.9 for two, at most 1.4 for streaks of three or more. So damp the reactive weight with smoothstep(1.5, 2.05, z) and keep streaks untouched.",
+   "why": "White sparkles on water without smearing rain.",
+   "how_to_check": "Grazing choppy water: no single-pixel flashes.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_resolve.wgsl",
+   "line": 163,
+   "value": 3
+  },
+  {
+   "title": "Ray-traced sun shadow: short history for close blockers",
+   "kind": "technique",
+   "text": "One ray per half-res pixel over the 0.5334 degree sun disc (interleaved gradient noise plus R2 shift). History is clamped to mean +/- 1.5 sigma within min/max, capped at 3 frames for blockers within 2 m and up to the full cap past 12 m, and at 3 under motion above 1-8 px. Two a-trous passes widen only with blocker_distance*tan(0.267 deg) in pixels, so contacts stay sharp.",
+   "why": "Ghost shadows from walkers and cars.",
+   "how_to_check": "Walking person at noon: no trail, soft far-building edges.",
+   "engines": "hardware ray tracing",
+   "file": "native/eo-render/src/rt_shadow.wgsl",
+   "line": 538,
+   "value": 3
+  },
+  {
+   "title": "Keep thin shadow lines dark through half resolution",
+   "kind": "technique",
+   "text": "A pole or railing shadow under 4 full-res pixels wide averages to faint grey and the sign looks detached from its post. Trace the other 3 pixels of the quad where visibility varies; if a texel is lit within two texels on both sides of a row, column or diagonal, push its value 85% toward the darkest sample.",
+   "why": "Half-resolution shadows lose posts and wires.",
+   "how_to_check": "Sign post shadow stays as dark as a wall shadow.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/rt_shadow.wgsl",
+   "line": 327,
+   "value": 3
+  },
+  {
+   "title": "Rain on glass: fade drop shapes into mean coverage by pixel size",
+   "kind": "technique",
+   "text": "Window water is computed per sheet in metres: wall rain from ISO 15927-3 (wind into the wall, rain rate, height), drier top under the window head, two bead sizes with at most one drop per cell, and runs that stick and slip (position f - 0.9 sin(wf)/w). Drops are drawn only while the pixel is under about 0.25-0.6 of a cell; beyond that the same cover becomes a mean share in uneven streaks, so far glass neither sparkles nor loses wetness.",
+   "why": "Procedural rain on thousands of windows without textures or aliasing.",
+   "how_to_check": "Zoom out in rain: no shimmer, same overall brightness.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/pane_weather.wgsl",
+   "line": 245,
+   "value": 3
+  },
+  {
+   "title": "Far city in reflections as boxes on a separate ray mask",
+   "kind": "technique",
+   "text": "The detailed traced scene reaches 420 m (380 m along a ray); beyond it buildings were soft lumps of a 9 m height field. All far building boxes already exist, so keep them in the acceleration structure to 1500 m under their own instance-mask bit that only mirror rays ask, after they leave the detailed scene (16 m overlap). Shadow and bounce rays ignore them.",
+   "why": "Glass towers and water mirror a believable skyline.",
+   "how_to_check": "Mirror facing downtown shows window grids, not blobs.",
+   "engines": "ray tracing",
+   "file": "native/eo-render/src/reflected_city.rs",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "Screen reflections read a blurred mip chain of history",
+   "kind": "technique",
+   "text": "A few jittered taps of the last frame leave speckle from tail lamps and lit windows. Build 7 halvings of each history with a 13-tap mean and sample at the roughness lobe's footprint (levels 1-5). Store Hi-Z in the alpha so the march skips cells in about a third of the steps.",
+   "why": "Noisy glossy reflections at night.",
+   "how_to_check": "Wet road with lamps: no speckle, stable.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/sky_reflect.rs",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "Read a tower's glass grid from its own facade parts",
+   "kind": "technique",
+   "text": "A tower's glass is one sheet per facade, so a shader that counts 3.6 m storeys and 1.5 m panes from the world origin draws ceilings and blinds across the real panes. At load, find the thin strips that run across most of the facade: horizontal ones are floor bands, vertical ones are mullions. Store that grid in a per-facade row and let the glass shader index it.",
+   "why": "Interior mapping and reflections line up with the modelled facade.",
+   "how_to_check": "Blinds and ceilings stop at the real floor bands on several towers.",
+   "engines": "procedural facades",
+   "file": "native/eo-render/src/tower_glass.rs",
+   "line": 6,
+   "value": 3
+  },
+  {
+   "title": "A cached depth map is only valid with the range it was drawn with",
+   "kind": "trap",
+   "text": "A lamp tile stores linear depth between near and the light's reach. The same luminaire can get another reach when a different emitter ranks first, and the old depth then decodes wrongly. The tile is kept only if the stored near/far pair equals the new one; mismatches are retired at once, even if the budget cannot redraw them this frame.",
+   "why": "Avoids wrong shadows from reused cache tiles.",
+   "how_to_check": "Change a lamp's range while it holds a tile: it must redraw, not stretch.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/light_shadow.wgsl",
+   "line": 497,
+   "value": 2
+  },
+  {
+   "title": "Invalidate only the shadow pages under vertices that moved",
+   "kind": "technique",
+   "text": "A vertex rewrite (door, lift, gate) drops only static shadow pages under the old and new places; a write with identical places (colour change) or a texture or record upload drops none. Since a write names vertices, not triangles, widen the box by the longest diagonal ever seen for that range.",
+   "why": "Streaming and small animations were wiping the whole shadow cache.",
+   "how_to_check": "Open one door: redrawn page count is small and its shadow is right.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/shadow_local.rs",
+   "line": 12,
+   "value": 2
+  },
+  {
+   "title": "A far lamp in fog is held to its froxel's size",
+   "kind": "technique",
+   "text": "Fog froxels aligned with the light clusters, log depth, jittered and blended with history. Each lamp uses window (1-(d/r)^4)^2 over max(d^2, rmin^2), rmin = max(froxel size, 0.42 m), extinction along the light path reduced by (1-g), a fade within 0.45-2 m of the eye, and a phase cap of 10.5. The lobe broadens with optical depth and the same lamp shadow map multiplies it.",
+   "why": "Volumetric lamp glow without fireflies or light through walls.",
+   "how_to_check": "Fog night: halo stable while walking, no bright froxels.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/lit_fog.wgsl",
+   "line": 548,
+   "value": 2
+  },
+  {
+   "title": "Window fog from a dew-point margin, starting at the edges",
+   "kind": "technique",
+   "text": "Condensation shows where the indoor air's dew point exceeds the inner face temperature t_room - (t_room - t_out)*r_in/(r_in + r_glass + r_out). Use a lower glass resistance at the spacer rim and a higher surface resistance in still corners, so fog starts at the bottom edge and corners; over 2 K excess, runs clear tracks. Room use (food shop, office, damp room) sets the moisture.",
+   "why": "Weather-driven window fog without authored masks.",
+   "how_to_check": "Cold humid morning: restaurants and kitchens fog, offices barely.",
+   "engines": "any engine with custom passes",
+   "file": "native/eo-render/src/pane_weather.wgsl",
+   "line": 266,
+   "value": 2
   }
  ],
  "not_read": [
   {
-   "what": "native/eo-render/src/cluster_geometry/nanite_pages/, native/eo-render/src/lumen/, native/eo-render/src/rigid_vegetation/assembly/",
-   "why": "Unreal EULA code; only recorded that it exists"
+   "what": "look.rs, look_light.wgsl, draw.wgsl, cc0.wgsl",
+   "why": "very large core shaders; only the pieces seen through other files"
   },
   {
-   "what": "native/eo-render/src/rigid_vegetation (other files), light_field support/posed/sampling, rt_reflect.rs and waves, most of restir_di",
-   "why": "budget; sampled or unopened"
+   "what": "rt_reflect.wgsl/.rs, rt_gi, rt_scene, radiance_cache rest, ambient, probe_grid, surfaces_ao_gi",
+   "why": "budget; only the top of radiance_cache read"
   },
   {
-   "what": "native/eo-render/src/lawn_blades.rs and older tuft shaders, cluster_draw brick/raster files, tests",
+   "what": "virtual_shadow*, shadow_bounds/keep, light_shadow_draw and casters",
    "why": "budget"
   },
   {
-   "what": "native/README.md outside the sections on switches, draw lists, tiers, budget and known issues",
+   "what": "lumen/ (includes a probe direction jitter method), rigid_vegetation/ (a wind response method exists there)",
+   "why": "Unreal-derived or EULA folder; method only"
+  },
+  {
+   "what": "cmaa2.wgsl rest, cine_post, dof, motion_blur, metalfx, pane_weather.wgsl rest, tower_glass, window_*",
    "why": "budget"
+  },
+  {
+   "what": "far_canopy.wgsl, hlod_trees, people_hero_hair, agents car glass",
+   "why": "budget or read by earlier readers"
   }
  ]
 }

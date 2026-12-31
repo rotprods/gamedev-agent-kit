@@ -1,11 +1,12 @@
 # Trees, grass and plants that hold near and far
 
-Why game plants look fake, what to change first, and how to keep one plant the same plant at every distance. For rock,
+Why game plants look fake, what to change first, and how to keep one plant the same at every distance. For rock,
 water and offline scenes see [natural places](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/natural-places.md).
 Far levels of a whole district are in [cities and streets](cities-and-streets.md).
+Noise, normals and texture checks are in [textures from formulas](textures-from-formulas.md).
 
 **How far to trust it.** We built and ran none of this: all of it was read. The main source is Earth Online, a city game in
-Rust and wgpu: its vegetation plan, which audited its own trees against photographs, and its impostor and lawn code.
+Rust and wgpu: its vegetation plan, which audited its own trees against photographs, and its asset scripts and drawing code.
 
 | Mark | Meaning |
 |---|---|
@@ -29,8 +30,7 @@ Short of time: do steps 1 to 3 below, then look.
 ## Find the fault first
 
 Do not start with colour. In the source project, colour and exposure switches moved the vegetation score by at most
-0.25 of 5, and its own trees still looked computer made in an offline path tracer: the fault was the shape of the asset
-(reported).
+0.25 of 5, and its trees still looked computer made when path traced: the fault was the shape (reported).
 
 | Fault | Number found in that game | In photographs or survey (all reported) |
 |---|---|---|
@@ -42,10 +42,13 @@ Do not start with colour. In the source project, colour and exposure switches mo
 
 Blade width depends on species and mowing. Measure your target lawn from a photo with a ruler in it.
 
+**Asset or shader?** Path trace the game's own tree with its leaf constants, sun and sky, from the same camera (read). If it
+reads as a photo there, fix the real-time shading. If not, fix the asset.
+
 ## Order of work
 
 1. Take matched captures of the fixed cameras and note the frame time.
-2. Sky light and shadow under crowns. A good tree on badly lit ground still looks false.
+2. Sky light and shadow under crowns. A good tree on badly lit ground looks false.
 3. Far crowns that match near ones.
 4. Real sizes, spacing and variety, from a survey if you have one.
 5. One good near tree, judged alone.
@@ -54,8 +57,8 @@ Blade width depends on species and mowing. Measure your target lawn from a photo
 
 ## Leaf material
 
-One two-sided leaf model at every distance, grass included: rough dielectric front, diffuse back, light through the
-leaf, and one shadow term that knows about it. Two different leaf shaders make the level switch visible (read, plan).
+One two-sided leaf model at every distance, grass included: rough dielectric front, diffuse back, light through the leaf,
+one shadow term that knows about it. Two leaf shaders make the level switch visible (read, plan).
 
 | Value (linear red, green, blue) | Start | Mark |
 |---|---|---|
@@ -64,18 +67,63 @@ leaf, and one shadow term that knows about it. Two different leaf shaders make t
 | Dry grass, reflected | 0.44, 0.33, 0.22 | reported by the plan |
 | Index of refraction; roughness | 1.4 to 1.5; 0.08 to 0.5 by species | idea |
 
+**Measured spectra** (read): reflectance from an integrating sphere includes the gloss off the wax. Your specular adds it
+again, so the leaf looks pale and grey. Subtract it from each linear channel. Leave transmission alone.
+
+```
+gloss  = ((n - 1) / (n + 1))^2       0.0307 for index n = 1.425 (computed)
+albedo = measured - gloss           (leaf-clip readings need less)
+```
+
 - Light that bounces between leaves returns green: the plan estimates about 25 % extra in green against 8 to 11 % in red
   and blue (idea).
-- Store for each leaf group how much sky it sees and how deep it sits in the crown. Carry the same two values into
-  cards, far pictures and ground shade. This gives the dark inside and bright top.
+- Store per leaf group how much sky it sees and how deep it sits. Carry both into cards, far pictures and ground shade:
+  that gives the dark inside and bright top.
 - If crowns turn black, fix sky light and transmission before you raise albedo.
 
 ## Shape
 
-- Vary height, spread, lean and pruning first. Grow leaves on twigs, not on a crown shell.
+- Vary height, spread, lean and pruning first. Leaves grow on twigs, not on a crown shell.
 - Trunk that swells at the foot, forks, dead stubs, gaps in the crown.
 - Bark coordinates in metres along and around the branch, so bark never stretches.
 - No leaf without a twig. Join branches into one surface.
+- A wide crown needs more lobes (leaf clumps), or they stand apart as balls (read): lobe radius at least 0.2 of the crown's
+  half-width, lobe discs adding to 1.6 times the crown's disc, at most 40 lobes. Look from the side for sky gaps.
+
+**Sizes from a city tree list** (read):
+
+- Histogram the trunk diameters first. In one list the commonest, 3 inches, was a placeholder.
+- Size such a tree from its planting age in a growth database. Planted over 8 years ago: take the median of at least 3
+  measured trees of its species within 100 m.
+- Cap borrowed growth curves at the species' published size.
+
+### Is the crown full enough?
+
+```
+fill = pixels of leaf and wood / pixels inside the crown outline       gaps under 50 cm closed
+```
+
+Render two orthographic side views 90 degrees apart, 2 cm a pixel, leaves cut by alpha. Targets from a 2018 study of
+photographed trees, as the source's script quotes it (reported): light crowns 0.76, medium 0.83, dense 0.88, all 0.83. Run it
+on every level of detail: the values should stay together.
+
+## Leaf maps and cards
+
+- **Turn every leaf before you bake a spray to a card** (read). Flat leaves read as one stamp. The source rolls each about
+  its midrib up to 55 degrees, tips it out of the plane, varies tone 20 % either way, yellows one in 7, drops one in 12, and
+  draws cards at 0.7 size, twice as many. Orbit: leaves should catch light one by one.
+- **Cup a flat leaf** (read). Solve `laplacian(h) = -1` inside the outline, `h = 0` on the edge, coarse to fine (32, 64,
+  128 px), then scale the peak to 1 and make the normal map from it. Light it at a grazing angle.
+- **Details under a texel: keep the mean, not the size** (read).
+
+```
+half_drawn = max(half, 0.6 px)      vein strength x min(1, half / half_drawn)
+d_drawn    = max(d, 3 px)           dot strength  x (d / d_drawn)^2
+alpha_new  = sqrt(alpha^2 + v)      v = blurred slope variance of the lost bumps
+half = true half width of a vein, d = true width of a dot, alpha = specular roughness (often the slider squared)
+```
+
+  Compare mean colour and roughness between bake sizes.
 
 ## Levels of detail
 
@@ -103,19 +151,17 @@ or leaves look like plates (idea, plan).
 | An impostor blends views and then tests the blend at 0.5 | See below |
 | Leaves are dropped and the rest do not grow | Keep the area (above) |
 
-The second cause is the subtle one. Where two views disagree, the blended alpha often fails the test, so the outline
-erodes. The source plan reports that 41 to 60 % of the outline survived. The code has two answers (read):
+The second is subtle: where two views disagree, the blended alpha often fails the test. The source plan reports that only 41
+to 60 % of the outline survived. The code has two answers (read):
 
 - **Default:** the blend weights are squared and normalised, so the nearest view leads the outline. The pixel is still
   one test on the blended alpha.
-- **Optional switch, off by default:** test each view alone, then let the pixel pass with a dithered probability equal to
-  the weighted share of views that passed. Over an area this keeps the mean coverage of the views. Where all views agree
-  there is no noise. It adds no pixel outside every view. It relies on temporal anti-aliasing or distance to hide the
-  dither. Nobody showed us a picture of it.
+- **Optional switch, off by default:** test each view alone, then pass the pixel with a dithered probability equal to the
+  weighted share of views that passed. It keeps the mean coverage over an area, adds no noise where all views agree and no
+  pixel outside every view. It needs temporal anti-aliasing or distance to hide the dither. We saw no picture of it.
 
-The same mipmap code does more than keep coverage: from level 1 on it pushes coverage up towards 85 % of the crown's
-footprint at the smallest level, because a real distant crown reads as solid (read). This is a look choice. Compare it
-with your photos.
+The same code also pushes coverage up from mip 1 on, towards 85 % of the crown's footprint at the smallest level, because a
+real distant crown reads as solid (read). This is a look choice: compare with your photos.
 
 ### Impostor settings that the source runs with (read)
 
@@ -129,11 +175,11 @@ with your photos.
 | Padding | sample clamped half a texel inside each view, so neighbours do not bleed |
 | Memory | about 0.41 MB a form with BC7 compression; 44.7 MB for 108 forms (reported) |
 
-64 px suits a tree seen from about 200 m: a 10 m tree is then about 58 px high at 1080p with a 50 degree view (our
-arithmetic). For a tree the camera approaches or circles, use larger views or switch farther out.
+64 px suits about 200 m: a 10 m tree is then about 58 px high at 1080p with a 50 degree view (computed). Where the camera
+approaches or circles, use larger views or switch farther out.
 
-**Check the switch** from eight directions at three heights: covered area within 3 %, lightness within 0.02 in Oklab,
-outline overlap at least 0.9 (idea, plan).
+**Check the switch** from eight directions at three heights: area within 3 %, Oklab lightness within 0.02, outline overlap
+at least 0.9 (idea, plan).
 
 ### Build an octahedral impostor
 
@@ -165,33 +211,31 @@ d = unit direction from object to camera, y up; N = views per side; i, j = view 
 **Check:** orbit a card that you moved 50 m away, turned and scaled. With odd `N` look straight down: the Three.js library
 can turn the top view 90 degrees (worked out from code). Colour each view differently and look for bleed from 200 m.
 
-The Three.js library (version 0.0.1) has no parallax or depth write. The Godot plugin is for Godot 3, not 4 (our knowledge).
+The Three.js library (0.0.1) has no parallax or depth write. The Godot plugin is for Godot 3, not 4 (our knowledge).
 
 ## Trees far away
 
-- **Who gets a card:** decide by size, not by name. Earth Online: any plant still over 8 pixels on screen where its mesh
-  stops, with the card's alpha matched to the mesh's coverage per view and mip (read).
-- **A wood hides less than it seems** (read, nanolize): a level sight line stops after `1 / (density * width)` m on average
+- **Who gets a card:** decide by size, not name: any plant still over 8 pixels on screen where its mesh stops, its card's
+  alpha matched to the mesh's coverage per view and mip (read).
+- **A wood hides little** (read, nanolize): a level sight line stops after `1 / (density * width)` m on average
   (trunks per m², trunk width in m): 60 m at 0.048 and 0.35 (computed). Back a shallow wood with something dark.
 
 ## Shadow and shade
 
-- Every plant casts at every distance. The plan's near casters are opaque leaf proxies: half the leaves, 4 triangles each
-  (idea). Far casters use the impostor's coverage.
-- The sun's disc blurs an edge by about 9 mm per metre along the ray (geometry). One fixed blur radius gives hard
-  shade at low sun.
-- Darken sky light under crowns, not only the sun. A coarse map of crown cover that ground, walls, grass and people read
-  does this.
+- Every plant casts at every distance: near, opaque proxies with half the leaves at 4 triangles each (idea, plan); far, the
+  impostor's coverage.
+- The sun's disc blurs an edge by about 9 mm per metre of ray (geometry): one fixed radius is too hard at low sun.
+- Darken sky light under crowns too, with a coarse crown cover map that ground, walls, grass and people read.
 - Let grass take its shadow from the ground at its root. Otherwise blades go black on lit ground.
 
 ## Lawn and ground cover
 
-- At 1080p one pixel covers about 1 mm per metre of distance, so a 3 mm blade is thinner than a pixel beyond 3 m. Keep
-  true width to about 4 m, then fewer and wider blades, at most about four times (idea).
+- At 1080p a pixel covers about 1 mm per metre of distance: a 3 mm blade is under a pixel beyond 3 m. Keep true width to
+  about 4 m, then fewer and wider blades, at most about four times (idea).
 - The floor shows between blades. The plan calculates about 78 % of pixels 1 m ahead even at 2,000 blades per m². Give
   the floor its own material: thatch, soil, dead blades.
 - Clump: shared height, lean and colour per clump, small changes per blade.
-- Store the distance to the nearest edge, so growth thins and browns by paths and kerbs.
+- Store the distance to the nearest edge: growth thins and browns by paths and kerbs.
 - Bake the far ground material from the same generator, so near and far agree.
 
 ### Thin the blades without popping
@@ -219,12 +263,12 @@ give all the area back (40 % of the coverage is left at 14 m, without the pixel 
 
 ## Wind
 
-- One wind field for trees, shrubs, grass and litter. A gust crosses the scene as a front. If each plant has its own
-  random shake, it looks like electricity.
+- One wind field for trees, shrubs, grass and litter, with gusts that cross as a front. A random shake per plant looks
+  like electricity.
 - **Cheap form (read, Godot tutorial "Making trees"):** paint in vertex colour how much each part may move; in the vertex
   shader add sine offsets per axis with slightly different speeds; use world space so copies do not move in step.
-- **Better form (idea, plan):** move branches as rigid parts, at most four levels, and turn each leaf at its stalk. Free
-  vertex offsets inflate bounds and spoil cached shadows.
+- **Better form (idea, plan):** rigid branches, at most four levels, and leaves turning at the stalk. Free vertex offsets
+  inflate bounds and spoil cached shadows.
 - Far levels must move a little too, down to about 0.1 of screen height (idea). In the source game impostors did not
   move at all.
 
@@ -248,18 +292,34 @@ G = gust strength (we assume 0 to 1); n1 = noise 0 to 1; n3 = noise vector aroun
 
 - Our reading: `gain` multiplies the whole offset and the phase shifts the noise lookup. We assume `n3` runs from -1 to 1.
 - Gusts are about 25 m wide. 0.9, 2.2 and 6 are not hertz. Tilt each copy of a tree about its foot.
-- **Check in a clip, not a still:** the gust front crosses the stand downwind, trunk feet do not move, neighbours are not in
-  step.
-- **Bounds:** build them from the same terms as the motion, at the largest wind, or shadows of moving blades are clipped.
-  Add every new motion term to both (read, Earth Online's grass).
+- **Check in a clip:** the gust front crosses downwind, trunk feet stay still, neighbours are out of step.
+- **Bounds:** build them from the motion's own terms at the largest wind, or shadows of moving blades are clipped (read,
+  Earth Online's grass).
+
+## Falling leaves with no state
+
+No particle buffers, and the same clock gives the same frame (read). Each instance has a hashed cycle of 14 to 26 s, picks
+a tree, mostly a near one, and shows a leaf only by chance:
+
+```
+k      = floor(n * u^2)                       tree, 0 = nearest; n = trees listed, at most 64; u = hashed 0 to 1
+odds   = sqrt((k + 1) / n) - sqrt(k / n)      chance that tree k is picked
+chance = rate * cycle / (slots * odds)        rate = leaves a second from that tree; cycle in s
+```
+
+Computed: each tree then sheds at `rate` for any slot count, as long as `chance` stays at most 1. Release at least 2.4 m up.
+Fall 0.8 to 1.5 m/s, drift 0.25 to 2.6 m/s with the wind, rest 6 to 14 s. 55 % flutter, 30 % tumble, 15 % spin.
+
+- **Check:** count leaves per tree per minute. Computed: a 10 m fall plus rest can outlast a 14 s cycle, so watch for
+  leaves that vanish, and (idea) for jumps when the list of near trees changes.
 
 ## Cost
 
-- Nothing here is a measured frame cost. The source says that nobody has isolated what its plants cost.
+- No frame cost here is measured: the source says nobody has isolated what its plants cost.
 - Its near budget starts at about 96,000 leaves and 1.2 million triangles; three estimates ran from 0.7 to 1.8 million
-  (idea). Measure leaf throughput on your machine before you model the tree.
-- Alpha tested cards and depth writing impostors break hidden surface removal on tile based GPUs. Draw them after
-  opaque geometry and keep them small (read, plan).
+  (idea). Measure leaf throughput before you model the tree.
+- Alpha tested cards and depth writing impostors break hidden surface removal on tile based GPUs: draw them after opaque
+  geometry and keep them small (read, plan).
 
 ## When it looks wrong
 
@@ -278,28 +338,28 @@ G = gust strength (we assume 0 to 1); n1 = noise 0 to 1; n3 = noise vector aroun
 
 ## Engine notes
 
-- **Godot (read):** `StandardMaterial3D` has Alpha Scissor, documented as the choice for foliage, Alpha Hash, and alpha
-  antialiasing for both. Visibility ranges give distance levels with a fade mode.
-- **Three.js (read):** `LOD.addLevel` takes a distance and a hysteresis; the class also has a `transition` flag for
-  crossfades that materials must support. It switches by distance: compute your own if you want screen size.
+- **Godot (read):** `StandardMaterial3D` has Alpha Scissor (documented for foliage) and Alpha Hash, both with alpha
+  antialiasing. Visibility ranges give distance levels with a fade mode.
+- **Three.js (read):** `LOD.addLevel` takes a distance and a hysteresis; `transition` flags crossfades that materials must
+  support. It switches by distance: compute your own for screen size.
 - Other engines: not checked.
 
 ## Not done
 
-- No tree, lawn, impostor or wind was built or timed by us.
-- The research behind the plan's targets and leaf optics was not opened.
+- No tree, leaf map, lawn, impostor, wind or falling leaf was built or timed by us.
+- The research behind the plan's targets, leaf optics and crown fill values was not opened.
 - The source project's own visual verdict is "reject", so its plan is a diagnosis and a proposal, not a proven recipe.
 
 ## Sources
 
 | Source | Commit | Licence, read 2026-12-30 and 31 |
 |---|---|---|
-| [Earth Online](https://github.com/duolahypercho/earthonline): `Docs/VEGETATION-PLAN.md`, `native/eo-render/src/impostor_bake.rs`, `tree_impostors.wgsl`, `tree_impostors_common.wgsl`, `native/README.md` | `0293a06` | Apache-2.0 for its own code. Its foliage assembly in `rigid_vegetation/assembly/` is adapted from Unreal and is under the Unreal EULA. Map data and assets have other terms |
-| [Godot docs](https://github.com/godotengine/godot-docs): making trees, standard material, visibility ranges | `c8f2332` | see its `LICENSE.txt` |
-| [three.js](https://github.com/mrdoob/three.js): `src/objects/LOD.js` | `88a99ef` | MIT |
-| Earth Online again (lawn, cards), and nanolize (wind, scatter; read in small part) | `cef5689`, `7971439` | as above; Apache-2.0 |
+| [Earth Online](https://github.com/duolahypercho/earthonline) | `0293a06` | Apache-2.0 for its own code. Foliage assembly code from Unreal is under the Unreal EULA. Data and assets have other terms |
+| [Godot docs](https://github.com/godotengine/godot-docs) | `c8f2332` | see its `LICENSE.txt` |
+| [three.js](https://github.com/mrdoob/three.js) | `88a99ef` | MIT |
+| Earth Online again (lawn, leaf maps and colour, cards, crown fill, tree sizes, falling leaves), and nanolize (wind, scatter; read in small part) | `cef5689`, `7971439` | as above; Apache-2.0 |
 | The two impostor libraries, by agargaro and wojtekpil | `ca0046a`, `706e9a5` | MIT |
 
 This is not legal advice.
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)

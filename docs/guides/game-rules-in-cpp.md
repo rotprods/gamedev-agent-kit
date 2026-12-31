@@ -43,6 +43,7 @@ If the rule needs to ask the engine for something, stop. Add that value to the i
 With the same input, two builds can end in a different state. It breaks replays, network play and tests that
 compare a hash. The numbers and the way to avoid it are in [this
 lesson](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/game-code/fix-floating-point-options.md).
+For network play, round inputs to the form that is sent before you simulate: [several players](multiplayer.md).
 
 ## Levels of checking
 

@@ -1,0 +1,454 @@
+{
+ "topic": "ship-game",
+ "guide": "ship-a-game.md",
+ "nodes": [
+  {
+   "id": "risk:store-calendar-gates",
+   "type": "risk",
+   "label": "Store waiting times block the date",
+   "summary": "Steam, checked 2026-11-30: USD 100 per app, 21 days from payment to release for first titles, Coming Soon page at least 2 weeks, review 3 to 5 business days, tax checks 2 to 30 days. Recheck the store page.",
+   "tags": [
+    "release",
+    "steam"
+   ],
+   "aliases": [
+    "cuánto tarda publicar en steam",
+    "cuanto tarda publicar en steam",
+    "plazos para lanzar el juego",
+    "cuota de steam"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:atomic-save",
+   "type": "technique",
+   "label": "Temp file, backup and rename",
+   "summary": "Version every save; write path.tmp, rename old to path.bak, then tmp to path; load path then .bak; refuse a newer version and upgrade older ones step by step. Keep one real save per shipped version as a test.",
+   "tags": [
+    "saves",
+    "release"
+   ],
+   "aliases": [
+    "guardado seguro",
+    "que no se corrompa la partida",
+    "copia de seguridad del guardado",
+    "migrar partidas antiguas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:save-lost-or-corrupt",
+   "type": "symptom",
+   "label": "Progress lost or save will not load",
+   "summary": "After a crash, power cut or update the save is empty, truncated or refused. Check: cut the main file in half and the .bak values must load.",
+   "tags": [
+    "saves"
+   ],
+   "aliases": [
+    "se perdió la partida",
+    "se perdio la partida",
+    "partida corrupta",
+    "el guardado no carga tras actualizar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:json-int-as-float",
+   "type": "risk",
+   "label": "Godot JSON numbers come back as floats",
+   "summary": "Saved version 3 loads as 3.0, so the upgrade step is not found; integers above 2^53 change ids and seeds. Convert with int() and save big integers as text. Test with 2^60 + 1.",
+   "tags": [
+    "godot",
+    "saves"
+   ],
+   "aliases": [
+    "la versión del guardado carga como decimal",
+    "la semilla cambia al cargar",
+    "json convierte enteros en floats"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:save-file-runs-code",
+   "type": "risk",
+   "label": "A shared save can run code in Godot",
+   "summary": "str_to_var, get_var with objects, ConfigFile with objects or ResourceLoader on a replaceable .tres run scripts while loading. Load plain data only.",
+   "tags": [
+    "godot",
+    "security"
+   ],
+   "aliases": [
+    "guardado malicioso ejecuta código",
+    "guardado malicioso ejecuta codigo",
+    "cargar partidas de otros es seguro",
+    "str_to_var peligroso"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:cloud-save-overwrite",
+   "type": "risk",
+   "label": "Cloud save overwrites real progress",
+   "summary": "A failed load must never save: mark the session not loaded. Accept an upload only for the revision the game started from. Steam Auto-Cloud uploads after exit, needs quotas and keeps .tmp files out of the pattern.",
+   "tags": [
+    "saves",
+    "cloud"
+   ],
+   "aliases": [
+    "la nube borra mi progreso",
+    "steam cloud no sincroniza",
+    "guardado en la nube sobrescribe"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:binding-audit",
+   "type": "technique",
+   "label": "Audit bindings for keys and pad",
+   "summary": "A script fails when an action lacks a keyboard or pad binding, or two share an exact event, except pairs never active together. An injected action tests the handler, not the binding.",
+   "tags": [
+    "controls",
+    "testing"
+   ],
+   "aliases": [
+    "falta asignar botón en el mando",
+    "falta asignar boton en el mando",
+    "dos acciones con la misma tecla",
+    "auditar controles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:controls-broken-on-pad-or-layout",
+   "type": "symptom",
+   "label": "Keys or pad do not work for some players",
+   "summary": "WASD scattered on a French keyboard, a rebind that only works on one pad, or a menu unreachable with the pad. Bind key positions, store pad events with device -1 in Godot, and play start to quit on pad only.",
+   "tags": [
+    "controls"
+   ],
+   "aliases": [
+    "no funciona el mando",
+    "las teclas fallan en teclado francés",
+    "las teclas fallan en teclado frances",
+    "no puedo usar el menú con el mando"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:radial-dead-zone",
+   "type": "technique",
+   "label": "Radial dead zone, rescaled",
+   "summary": "If stick magnitude m <= d (start 0.2) output zero, else scale by min((m-d)/(1-d),1)^e so the rim still gives 1. Time input buffers with game time, not a wall clock.",
+   "tags": [
+    "controls",
+    "input"
+   ],
+   "aliases": [
+    "zona muerta del stick",
+    "el joystick se mueve solo",
+    "drift del mando",
+    "curva de respuesta del stick"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:text-size-and-contrast",
+   "type": "metric",
+   "label": "Text size and contrast minimums",
+   "summary": "At 1080p default text at least 26 px on TV and 18 px on PC, scalable to 200 %; contrast 4.5:1, 3:1 for large text; never colour alone. A web check at 14 px is a bug floor, not the target.",
+   "tags": [
+    "ui",
+    "accessibility"
+   ],
+   "aliases": [
+    "texto demasiado pequeño",
+    "texto demasiado pequeno",
+    "no se lee en la tele",
+    "contraste de la interfaz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:safe-area-and-screen-sweep",
+   "type": "technique",
+   "label": "Safe area and screen sweep",
+   "summary": "Fit the interface to the display safe area (Godot margins; Unity anchors from Screen.safeArea) and capture every screen at 1280x720, 2560x1080 and 1080x2340; fail a screen where no control has focus.",
+   "tags": [
+    "ui",
+    "mobile"
+   ],
+   "aliases": [
+    "el notch tapa la interfaz",
+    "interfaz cortada en móvil",
+    "interfaz cortada en movil",
+    "pantalla ultrapanorámica"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:grant-once-purchases",
+   "type": "technique",
+   "label": "Grant a purchase at most once",
+   "summary": "Give requests and purchases ids, queue store callbacks, never treat a closed advert or submitted order as done, and write receipt, grant and balance in one transaction. Test duplicate, late, pending and restart cases.",
+   "tags": [
+    "monetisation",
+    "store"
+   ],
+   "aliases": [
+    "compra que no entrega el objeto",
+    "recompensa de anuncio duplicada",
+    "compras dentro del juego",
+    "restaurar compras"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:works-in-editor-not-in-build",
+   "type": "symptom",
+   "label": "Works in the editor, fails in the build",
+   "summary": "A release export closes or misbehaves: excluded files, null calls with no log, static values that differ from a fresh start, or missing runtime DLLs. Start the shipped folder on a clean machine.",
+   "tags": [
+    "release",
+    "build"
+   ],
+   "aliases": [
+    "funciona en el editor pero no exportado",
+    "el juego compilado se cierra solo",
+    "la build no arranca en otro pc"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:godot-release-silent",
+   "type": "risk",
+   "label": "Godot release export fails silently",
+   "summary": "A method call on a null or freed typed variable closes the game with nothing in the log, other null errors run on, assert() is gone, and print is buffered. Give testers --export-debug builds (reported, 4.8 Linux).",
+   "tags": [
+    "godot",
+    "release"
+   ],
+   "aliases": [
+    "se cierra sin error en godot",
+    "el log se queda cortado",
+    "assert no salta en la exportación"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:export-pack-smoke",
+   "type": "technique",
+   "label": "Export the pack and run it headless",
+   "summary": "godot --export-pack then --main-pack --quit-after 300; fail on SCRIPT ERROR or ERROR:. Finds files left out by export filters; it does not prove the release binary. Require a finish line and a named test.",
+   "tags": [
+    "godot",
+    "testing"
+   ],
+   "aliases": [
+    "prueba rápida de la exportación",
+    "prueba rapida de la exportacion",
+    "falta un archivo en el juego exportado",
+    "smoke test godot"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:unity-domain-reload-statics",
+   "type": "risk",
+   "label": "Unity statics survive between plays",
+   "summary": "From 6.6 new projects enter Play without domain reload, so static values carry over, which a build never does. Reset them with RuntimeInitializeOnLoadMethod(SubsystemRegistration).",
+   "tags": [
+    "unity",
+    "release"
+   ],
+   "aliases": [
+    "variables estáticas no se reinician",
+    "variables estaticas no se reinician",
+    "el segundo play falla en unity",
+    "enter play mode sin recargar dominio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:ai-disclosure-store",
+   "type": "risk",
+   "label": "AI content must be declared",
+   "summary": "Steam asks separately for AI content shipped and content generated while the game runs, with guardrails; some answers cannot be edited. itch.io may delist undisclosed generative AI asset pages. Keep a list of maker per file.",
+   "tags": [
+    "release",
+    "licences"
+   ],
+   "aliases": [
+    "declarar ia en steam",
+    "contenido generado por ia en la tienda",
+    "arte hecho con ia publicar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:steam-first-upload",
+   "type": "workflow",
+   "label": "First Steam upload order",
+   "summary": "Add depots to both packages, publish the app configuration, check script paths, upload to a beta branch, then install it on each listed system and play 5 minutes. A script cannot set the default branch live.",
+   "tags": [
+    "steam",
+    "release"
+   ],
+   "aliases": [
+    "subir el juego a steam",
+    "failed to get application info",
+    "rama beta de steam",
+    "depots y paquetes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:web-build-broken-on-itch",
+   "type": "symptom",
+   "label": "Web build breaks when uploaded",
+   "summary": "Blank page or 403 on itch.io: paths starting with / break in a subfolder, names are case sensitive, index.html must be at the root. Limits 1000 files, 500 MB unpacked, 200 MB per file.",
+   "tags": [
+    "web",
+    "release"
+   ],
+   "aliases": [
+    "mi juego web no carga en itch",
+    "pantalla en blanco en itch.io",
+    "403 en el juego web"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:subfolder-web-check",
+   "type": "technique",
+   "label": "Serve the web build from a subfolder",
+   "summary": "Serve it from a subfolder on a case-sensitive server, use relative paths and HTTPS, mark the upload as played in browser with Kind HTML, and confirm Content-Encoding br in the Network tab for Brotli.",
+   "tags": [
+    "web",
+    "testing"
+   ],
+   "aliases": [
+    "probar la versión web antes de subir",
+    "probar la version web antes de subir",
+    "rutas relativas en web",
+    "brotli unity web"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:atomic-save",
+   "to": "symptom:save-lost-or-corrupt",
+   "rel": "fixes",
+   "why": "a good copy stays on disk"
+  },
+  {
+   "from": "risk:json-int-as-float",
+   "to": "symptom:save-lost-or-corrupt",
+   "rel": "causes",
+   "why": "the upgrade step is not found"
+  },
+  {
+   "from": "risk:cloud-save-overwrite",
+   "to": "symptom:save-lost-or-corrupt",
+   "rel": "causes",
+   "why": "defaults replace real progress"
+  },
+  {
+   "from": "risk:save-file-runs-code",
+   "to": "technique:atomic-save",
+   "rel": "conflicts_with",
+   "why": "the loader must read plain data"
+  },
+  {
+   "from": "technique:atomic-save",
+   "to": "risk:cloud-save-overwrite",
+   "rel": "precedes",
+   "why": "make local saves safe before the cloud"
+  },
+  {
+   "from": "technique:binding-audit",
+   "to": "symptom:controls-broken-on-pad-or-layout",
+   "rel": "fixes",
+   "why": "finds a missing or shared binding"
+  },
+  {
+   "from": "technique:radial-dead-zone",
+   "to": "technique:binding-audit",
+   "rel": "improves",
+   "why": "sticks behave the same once bound"
+  },
+  {
+   "from": "metric:text-size-and-contrast",
+   "to": "technique:safe-area-and-screen-sweep",
+   "rel": "improves",
+   "why": "the sweep shows text too small or clipped"
+  },
+  {
+   "from": "technique:export-pack-smoke",
+   "to": "symptom:works-in-editor-not-in-build",
+   "rel": "fixes",
+   "why": "runs only what was packed"
+  },
+  {
+   "from": "risk:godot-release-silent",
+   "to": "symptom:works-in-editor-not-in-build",
+   "rel": "causes",
+   "why": "the editor would report what the export hides"
+  },
+  {
+   "from": "risk:unity-domain-reload-statics",
+   "to": "symptom:works-in-editor-not-in-build",
+   "rel": "causes",
+   "why": "a build starts with fresh statics"
+  },
+  {
+   "from": "technique:export-pack-smoke",
+   "to": "workflow:steam-first-upload",
+   "rel": "precedes",
+   "why": "check the build before upload"
+  },
+  {
+   "from": "technique:export-pack-smoke",
+   "to": "technique:subfolder-web-check",
+   "rel": "precedes",
+   "why": "then check the served web copy"
+  },
+  {
+   "from": "technique:subfolder-web-check",
+   "to": "symptom:web-build-broken-on-itch",
+   "rel": "fixes",
+   "why": "reproduces the subfolder and case rules"
+  },
+  {
+   "from": "risk:store-calendar-gates",
+   "to": "workflow:steam-first-upload",
+   "rel": "precedes",
+   "why": "start the clock early"
+  },
+  {
+   "from": "risk:ai-disclosure-store",
+   "to": "workflow:steam-first-upload",
+   "rel": "part_of",
+   "why": "the Content Survey is part of release"
+  },
+  {
+   "from": "technique:grant-once-purchases",
+   "to": "technique:atomic-save",
+   "rel": "requires",
+   "why": "restart between payment and grant must keep it"
+  },
+  {
+   "from": "technique:safe-area-and-screen-sweep",
+   "to": "workflow:steam-first-upload",
+   "rel": "precedes",
+   "why": "screens checked before upload"
+  },
+  {
+   "from": "technique:binding-audit",
+   "to": "workflow:steam-first-upload",
+   "rel": "precedes",
+   "why": "audit before release"
+  }
+ ]
+}

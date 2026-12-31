@@ -26,11 +26,14 @@ nav:
       - Overview: guides/README.md
       # <!-- auto:guides-menu -->
       - "A believable person, drawn in real time": guides/digital-people.md
+      - "A person up close: skin, age, water, breath, hair, hands and small motion": guides/people-up-close.md
       - "A real natural place: rock, water, plants and life": guides/natural-places.md
       - "A real place, from start to end: the Jefferson Memorial": guides/real-place-example.md
       - "A rigged character for a game: choose the route, clear the rights, then build": guides/game-characters.md
       - "An open world city and a street that looks alive": guides/cities-and-streets.md
       - "Art direction with agents": guides/art-direction-with-agents.md
+      - "Bevels, unwraps and files for 3D printing": guides/bevels-unwraps-and-prints.md
+      - "Big worlds in the browser: a large open world in WebGPU": guides/big-worlds-in-the-browser.md
       - "Buildings by script": guides/buildings-by-script.md
       - "Car paint and sun shadows": guides/car-paint-and-sun-shadows.md
       - "Cars that drive, crash and fill a street": guides/vehicles-and-traffic.md
@@ -41,28 +44,40 @@ nav:
       - "Find wrong geometry before you render it": guides/geometry-checks.md
       - "From a generated mesh to a game asset": guides/ai-meshes.md
       - "From one picture to named parts that move": guides/from-picture-to-parts.md
+      - "Game and cutscene cameras that an agent can test with numbers": guides/game-cameras.md
       - "Ground and wear": guides/ground-and-wear.md
       - "Hands, first person and characters": guides/first-person-and-characters.md
       - "Keep the rules of the game out of the engine": guides/game-rules-in-cpp.md
       - "Large worlds: stream them without holes": guides/large-worlds.md
       - "Letting an agent drive an editor without giving it the whole computer": guides/editor-servers.md
       - "Light and materials in real time": guides/light-and-materials.md
+      - "Light meshes from heavy ones": guides/light-meshes-from-heavy-ones.md
       - "Likeness and soft parts: a head that matches its photo and moves like flesh": guides/likeness-and-soft-parts.md
       - "Make it look real": guides/make-it-look-real.md
+      - "Many agents, one scene": guides/many-agents-one-scene.md
       - "Model an asset with code": guides/model-an-asset.md
       - "Modelling engines made for agents": guides/modelling-engines-for-agents.md
       - "Performance: find what is slow and fix it in order": guides/performance.md
       - "Play a game with an agent": guides/play-a-game-with-an-agent.md
       - "Prove that visual work is done": guides/prove-visual-work.md
+      - "Rain, snow and old paving": guides/rain-and-old-paving.md
+      - "Real-time effects by formula: fire, smoke, lightning, blasts and trails": guides/effects.md
+      - "Rivers, roads and boats": guides/rivers-roads-and-boats.md
       - "Rooms you can enter, and an interface you can read": guides/rooms-and-interface.md
+      - "Rules, balance and levels that can be cleared": guides/rules-balance-and-levels.md
       - "Scenes and levels": guides/scenes-and-levels.md
+      - "Several players in one world": guides/multiplayer.md
+      - "Ship a game: saves, controls, screens, stores and purchases": guides/ship-a-game.md
       - "Sky, light and weather": guides/sky-light-and-weather.md
       - "Sound for a game made with agents": guides/game-audio.md
       - "Split the work between agents": guides/work-with-agents.md
+      - "Stairs, doors and shop fronts where a building meets the street": guides/stairs-and-shop-fronts.md
+      - "Steady and cheap pictures: a sharp image in motion, shadows at a fixed cost": guides/steady-and-cheap-pictures.md
       - "Streets on real terrain": guides/streets-on-real-terrain.md
       - "Surf and shore: waves that break, run up and leave wet sand": guides/surf-and-shore.md
       - "Technique atlas: 27 techniques and where to start": guides/technique-atlas.md
       - "Textures from formulas": guides/textures-from-formulas.md
+      - "Textures that match a scan": guides/textures-that-match-a-scan.md
       - "Textures, light rigs and 2D rigs that an agent can drive": guides/texture-light-and-rig-tools.md
       - "Trees, grass and plants that hold near and far": guides/foliage.md
       - "Unreal Engine with agents": guides/unreal-with-agents.md

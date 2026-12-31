@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->21<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->75<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->78<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
@@ -103,9 +103,9 @@ The last lessons. [All of them, by topic and by program](learnings/README.md).
 <!-- auto:latest-lessons -->
 - [A pose shorter than a frame may never be drawn](learnings/animation/latch-short-poses.md)
 - [A loop can change its length when you encode it](learnings/checking/encoded-loop-changes-length.md)
+- [A grey card hides the colour error of a video](learnings/checking/test-colour-with-colours-not-with-grey.md)
+- [A new check must first pass files that are known to be good](learnings/checking/try-a-check-on-files-that-are-known-to-be-good.md)
 - [A spring that follows a value explodes at a low frame rate](learnings/game-code/spring-filter-fixed-step.md)
-- [Let falling water speed up](learnings/animation/let-falling-water-speed-up.md)
-- [Measure how aligned a group of animals is](learnings/animation/measure-how-aligned-a-group-is.md)
 <!-- /auto:latest-lessons -->
 
 ## Find a free asset

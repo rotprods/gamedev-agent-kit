@@ -9,7 +9,7 @@ Very strong techniques with numbers, but heavily fitted to one invented face and
 | Repository | [EddizEge/nobody](https://github.com/EddizEge/nobody), commit `285b40c797` |
 | Licence | MIT (third-party notices: LTC code BSD-style with citation, pcg3d and Inigo Quilez parts MIT) |
 | Verdict | **learn**: take the ideas, not the code |
-| Read | 12 %: 612 of 4953 KB of text, on 2026-12-31 |
+| Read | 20 %: 1009 of 4953 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -36,6 +36,19 @@ flowchart LR
   n17["Wet hair patch"]
   n18["Shader patching"]
   n19["Fitted studio"]
+  n20["Pore and line nodes"]
+  n21["Wrinkle and spot curves"]
+  n22["Map bake passes"]
+  n23["Age paint"]
+  n24["Age relief layer"]
+  n25["Eye surround relief"]
+  n26["Screen-space water"]
+  n27["Drops on skin"]
+  n28["Sweat bead shading"]
+  n29["Snow drawing"]
+  n30["Breath fog"]
+  n31["Iris generator"]
+  n32["Gaze, blink, pupil"]
   n0 -->|configures| n1
   n2 -->|feeds| n3
   n3 -->|feeds| n4
@@ -55,6 +68,14 @@ flowchart LR
   n10 -->|feeds| n17
   n18 -->|configures| n6
   n15 -->|draws| n4
+  n20 -->|feeds| n22
+  n21 -->|feeds| n22
+  n23 -->|configures| n22
+  n24 -->|feeds| n23
+  n22 -->|feeds| n25
+  n22 -->|feeds| n28
+  n26 -->|calls| n27
+  n32 -->|configures| n31
 ```
 
 - **Quality controller**: picks tier and frame interval (`src/sayfa/kademe.ts`)
@@ -77,6 +98,19 @@ flowchart LR
 - **Wet hair patch**: clumps and darkens strands (`src/alet/yama/islak.ts`)
 - **Shader patching**: add-ons edit hair shader text before compile (`src/alet/yama.ts`)
 - **Fitted studio**: lamps solved from pictures (`src/cizici/studyo.ts`)
+- **Pore and line nodes**: directional blue noise, Gabriel net (`src/doku/uret.wgsl`)
+- **Wrinkle and spot curves**: face lines as polylines with depth (`src/doku/kirisik.ts`)
+- **Map bake passes**: height, moments, melanin and blood maps (`src/doku/harita.wgsl`)
+- **Age paint**: per-age tiles, spots, line appear ages (`src/doku/yasboya.ts`)
+- **Age relief layer**: bakes ages in time slices (`src/doku/yaskatman.ts`)
+- **Eye surround relief**: plates, scratches, lid creases (`src/goz/cevre.wgsl`)
+- **Screen-space water**: ellipsoids, filter, shade, streaks (`src/su/cizim.wgsl`)
+- **Drops on skin**: height-field drops with fitted caustic (`src/su/cizim.wgsl`)
+- **Sweat bead shading**: beads solved in the skin pixel (`src/alet/ter/ciz.wgsl`)
+- **Snow drawing**: per-flake blur, trail, light (`src/alet/kar/ciz.wgsl`)
+- **Breath fog**: saturation table and puff paths (`src/alet/bugu/parca.ts`)
+- **Iris generator**: polar colour and height (`src/goz/iris.ts`)
+- **Gaze, blink, pupil**: eye controller (`src/goz/bakis.ts`)
 
 ## What we took from it
 
@@ -93,6 +127,13 @@ At every sample point of ten pictures compute shadowed transfer for 400 light di
 
 - Solves: Matching materials under guessed lights makes the material numbers absorb the lighting error.
 - Check: Render at the fitted lights and report L* RMS against the photo before and after.
+
+### Wrinkle profile and how crossing grooves combine
+
+A groove is drawn as distance x to a polyline, width w, exponent p: 0.78*exp(-(sqrt(x^2+0.0036w^2)*3/w)^p) + 0.22*exp(-x^2/(0.8w^2)), so the bottom is sharp and the shoulder soft. Each side gets a raised bulge of 0.12*depth, centred 1.25w out. Grooves combine as a remaining-height product, carp *= 1 - min(0.95, d*profile/Dmax) with Dmax 1.7 mm, then height = -Dmax*(1-carp)+bulge. Segments with one id count once, at the nearest point. The lookup position is jittered by 0.13 mm and 0.05 mm noise. [`harita.wgsl:27`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L27)
+
+- Solves: Additive grooves dig double pits where lines cross, and analytic polylines look ruled.
+- Check: Cross two 1 mm grooves of equal depth: the crossing is less than twice as deep, and no seam shows at polyline joints.
 
 ### Underloaded GPU looks slow: probe upward, revert, double the wait
 
@@ -184,6 +225,83 @@ In position based fluids with a fixed neighbour cap, keeping the first K found b
 
 - Solves: A silent bias that looks like a tuning problem.
 - Check: Fill a container with a small K; the surface must stay level.
+
+### A long wrinkle is a chain of broken, overlapping pieces
+
+A long furrow is cut into pieces of 25 to 53 mm. Each next piece starts 4 to 8 mm before the last ends and is shifted sideways 0.7 to 1.9 mm, alternating sides. Each piece gets depth times 0.85 to 1.15, resamples at most every 0.4 mm, tapers its ends with a smoothstep, and may wander up to 0.38 mm. Short branches leave at 0.22 to 0.47 rad from the middle part of the line. [`kirisik.ts:142`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/kirisik.ts#L142)
+
+- Solves: One continuous spline reads as a scratch drawn on the face.
+- Check: View the forehead under grazing light: no groove runs unbroken for more than about 5 cm.
+
+### Fine lines of one direction with phasor noise
+
+Secondary wrinkles come from phasor noise (Tricard 2019) with the wave across the skin line direction: grid 2.6 mm, 3 kernels per cell, window exp(-0.3*pi*d^2), each kernel turned up to +-0.35 rad and its frequency scaled by exp(0.95*(u-0.5)). The phase atan2 is turned into thin troughs with exp(-(phase distance/width)^2), width 0.075*spacing+0.09 mm. Depth comes from a separate slow mask, and it fades where the phasor amplitude is under 0.12 to 0.6. [`harita.wgsl:35`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L35)
+
+- Solves: Gives lines that run on and fork now and then, without drawing each one.
+- Check: Render the field alone: ridges keep one direction, fork, and do not break at cell borders.
+
+### Pores placed by directional blue noise, seen pores by local maximum
+
+On a GPU grid, nodes are dart-thrown in 16 phases with a distance that sees sqrt(a) times farther along the skin line (x^2/a + y^2*a); minimum spacing is 0.78 of the local line spacing L. Early rounds accept only 12, 25 and 50 percent so phases do not form a lattice. A visible pore is a node whose random number beats all neighbours within radius R = min(1.45, 1/sqrt(pi*density)) mm, with R varied 0.5 to 1.5 times; density is multiplied by 0.35 to 1.8 noise. Diameter is log-normal, clamp(mean*exp(0.53*n + noise), 0.085, 0.66) mm. [`uret.wgsl:31`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/uret.wgsl#L31)
+
+- Solves: Even pore grids read as print; real pores cluster, line up with tension and vary in size.
+- Check: Histogram pore diameters and nearest-neighbour distance per region; no lattice peak in the 2D spectrum.
+
+### Skin micro-relief as anisotropic cell nets at three sizes
+
+A second fine layer uses Voronoi borders: seeds on a fixed lattice, only the distance metric turns and stretches (by sqrt(uz), uz = 1+1.3*directionality), so direction changes do not bend the texture. Each shared edge has its own strength 0.08+0.92*r^2, groove = that*exp(-b^2/(0.012..0.028)) with b the border distance, plus a per-cell top height. Three cell sizes 0.7, 1.15 and 1.95 mm are mixed by region with weights normalised to unit length. [`harita.wgsl:221`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L221)
+
+- Solves: Plain Voronoi looks like reptile scales because every edge is equal.
+- Check: Some cells must merge; no region shows identical polygons.
+
+### Ages have their own paint, not a delta on one base
+
+Maps baked for age 58 are never re-baked. Ages 8, 24 and 90 have their own paint: a 176x124 tile (2.27 mm) of absolute ln melanin, ln blood and oxygen, mixed with the 58 map's 4.7 mm average, plus their own individually drawn spots and a light tile (ln specular, ln grazing, ln roughness, oil) of 4.5 mm. Only the two neighbouring ages are mixed. Spots appear strongest first, so no half-transparent ghost shows between ages. Moles and lip lines persist at all ages. [`yasboya.ts:2`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/yasboya.ts#L2)
+
+- Solves: A delta on an old base leaves the old person's spots ghosting on a child.
+- Check: Step the age slider through 8, 16, 24, 41, 58: identity moles stay, other spots never show at half strength.
+
+### Each face region gets its own age at which lines appear
+
+Line appearance age by region: forehead 31, between brows 26, under-eye 32, crow's feet 29, nose bridge 42, cheek bone 44, cheek 46, nasolabial 34, upper lip 50, lips 12, chin 44, neck 44, temple 44. Single lines spread +-8 years around it, not below 16. A crossed paper-like crease strength is set per region too (mouth, chin 1.0, nose tip 0.05). These are the author's choices, not measured data. [`yasboya.ts:45`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/yasboya.ts#L45)
+
+- Solves: One global wrinkle slider ages every region at once and looks like a mask.
+- Check: Render ages 28, 35, 45: brow and crow's feet appear before cheek and neck.
+
+### Freeform drop on skin: distorted contact line and a tilted cap
+
+A resting drop is a height field, ray-marched in its own box (6 steps, 4 bisections). Radius is divided by 1 + amp*d*min(1,r^2), where d sums harmonics 2, 3, 5, 7 with weights 0.50, 0.45, 0.18, 0.08 and seeded phases, so the edge wobbles but the top stays smooth. The upper side is narrowed and the lower widened by the sag value. Height is (sqrt(1.21755-r^(2+1.6*flat))-0.46644)/0.63698*(1+sag*x), a 65 degree cap that turns into a flat pool. [`cizim.wgsl:246`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/su/cizim.wgsl#L246)
+
+- Solves: Circular spherical caps look like beads of glue; real drops pin on pores.
+- Check: Zoom a face with 20 drops: no two outlines equal, lower edge steeper than upper.
+
+### Light pattern under a drop as a fitted closed form
+
+Instead of tracing, the skin under and around a drop is multiplied by a fit to a ray trace (author reports error about 0.07). With u along the light's skin direction and T the light tilt: outside, a soft shadow 1-0.72T*exp(-(r-1)/max(0.2, 0.76T-0.2)); inside, 1+0.18T + 0.62T*gauss at u = 0.68T-0.14 (crescent on the far side) - 0.82T dark rim on the far side - 0.12T. Small drops lose the crescent. [`cizim.wgsl:251`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/su/cizim.wgsl#L251)
+
+- Solves: Shadow, bright crescent and dark rim are what make a drop read as water.
+- Check: Turn the key light: the crescent stays opposite it and the shadow moves with it.
+
+### A small drop must lose its own normal and keep only glint
+
+Symptom: drops of 1 to 2 px radius show dark rings bigger than themselves and read as black dots in shadow; random per-pixel normals let one pixel whiten a whole drop. Fix: blend the drop normal toward the skin normal by mix(0.1,1,smoothstep(2,6,radius_px)); compute normal and glint analytically in the drop pass, not from neighbour pixels; never let the ring be darker than 0.63 of skin. [`cizim.wgsl:200`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/su/cizim.wgsl#L200)
+
+- Solves: Screen-space water breaks exactly at normal viewing distance.
+- Check: View sweat or spray at portrait distance in the shadow side: no black pepper, no white blobs.
+
+### Drawn sweat beads are flatter than the simulated ones
+
+The sweat renderer rebuilds each bead from its volume with a drawing angle: 17 to 30 degrees when small, 23 to 35 where skin is oily, up to 45 as volume goes from 0.25 to 1.8 mm3, and 42 to 55 for sparse leader beads so each catches a lamp somewhere. The outline is stretched 1.0 to 1.37 and has a 3-lobe wobble of 7 to 15 percent. The edge sinks into the film so there is no outline. The guide's 65 degrees is not what is drawn. [`ciz.wgsl:21`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/ter/ciz.wgsl#L21)
+
+- Solves: 65 degree caps on wet skin look like applied pearls.
+- Check: Side view of forehead sweat: beads change the highlight into lumps and are nearly invisible elsewhere.
+
+### Breath fog from saturation physics
+
+Visible fog is the water the mixed air cannot hold. Exhale is 34 C at 95 percent, room air C at 75 percent; for mix share p solve w - L = saturation(T + 2L) by 30 bisections (condensing warms the air), with Magnus saturation 216.7*6.112*exp(17.62T/(243.12+T))/(273.15+T) g/m3, tabled at 32 shares. Fade below share 0.05 to 0.16 and above 0.7 to 0.95, so the warm core and thin edge stay clear. Above 11 C nothing runs. [`parca.ts:20`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/bugu/parca.ts#L20)
+
+- Solves: A puff sprite ignores temperature and is densest at the mouth.
+- Check: At 11 C and above no fog; colder gives longer plumes with a clear gap at the lips.
 
 ### Keep frames alive during long CPU build chains
 
@@ -290,8 +408,115 @@ The skin shader holds per-age vectors, UV circles for one forehead corner, 19 ha
 - Solves: An agent copying this approach should demand general terms first and keep fit scripts.
 - Check: Count constants tied to a UV position; try a second identity.
 
+### Micro-line net from a Gabriel graph of the same nodes
+
+Micro grooves are the edges of the Gabriel graph of the pore nodes (no third node inside the circle on edge AB, measured with the local direction metric read at the edge midpoint so both ends agree). Each groove is two Gaussians, 0.65 at sigma 0.045L and 0.35 at 0.12L. A 16-byte cell record keeps the 7 strongest edges (14 bits each) and 4 largest pores (7 bits each), so the shader never searches. [`uret.wgsl:38`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/uret.wgsl#L38)
+
+- Solves: A connected polygon net that follows pores, with fixed cost per pixel.
+- Check: Debug-draw edges: they join at pores and never cross.
+
+### Uniform skin texture fails blind tests
+
+Symptom: bumps of one size and strength everywhere look like sand; cut with hard borders they look like glued scales. Fix in the source: strength 0.42 to 1.22 from noise of 9 and 3.8 mm, size mix from 10 mm noise, elongation into fine lines from 7 mm noise, and a 1 cm flat/rough patch factor. Regularly spaced parallel under-eye lines read as worms; spacing, slope and depth must be scattered. [`harita.wgsl:64`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L64)
+
+- Solves: Procedural detail is judged by its repetition, not by its grain.
+- Check: Blind A/B a cheek crop against a photo; autocorrelation should show no period.
+
+### Keep wrinkle slope variance per axis for the far view
+
+For each moment texel the wrinkle height slope is sampled 4x4 times and E[px^2], E[py^2], E[px*py] are stored in 8-bit channels as half the square roots plus a correlation. Colour channels stored as square roots are mipped by averaging squares. [`harita.wgsl:280`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L280)
+
+- Solves: Far wrinkles then widen the highlight along the right axis instead of only making it blurrier.
+- Check: Compare a distant render with a supersampled one under a moving lamp.
+
+### Neck skin: warped waves at four spacings, then tone them together
+
+Neck creases are signed oriented noise at spacings 0.9, 1.35, 2.15 and 3.6 mm along the measured skin direction, on a cylinder unwrap (65 mm radius), warped by noise of 8.5 mm (1.7 mm) and 2.1 mm (0.12 mm). Sum v, soft-limit v/(1+0.7|v|), then o = v - 0.45|v| + 0.09 so crests are wide and troughs narrow. The same signed value tints troughs redder and darker and crests paler. Crossing wave families looked like notches; parallel ones did not. [`harita.wgsl:122`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L122)
+
+- Solves: Neck skin is crepe, not forehead wrinkles, and one spacing looks ruled.
+- Check: Side-lit neck crop: flowing folds, no even spacing, colour follows relief.
+
+### Softbox reflections in drops with energy-kept core
+
+The lamp image in a drop is supersampled 2x2, or 4x4 when the drop is under 12 px. The box has a soft part plus a narrow flash-tube core; when the core is thinner than the sample spacing fu it is widened to s^2 = 0.04+fu^2 and scaled by 0.04/s^2, so sub-pixel glints stay steady. The result is compressed by c/(1+max/limit), with the limit lower on dark skin. [`cizim.wgsl:193`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/su/cizim.wgsl#L193)
+
+- Solves: Sub-pixel highlights flicker or turn drops into white beads.
+- Check: Move the camera slowly: glints neither blink nor grow.
+
+### Splash surface: ellipsoids from neighbours plus a narrow-range filter
+
+Each particle becomes an ellipsoid from the weighted covariance of neighbours (weight 1-t^3, Yu and Turk): 4 Jacobi sweeps, axes 1.28*sqrt(diagonal) clamped to 0.42 to 1.5 particle spacings, centre moved 85 percent to the weighted mean; under 5 neighbours it is a small sphere, and under 9 it counts as a single drop. Depth is then smoothed by a separable narrow-range filter (Truong and Yuksel) with world radius 0.3 to 1.1 mm by class, clamped to 1..14 px, weight exp(-2.2k^2/R^2), run only on 16 px tiles that hold water. [`cizim.wgsl:21`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/su/cizim.wgsl#L21)
+
+- Solves: Spheres give lumpy water; plain blur melts silhouettes.
+- Check: Thin sheets stay thin and flat; single drops stay round.
+
+### Flying drops get their own analytic streaks
+
+A free drop that travels more than 1.1 mm during the shutter (2.6 mm for small clumps) leaves the fluid mass and screen blur and is drawn as its own quad: body outline at about 6 to 40 percent opacity and two thin glint lines (front reflection of the key, focused back light), with exposure weight 0.72*smoothstep(-0.62,0.62,t)+0.28*smoothstep(-0.2,0.2,t) so ends taper. Screen blur of the mass uses 24 px tile maxima, 12 to 96 samples, weight fading to the ends. [`cizim.wgsl:212`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/su/cizim.wgsl#L212)
+
+- Solves: Tile motion blur averaged neighbouring streaks into one flat grey box.
+- Check: Freeze a splash frame: each streak is as wide as its drop and pointed.
+
+### Bead optics solved in the skin pixel, no extra mesh
+
+Beads live in a UV texture (1 bead per texel, packed volume and subpixel position). The skin pixel reads 4x4 texels (0.39 mm) plus a coarse 256^2 leader grid, keeps up to 4, refracts the view ray through the cap with n 1.334, and reads skin once at the shifted UV (clamped to 1.5e-3). It scales scattered light: a little darker on the light side, a focus spot on the far side, a dark rim outside it. F0 is 0.0205. [`ciz.wgsl:47`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/ter/ciz.wgsl#L47)
+
+- Solves: Thousands of beads with no geometry and no second pass.
+- Check: Bead rim and focus flip when the key light moves to the other side.
+
+### A sweat trail is a wide faint wet band, not a line
+
+Symptom: a thin dark line left by a running drop reads as a hair or crack; a bright continuous one reads as a white worm. Fix: a 3 to 4 mm soft band darkening at most about 3 L* (factor 1-0.085), plus broken glints on a 1 mm path that fade in about 2.5 s, broken by noise. [`ciz.wgsl:50`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/ter/ciz.wgsl#L50)
+
+- Solves: Drop trails are the usual place where sweat starts to look like drawing.
+- Check: Ask viewers what the mark on the forehead is.
+
+### Breath plume numbers
+
+Three paths (two nostrils forward and down, one mouth forward), 20 puffs per path, a new one every 72 ms, life 1.4 s, exit speed 1.35 m/s, extinction 3.0 m2/g, optical depth capped at 0.5, single scattering times 2.0. Shape is built along the ray in the puff's own coordinates, rendered at 1/2 to 1/4 size; a 6 mm density grid could not hold the threads. [`parca.ts:24`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/bugu/parca.ts#L24)
+
+- Solves: Gives a start for a cheap but readable cold breath.
+- Check: Film one breath at 0 C: plume gone within about 1.4 s.
+
+### Snowflake lens blur, trail and light
+
+Each flake gets its own circle of confusion with energy kept (alpha = min(energy/area,1)) and a motion trail sampled 1 to 16 times with a raised-cosine weight, so ends fade instead of forming pills. Light is sacma(c) = 0.74(0.5-0.5c)+0.22+0.083/(1.36-1.2c)^1.5, c the dot of view and light travel, so backlit flakes glow. Depth test is 4 soft taps; blurred flakes are capped at alpha 0.42. [`ciz.wgsl:9`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/kar/ciz.wgsl#L9)
+
+- Solves: Post depth of field cannot blur small transparent particles correctly.
+- Check: Rack focus: a flake that doubles its circle gets about 4 times fainter.
+
+### Procedural iris in polar space
+
+Iris maps are 2048x512 (angle x radius) built once: three layers of 150, 230 and 300 fibres with widths 0.085, 0.050, 0.026 mm and heights 0.010, 0.035, 0.055 mm, 260 fine pupil fibres, a broken collarette ring at rho 0.30 (noise 0.055) of 7 strands, and crypts that push the fibres aside and darken by 30 to 62 percent. At render time radius = pupil + rho*(5.9 - pupil), so dilation compresses the fibres. [`iris.ts:51`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/goz/iris.ts#L51)
+
+- Solves: A painted iris has no depth and stretches badly with the pupil.
+- Check: Change pupil 0.9 to 3.9 mm: fibres compress, the collarette moves with them.
+
+### Sclera veins by Murray's law in three depths
+
+Vessels start at 16.5 to 19 mm of arc (78 percent from the two corners) and walk 0.15 mm steps toward the limbus with bounded wander; width times 0.9965 per step, faster near the limbus where they curl and fade. Branches split with d0^3 = d1^3+d2^3 at 25 to 45 degrees. Surface, middle and deep sets are blurred 0, 0.07-0.1 and 0.3-0.4 mm; the deep ones are purple. [`damar.ts:28`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/goz/damar.ts#L28)
+
+- Solves: Noise veins do not branch or thin and make a red ring at the iris.
+- Check: Every branch is thinner than its parent; nothing reaches the iris.
+
+### Saccade velocity and pupil reflex shapes
+
+Saccade path follows speed proportional to s^a(1-s)^b with a+b = 2.6 and peak time 0.45 up to 10 degrees, falling to 0.20 at 50 degrees. Pupil diameter uses a Watson-Yellott form in light flux with age. The light reflex waits 0.23 s (0.27 at 90), constricts with time constant 0.25 s at most 4 mm/s, and dilates with 0.36 to 0.6 s (sped up on purpose; real 3 to 4 s). [`bakis.ts:26`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/goz/bakis.ts#L26)
+
+- Solves: Symmetric eased saccades and a fixed pupil look mechanical.
+- Check: Plot a 30 degree saccade: speed peaks before the middle.
+
+### Keep particles away from eyes and mouth in close-up
+
+In a portrait, falling flakes are faded near each eye (within 0.7 to 1.5 eye radii when in front) and in front of the mouth, because a defocused flake over the dark open mouth read as a tongue tip or a pill. Half of the flakes live only behind the head, the rest at face depth; few, large, soft ones in front. [`ciz.wgsl:37`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/alet/kar/ciz.wgsl#L37)
+
+- Solves: Random weather spoils the expression at random moments.
+- Check: Capture 100 frames: no flake covers a pupil or the mouth gap.
+
 ## What nobody has read
 
-- src/su/cizim.wgsl, src/su/su.ts body, rest of cozucu.wgsl (contact, splashes): budget; water drawing not covered
-- src/doku/harita.wgsl, kirisik.ts, deri.ts, age files; src/hucre tables and most of kubbe.wgsl: mostly fitted tables and relief detail
-- src/yontu (only file heads), sweat drawing, breath parca.ts, snow ciz/parca, air leke/ag, torch eye/hair files, rest of goz.wgsl and cizici.ts: budget; lower expected value
+- src/hucre (kubbe.wgsl rest, yaskabart, cizgi90, cizgiag): old-age cell domes and line nets; budget
+- src/doku/deri.ts beyond the header, ogrencikur/sozluk tables, yas* patch files, yan/renk/kulak maps: wiring and fitted tables
+- src/goz goz.wgsl unread half, cevre.ts, age eye tables (cocuk, genc, yasli), kapak*.ts, kirpik: eye shading partly done by the first reader; rest is age tables
+- src/su/su.ts from line 120, src/su/deri.wgsl rest: control code; solver covered before
+- src/yontu, alet/kar/parca.ts, alet/hava, alet/bugu/parca.ts from line 56, src/kil, src/sayfa, src/agiz/dudakboya.wgsl and yas.wgsl: budget; yontu sculpting was not reached

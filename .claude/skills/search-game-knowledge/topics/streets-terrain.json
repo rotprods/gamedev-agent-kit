@@ -185,6 +185,23 @@
     "mdt"
    ],
    "evidence": "measured"
+  },
+  {
+   "id": "tool:check-streets",
+   "type": "tool",
+   "label": "check_streets.py",
+   "summary": "Finds in Blender road over or under the ground, cracks, T-junctions, steps, doubled surfaces, steep walks and floating buildings, with coordinates. In the skill model-real-place. Tried on made streets and on simple strips in two real towns.",
+   "tags": [
+    "streets",
+    "blender",
+    "checking"
+   ],
+   "aliases": [
+    "comprobar calles",
+    "road check",
+    "carretera flota"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -229,6 +246,12 @@
    "to": "tool:check-elevation",
    "rel": "measured_by",
    "why": "a roof kept as ground lifts the street beside it"
+  },
+  {
+   "from": "symptom:roads-float-or-sink",
+   "to": "tool:check-streets",
+   "rel": "measured_by",
+   "why": "compares each road triangle and each ground point with the other surface"
   }
  ]
 }

@@ -199,6 +199,7 @@ value = v + (v_next - v) * w
 ## In a browser (WebGPU)
 
 Leonida Unfolded and Sollumz are GPL, and CodeWalker names no licence: take the ideas, not the code.
+Write order, shadow caching, sky baking and render bundles: [big worlds in the browser](big-worlds-in-the-browser.md).
 
 - **No figure for free memory.** Count your own bytes on every create and destroy. Start uncapped; after a failed allocation
   and an eviction that freed enough, cap the caches at what was resident before.
@@ -212,4 +213,4 @@ Stop the camera where the load is heaviest, turn temporal effects off, and wait.
 two captures must be identical, and memory must stay flat. If not, look for a pool that is too small, pages that replace
 each other, an unstable draw order or a leak. Then drive across many cell borders, turn fast and report the slowest frames.
 
-[Sources, one by one](../sources/README.md).
+[Sources, one by one](../sources/README.md)
