@@ -1,0 +1,555 @@
+{
+ "topic": "npc-behaviour",
+ "guide": "npc-behaviour.md",
+ "nodes": [
+  {
+   "id": "workflow:npc-behaviour-order",
+   "type": "workflow",
+   "label": "Schedule, then reactions, then variety",
+   "summary": "List actions and senses, give a schedule, add interrupts, keep a change log, then senses with tick rates and distance levels.",
+   "tags": [
+    "npc",
+    "design"
+   ],
+   "aliases": [
+    "como hacer la IA de los npc",
+    "comportamiento de personajes"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:decision-trace-log",
+   "type": "technique",
+   "label": "Log every change of behaviour with its reason",
+   "summary": "One line per change: time, agent, old, new, why. The basis of every check.",
+   "tags": [
+    "npc",
+    "testing"
+   ],
+   "aliases": [
+    "registro de decisiones",
+    "depurar la IA"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:state-machine",
+   "type": "technique",
+   "label": "State machine for few clear modes",
+   "summary": "Idle, alarmed, fleeing with explicit exits.",
+   "tags": [
+    "npc"
+   ],
+   "aliases": [
+    "maquina de estados",
+    "FSM"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:npc-stuck-statue",
+   "type": "symptom",
+   "label": "A character stands still for ever",
+   "summary": "A state or task with no exit or an unreachable target.",
+   "tags": [
+    "npc"
+   ],
+   "aliases": [
+    "el npc se queda quieto",
+    "npc congelado"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:behaviour-tree-memory",
+   "type": "technique",
+   "label": "Choose memory or reactive per composite",
+   "summary": "A sequence with memory resumes the running child; a reactive one re-ticks from the first and halts the rest.",
+   "tags": [
+    "npc",
+    "trees"
+   ],
+   "aliases": [
+    "arbol de comportamiento",
+    "behavior tree",
+    "memory sequence",
+    "reactive sequence"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:alarm-ignored-until-task-ends",
+   "type": "symptom",
+   "label": "The alarm is seen only after the task ends",
+   "summary": "The condition before a running child in a memory sequence is not ticked again.",
+   "tags": [
+    "npc",
+    "trees"
+   ],
+   "aliases": [
+    "el npc no reacciona mientras camina"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:action-halt-releases",
+   "type": "technique",
+   "label": "Every action has a halt that releases what it holds",
+   "summary": "Free seats, props and reservations when interrupted.",
+   "tags": [
+    "npc",
+    "trees"
+   ],
+   "aliases": [
+    "liberar asiento",
+    "cancelar accion"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:utility-scoring",
+   "type": "technique",
+   "label": "Score options with curves and multiply",
+   "summary": "Pick the highest; first listed wins ties in big-brain.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "utility AI",
+    "IA por utilidad",
+    "puntuacion de acciones"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:utility-compensation",
+   "type": "technique",
+   "label": "Make up for many factors",
+   "summary": "s = s + (1-s)*(1-1/n)*s for a product s of n factors.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "factor de compensacion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:npc-dithers-between-goals",
+   "type": "symptom",
+   "label": "Walks to and fro and barely stays",
+   "summary": "Run: without hysteresis 458 goal changes an hour and 99 % of the time walking; it arrives and leaves at once.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "el npc cambia de idea sin parar",
+    "va y viene",
+    "oscilacion de utility"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:margin-over-travel-growth",
+   "type": "technique",
+   "label": "Margin large enough to make the agent stay",
+   "summary": "The margin sets the stay. Run: walk 8 s: margin 0.02 gave 96 % walking, 0.1 gave 75 %, 0.3 gave 26 %. The stay must be at least a quarter of the walk here.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "histeresis",
+    "margen para cambiar de objetivo"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:commit-longer-than-trip",
+   "type": "technique",
+   "label": "Commit for longer than the trip plus the stay",
+   "summary": "Run: 5 s for an 8 s trip left 99 % walking, 10 s gave 79 %. For a 30 s trip, 30 s did nothing and 60 s worked.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "tiempo minimo en una decision",
+    "compromiso"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:stay-until-satisfied",
+   "type": "technique",
+   "label": "Keep the goal until its need is met",
+   "summary": "Run: places 30 s apart, 81 % walking and mean need 0.37, about the same as a 60 s commitment.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "latch",
+    "terminar antes de cambiar"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "risk:percentage-bonus-weak-at-low-scores",
+   "type": "risk",
+   "label": "A percentage bonus shrinks with the score",
+   "summary": "Run: +25 % left mean need 0.45 against 0.22 for +0.1.",
+   "tags": [
+    "npc",
+    "utility"
+   ],
+   "aliases": [
+    "bonus multiplicativo",
+    "inercia"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "metric:goal-changes-and-travel-share",
+   "type": "metric",
+   "label": "Time spent at the place and share of time travelling",
+   "summary": "Both show dithering with no picture. Run: 99 % travelling with no margin against 26 % with a margin of 0.3.",
+   "tags": [
+    "npc",
+    "testing"
+   ],
+   "aliases": [
+    "medir la indecision"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:goap-planning",
+   "type": "technique",
+   "label": "Plan chains of actions from preconditions",
+   "summary": "Flexible and dear: run, 19 us per 12-action plan in Node, 49 states expanded.",
+   "tags": [
+    "npc",
+    "planning"
+   ],
+   "aliases": [
+    "GOAP",
+    "planificacion orientada a objetivos"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:plan-cache-on-change",
+   "type": "technique",
+   "label": "Cache plans and plan only on change",
+   "summary": "Run: 1,000 agents took 19 ms planning every tick and 0.009 ms from a cache keyed by world bits and goal.",
+   "tags": [
+    "npc",
+    "performance"
+   ],
+   "aliases": [
+    "cachear planes",
+    "replanificar"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:staged-perception",
+   "type": "technique",
+   "label": "Distance, angle, ray, memory",
+   "summary": "Run cheap tests first and cap rays per tick.",
+   "tags": [
+    "npc",
+    "perception"
+   ],
+   "aliases": [
+    "sentidos del npc",
+    "vision y oido",
+    "percepcion"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:flat-view-cone",
+   "type": "risk",
+   "label": "A 2D view cone ignores height",
+   "summary": "Source tests the cone in the horizontal plane; a target above passes the angle test.",
+   "tags": [
+    "npc",
+    "perception"
+   ],
+   "aliases": [
+    "me ve desde el balcon",
+    "cono de vision plano"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:sound-as-radius",
+   "type": "technique",
+   "label": "A sound is a radius scaled by the listener",
+   "summary": "Heard if within volume times sensitivity, with no wall test there. In Source, idle characters also ignore player movement they cannot see.",
+   "tags": [
+    "npc",
+    "perception"
+   ],
+   "aliases": [
+    "oido del npc",
+    "ruido que se oye a traves de paredes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:spatial-grid-for-senses",
+   "type": "technique",
+   "label": "Grid before pair tests",
+   "summary": "Run: 1,000 agents 6.2 ms all pairs, 3.0 ms with a 30 m grid, same pairs.",
+   "tags": [
+    "npc",
+    "performance"
+   ],
+   "aliases": [
+    "rejilla espacial",
+    "spatial hashing"
+   ],
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:perception-memory",
+   "type": "technique",
+   "label": "Senses write memory, decisions read it",
+   "summary": "Store last position, time and confidence so a search goes to the last seen spot.",
+   "tags": [
+    "npc",
+    "perception"
+   ],
+   "aliases": [
+    "ultima posicion vista",
+    "memoria del guardia"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:town-schedule-as-function",
+   "type": "technique",
+   "label": "A daily schedule answering where to be at time t",
+   "summary": "Role table with start, place, activity and fallback; lets agents appear mid day.",
+   "tags": [
+    "npc",
+    "schedule"
+   ],
+   "aliases": [
+    "rutina diaria",
+    "horarios de los habitantes",
+    "pueblo vivo"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:booking-with-timeout",
+   "type": "technique",
+   "label": "Book seats and counters with owner and timeout",
+   "summary": "Stops two agents on one chair and orphan bookings.",
+   "tags": [
+    "npc",
+    "schedule"
+   ],
+   "aliases": [
+    "reservar silla",
+    "dos npc en el mismo sitio"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:behaviour-lod",
+   "type": "technique",
+   "label": "Think less far from the player",
+   "summary": "Source decides every 0.1 to 0.6 s by distance, facing, visibility and combat state.",
+   "tags": [
+    "npc",
+    "performance"
+   ],
+   "aliases": [
+    "LOD de IA",
+    "IA lejana",
+    "actualizar menos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:place-hour-population",
+   "type": "technique",
+   "label": "People by place and hour",
+   "summary": "Density follows street use and an hourly curve, gathered at crossings, stops and doors, with no extra characters.",
+   "tags": [
+    "crowd"
+   ],
+   "aliases": [
+    "crowd density",
+    "gente por hora"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:decision-trace-log",
+   "rel": "part_of",
+   "to": "workflow:npc-behaviour-order",
+   "why": "build it first"
+  },
+  {
+   "from": "technique:town-schedule-as-function",
+   "rel": "part_of",
+   "to": "workflow:npc-behaviour-order",
+   "why": "first layer"
+  },
+  {
+   "from": "technique:staged-perception",
+   "rel": "part_of",
+   "to": "workflow:npc-behaviour-order",
+   "why": "adds reactions"
+  },
+  {
+   "from": "technique:behaviour-lod",
+   "rel": "part_of",
+   "to": "workflow:npc-behaviour-order",
+   "why": "last step"
+  },
+  {
+   "from": "technique:state-machine",
+   "rel": "causes",
+   "to": "symptom:npc-stuck-statue",
+   "why": "a missing exit"
+  },
+  {
+   "from": "technique:decision-trace-log",
+   "rel": "fixes",
+   "to": "symptom:npc-stuck-statue",
+   "why": "shows the last change"
+  },
+  {
+   "from": "technique:behaviour-tree-memory",
+   "rel": "alternative_to",
+   "to": "technique:state-machine",
+   "why": "for ordered tasks"
+  },
+  {
+   "from": "technique:behaviour-tree-memory",
+   "rel": "causes",
+   "to": "symptom:alarm-ignored-until-task-ends",
+   "why": "memory skips earlier conditions"
+  },
+  {
+   "from": "technique:action-halt-releases",
+   "rel": "part_of",
+   "to": "technique:behaviour-tree-memory",
+   "why": "interrupts need it"
+  },
+  {
+   "from": "technique:utility-scoring",
+   "rel": "causes",
+   "to": "symptom:npc-dithers-between-goals",
+   "why": "without hysteresis"
+  },
+  {
+   "from": "technique:utility-compensation",
+   "rel": "improves",
+   "to": "technique:utility-scoring",
+   "why": "fair across factor counts"
+  },
+  {
+   "from": "technique:margin-over-travel-growth",
+   "rel": "fixes",
+   "to": "symptom:npc-dithers-between-goals",
+   "why": "the agent stays long enough"
+  },
+  {
+   "from": "technique:commit-longer-than-trip",
+   "rel": "fixes",
+   "to": "symptom:npc-dithers-between-goals",
+   "why": "time is left to stay after the trip"
+  },
+  {
+   "from": "technique:stay-until-satisfied",
+   "rel": "fixes",
+   "to": "symptom:npc-dithers-between-goals",
+   "why": "no leaving as soon as it arrives"
+  },
+  {
+   "from": "risk:percentage-bonus-weak-at-low-scores",
+   "rel": "conflicts_with",
+   "to": "technique:margin-over-travel-growth",
+   "why": "a factor gives a small margin"
+  },
+  {
+   "from": "symptom:npc-dithers-between-goals",
+   "rel": "measured_by",
+   "to": "metric:goal-changes-and-travel-share",
+   "why": "count it"
+  },
+  {
+   "from": "technique:goap-planning",
+   "rel": "alternative_to",
+   "to": "technique:behaviour-tree-memory",
+   "why": "plans instead of authored order"
+  },
+  {
+   "from": "technique:plan-cache-on-change",
+   "rel": "improves",
+   "to": "technique:goap-planning",
+   "why": "removes repeated search"
+  },
+  {
+   "from": "technique:spatial-grid-for-senses",
+   "rel": "improves",
+   "to": "technique:staged-perception",
+   "why": "fewer pairs"
+  },
+  {
+   "from": "risk:flat-view-cone",
+   "rel": "conflicts_with",
+   "to": "technique:staged-perception",
+   "why": "angle test needs height"
+  },
+  {
+   "from": "technique:sound-as-radius",
+   "rel": "part_of",
+   "to": "technique:staged-perception",
+   "why": "hearing"
+  },
+  {
+   "from": "technique:perception-memory",
+   "rel": "requires",
+   "to": "technique:staged-perception",
+   "why": "fed by senses"
+  },
+  {
+   "from": "technique:booking-with-timeout",
+   "rel": "part_of",
+   "to": "technique:town-schedule-as-function",
+   "why": "places are shared"
+  },
+  {
+   "from": "technique:action-halt-releases",
+   "rel": "requires",
+   "to": "technique:booking-with-timeout",
+   "why": "what it releases"
+  },
+  {
+   "from": "technique:behaviour-lod",
+   "rel": "requires",
+   "to": "technique:town-schedule-as-function",
+   "why": "far agents follow the clock"
+  },
+  {
+   "from": "technique:town-schedule-as-function",
+   "rel": "improves",
+   "to": "technique:place-hour-population",
+   "why": "who is where"
+  }
+ ]
+}

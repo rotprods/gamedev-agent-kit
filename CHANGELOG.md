@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Nine guides for areas that the kit hardly covered: finding a way and avoiding others, how characters decide, levels measured from the
+  character, interface and accessibility, translation, music that follows the game, automatic builds, telemetry and crashes, VR and AR.
+  Each one has small tests that we ran, with programs and output in `lab/guide-tests`. Reviewers who had not written them
+  checked about 138 claims with the source: 16 were wrong and 23 overstated, and they are corrected. No game engine was run except Godot.
+- `search-game-knowledge`: nine topics from those guides.
+- Fourteen lessons from modelling real places: names in the order of Blender, positions in the world and not in the object, missing height
+  tiles, deleting in one call, and what agents cost.
+
 ## 0.7.0 (2026-12-31)
 
 Fifteen more guides, a second plugin with seven workflows, and three programs that check a game, a texture and a street. Agents that had
