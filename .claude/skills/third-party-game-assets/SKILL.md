@@ -21,7 +21,7 @@ A web game sends its textures and models to every visitor, who can save them. Th
 a compiled game and not a web page.
 
 `asset_sources.json`, beside this file, has 29 sites with what each one allows. Trust an answer only if its key is in
-`verified_answers=`. The others are leads: open the page of the asset. The guide is `docs/guides/where-to-get-assets.md`.
+`verified_answers`. The others are leads: open the page of the asset. The guide is `docs/guides/where-to-get-assets.md`.
 
 Sketchfab mixes several of these, so check each model. This is a first filter, not legal advice.
 
@@ -39,7 +39,7 @@ Sketchfab mixes several of these, so check each model. This is a first filter, n
   "author": "Poly Haven",
   "license": "CC0-1.0",
   "ai_training": "yes",
-  "files": ["T_WoodPlanks_BC.png"]
+  "assets": [{"file": "T_WoodPlanks_BC.png", "sha256": "<sha256 of the file>"}]
 }
 ```
 

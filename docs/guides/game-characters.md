@@ -6,8 +6,8 @@ Permissions come first.
 ## How far to trust it
 
 Nobody ran any tool named here, and we made no character. Licence files and code were read on 2026-12-31. Epic's
-pages, the SMPL licence pages and the scan vendors' pages were **not opened** in this check. What we say about them
-comes from reading one day earlier, or from copies, and is marked. Read the current terms yourself. This is not legal
+pages, the SMPL licence pages and the scan vendors' pages were **not opened**. What we say about them
+comes from search excerpts or from copies, and is marked. Read the current terms yourself. This is not legal
 advice. Marks: **read** (seen in a file, listed under Sources), **reported** (its author or a second-hand text says
 so), **idea** (our reasoning). Nothing here is **measured**.
 
@@ -53,7 +53,7 @@ Check five layers for every tool: code, weights, body model, training or capture
 | Consenting adult, medium distance, quick | Photohuman, one photo, then cleanup | GLB with body, hair, 52 face shapes | MIT code, Apache-2.0 model, the person |
 | Exact likeness, close camera | Own scan, wrapped to clean topology | True depth and skin | The person, the scan operator |
 | Realistic skin, identity does not matter | Stock head scan, wrapped | Detail maps | Vendor licence |
-| A mesh from an image generator, or your own sculpt without a rig | UniRig, or rig by hand | Skeleton and skin weights only | Code MIT (**read**); weights and training data not checked; plus the rights of the image |
+| A mesh from an image generator, or your own sculpt without a rig | UniRig, or rig by hand | Skeleton and skin weights only | Code MIT, except its folder `src/model/michelangelo/`, which is GPL-3.0 (**read**); weights and training data not checked; plus the rights of the image |
 | Stylised hero | Sculpt by hand | Exactly your design | Yours |
 
 Choose the engine first. A generated mesh is a poor start for a talking face; a parametric fit keeps one topology, so
@@ -134,7 +134,7 @@ confirm in writing that a model release exists.
 needs an NVIDIA GPU; the README states at least 8 GB of video memory for generation. The inference script reduces the
 mesh to 50,000 faces for prediction, and a separate merge script puts the result on your file. The published checkpoint
 was trained on Articulation-XL2.0; the full model of the paper (Rig-XL) is listed as not released. Read the terms of
-the weights and of that dataset before you sell the result. For the mesh itself, see a guide on generated meshes:
+the weights and of that dataset before you sell the result. For the mesh itself, see [from a generated mesh to a game asset](ai-meshes.md):
 some generator licences exclude whole countries.
 
 ## Numbers to start with
@@ -175,7 +175,7 @@ Do this in the engine, in neutral light, at the real camera distance.
 ## Not done
 
 - No tool was installed or run. No export, import, render or frame rate.
-- Epic's, SMPL's and the scan vendors' pages were not reopened. SMPL, SMPL-X and AMASS terms need your own reading.
+- Epic's, SMPL's and the scan vendors' pages were not opened. SMPL, SMPL-X and AMASS terms need your own reading.
 - Weight and dataset licences on model hosting sites were not opened.
 - Image and performer rights by country.
 
@@ -186,8 +186,8 @@ Read 2026-12-31, at the commit shown, with the licence named in its own file.
 - Apache-2.0: [google/GNM](https://github.com/google/GNM) `aa3c115`,
   [facebookresearch/MHR](https://github.com/facebookresearch/MHR) `f03a9bf`,
   [naver/anny](https://github.com/naver/anny) `8f35dc2`
-- MIT: [super3/photohuman](https://github.com/super3/photohuman) `34cb7cf` (data: `./docs/CREDITS.md`),
-  [VAST-AI-Research/UniRig](https://github.com/VAST-AI-Research/UniRig) `6793c66`,
+- MIT: [super3/photohuman](https://github.com/super3/photohuman) `34cb7cf` (data: its `CREDITS.md`),
+  [VAST-AI-Research/UniRig](https://github.com/VAST-AI-Research/UniRig) `6793c66` (one folder is GPL-3.0),
   [ICT-VGL/ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) `da5f95a`,
   [EpicGames/OpenRigLogic](https://github.com/EpicGames/OpenRigLogic) `994deb4`
 - [makehumancommunity/mpfb2](https://github.com/makehumancommunity/mpfb2) `894957c`: GPL v3 code, CC0 assets

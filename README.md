@@ -15,13 +15,14 @@ tools and scripts from the source, and fails its own tests if a document names o
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->23<!-- /auto:skill-count -->, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->22<!-- /auto:skill-count -->, ready to use |
 | [Learnings](learnings/README.md) | <!-- auto:lesson-count -->75<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
 | [What you see, why, and what to do](docs/knowledge.md) | a graph of techniques, tools, risks and licences, each with its evidence. Your agent can search it |
-| [Guides](docs/guides/README.md) | how to model an asset, make it look real, build a level or split work between agents |
+| [Guides](docs/guides/README.md) | models, light, water, foliage, streets, people, sound, performance, licences and work with agents. Start with the [atlas of techniques](docs/guides/technique-atlas.md) or the [chains of work](docs/guides/chains-of-work.md) |
+| [Subagents](.claude/agents) | five definitions of agents that check work and do not change it: pictures, geometry, performance, play and sources. Nobody has run them in a project yet |
 | [Pipelines](docs/pipelines/README.md) | 10 written guides that say which steps are manual |
 | [Bridges](lab/bridges/README.md) | one works, two convert some data, the rest are plans or notes |
 | [Room kit](lab/room-kit/README.md) | a small game core in C++ with its tests. Its Unreal plugin has never been compiled with the engine |
@@ -80,7 +81,6 @@ content works without it.
 | [game-asset-conventions](.claude/skills/game-asset-conventions/SKILL.md) | names, units and Git LFS |
 | [third-party-game-assets](.claude/skills/third-party-game-assets/SKILL.md) | licences of downloaded assets |
 | [game-visual-qa](.claude/skills/game-visual-qa/SKILL.md) | checking that a scene looks right |
-| [performance-triage](.claude/skills/performance-triage/SKILL.md) | finding why a game is slow before changing anything |
 | [playtest-probe](.claude/skills/playtest-probe/SKILL.md) | testing that a game starts, responds and holds, without calling it fun |
 | [make-a-game-person](.claude/skills/make-a-game-person/SKILL.md) | a human character: permission, licences, route and how to accept it |
 | [game-audio-check](.claude/skills/game-audio-check/SKILL.md) | checking a sound effect, a loop or a voice before you call it done |

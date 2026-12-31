@@ -73,15 +73,15 @@ holds and nothing protected changed. An unchanged picture usually means the wron
 
 ### 6. Compare blind, then stop
 
-Stop when no fault is seen from normal play, or at a limit. After two attempts with no visible gain, try a grey
-material, lights off or another angle. After a third, leave the fault open.
+Stop when no fault is seen from normal play, or at a limit. After two attempts with no visible gain, stop and
+say so. Make a third only if you change the method: a grey material, lights off or another angle first.
 
 ## Numbers to start with
 
 | What | Value | Mark and source |
 |---|---|---|
 | Faults listed at once | 5 at most | idea |
-| Attempts on one fault | 3 | idea |
+| Attempts on one fault | 2, then change the method or stop | idea |
 | Moving route | about 10 s, fixed input and seed | idea |
 | Size of a fault that a judge must see | 5 pixels or more | idea, from our judge test below |
 | Orders of a blind pair | 2 | read, [2] |
@@ -179,7 +179,7 @@ Repair one fault: [fault, with its view]. Do not change: [list]. Budget: [ms] GP
 Save a way back and capture [views, route, GPU time] twice. They must match.
 Make one change on one sample, from its source, with a switch for the old state. Capture the same again.
 Keep it only if the fault is gone, it holds in motion, the budget holds and the protected list is unchanged.
-After [3] failed attempts, stop and tell me what you ruled out.
+After [2] failed attempts, stop and tell me what you ruled out.
 Give me: before and after files, times, and the switch.
 ```
 
@@ -243,7 +243,7 @@ both orders, or a person does. GPU time is in budget. **Not done:** no loop or p
 | # | Source | State, licence |
 |---|---|---|
 | 1 | [Unfaithful explanations](https://arxiv.org/abs/2305.04388) | not opened; licence not checked |
-| 2 | [genex-desktop](https://github.com/genex-games/genex-desktop), `./scripts/evals/grade/pairwise.ts`, commit `26d6e8d` | read in part; MIT (LICENSE opened 2026-12-30) |
+| 2 | [genex-desktop](https://github.com/genex-games/genex-desktop), its file `pairwise.ts`, commit `26d6e8d` | read in part; MIT (LICENSE opened 2026-12-30) |
 | 3 | [MLLM as a judge](https://arxiv.org/abs/2402.04788) | not opened |
 | 4 | [PairBench](https://arxiv.org/abs/2502.15210) | not opened |
 | 5 | [BlenderGym](https://arxiv.org/abs/2504.01786) | not opened |

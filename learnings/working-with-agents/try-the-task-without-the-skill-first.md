@@ -19,7 +19,8 @@ without the skill.
 - All three named the cause of the slow scene, 4,300 draw calls, and went from 83 ms to 33 ms a frame with
   the same picture.
 
-There was almost nothing left for the skills to improve, so we did not publish them. One rule of the mesh test, where the
+There was almost nothing left for the skills to improve, so we did not publish them. Later we published a new one to test games,
+`playtest-probe`, for a different reason: plans made without it called "I could not test it" a pass. One rule of the mesh test, where the
 origin goes, was dropped after we saw the first results. That was a mistake of ours, even if both places are valid.
 
 ## Why

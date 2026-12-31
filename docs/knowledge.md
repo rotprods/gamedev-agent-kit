@@ -2,7 +2,7 @@
 
 <!-- Made by knowledge.py, of the skill search-game-knowledge. Do not edit. -->
 
-It comes from a graph of 448 pieces of knowledge and 447 relations.
+It comes from a graph of 447 pieces of knowledge and 446 relations.
 To ask it from your agent, use the skill
 [search-game-knowledge](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/search-game-knowledge/SKILL.md).
 
@@ -14,7 +14,7 @@ To ask it from your agent, use the skill
 | read | we saw it in the code or the document of the source | 234 |
 | computed | we worked it out from a formula, and did not see it in a game | 3 |
 | reported | its author says so, and we did not check it | 53 |
-| idea | nobody here has tried it | 124 |
+| idea | nobody here has tried it | 123 |
 
 ## The kinds of pieces
 
@@ -30,7 +30,7 @@ To ask it from your agent, use the skill
 | symptom | what you see or hear when something is wrong | 53 |
 | metric | what you measure, and its limit | 20 |
 | engine | a game engine or 3D program | 4 |
-| skill | a skill of this kit | 5 |
+| skill | a skill of this kit | 4 |
 
 ## Symptoms
 

@@ -2,14 +2,14 @@
 
 Where to look first for each need, and the questions that decide before you download.
 
-**How far to trust it.** Dates are 30 December 2026. Almost every site was closed to the machine that wrote this. Only a
-few licence texts and source files were opened, on GitHub. For the other sites we have search excerpts or older reading
-by others. Such cells say `check`. This is not legal advice. Nothing was downloaded from a store or imported.
+**How far to trust it.** Dates are 30 December 2026. Almost no site was opened. Only a
+few licence texts and source files were opened, on GitHub. For the other sites we have search excerpts or second hand
+notes. Such cells say `check`. This is not legal advice. Nothing was downloaded from a store or imported.
 
 | Mark | Meaning |
 |---|---|
 | **Read** | we opened the file and saw it |
-| **Reported** | a search excerpt, or another reader, says so. We did not open the page |
+| **Reported** | a search excerpt, or a second hand source, says so. We did not open the page |
 | **Idea** | our advice, not tried |
 
 The [third-party-game-assets skill](../../.claude/skills/third-party-game-assets/SKILL.md) says what each Creative
@@ -21,7 +21,7 @@ Answer these before you search. They remove sites faster than price does.
 
 | Question | If yes | Why |
 |---|---|---|
-| Will it ship in a game? | No NC licence, no research-only data | A free price is not a licence |
+| Will it ship in a game? | No research-only data. No NC licence if the game makes money; if it is free, ask before you rely on NC | A free price is not a licence |
 | Will the files be in a public repository? | CC0, or CC BY with a credits file | Store licences forbid sharing the files |
 | Web build, where files can be taken out? | CC0 or CC BY first | A browser downloads every model and texture |
 | Will it train a model? | CC0, or a written yes | Many sellers forbid it, and some say so per item |
@@ -57,7 +57,7 @@ out. **Train** a model. **Tool**: give it to an AI tool. **Eng**: does the licen
 
 `check: yes` or `check: no` is a lead, not an answer. `cond` means only with conditions. A bare `check` means no lead.
 
-State: `opened` = we read the text. `others` = only read by others. `closed` = not opened and nothing read about it.
+State: `opened` = we read the text. `others` = second hand only. `closed` = not opened and nothing read about it.
 
 | Site | Price | Licence | Ship | Repo | Web | Train | Tool | Eng | State |
 |---|---|---|---|---|---|---|---|---|---|
@@ -150,7 +150,7 @@ Keep it beside the asset, in the folder layout of the skill. These fields extend
   "credit_text": "",
   "changes": "",
   "proof": "LICENSE.txt",
-  "files": [{"path": "", "sha256": ""}]
+  "assets": [{"file": "", "sha256": ""}]
 }
 ```
 
@@ -160,7 +160,7 @@ Keep a saved copy of the licence page as `proof`. The page can change later.
 
 | What | Value | Mark and source |
 |---|---|---|
-| Fab agent API limits, per the older reading | search 500/hour anonymous, details 60/min, download 30/min | reported, `fab.com/llms.txt` |
+| Fab agent API limits, from a second hand note | search 500/hour anonymous, details 60/min, download 30/min | reported, `fab.com/llms.txt` |
 | Fab price tiers | Personal and Professional split at 100,000 USD of revenue | reported, Epic docs |
 | Megascans texture size | 2K for props seen from more than 2 m, 4K for hero and ground | idea |
 | Sketchfab, Freesound, OpenGameArt | one licence check per item | idea |
@@ -173,7 +173,7 @@ Keep a saved copy of the licence page as `proof`. The page can change later.
 | "Free on Fab" file in a public repository | free is not redistributable | remove it, also from history; keep the listing link |
 | CC BY work with no names | credit lost at export | generate the credits file from the records |
 | NC sound or clip in a sold game | licence read for the site, not the item | replace it |
-| Bumps look like dents | DirectX normal map in an OpenGL engine | flip green, or take `nor_gl=` |
+| Bumps look like dents | DirectX normal map in an OpenGL engine | flip green, or take `nor_gl` |
 | A licence cannot be read | site closed to the agent | ask a person to open it; do not use a mirror as proof |
 
 ## How to check
@@ -201,7 +201,7 @@ Opened on 30 December 2026:
 - [Bandai Namco motion README](https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset), commit `74ead3b`
 - [CMU BVH conversion](https://github.com/meshula/cmu-mocap), commit `09a07f5`, `READMEFIRST.txt` (a third party quoting CMU)
 
-Not opened; search excerpts or older reading:
+Not opened; search excerpts or second hand notes:
 
 - [Fab EULA](https://www.fab.com/eula), [Fab licences](https://dev.epicgames.com/documentation/fab/licenses-and-pricing-in-fab)
 - [Megascans free again](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time),
