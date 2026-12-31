@@ -621,6 +621,71 @@
     "comprobar ropa"
    ],
    "evidence": "measured"
+  },
+  {
+   "id": "technique:sleeve-cap-height-solve",
+   "type": "technique",
+   "label": "Solve the sleeve cap to the armhole",
+   "summary": "Half width w = (upper arm girth + ease)/2; bisect the cap height 24 times between 30 and 230 mm until the cap curve is as long as (front + back armhole)/2 + 3 mm, and stop with an error outside that range.",
+   "tags": [
+    "clothing",
+    "pattern"
+   ],
+   "aliases": [
+    "la manga no encaja en la sisa",
+    "altura de la copa de la manga",
+    "patron de manga",
+    "patrón de manga"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cloth-offset-sleep",
+   "type": "technique",
+   "label": "Cloth as offsets from the skinned pose",
+   "summary": "Keep per sheet vertex only its offset from the skinned pose, in rest space, so a still body shows the drape. Sleep after 1.9 s under 0.015 m/s and add up to 10 substeps when a limb jumps over 3.5 cm.",
+   "tags": [
+    "clothing",
+    "physics"
+   ],
+   "aliases": [
+    "ropa que se mueve sola y se duerme",
+    "simulacion de tela barata",
+    "simulación de ropa sobre el esqueleto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:cloth-caught-in-armpit",
+   "type": "symptom",
+   "label": "Sleeve trapped or jagged at the armpit",
+   "summary": "Cloth ends on the wrong side of arm or trunk, or unsmoothed sheet skin weights show a jagged armpit with the arm raised.",
+   "tags": [
+    "clothing",
+    "physics"
+   ],
+   "aliases": [
+    "la manga se queda pegada al cuerpo",
+    "tela enganchada en la axila",
+    "borde dentado al subir el brazo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:two-contact-planes",
+   "type": "technique",
+   "label": "Two contact planes per cloth vertex",
+   "summary": "Keep the nearest body vertex of its own part and of the other (arm or trunk), update by walking at most two edges a step, let the other push at most 4 mm and never against its own plane.",
+   "tags": [
+    "clothing",
+    "collision"
+   ],
+   "aliases": [
+    "brazo contra torso con ropa",
+    "colision de la manga",
+    "colisión de la tela con el brazo"
+   ],
+   "evidence": "read"
   }
  ],
  "edges": [
@@ -785,6 +850,24 @@
    "to": "tool:check-clothes",
    "rel": "measured_by",
    "why": "compares weights and distance to the skin in each pose"
+  },
+  {
+   "from": "technique:two-contact-planes",
+   "to": "technique:cloth-offset-sleep",
+   "rel": "improves",
+   "why": "Keeps the coarse sheet out of arm and trunk."
+  },
+  {
+   "from": "technique:two-contact-planes",
+   "to": "symptom:cloth-caught-in-armpit",
+   "rel": "fixes",
+   "why": "A deep vertex keeps its old contact and does not cross to the far side."
+  },
+  {
+   "from": "technique:sleeve-cap-height-solve",
+   "to": "technique:cloth-offset-sleep",
+   "rel": "precedes",
+   "why": "The garment is drafted before it moves."
   }
  ]
 }

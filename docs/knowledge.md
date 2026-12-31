@@ -2,7 +2,7 @@
 
 <!-- Made by knowledge.py, of the skill search-game-knowledge. Do not edit. -->
 
-It comes from a graph of 1001 pieces of knowledge and 903 relations.
+It comes from a graph of 1087 pieces of knowledge and 986 relations.
 To ask it from your agent, use the skill
 [search-game-knowledge](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/skills/search-game-knowledge/SKILL.md).
 
@@ -10,25 +10,25 @@ To ask it from your agent, use the skill
 
 | Evidence | What it means | Pieces |
 |---|---|---|
-| measured | we have a number of our own | 41 |
-| read | we saw it in the code or the document of the source | 739 |
-| computed | we worked it out from a formula, and did not see it in a game | 24 |
-| reported | its author says so, and we did not check it | 73 |
-| idea | nobody here has tried it | 124 |
+| measured | we have a number of our own | 43 |
+| read | we saw it in the code or the document of the source | 794 |
+| computed | we worked it out from a formula, and did not see it in a game | 40 |
+| reported | its author says so, and we did not check it | 84 |
+| idea | nobody here has tried it | 126 |
 
 ## The kinds of pieces
 
 | Kind | What it is | How many |
 |---|---|---|
-| technique | a way to do something | 489 |
-| tool | a program, library or service | 53 |
+| technique | a way to do something | 534 |
+| tool | a program, library or service | 55 |
 | asset | a model, texture, sound or set of them | 18 |
-| workflow | steps in an order | 37 |
-| principle | a rule to decide with | 47 |
-| risk | what can go wrong before it does | 117 |
+| workflow | steps in an order | 38 |
+| principle | a rule to decide with | 49 |
+| risk | what can go wrong before it does | 124 |
 | license | what you may do with something | 26 |
-| symptom | what you see or hear when something is wrong | 154 |
-| metric | what you measure, and its limit | 52 |
+| symptom | what you see or hear when something is wrong | 176 |
+| metric | what you measure, and its limit | 59 |
 | engine | a game engine or 3D program | 4 |
 | skill | a skill of this kit | 4 |
 
@@ -37,10 +37,14 @@ To ask it from your agent, use the skill
 | You see | Causes | Try | More |
 |---|---|---|---|
 | A level cannot be finished | — | Keep a recorded clear per level *(read)*<br>Solver or passability test for levels *(read)* | [rules balance and levels](guides/rules-balance-and-levels.md) |
+| A recipe setting changes nothing | — | Lint the texture recipe *(read)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | A switch changes nothing | — | Effect test per switch *(read)* | [prove visual work](guides/prove-visual-work.md) |
 | A window reflection trails | — | Reproject a window reflection at its mirror point *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
+| Aged paint still looks like plastic | — | Add only the grain that is missing *(computed)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | Agents destroy each other's work | — | One owner per file, group and name *(read)*<br>Stand-in boxes and rollback *(read)* | [many agents one scene](guides/many-agents-one-scene.md) |
+| An earlier draw shows later data | Buffer rewritten within one submission *(read)* | Own buffer range for each run *(idea)* | [big worlds in the browser](guides/big-worlds-in-the-browser.md) |
 | Back view placed in front | — | Find the camera of a generated view *(read)* | [from picture to parts](guides/from-picture-to-parts.md) |
+| Bevel makes spikes or crossed faces | Edge limit misses a concave notch *(computed)* | Bevel limit from corner velocities *(computed)*<br>Bevel a copy and refuse a broken result *(read)* | [bevels unwraps and prints](guides/bevels-unwraps-and-prints.md) |
 | Big panels ruined, small trim intact | — | Triangle cap for each named part *(read)* | [light meshes from heavy ones](guides/light-meshes-from-heavy-ones.md) |
 | Blinks look half closed | — | Latch the closed blink frame *(idea)* | [digital people](guides/digital-people.md) |
 | Blocky shadow on the character | — | Fit first cascades to what is near *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
@@ -50,10 +54,12 @@ To ask it from your agent, use the skill
 | Camera goes through drawn walls | — | Sweep the boom from every standing point *(read)*<br>Distance to drawn meshes with winding number *(read)* | [game cameras](guides/game-cameras.md) |
 | Camera loses or hides the player | — | Tune the camera boom by score *(read)* | [game cameras](guides/game-cameras.md) |
 | Camera spins the long way between keys | — | Keep keyed quaternions on one side *(read)* | [game cameras](guides/game-cameras.md) |
+| Camouflage blotches on a prop | — | Stop colour and roughness grain early *(read)*<br>Vary colour along its own hue *(read)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | Car edge breaks up in motion blur | — | Blur with the nearest motion *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
 | City looks like a toy or one cream | — | White primer and capped wall chroma *(read)* | [stairs and shop fronts](guides/stairs-and-shop-fronts.md) |
 | Closed mesh folds through itself | — | Ray parity self-intersection test *(read)* | [clothes and rigs](guides/clothes-and-rigs.md) |
 | Code is off but still runs | One switch, many code routes *(read)* | Refusal test *(idea)* | [editor servers](guides/editor-servers.md) |
+| Coloured fringes at material borders | — | Filter weights only between same ids *(computed)* | [big worlds in the browser](guides/big-worlds-in-the-browser.md) |
 | Cracks look like dried mud | — | Cracks placed by their cause *(read)* | [rain and old paving](guides/rain-and-old-paving.md) |
 | Crevices bright under a low sun | — | Micro shadows from material AO *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
 | Crowns thin far away | — | Coverage preserving mipmaps *(read)*<br>Keep leaf area when thinning *(idea)*<br>Impostor pass by weighted view share *(read)* | [cities and streets](guides/cities-and-streets.md) |
@@ -63,6 +69,7 @@ To ask it from your agent, use the skill
 | Dirt looks soft or low resolution | — | Torn fade for dirt edges *(read)* | [textures from formulas](guides/textures-from-formulas.md) |
 | Door floats or sinks at the pavement | — | Class each door by its step height *(read)* | [stairs and shop fronts](guides/stairs-and-shop-fronts.md) |
 | Door stair ends in the air or underground | — | Solve the door stair from floor to ground *(read)* | [stairs and shop fronts](guides/stairs-and-shop-fronts.md) |
+| Drawn hard edges and cut-in scratches | — | Hard edge and groove test *(read)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | Edge wear covers whole thin panels | Curvature from two AO bakes *(read)* | — | [textures from formulas](guides/textures-from-formulas.md) |
 | Edges flicker in a post effect with a still camera | — | Depth post effects before temporal smoothing *(read)* | [game cameras](guides/game-cameras.md) |
 | Editor call succeeds and nothing changes | — | Prove that a Niagara change stuck *(read)*<br>Picture regression for editor agents *(read)* | [editors that say success](guides/editors-that-say-success.md) |
@@ -74,13 +81,16 @@ To ask it from your agent, use the skill
 | Export writes nothing or blank maps | Export starts before the GPU device *(reported)*<br>Command line keeps old material files *(read)*<br>-t is taken by Godot *(reported)* | — | [texture light and rig tools](guides/texture-light-and-rig-tools.md) |
 | Eyes do not move | Photohuman *(read)* | — | [game characters](guides/game-characters.md), [likeness and soft parts](guides/likeness-and-soft-parts.md) |
 | Eyes look dead | — | Cornea caustic table *(read)*<br>Eye with refracting cornea *(read)*<br>Shade on the eye under the upper lid *(read)*<br>Wet line and one cornea highlight *(read)* | [digital people](guides/digital-people.md), [likeness and soft parts](guides/likeness-and-soft-parts.md) |
+| Falling leaf vanishes before landing | Falling leaves with no state *(read)* | — | [foliage](guides/foliage.md) |
 | Farthest level loses head or wheels | — | Far level from a coarse remesh *(reported)*<br>Simpler wheels and trim far away *(read)* | [light meshes from heavy ones](guides/light-meshes-from-heavy-ones.md) |
 | Feet slide on the ground | — | Drive the walk cycle by distance *(read)*<br>World-space foot lock *(read)* | [walking and crowds](guides/walking-and-crowds.md) |
 | Fingers miss or sink into the held object | — | Fit a grip and read back the error *(read)* | [people up close](guides/people-up-close.md) |
 | Fire looks like orange paint | — | Fire and bursts from noise slices *(read)* | [effects](guides/effects.md) |
 | Fixed but unchanged | — | Noise floor per camera *(read)*<br>Baseline capture *(idea)* | [prove visual work](guides/prove-visual-work.md), [art direction with agents](guides/art-direction-with-agents.md) |
+| Freeze when a new material appears | — | Compile pipeline variants in advance *(read)* | [big worlds in the browser](guides/big-worlds-in-the-browser.md) |
 | Front right, profile wrong | Fit a parametric head to a photo *(reported)* | — | [game characters](guides/game-characters.md) |
 | GPU limited by triangles | — | Levels of detail *(read)* | [performance](guides/performance.md) |
+| Grain reads as even felt | — | Let grain gather in places *(computed)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | Grass looks like plastic ribbon | — | Clumped lawn over a real floor *(idea)* | [cities and streets](guides/cities-and-streets.md) |
 | Grey hair turns ginger | — | Search hair colour in your own shader *(read)* | [people up close](guides/people-up-close.md) |
 | Ground shows a grid | — | Per-tile random turn or offset *(read)*<br>Hex tiling *(read)*<br>Macro variation *(read)* | [ground and wear](guides/ground-and-wear.md), [textures from formulas](guides/textures-from-formulas.md) |
@@ -89,6 +99,7 @@ To ask it from your agent, use the skill
 | Highlights burn or keep a pure hue | ACES fitted curve *(read)* | AgX curve *(read)* | [light and materials](guides/light-and-materials.md) |
 | Hissy or crunchy effects | jsfxr *(read)* | — | [game audio](guides/game-audio.md) |
 | Hit feels weak or all at once | — | Hit planned in five beats *(read)*<br>Hit-stop as a flat piece of the clock *(read)* | [effects](guides/effects.md) |
+| Hitch when data reaches the GPU | — | Cap uploads by bytes and time *(reported)* | [big worlds in the browser](guides/big-worlds-in-the-browser.md) |
 | Holes when clothes change | Shrunk hide mask under clothes *(read)*<br>Photohuman *(read)* | Pose-aware body hiding under clothes *(read)* | [game characters](guides/game-characters.md), [clothes and rigs](guides/clothes-and-rigs.md) |
 | Image soft even when nothing moves | — | Reproject with unjittered matrices *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
 | Impostor shows the wrong side | Octahedral impostors *(read)* | — | [textures from formulas](guides/textures-from-formulas.md) |
@@ -98,6 +109,8 @@ To ask it from your agent, use the skill
 | Keyed motion is correct but dead | — | Small motion layered on a copy *(read)* | [people up close](guides/people-up-close.md) |
 | Keys or pad do not work for some players | — | Audit bindings for keys and pad *(read)* | [ship a game](guides/ship-a-game.md) |
 | Lamps flicker with a still camera | — | Rank lights and write stable lists *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
+| Leaf cards read as one stamp | — | Turn and vary leaves before the bake *(read)* | [foliage](guides/foliage.md) |
+| Leaves look pale and grey | — | Take the gloss out of measured leaf colour *(computed)* | [foliage](guides/foliage.md) |
 | Level of detail flicker | Godot range fade on Mobile *(read)*<br>Levels of detail *(read)* | Rank-stable grass thinning *(read)* | [large worlds](guides/large-worlds.md), [performance](guides/performance.md) |
 | Lid turns about its middle | — | Put the pivot where the part turns *(idea)* | [from picture to parts](guides/from-picture-to-parts.md) |
 | Loop clicks or gaps | Encoding changes loop length *(measured)*<br>Import trim breaks a loop *(read)* | Loop that closes *(idea)* | [game audio](guides/game-audio.md) |
@@ -116,10 +129,14 @@ To ask it from your agent, use the skill
 | Other players stutter or tick | — | Draw others slightly in the past *(read)* | [multiplayer](guides/multiplayer.md) |
 | Out of texture memory | — | KTX2 texture compression *(read)* | [performance](guides/performance.md) |
 | Outline passes but a part is gone | Silhouette overlap (IoU) *(read)* | ID pass per part *(idea)* | [from picture to parts](guides/from-picture-to-parts.md) |
+| Paint chip looks stuck on | — | Halo and lip around a paint chip *(read)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | Painted rivers do not follow the ground | — | Rivers from terrain drainage *(read)* | [rivers roads and boats](guides/rivers-roads-and-boats.md) |
+| Part arrives tiny in the slicer | — | Pass the unit and read the box in mm *(read)* | [bevels unwraps and prints](guides/bevels-unwraps-and-prints.md) |
 | Part of a garment does not follow the body | Barycentric clothes binding (mhclo) *(read)* | — | [clothes and rigs](guides/clothes-and-rigs.md) |
+| Parts come out paler than asked | — | Compute on covered texels, per part *(read)* | [textures that match a scan](guides/textures-that-match-a-scan.md) |
 | Player is corrected again and again | Replay is not the same as the server *(read)* | Predict with the rounded input *(read)* | [multiplayer](guides/multiplayer.md) |
 | Pores look like sand or reptile scales | — | Varied, directional pore placement *(read)* | [people up close](guides/people-up-close.md) |
+| Printed shaft does not fit the hole | — | Clearance apart from printer correction *(read)*<br>Sides of a round hole from the sag *(computed)* | [bevels unwraps and prints](guides/bevels-unwraps-and-prints.md) |
 | Prints trail behind feet and doors | — | Drop history where a mover left *(read)* | [steady and cheap pictures](guides/steady-and-cheap-pictures.md) |
 | Progress lost or save will not load | Cloud save overwrites real progress *(read)*<br>Godot JSON numbers come back as floats *(read)* | Temp file, backup and rename *(read)* | [ship a game](guides/ship-a-game.md) |
 | Puddles on slopes and outside ruts | — | Puddles computed from ground heights *(read)* | [rain and old paving](guides/rain-and-old-paving.md) |
@@ -131,14 +148,17 @@ To ask it from your agent, use the skill
 | Road sinks into the ground between points | — | Lay the road on the ground *(read)* | [rivers roads and boats](guides/rivers-roads-and-boats.md) |
 | Roads float or terrain pokes through | DEM keeps roofs as ground *(read)* | Fine ground lattice round streets *(read)* | [streets on real terrain](guides/streets-on-real-terrain.md) |
 | Saw teeth on the shore | — | Wet sand with separate decays *(read)* | [surf and shore](guides/surf-and-shore.md) |
-| Score rises, picture does not | — | Critic with the reference in front *(idea)* | [from picture to parts](guides/from-picture-to-parts.md) |
+| Score rises, picture does not | Turntable views that are one picture *(read)*<br>Fit, crop or lights fool the score *(reported)* | Critic with the reference in front *(idea)* | [from picture to parts](guides/from-picture-to-parts.md) |
+| Screen corners load late | — | Load in the order the player looks *(read)* | [big worlds in the browser](guides/big-worlds-in-the-browser.md) |
 | Server value never reaches the client | Godot authority takes the synchronizers too *(read)* | Two headless instances and their logs *(read)* | [multiplayer](guides/multiplayer.md) |
+| Shadows jump at an origin rebase | — | Cached shadow map with crossfade *(read)* | [big worlds in the browser](guides/big-worlds-in-the-browser.md) |
 | Shadows painted in the colour | — | Remove photo light from skin *(idea)* | [ai meshes](guides/ai-meshes.md), [game characters](guides/game-characters.md) |
 | Shake that reads as a machine | — | Camera tremble from seeded noise *(read)* | [prove visual work](guides/prove-visual-work.md) |
 | Shop ground floor reads as more windows | — | Shop front by parts *(read)* | [stairs and shop fronts](guides/stairs-and-shop-fronts.md) |
 | Single slow frames | — | Object pooling *(idea)* | [performance](guides/performance.md) |
 | Skin looks like wax or plastic | — | Skin colour from melanin and blood *(read)*<br>Light spread under skin by colour *(read)*<br>Two gloss lobes by face region *(read)* | [digital people](guides/digital-people.md) |
 | Skin turns waxy as pores leave the mipmaps | — | Scale fine slope with pixel size *(read)* | [people up close](guides/people-up-close.md) |
+| Sleeve trapped or jagged at the armpit | — | Two contact planes per cloth vertex *(read)* | [clothes and rigs](guides/clothes-and-rigs.md) |
 | Slow at high resolution | — | Resolution from GPU queue waits *(read)* | [large worlds](guides/large-worlds.md), [performance](guides/performance.md) |
 | Slow to start | — | Draco compression *(read)*<br>meshopt compression *(read)*<br>Vertex quantization *(read)* | [performance](guides/performance.md) |
 | Slow with many objects | — | Draw call batching *(read)*<br>Instancing in cells *(read)* | [performance](guides/performance.md) |
@@ -149,10 +169,12 @@ To ask it from your agent, use the skill
 | Sounds cut off | — | Voice limits *(read)* | [game audio](guides/game-audio.md) |
 | Stripes on lit surfaces | Fitted and cascaded sun shadows *(read)* | — | [light and materials](guides/light-and-materials.md) |
 | Surface sparkles in motion | Custom shader *(idea)*<br>Noise at three scales *(idea)* | Fade noise below two pixels *(idea)* | [light and materials](guides/light-and-materials.md) |
+| Texture smeared on the new bevel faces | — | Bevel UVs from one donor face *(read)* | [bevels unwraps and prints](guides/bevels-unwraps-and-prints.md) |
 | Thin cracks break into dots | — | Store a vector to the crack line *(read)* | [rain and old paving](guides/rain-and-old-paving.md) |
 | Too easy or all the same | — | Change a rule before the numbers *(read)* | [rules balance and levels](guides/rules-balance-and-levels.md) |
 | Trees float on bright ground | — | Sky shade under crowns *(read)* | [cities and streets](guides/cities-and-streets.md) |
 | Turning away does not help | Buffer writes in fragment shaders defeat hidden-surface removal *(read)*<br>Instancing in cells *(read)* | Frustum culling *(read)* | [large worlds](guides/large-worlds.md), [performance](guides/performance.md) |
+| Two colour print file has open meshes | — | One closed mesh, material per triangle *(read)* | [bevels unwraps and prints](guides/bevels-unwraps-and-prints.md) |
 | Unity build far larger than the models | — | Move GLB images out for Unity compression *(reported)* | [play a game with an agent](guides/play-a-game-with-an-agent.md) |
 | Viaduct columns stand in traffic | — | Columns only in legal places *(read)* | [stairs and shop fronts](guides/stairs-and-shop-fronts.md) |
 | Voxel remesh leaks inside | Voxel remesh into one skin *(read)* | — | [light meshes from heavy ones](guides/light-meshes-from-heavy-ones.md) |

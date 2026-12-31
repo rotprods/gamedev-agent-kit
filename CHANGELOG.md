@@ -9,10 +9,14 @@ Not reviewed yet by an agent that did not write it.
   bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not
   run, except the sums and the small tests that each one names.
   Extended with them: foliage, clothes and rigs, from a picture to parts, and editors that say success.
-- `search-game-knowledge`: about 250 more pieces and 230 relations.
+- `search-game-knowledge`: about 330 more pieces and 310 relations.
 - `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
 - Three lessons: try a new check on files known to be good, follow the ground between the points of a road, and test the colour of a video
   with colours instead of grey.
+- `playtest-probe`: `drive_game.cjs` plays a browser game on its own clock, with and without each input, and names dead keys, blank or
+  frozen pictures, hangs, errors and runs that do not repeat.
+- `game-asset-conventions`: `check_grain.py` tells noise, camouflage, blur and flat fills from the grain of a real material, alone or
+  against a scan.
 - `model-real-place`: `check_streets.py` measures streets on real ground: road off the ground, cracks, steps, doubled surfaces, slopes.
 
 ## 0.6.0 (2026-12-31)

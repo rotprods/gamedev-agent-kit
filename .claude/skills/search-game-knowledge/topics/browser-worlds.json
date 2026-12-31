@@ -1,0 +1,445 @@
+{
+ "topic": "browser-worlds",
+ "guide": "big-worlds-in-the-browser.md",
+ "nodes": [
+  {
+   "id": "technique:camera-first-loading",
+   "type": "technique",
+   "label": "Load in the order the player looks",
+   "summary": "Send the camera ground cell first, filter each batch of coarse cells by the newest view, and keep the coarse cell unless every part of the fine one decoded.",
+   "tags": [
+    "web",
+    "streaming"
+   ],
+   "aliases": [
+    "cargar primero lo que se ve",
+    "prioridad de carga segun la camara",
+    "prioridad de carga según la cámara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:corners-load-late",
+   "type": "symptom",
+   "label": "Screen corners load late",
+   "summary": "A selection margin given as an angle misses the trailing corners of a wide screen; pad with the 4 corner rays of a slightly wider view.",
+   "tags": [
+    "web",
+    "streaming"
+   ],
+   "aliases": [
+    "las esquinas de la pantalla cargan tarde",
+    "huecos en los bordes al girar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:loading-scale-tile-cache",
+   "type": "technique",
+   "label": "Larger caches while loading",
+   "summary": "Give tile caches 16 times their budget with no expiry until streaming settles or 600 s pass; tight budgets while loading took one step from 70.8 s to 164 s.",
+   "tags": [
+    "web",
+    "streaming"
+   ],
+   "aliases": [
+    "la carga inicial tarda mucho",
+    "cache mas grande al cargar",
+    "caché más grande al cargar"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:switch-hashed-cache-key",
+   "type": "technique",
+   "label": "Cache key from switches and hashes",
+   "summary": "Key on every switch that changes output, collected by scanning the source, plus source and data hashes; write whole entries, rename into place, check the hash on read.",
+   "tags": [
+    "cache",
+    "pipeline"
+   ],
+   "aliases": [
+    "cache desactualizada",
+    "caché con datos viejos",
+    "clave de cache"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:progress-timeout",
+   "type": "technique",
+   "label": "Time out on lack of progress",
+   "summary": "Judge by bytes, finished jobs and new sources, not total time: 180 s without progress, 420 s a stage, 540 s start. Past a loading limit log it and keep coarse stand-ins.",
+   "tags": [
+    "web",
+    "loading"
+   ],
+   "aliases": [
+    "pantalla de carga colgada",
+    "limite de tiempo de carga sin progreso",
+    "la carga nunca acaba"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:upload-hitch",
+   "type": "symptom",
+   "label": "Hitch when data reaches the GPU",
+   "summary": "Big uploads or releasing one finished job of hundreds of MB at once stalled 15 ms; a byte budget alone still hitches on a busy CPU.",
+   "tags": [
+    "web",
+    "performance"
+   ],
+   "aliases": [
+    "tiron al subir datos a la gpu",
+    "tirón al cargar terreno",
+    "parones al cargar zonas"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:bytes-and-time-upload-cap",
+   "type": "technique",
+   "label": "Cap uploads by bytes and time",
+   "summary": "Limit uploads per frame by bytes and by time, free each payload once sent, and let workers send separate transferred arrays that a compute shader interleaves.",
+   "tags": [
+    "web",
+    "performance"
+   ],
+   "aliases": [
+    "limitar subidas por fotograma",
+    "presupuesto de subida a la gpu"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "metric:requested-gpu-bytes",
+   "type": "metric",
+   "label": "Count GPU bytes at create and destroy",
+   "summary": "Wrap create and destroy and add ceil(w/b)*ceil(h/b)*layers*block bytes*samples per mip; it counts requests, not driver memory. Load and unload a region twice and the total returns.",
+   "tags": [
+    "web",
+    "memory"
+   ],
+   "aliases": [
+    "contar memoria de video",
+    "memoria de gpu que crece",
+    "fuga de texturas webgpu"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:shared-buffer-rewrite",
+   "type": "risk",
+   "label": "Buffer rewritten within one submission",
+   "summary": "queue.writeBuffer lands before the whole command buffer submitted after it, so two draws sharing a rewritten buffer both see the last data, with no error.",
+   "tags": [
+    "webgpu",
+    "rendering"
+   ],
+   "aliases": [
+    "writebuffer no respeta el orden",
+    "dos draws con el mismo buffer",
+    "buffer sobrescrito en el mismo envio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:first-draw-wrong-data",
+   "type": "symptom",
+   "label": "An earlier draw shows later data",
+   "summary": "Two batches in one frame through one reused buffer: the first draws with the indices or uniforms of the second.",
+   "tags": [
+    "webgpu",
+    "rendering"
+   ],
+   "aliases": [
+    "el primer dibujado sale mal",
+    "se dibuja la malla equivocada",
+    "datos de otro lote"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:per-run-buffer-ranges",
+   "type": "technique",
+   "label": "Own buffer range for each run",
+   "summary": "Give each run its own range or scratch buffer, or record a copy in the command encoder, which keeps its place in the order.",
+   "tags": [
+    "webgpu",
+    "rendering"
+   ],
+   "aliases": [
+    "rango propio por dibujado",
+    "anillo de buffers con offsets"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:coloured-terrain-fringes",
+   "type": "symptom",
+   "label": "Coloured fringes at material borders",
+   "summary": "Filtering a weight map across a change of material id gives one material the weight of another.",
+   "tags": [
+    "terrain",
+    "textures"
+   ],
+   "aliases": [
+    "franjas de color en el terreno",
+    "bordes raros entre materiales",
+    "halos entre capas del suelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:id-aware-weight-filtering",
+   "type": "technique",
+   "label": "Filter weights only between same ids",
+   "summary": "Never filter ids; interpolate a weight slot only when both texels hold the same id, then clamp and renormalise, or add by material id when baking pages. Mixed slots can sum to 1.36.",
+   "tags": [
+    "terrain",
+    "textures"
+   ],
+   "aliases": [
+    "filtrar pesos con ids de material",
+    "mezcla de materiales por id"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:cached-shadow-crossfade",
+   "type": "technique",
+   "label": "Cached shadow map with crossfade",
+   "summary": "Redraw the near map only on change, into a second layer, at most every 120 ms still or 340 ms moving, and blend over 180 ms; force it past 0.36 degrees of sun or 0.2 extent of drift.",
+   "tags": [
+    "web",
+    "shadows"
+   ],
+   "aliases": [
+    "sombras que saltan al redibujar",
+    "sombras en cache con fundido",
+    "redibujar la sombra cada fotograma"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:shadow-jump-at-rebase",
+   "type": "symptom",
+   "label": "Shadows jump at an origin rebase",
+   "summary": "With a moving scene origin, snap the shadow centre in world space: c = round((local+origin)/step)*step - origin; make step a whole multiple of the texel.",
+   "tags": [
+    "web",
+    "shadows"
+   ],
+   "aliases": [
+    "las sombras saltan al mover el origen",
+    "sombras que tiemblan al rebasar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:four-tap-soft-shadow",
+   "type": "technique",
+   "label": "Soft shadow edge in four taps",
+   "summary": "Four comparison taps at weighted positions give a smooth 4x4 footprint with texel weights 1-f, 2-f, 1+f, f per axis.",
+   "tags": [
+    "web",
+    "shadows"
+   ],
+   "aliases": [
+    "sombras suaves con 4 muestras",
+    "filtro bilineal de sombras"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:sliced-sky-bake",
+   "type": "technique",
+   "label": "Sky baked in strips over frames",
+   "summary": "Bake a 1024x256 sky into a spare texture 64 rows a frame (4 frames), then mips and ambient, and blend over 220 ms; rebake after 320 m moving or 100 m settled.",
+   "tags": [
+    "web",
+    "sky"
+   ],
+   "aliases": [
+    "tiron al actualizar el cielo",
+    "tirón por el cielo",
+    "hornear el cielo en franjas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:exact-match-render-bundle",
+   "type": "technique",
+   "label": "Replay a render bundle on exact match",
+   "summary": "Compare pipeline, bind groups, buffers and draw arguments every frame, record only a repeated long run, and do not destroy resources a kept bundle uses.",
+   "tags": [
+    "webgpu",
+    "rendering"
+   ],
+   "aliases": [
+    "render bundles desactualizados",
+    "paquetes de dibujo que fallan",
+    "bundle invalido"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:pipeline-compile-stall",
+   "type": "symptom",
+   "label": "Freeze when a new material appears",
+   "summary": "A pipeline variant compiled during a draw blocked the queue for hundreds of milliseconds, often where two kinds of tile first overlap.",
+   "tags": [
+    "webgpu",
+    "performance"
+   ],
+   "aliases": [
+    "tiron al aparecer un material nuevo",
+    "parón al compilar shaders",
+    "congelado al compilar pipeline"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:async-pipeline-prewarm",
+   "type": "technique",
+   "label": "Compile pipeline variants in advance",
+   "summary": "Create variants asynchronously before their first draw and log every synchronous createRenderPipeline on a walk.",
+   "tags": [
+    "webgpu",
+    "performance"
+   ],
+   "aliases": [
+    "compilar pipelines en segundo plano",
+    "precompilar variantes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:frame-gap-report",
+   "type": "metric",
+   "label": "p95, p99 and worst frame gap",
+   "summary": "Report p95, p99, worst gap and gaps over 100 ms with the adapter and path named; an average hides a half second stall.",
+   "tags": [
+    "web",
+    "performance"
+   ],
+   "aliases": [
+    "medir tirones",
+    "el promedio esconde parones",
+    "percentil 99 de fotogramas"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:camera-first-loading",
+   "to": "symptom:corners-load-late",
+   "rel": "fixes",
+   "why": "Selection padded with the corner rays."
+  },
+  {
+   "from": "technique:loading-scale-tile-cache",
+   "to": "technique:camera-first-loading",
+   "rel": "improves",
+   "why": "Less rework while filling."
+  },
+  {
+   "from": "technique:switch-hashed-cache-key",
+   "to": "technique:loading-scale-tile-cache",
+   "rel": "improves",
+   "why": "A cache is safe only with a complete key."
+  },
+  {
+   "from": "technique:progress-timeout",
+   "to": "technique:camera-first-loading",
+   "rel": "improves",
+   "why": "Slow is told apart from stuck."
+  },
+  {
+   "from": "technique:bytes-and-time-upload-cap",
+   "to": "symptom:upload-hitch",
+   "rel": "fixes",
+   "why": "Both limits are needed."
+  },
+  {
+   "from": "technique:bytes-and-time-upload-cap",
+   "to": "metric:frame-gap-report",
+   "rel": "measured_by",
+   "why": "Stalls show in the worst gap."
+  },
+  {
+   "from": "metric:requested-gpu-bytes",
+   "to": "technique:bytes-and-time-upload-cap",
+   "rel": "improves",
+   "why": "Shows what the uploads really hold."
+  },
+  {
+   "from": "risk:shared-buffer-rewrite",
+   "to": "symptom:first-draw-wrong-data",
+   "rel": "causes",
+   "why": "All writes land first."
+  },
+  {
+   "from": "technique:per-run-buffer-ranges",
+   "to": "symptom:first-draw-wrong-data",
+   "rel": "fixes",
+   "why": "No range is shared."
+  },
+  {
+   "from": "technique:id-aware-weight-filtering",
+   "to": "symptom:coloured-terrain-fringes",
+   "rel": "fixes",
+   "why": "Weights never cross an id change."
+  },
+  {
+   "from": "technique:cached-shadow-crossfade",
+   "to": "symptom:shadow-jump-at-rebase",
+   "rel": "fixes",
+   "why": "Snap in world space and blend layers."
+  },
+  {
+   "from": "technique:four-tap-soft-shadow",
+   "to": "technique:cached-shadow-crossfade",
+   "rel": "improves",
+   "why": "Smooth edges at low cost."
+  },
+  {
+   "from": "technique:sliced-sky-bake",
+   "to": "metric:frame-gap-report",
+   "rel": "measured_by",
+   "why": "No spike at a rebake."
+  },
+  {
+   "from": "technique:exact-match-render-bundle",
+   "to": "metric:frame-gap-report",
+   "rel": "measured_by",
+   "why": "Compare with bundles off."
+  },
+  {
+   "from": "technique:async-pipeline-prewarm",
+   "to": "symptom:pipeline-compile-stall",
+   "rel": "fixes",
+   "why": "Nothing compiles at draw time."
+  },
+  {
+   "from": "technique:per-run-buffer-ranges",
+   "to": "risk:shared-buffer-rewrite",
+   "rel": "fixes",
+   "why": "Each run keeps its own data."
+  },
+  {
+   "from": "technique:async-pipeline-prewarm",
+   "to": "metric:frame-gap-report",
+   "rel": "measured_by",
+   "why": "A stall shows as a long gap."
+  },
+  {
+   "from": "technique:bytes-and-time-upload-cap",
+   "to": "technique:camera-first-loading",
+   "rel": "improves",
+   "why": "Loading does not stall frames."
+  }
+ ]
+}

@@ -1,0 +1,555 @@
+{
+ "topic": "textures-scan",
+ "guide": "textures-that-match-a-scan.md",
+ "nodes": [
+  {
+   "id": "workflow:match-scan-texture",
+   "type": "workflow",
+   "label": "Make a texture match a scan",
+   "summary": "Make silent faults loud, measure grain per octave on a scan, add the form, then only the missing grain, then compare marks by kind and calibrate every check. Read in a project, not run on a texture by the kit.",
+   "tags": [
+    "textures",
+    "qa"
+   ],
+   "aliases": [
+    "textura igual que un escaneo",
+    "comparar textura con escaneo",
+    "que la textura parezca real"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:recipe-key-does-nothing",
+   "type": "symptom",
+   "label": "A recipe setting changes nothing",
+   "summary": "A misspelt key in a texture recipe is ignored without any error; in one recipe 13 of 30 details changed nothing.",
+   "tags": [
+    "textures",
+    "pipeline"
+   ],
+   "aliases": [
+    "cambio un parametro y la textura no cambia",
+    "cambio un parámetro y la textura no cambia",
+    "clave mal escrita en la receta"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:recipe-key-lint",
+   "type": "technique",
+   "label": "Lint the texture recipe",
+   "summary": "List the keys each layer, mask, noise or fill reads and warn on any other, with the close match. Unknown map, layer or operation names are errors, and wear that draws nothing prints why.",
+   "tags": [
+    "textures",
+    "qa"
+   ],
+   "aliases": [
+    "validar la receta de textura",
+    "avisar de claves desconocidas",
+    "fallar en silencio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:parts-turn-pale",
+   "type": "symptom",
+   "label": "Parts come out paler than asked",
+   "summary": "Noise centred on the whole map, empty UV space included, made every part 8 to 15 % paler.",
+   "tags": [
+    "textures",
+    "colour"
+   ],
+   "aliases": [
+    "las piezas salen mas claras",
+    "las piezas salen más claras",
+    "color desvaido por el ruido"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:covered-texel-statistics",
+   "type": "technique",
+   "label": "Compute on covered texels, per part",
+   "summary": "Centre noise on texels that are on the mesh, per material part, and blur inside UV islands only: a plain 48 px blur moved a mask by over 0.05 on 34 % of one object and drew seam lines.",
+   "tags": [
+    "textures",
+    "uv"
+   ],
+   "aliases": [
+    "estadisticas por pieza",
+    "estadísticas solo en texeles usados",
+    "desenfocar dentro de las islas uv"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:octave-grain-spectrum",
+   "type": "technique",
+   "label": "Grain measured per octave",
+   "summary": "Blur a map at Gaussian sigmas from 0 to 76.8 texels, subtract neighbours to get 8 bands and take the median standard deviation over flat 64 px tiles, for colour L*, roughness and normal x.",
+   "tags": [
+    "textures",
+    "metric"
+   ],
+   "aliases": [
+    "grano de la textura",
+    "medir grano por octavas",
+    "ruido como nubes con sal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:aged-paint-looks-plastic",
+   "type": "symptom",
+   "label": "Aged paint still looks like plastic",
+   "summary": "Scans of aged paint have about 8 times the gloss grain of new paint and 3 times the colour grain, so adding colour noise alone leaves it plastic.",
+   "tags": [
+    "textures",
+    "roughness"
+   ],
+   "aliases": [
+    "pintura vieja parece plastico",
+    "pintura vieja parece plástico",
+    "envejecido falso"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:form-driven-tone-and-gloss",
+   "type": "technique",
+   "label": "Tone and gloss follow the form",
+   "summary": "Before wear, make sheltered places darker and rougher, touched convex ones smoother and the foot dull, from baked maps. Change roughness as a share of the room left so it never clips.",
+   "tags": [
+    "textures",
+    "wear"
+   ],
+   "aliases": [
+    "tono y brillo segun la forma",
+    "zonas protegidas mas rugosas",
+    "mapas horneados antes del desgaste"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:held-out-form-score",
+   "type": "metric",
+   "label": "Share of gloss explained by form",
+   "summary": "Fit block means on height, occlusion, curvature and facing and score on held-out blocks. Scans gave 30 to 66 % for large gloss changes in one review; pure noise scored 0.2 on the data it was fitted to with 40 blocks and 8 inputs.",
+   "tags": [
+    "textures",
+    "metric"
+   ],
+   "aliases": [
+    "la forma explica el brillo",
+    "puntuacion en bloques apartados",
+    "puntuación de la forma"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:add-missing-grain",
+   "type": "technique",
+   "label": "Add only the grain that is missing",
+   "summary": "Per band, add sqrt(max(target^2 - present^2, 0)) and re-measure in rounds: a one-band noise reads only 0.4 to 0.6 when measured again. The mesh normal map counts as present relief.",
+   "tags": [
+    "textures",
+    "noise"
+   ],
+   "aliases": [
+    "doble grano sobre el escaneo",
+    "ruido que falta",
+    "demasiado ruido en la textura"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:camouflage-patches",
+   "type": "symptom",
+   "label": "Camouflage blotches on a prop",
+   "summary": "Large grain bands of a scan replayed as noise, or equal random noise on a* and b*, look like camouflage in green and pink or in patches.",
+   "tags": [
+    "textures",
+    "noise"
+   ],
+   "aliases": [
+    "manchas de camuflaje",
+    "parece camuflaje",
+    "ruido grande en la caja"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:cap-coarse-grain",
+   "type": "technique",
+   "label": "Stop colour and roughness grain early",
+   "summary": "Large bands hold age and handling. Cap band 6 at 1.2 times the median of bands 1 to 5 and set 7 and 8 to zero; blurred by 40 texels only shapes caused by the form remain.",
+   "tags": [
+    "textures",
+    "noise"
+   ],
+   "aliases": [
+    "quitar las bandas grandes del ruido",
+    "limitar el ruido grande"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hue-direction-colour-variation",
+   "type": "technique",
+   "label": "Vary colour along its own hue",
+   "summary": "Move lightness and saturation along the colour direction, turned up to 15 degrees to red, with a step scaled by min(1, 0.15 + C/18), so greys move little. A plot of a*, b* is a thin streak, not a disc.",
+   "tags": [
+    "textures",
+    "colour"
+   ],
+   "aliases": [
+    "variacion de color sin rosa y verde",
+    "variación de color a lo largo del tono"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shared-grain-noise",
+   "type": "technique",
+   "label": "One noise for colour, gloss and height",
+   "summary": "Mix a shared noise with an own one per band: weights 0.70 colour, -0.87 roughness, 0.75 height, so a dark fleck is rougher and lower, as scans show.",
+   "tags": [
+    "textures",
+    "noise"
+   ],
+   "aliases": [
+    "color brillo y relieve con el mismo ruido",
+    "canales independientes parecen peliculas"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:grain-like-felt",
+   "type": "symptom",
+   "label": "Grain reads as even felt",
+   "summary": "Gaussian noise has kurtosis 3; calm places of 12 scans had 5 to 17 at one texel, so strong spots gather there and not evenly.",
+   "tags": [
+    "textures",
+    "noise"
+   ],
+   "aliases": [
+    "grano uniforme como fieltro",
+    "la textura parece fieltro"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:gathered-grain-strength",
+   "type": "technique",
+   "label": "Let grain gather in places",
+   "summary": "Multiply each finer band by a strength field from larger noise remapped to an exponential; a=1 finest gave kurtosis 18, 0.5 gave 7.8, 0.25 gave 4.1, with the same spread.",
+   "tags": [
+    "textures",
+    "noise"
+   ],
+   "aliases": [
+    "juntar el grano en zonas",
+    "curtosis del ruido"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:chip-looks-like-sticker",
+   "type": "symptom",
+   "label": "Paint chip looks stuck on",
+   "summary": "A chip without a halo reads as a sticker: show crumbs of metal for about 3 mm, a darker greyer ring 5 to 15 mm, a 1 mm lip, broken with 8 mm noise.",
+   "tags": [
+    "textures",
+    "wear"
+   ],
+   "aliases": [
+    "desconchado parece pegatina",
+    "pintura saltada sin borde"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:film-keeps-relief",
+   "type": "technique",
+   "label": "A film writes colour and roughness only",
+   "summary": "Dirt and dust layers must not write the normal map: a flat normal at 0.5 opacity removed half of the scanned relief. Check the normal map is identical with and without.",
+   "tags": [
+    "textures",
+    "wear"
+   ],
+   "aliases": [
+    "el polvo borra el relieve",
+    "capa de suciedad sin tocar el normal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:weave-peak-share",
+   "type": "metric",
+   "label": "Woven cloth thread peak share",
+   "summary": "On 64 px normal tiles with a Hann window, the strongest FFT peak share of power at 2 to 10 texels, counted on half the plane, must be 0.3 or more; scans of cloth 0.39 to 0.94, white noise 0.02.",
+   "tags": [
+    "textures",
+    "metric"
+   ],
+   "aliases": [
+    "tela sin hilos",
+    "medir el tejido con fft",
+    "la tela no parece tejida"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:marks-by-kind",
+   "type": "metric",
+   "label": "Compare marks kind by kind",
+   "summary": "Level each part to the object median, then compare the area of pale and dark flecks (over 6 L* from the local mean) and clouds (over 4). Over 1 point apart and ratio outside 0.5 to 2 is critical.",
+   "tags": [
+    "textures",
+    "metric"
+   ],
+   "aliases": [
+    "comparar motas y nubes",
+    "manchas claras y oscuras por pieza"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:chip-halo",
+   "type": "technique",
+   "label": "Halo and lip around a paint chip",
+   "summary": "Across a chip edge plot colour and metalness: metal in crumbs of 2.5 mm noise, darker greyer paint 5 to 15 mm, a 1 mm lip outside, the ring broken with 8 mm noise.",
+   "tags": [
+    "textures",
+    "wear"
+   ],
+   "aliases": [
+    "borde de la pintura saltada",
+    "halo del desconchado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:drawn-or-cut-marks",
+   "type": "symptom",
+   "label": "Drawn hard edges and cut-in scratches",
+   "summary": "A one-texel step of 6 L* or 0.12 roughness with no half step in the reference, or grooves in the normal over 0.03 on more than 1 % of a part (cut scratches: 1.4 to 30 %).",
+   "tags": [
+    "textures",
+    "qa"
+   ],
+   "aliases": [
+    "bordes duros dibujados",
+    "aranazos como cortes",
+    "arañazos como cortes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:edge-and-groove-test",
+   "type": "metric",
+   "label": "Hard edge and groove test",
+   "summary": "Count one-texel steps of 6 L* or 0.12 roughness with no half step in the reference (fail over 1 % of an island) and cross-line slope in the normal over 17 texels and 12 angles (over 0.03 is a groove).",
+   "tags": [
+    "textures",
+    "metric"
+   ],
+   "aliases": [
+    "buscar escalones de un texel",
+    "detectar surcos en el normal"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:calibrate-each-check",
+   "type": "principle",
+   "label": "Calibrate every check on known cases",
+   "summary": "Run each check on scans, a flat fill, random clouds and a known bad build, keep the gap beside the limit, and look at renders first: scores can improve while the picture gets worse.",
+   "tags": [
+    "qa",
+    "metric"
+   ],
+   "aliases": [
+    "calibrar las comprobaciones",
+    "la nota sube y la imagen empeora",
+    "limite adivinado"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "tool:check-grain",
+   "type": "tool",
+   "label": "check_grain.py",
+   "summary": "Measures contrast at eight sizes and names flat, noise, camouflage, blurred or rainbow textures, alone or against a scan. In the skill game-asset-conventions. No false alarm on 15 scans and 8 photographs it had not seen.",
+   "tags": [
+    "textures",
+    "checking"
+   ],
+   "aliases": [
+    "comprobar el grano de una textura",
+    "textura borrosa o ampliada",
+    "la textura parece ruido",
+    "check texture grain"
+   ],
+   "evidence": "measured"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:recipe-key-lint",
+   "to": "symptom:recipe-key-does-nothing",
+   "rel": "fixes",
+   "why": "One line names the misspelt key."
+  },
+  {
+   "from": "technique:recipe-key-lint",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "First step."
+  },
+  {
+   "from": "technique:covered-texel-statistics",
+   "to": "symptom:parts-turn-pale",
+   "rel": "fixes",
+   "why": "Empty UV space no longer counts."
+  },
+  {
+   "from": "technique:covered-texel-statistics",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "First step."
+  },
+  {
+   "from": "technique:octave-grain-spectrum",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "Measures the reference."
+  },
+  {
+   "from": "technique:add-missing-grain",
+   "to": "technique:octave-grain-spectrum",
+   "rel": "requires",
+   "why": "It needs target and present grain per band."
+  },
+  {
+   "from": "technique:add-missing-grain",
+   "to": "symptom:aged-paint-looks-plastic",
+   "rel": "fixes",
+   "why": "Gloss grain is raised to the scan."
+  },
+  {
+   "from": "technique:form-driven-tone-and-gloss",
+   "to": "technique:add-missing-grain",
+   "rel": "precedes",
+   "why": "Large shapes come from the mesh first."
+  },
+  {
+   "from": "technique:form-driven-tone-and-gloss",
+   "to": "metric:held-out-form-score",
+   "rel": "measured_by",
+   "why": "Judge against the reference."
+  },
+  {
+   "from": "technique:cap-coarse-grain",
+   "to": "symptom:camouflage-patches",
+   "rel": "fixes",
+   "why": "No replayed age blotches."
+  },
+  {
+   "from": "technique:hue-direction-colour-variation",
+   "to": "symptom:camouflage-patches",
+   "rel": "fixes",
+   "why": "No pink and green noise."
+  },
+  {
+   "from": "technique:cap-coarse-grain",
+   "to": "technique:add-missing-grain",
+   "rel": "part_of",
+   "why": "Limit on the large bands."
+  },
+  {
+   "from": "technique:shared-grain-noise",
+   "to": "technique:add-missing-grain",
+   "rel": "improves",
+   "why": "Channels stop reading as separate films."
+  },
+  {
+   "from": "technique:gathered-grain-strength",
+   "to": "symptom:grain-like-felt",
+   "rel": "fixes",
+   "why": "Spots gather as in scans."
+  },
+  {
+   "from": "technique:film-keeps-relief",
+   "to": "workflow:match-scan-texture",
+   "rel": "improves",
+   "why": "Keeps the scanned relief."
+  },
+  {
+   "from": "technique:covered-texel-statistics",
+   "to": "metric:marks-by-kind",
+   "rel": "improves",
+   "why": "Each part is levelled on its own."
+  },
+  {
+   "from": "metric:marks-by-kind",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "Compare step."
+  },
+  {
+   "from": "metric:weave-peak-share",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "Cloth only."
+  },
+  {
+   "from": "metric:marks-by-kind",
+   "to": "principle:calibrate-each-check",
+   "rel": "measured_by",
+   "why": "Limits mean something only after calibration."
+  },
+  {
+   "from": "principle:calibrate-each-check",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "Last step."
+  },
+  {
+   "from": "technique:chip-halo",
+   "to": "symptom:chip-looks-like-sticker",
+   "rel": "fixes",
+   "why": "The edge gets a transition."
+  },
+  {
+   "from": "metric:edge-and-groove-test",
+   "to": "symptom:drawn-or-cut-marks",
+   "rel": "fixes",
+   "why": "A failing test names the island so the stroke or groove is taken out."
+  },
+  {
+   "from": "metric:edge-and-groove-test",
+   "to": "workflow:match-scan-texture",
+   "rel": "part_of",
+   "why": "Finds faults statistics miss."
+  },
+  {
+   "from": "principle:calibrate-each-check",
+   "to": "metric:edge-and-groove-test",
+   "rel": "improves",
+   "why": "Known bad builds set its limit."
+  },
+  {
+   "from": "technique:octave-grain-spectrum",
+   "to": "tool:check-grain",
+   "rel": "measured_by",
+   "why": "it prints the contrast of each octave, and the ratio to a reference"
+  },
+  {
+   "from": "symptom:camouflage-patches",
+   "to": "tool:check-grain",
+   "rel": "measured_by",
+   "why": "flat patches without grain fail; camouflage with grain on it passes"
+  }
+ ]
+}

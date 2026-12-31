@@ -1,0 +1,149 @@
+{
+ "topic": "foliage",
+ "guide": "foliage.md",
+ "nodes": [
+  {
+   "id": "metric:crown-shade-factor",
+   "type": "metric",
+   "label": "Crown fill inside the outline",
+   "summary": "Leaf and wood pixels over pixels in the crown outline, gaps under 50 cm closed, two side views at 2 cm a pixel. Targets from photographed trees: light 0.76, medium 0.83, dense 0.88, the same at every LOD.",
+   "tags": [
+    "vegetation",
+    "metric"
+   ],
+   "aliases": [
+    "la copa se ve vacia",
+    "la copa se ve vacía",
+    "cuanto llena la copa",
+    "densidad de hojas del arbol"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "symptom:leaves-pale-and-grey",
+   "type": "symptom",
+   "label": "Leaves look pale and grey",
+   "summary": "Measured leaf reflectance includes the gloss off the wax; the specular term adds it a second time.",
+   "tags": [
+    "vegetation",
+    "material"
+   ],
+   "aliases": [
+    "las hojas se ven palidas y grises",
+    "hojas pálidas",
+    "hojas desvaidas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:leaf-gloss-removal",
+   "type": "technique",
+   "label": "Take the gloss out of measured leaf colour",
+   "summary": "albedo = measured - ((n-1)/(n+1))^2 per linear channel, 0.0307 for index 1.425; less for leaf clip readings. Leave transmission as it is.",
+   "tags": [
+    "vegetation",
+    "material"
+   ],
+   "aliases": [
+    "quitar el brillo del espectro de la hoja",
+    "albedo de hoja medido"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:stamped-leaf-cards",
+   "type": "symptom",
+   "label": "Leaf cards read as one stamp",
+   "summary": "A spray baked with flat leaves all facing the card repeats as a stamp and catches light all at once.",
+   "tags": [
+    "vegetation",
+    "cards"
+   ],
+   "aliases": [
+    "las ramas parecen un sello",
+    "hojas planas repetidas",
+    "tarjetas de hojas iguales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:turn-leaves-before-bake",
+   "type": "technique",
+   "label": "Turn and vary leaves before the bake",
+   "summary": "Roll each leaf up to 55 degrees about the midrib, tip it, vary tone 20 %, yellow one in 7, drop one in 12, draw cards at 0.7 size twice as many, and cup flat leaves with a normal map.",
+   "tags": [
+    "vegetation",
+    "cards"
+   ],
+   "aliases": [
+    "girar las hojas antes de hornear",
+    "hojas curvadas en las tarjetas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:stateless-falling-leaves",
+   "type": "technique",
+   "label": "Falling leaves with no state",
+   "summary": "Each instance has a hashed 14 to 26 s cycle, picks a tree mostly near (floor(n*u^2)) and shows a leaf with chance rate*cycle/(slots*odds), so each tree sheds at its rate and the same clock gives the same frame.",
+   "tags": [
+    "vegetation",
+    "animation"
+   ],
+   "aliases": [
+    "hojas que caen sin particulas",
+    "hojas cayendo",
+    "caida de hojas de los arboles",
+    "caída de hojas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:falling-leaf-vanishes",
+   "type": "symptom",
+   "label": "Falling leaf vanishes before landing",
+   "summary": "A 10 m fall plus 6 to 14 s of rest can outlast a 14 s cycle, so watch for leaves that vanish.",
+   "tags": [
+    "vegetation",
+    "animation"
+   ],
+   "aliases": [
+    "la hoja desaparece en el aire",
+    "hojas que se esfuman"
+   ],
+   "evidence": "computed"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:leaf-gloss-removal",
+   "to": "symptom:leaves-pale-and-grey",
+   "rel": "fixes",
+   "why": "Gloss is counted once."
+  },
+  {
+   "from": "technique:turn-leaves-before-bake",
+   "to": "symptom:stamped-leaf-cards",
+   "rel": "fixes",
+   "why": "Leaves catch light one by one."
+  },
+  {
+   "from": "technique:turn-leaves-before-bake",
+   "to": "metric:crown-shade-factor",
+   "rel": "measured_by",
+   "why": "Fill must still hold with fewer and turned leaves."
+  },
+  {
+   "from": "technique:stateless-falling-leaves",
+   "to": "symptom:falling-leaf-vanishes",
+   "rel": "causes",
+   "why": "A cycle shorter than fall plus rest cuts the leaf."
+  },
+  {
+   "from": "technique:leaf-gloss-removal",
+   "to": "technique:turn-leaves-before-bake",
+   "rel": "precedes",
+   "why": "Leaf colour is set before the bake."
+  }
+ ]
+}
