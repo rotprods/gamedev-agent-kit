@@ -2,6 +2,14 @@
 
 What is missing, most useful first. Each line is done when somebody has run it and shown the result.
 
+## Version 0.5.0 is done when
+
+- [x] An agent that did not write them has checked a sample of the claims of each new guide against its sources, and another has looked for contradictions
+  between them.
+- [x] Each new skill was compared with an agent without it, or carries a program with its tests. The ones that did not help are out.
+- [x] A clean clone runs every check, and the plugin installs from it.
+- [ ] It has a tag and a release.
+
 ## Version 0.4.0 is done when
 
 - [x] Each part that came in has been reviewed by an agent that did not write it, and what it found is corrected with tests.
