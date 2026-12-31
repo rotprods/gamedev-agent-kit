@@ -56,6 +56,17 @@
         "operator_confirm"
       ],
       "purpose": "fetch a pinned submodule commit"
+    },
+    {
+      "id": "polyhaven_cc0",
+      "hosts": [
+        "api.polyhaven.com",
+        "dl.polyhaven.org"
+      ],
+      "requires": [
+        "operator_confirm"
+      ],
+      "purpose": "download CC0 assets with fetch_polyhaven.py"
     }
   ],
   "never": [

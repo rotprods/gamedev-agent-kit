@@ -74,7 +74,7 @@ Read in the [subagent documentation](https://code.claude.com/docs/en/sub-agents)
 - Only `name` and `description` are required. A subagent with no `tools` line inherits the tools of the main
   conversation, so always write the line.
 - A subagent starts without your conversation. It does get your `CLAUDE.md` files and a git status snapshot. So the
-  judge sets `omitClaudeMd: true`. The snapshot can still carry telling branch or file names.
+  judge sets `omitClaudeMd: true`, which needs Claude Code 2.1.271 or later and does not leave out managed policy files. The snapshot can still carry telling branch or file names.
 - If the main session runs in `bypassPermissions`, `acceptEdits` or `auto` mode, a subagent's `permissionMode`
   does not restrain it. Do not build safety on that field.
 - Plugin subagents ignore `hooks`, `mcpServers` and `permissionMode`.

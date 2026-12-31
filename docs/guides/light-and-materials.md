@@ -25,7 +25,8 @@ Set this first. It changes how all later steps look.
 
 - **Read:** Three.js starts with no tone mapping. Its ACES divides exposure by 0.6; Godot multiplies by 1.8. So match a
   grey ball before you compare curves.
-- **Read:** Godot recommends a white value of 6 to 8. AgX has its own: 16.29.
+- **Read:** Godot recommends a white value of 6 to 8. On its Mobile renderer keep it at 2.0 or lower, or the picture is dark. AgX has
+  its own: 16.29.
 - **Read:** with lux, exposure is `1 / (1.2 * 2^EV100)` (Filament). A sunny day is about EV100 15. **Calculated:** an 18%
   grey card facing 130,000 lux then lands near 0.19 linear, middle grey.
 - If exposure adapts, make it slow. One game uses rates of 3.0 and 1.1 per second (**read**, earthonline).
@@ -163,8 +164,9 @@ Two different things:
 - **Soft skin**, where light moves sideways under the surface. Godot has subsurface scattering in Forward+ only
   (**read**). The back-light material above does not do this.
 - Naming trap: in Three.js, `SSSNode` is screen-space **shadows**, not subsurface scattering (**read**).
-- Burley's profile has two width fits (**read**, appleseed; A is albedo): `1.85 - A + 7*|A - 0.8|^3` for a path in the
-  volume, `3.5 + 100*(A - 0.33)^4` for a path on the surface. Do not mix them. Keep the absolute value.
+- Burley's profile has two fits for a scale `s` (**read**, appleseed; A is albedo). The width is `d = l / s`, so a larger `s`
+  scatters less. Use `s = 1.85 - A + 7*|A - 0.8|^3` when `l` is the mean free path, and `s = 3.5 + 100*(A - 0.33)^4` when `l` is
+  the diffuse mean free path. Do not mix them. Keep the absolute value.
 
 **Cost:** back light is cheap. Screen-space skin adds blur passes (**idea**).
 

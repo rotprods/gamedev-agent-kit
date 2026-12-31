@@ -307,12 +307,15 @@
    "files_in_public_repo": "no",
    "web_build_extractable": "conditions",
    "may_train_model": "no",
-   "may_use_with_ai_tool": "unknown",
+   "may_use_with_ai_tool": "no",
    "names_engine": "unknown",
-   "verified_answers": [],
-   "state": "only read by others",
-   "evidence": "Search excerpts. Scope of the AI input ban is disputed.",
-   "checked_on": "2026-12-30"
+   "verified_answers": [
+    "may_train_model",
+    "may_use_with_ai_tool"
+   ],
+   "state": "opened",
+   "evidence": "EULA 2.2.1.1(g), opened: training and AI inputs need express consent.",
+   "checked_on": "2026-12-31"
   },
   {
    "name": "Poliigon",

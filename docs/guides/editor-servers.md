@@ -77,7 +77,8 @@ later from 2.4.0; MIT up to 2.3.4.
 
 Edits the project, runs C#, installs packages, runs menu items, tests and builds. MIT licence.
 
-- **Branches**: the default branch of the repository is `beta`. Install a stable release tag.
+- **Branches**: the default branch of the repository is `beta`. Install a stable release tag. The submodule of this kit
+  is pinned to a beta (10.4.1-beta.7), not to the release read here.
 - **Transport**: the editor uses local HTTP unless you change it, on port 8080. Local HTTP asks for no key, and its
   `/api/command` route forwards commands without checking who calls. Choose **stdio** in the MCP for Unity window.
   Stdio still opens a loopback port in the editor (6400 by default) with no login.
