@@ -66,12 +66,13 @@ meet at a corner needs its own code (idea).
 Window places in the source, all in metres:
 
 ```text
-count    = max(0, round((length - 2 * pier) / bay))       # windows in one wall
-centre_i = length / 2 + (i - (count - 1) / 2) * bay       # i = 0 .. count-1, from one end
+usable   = length - 2 * pier
+count    = max(1, round(usable / bay)) if usable > window_width else 0
+centre_i = pier + usable * (i + 0.5) / count              # i = 0 .. count-1, from one end
 pier = 0.9 (kept at each end)   bay = 2.3   window width = 1.05   sill = 0.8   head = 2.35
 ```
 
-Computed: with these values the edge of the last window stays at least 0.95 m from the end. With other values, check it.
+Computed: with these values the edge of the last window stays at least 0.9 m from the end. With other values, check it.
 
 **Check:** a wall with 12 windows is one closed piece with 12 holes through it, and its volume is the wall minus 12 boxes
 (computed). A door down to the floor is a notch, not a hole. The script in [geometry checks](geometry-checks.md) takes

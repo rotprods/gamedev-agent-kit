@@ -62,8 +62,8 @@ stride           = 2 * v / steps_per_second, at most 3 * leg
 leg              = 0.526 * body height
 ```
 
-`v` is in m/s. At the reference leg, 1.4 m/s gives 1.89 steps/s and a 1.48 m stride (computed). We do not know the source's
-reference leg: use your standard adult's (idea).
+`v` is in m/s. At the reference leg, 1.4 m/s gives 1.89 steps/s and a 1.48 m stride (computed). The reference leg is
+0.92 m, of a body of 1.75 m.
 
 **Slopes** (`g` = rise over run, positive both ways): uphill over 0.04, multiply speed by `1 / (1 + 1.80 * (g - 0.04))`,
 floor 0.55. Downhill over 0.06, by `1 / (1 + 0.65 * (g - 0.06))`, floor 0.78.
@@ -93,8 +93,9 @@ In the source (read):
 
 1. A foot is **planted** when its height in the clip is under 5.5 mm, and **lifted** again only over 15 mm. These fit clean data.
 2. On planting, store the ankle's world position and solve the leg to reach it.
-3. **Force a release** when the stored point is 0.30 m from where the clip puts the foot (0.24 m above 3.2 m/s, 0.18 m on a
-   sharp pivot), or farther from the hip than half the leg length. Then wait for a real swing before locking again.
+3. **Force a release** when the stored point is, **measured on the ground plane only**, 0.30 m from where the clip puts the
+   foot (0.24 m above 3.2 m/s, 0.18 m on a sharp pivot), or farther from the hip than half the leg length. With the height
+   included, a standing leg is always over half its length and the lock never holds. Then wait for a real swing before locking again.
 4. On a normal release, fade the lock weight with a time constant of 95 ms, at most 0.085 per frame. That cap makes the fade
    depend on the frame rate: down to 5 % takes 0.47 s at 30 fps and 0.33 s at 60 fps (computed).
 5. **A snap drops both locks at once, with no fade:** the body moved over 0.30 m or turned over 0.35 rad in one frame.
@@ -198,8 +199,9 @@ player turn it off (idea).
 | Spread / mean of the RMS in quarter second windows | 0.35 or more | 0.1 |
 
 Its author reports 0.2 to 0.8, 0.45 to 0.83 and 0.14 for hand written sums of sines, and trusts the test from about 40 frames.
-Our own version of test and recipe (no bumps, 100 seeds) **disagrees**: at 2 s only about half of the noise paths passed, at
-5 s over 90 % (computed). Use 5 s or more. 12 frames is half a second at 24 fps; at 60 fps it did not catch a sine, so resample
+In our own version of test and recipe (no bumps, 100 seeds) only about half of the noise paths passed at 2 s, and over 90 % at
+5 s (computed). The source expects that: it draws again with another seed, up to 24 times, until one passes. Do the same, or use 5 s
+or more. 12 frames is half a second at 24 fps; at 60 fps it did not catch a sine, so resample
 to 24 fps first (computed).
 
 ## Not done

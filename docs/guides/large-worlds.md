@@ -198,7 +198,7 @@ value = v + (v_next - v) * w
 
 ## In a browser (WebGPU)
 
-Leonida Unfolded is GPL: take the ideas, not the code.
+Leonida Unfolded and Sollumz are GPL, and CodeWalker names no licence: take the ideas, not the code.
 
 - **No figure for free memory.** Count your own bytes on every create and destroy. Start uncapped; after a failed allocation
   and an eviction that freed enough, cap the caches at what was resident before.

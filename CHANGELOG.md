@@ -28,6 +28,8 @@ an outside review corrected what 0.5.0 got wrong. If you have 0.5.0, update: som
 - Fourteen, from what the sources teach: surf and shore, streets on real terrain, large worlds, sky and weather, likeness and
   soft parts, clothes and rigs, walking and crowds, vehicles and traffic, rooms and interface, buildings by script, textures from
   formulas, proof of visual work, playing a game with an agent, and editors that say success. Most of it was read, not run: each one says so.
+- Two agents that had not written these guides checked about 120 of their claims against the source. Fifteen were wrong and are
+  corrected: the worst were the distance at which cloth stops following skin, a foot lock that never held, and a slope blur without direction.
 - Extended guides: water, foliage, digital people, AI meshes, game audio and geometry checks. Corrected in them: what ACE-Step does
   with a repainted join, the `--rmbg` flag of PartCrafter and the bone names of UniRig.
 - `search-game-knowledge`: about 300 new pieces and 200 relations, from water to the replies of an editor that hide a failure.

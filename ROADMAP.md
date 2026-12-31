@@ -6,7 +6,8 @@ What is missing, most useful first. Each line is done when somebody has run it a
 
 - [x] The programs that need Blender pass their tests inside Blender itself (5.3.1, on macOS), and not only with the module `bpy`.
 - [x] The plugin installs from the public address with the command of the README.
-- [ ] An agent that did not write them has checked a sample of the claims of the fourteen new guides against their sources.
+- [x] Agents that did not write them have checked a sample of the claims of the fourteen new guides against their sources, and what they
+  found is corrected.
 - [ ] It has a tag and a release.
 
 ## Version 0.5.0 is done when

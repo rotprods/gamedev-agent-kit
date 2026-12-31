@@ -87,7 +87,7 @@ Record where each ankle touched down. On every planted frame measure its horizon
 
 ### World-space foot lock: easy to leave, hard to enter
 
-A foot enters stance when its lift in the clip is under 5.5 mm and leaves over 15 mm. Entering stores a world anchor. Force release if the anchor is 0.30 m from the animated foot (0.24 above 3.2 m/s, 0.18 on a sharp pivot) or farther from the hip than half the leg. After a forced release, wait for a real swing before locking again. On release the lock weight decays with tau 95 ms, at most 0.085 per frame. [`npc_live_motion.rs:3759`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-agents/src/npc_live_motion.rs#L3759)
+A foot enters stance when its lift in the clip is under 5.5 mm and leaves over 15 mm. Entering stores a world anchor. Force release if the anchor is 0.30 m from the animated foot (0.24 above 3.2 m/s, 0.18 on a sharp pivot) or farther from the hip than half the leg, both on the ground plane. After a forced release, wait for a real swing before locking again. On release the lock weight decays with tau 95 ms, at most 0.085 per frame. [`npc_live_motion.rs:3759`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-agents/src/npc_live_motion.rs#L3759)
 
 - Solves: Without hysteresis and the latch the lock flickers, or it drags a leg behind the body.
 - Check: Log stance changes per step: there must be one. Turn on the spot and stop sharply: no leg may stretch.

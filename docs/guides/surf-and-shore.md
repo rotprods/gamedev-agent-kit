@@ -199,7 +199,7 @@ For real run-up, backwash and flow round rocks. The far sea stays as above.
 - A grid of 256 x 256 cells of 0.75 m follows the camera: shallow water equations, MUSCL minmod, Audusse bed correction with a
   Rusanov flux, so still water stays still. Dry under 0.05 mm of depth.
 - Speed `u = h*q / (h*h + 0.0005)` (`h` = depth, `q` = depth times speed), at most 4.5 m/s. Friction: divide `q` by
-  `1 + dt * (cf * abs(u) / h^(4/3) + 0.12)`, with `cf` = g times Manning n squared. Thin draining sheets soak in at 1 to 4 mm/s.
+  `1 + dt * (cf * abs(u) / max(h, 0.02)^(4/3) + 0.12)`, with `cf` = g times Manning n squared. Thin draining sheets soak in at 1 to 4 mm/s.
 - Time step `0.42 * dx / (2 * cmax)`, `cmax = sqrt(9.81 * depth) + 4.5`, depth clamped to 2 to 16 m; 2 to 8 even substeps.
 - Feed it softly: offshore and in a 10-cell border, pull depth and flow towards three oblique wave trains by
   `clamp(dt * 4.2 * weight, 0, 0.85)`. A hard edge value reflects waves.

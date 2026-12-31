@@ -111,7 +111,8 @@ Run these while anything plays. Report a kind on its 1st, 10th and 100th time, w
 | Freeze | one frame over 0.75 s of wall time, skipping the first 3 s and screenshot stalls |
 
 **Soak** 5 minutes, seeded, with the skill's input mix. A refused input still consumes its random draws. Cut it into 20 s
-windows: in 80 % or more, change must exceed a quarter of the idle P95. Call the heap unbounded only if, after dropping
+windows: in 80 % or more, change must exceed the larger of 0.004 and a quarter of the idle P95 (on a still screen
+that P95 is 0, and any flicker would count as life). Call the heap unbounded only if, after dropping
 the first 25 %, it grows over 100 KiB/s **and** ends over 1.6 times its start. In Chromium, start with
 `--enable-precise-memory-info`.
 
