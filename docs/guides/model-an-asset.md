@@ -42,6 +42,9 @@ holds it:
 Here the unit is the millimetre, `at` is the centre and the floor is Z = 0. Write the unit in the file:
 Blender works in metres.
 
+The skill `check-prop-geometry` has `check_gaps.py`, which reads this file and the `.blend` and lists gaps and parts in the
+air. If parts move, use the longer form of its `check_parts.py`, with a parent, a hinge and its limits.
+
 ## Stages
 
 Do not start a stage before somebody has approved the one before it.

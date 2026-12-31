@@ -50,6 +50,27 @@ blender -b --factory-startup --python-exit-code 1 -P "$SKILL/scripts/check_prop.
 inputs, pieces that were never joined and an input that was already broken. The inputs have to be clean: `--crossing` is
 only for the result, because the volume of a part that goes through itself is not reliable. A wrong result with a possible volume and size still passes.
 
+## Several parts
+
+Before you build, check the list of measures. It needs only Python:
+
+```bash
+python3 "$SKILL/scripts/check_parts.py" parts.json
+```
+
+It finds a part whose parents go round in a circle, a name written twice, a hinge far from its part, an axis whose length is
+not 1, limits without the rest pose, a critical size that nobody knows and a part that does not touch its parent. The form of
+the list is in `$SKILL/scripts/parts_example.json`.
+
+After you build, look for gaps and for parts in the air:
+
+```bash
+blender -b --factory-startup --python-exit-code 2 --python "$SKILL/scripts/check_gaps.py" -- parts.json model.blend
+```
+
+`check_gaps.py` also reads the shorter form with `on`. **Both compare boxes, not surfaces:** a ring and the peg that misses it
+can pass. Exit code 0 means no fault, 1 means faults, and 2 means that it could not run.
+
 ## Limits
 
 - Size is X Y Z in metres in Blender, with Z up. The default tolerance of the size is 1 mm, or 0.1 % of the diagonal if that
@@ -71,7 +92,7 @@ only for the result, because the volume of a part that goes through itself is no
 - A very small part far from the origin (1 cm at 20 m) always ends in exit code 3. Move it to the origin to check it.
 - A piece inside out within the box of one with more volume is taken for a cavity.
 
-For gaps between separate parts of an assembly, use another check: this one treats each part as solid.
+`check_prop.py` does not look for gaps between separate parts. Use `check_gaps.py`.
 
 ## Status
 
@@ -80,6 +101,9 @@ with `bpy` 5.0.1 on Linux, and there the tests with `.glb`, `.fbx`, `.obj` and `
 before this one, with 36 cases, also ran in Blender 5.3.1 on macOS. In tests with
 pairs of boxes, on a grid or turned and up to 100 m from the origin, it found the 291 that overlap and gave no false alarm in
 the 575 that only touch. Files exported by other programs were not tried.
+
+`check_parts.py` has 23 tests on written examples. `check_gaps.py --selftest` has 9 cases, with `bpy` on Linux. Neither was used
+yet in a whole job.
 
 In one trial, two agents judged the same bad bracket. Both refused it. The one with this skill also saw that a hole
 was only too shallow.
