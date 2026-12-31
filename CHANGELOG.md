@@ -5,6 +5,10 @@
 Five agents that had not written the new guides compared them with the source: of 469 claims, 89 were wrong and are corrected, also in
 `docs/sources` and in the graph. The three new programs have tests and were tried on real files, but no outside review yet.
 
+- **A second plugin, `game-studio`,** with seven skills that turn the guides into work to follow: `run-game-studio`, `polish-game-visuals`,
+  `picture-to-game-asset`, `build-city-block`, `make-game-plants`, `make-game-audio` and `make-first-person-film`. They come from
+  reading projects of others. We have not tried them.
+
 - Fifteen guides from the second readings: effects by formula, game cameras, steady and cheap pictures, rain and old paving, rivers,
   roads and boats, several players, many agents in one scene, a person up close, stairs and shop fronts, light meshes from heavy ones,
   bevels, unwraps and prints, textures that match a scan, big worlds in the browser, rules and balance, and shipping a game. Read, not

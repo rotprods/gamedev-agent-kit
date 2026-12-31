@@ -15,9 +15,10 @@ tools and scripts from the source, and fails its own tests if a document names o
 
 | Part | State |
 |---|---|
-| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->21<!-- /auto:skill-count -->, ready to use |
+| [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->28<!-- /auto:skill-count -->, ready to use |
 | [Learnings](learnings/README.md) | <!-- auto:lesson-count -->79<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
+| [Game studio](plugins/game-studio) | a plugin with seven workflows: run the project, polish the picture, photo to asset, streets, plants, sound and film |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
 | [What you see, why, and what to do](docs/knowledge.md) | a graph of techniques, tools, risks and licences, each with its evidence. Your agent can search it |
@@ -93,6 +94,13 @@ content works without it.
 | [model-natural-place](plugins/real-place-modeler/skills/model-natural-place/SKILL.md) | beaches, wetlands, hills, cliffs and canyons with their plants and animals. In the same plugin |
 | [model-monument](plugins/real-place-modeler/skills/model-monument/SKILL.md) | statues, castles, towers and ruins with their surroundings. In the same plugin |
 | [model-real-building](plugins/real-place-modeler/skills/model-real-building/SKILL.md) | large buildings with rooms, shops and shopping centres, and the finish pass of an interior. In the same plugin |
+| [run-game-studio](plugins/game-studio/skills/run-game-studio/SKILL.md) | the order of a whole game and which skill does each job. With the next six, it is a [plugin](plugins/game-studio) |
+| [polish-game-visuals](plugins/game-studio/skills/polish-game-visuals/SKILL.md) | finding and repairing what makes a scene look flat or fake |
+| [picture-to-game-asset](plugins/game-studio/skills/picture-to-game-asset/SKILL.md) | a photo into a model, built from parts or generated and cleaned |
+| [build-city-block](plugins/game-studio/skills/build-city-block/SKILL.md) | a street or district with windows, traffic and people |
+| [make-game-plants](plugins/game-studio/skills/make-game-plants/SKILL.md) | trees and grass that hold near and far |
+| [make-game-audio](plugins/game-studio/skills/make-game-audio/SKILL.md) | effects, music and voice for a game |
+| [make-first-person-film](plugins/game-studio/skills/make-first-person-film/SKILL.md) | one take in Blender by code |
 
 On Windows, `model-real-place`, `model-natural-place`, `model-monument` and `model-real-building` in `.claude/skills` are symlinks
 that need `git config core.symlinks true`. Without it, install the plugin or copy the folders that they point to.

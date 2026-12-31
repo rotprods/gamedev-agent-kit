@@ -13,6 +13,7 @@ is a git submodule in `upstream/`.
 | Model natural rock from photos: a cave, arch, pillar or cliff | `references/rock.md` in the skill `model-real-place` |
 | Model a statue, castle, tower or ruin that exists | the skill `model-monument`, in the same plugin |
 | Model a large building with rooms, a shop or a shopping centre | the skill `model-real-building`, in the same plugin |
+| Make a whole game, or art, sound and tests together | the skill `run-game-studio`. It names the skill for each job |
 | Does a tool exist, and where | `docs/TOOL_REGISTRY.md` or `docs/tool_registry.json` |
 | Move work between two programs | `lab/bridges/README.md`, then `docs/pipelines/` |
 | Start a project | `templates/` |
