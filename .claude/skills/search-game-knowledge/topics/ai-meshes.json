@@ -470,12 +470,6 @@
    "why": "avoids the remover at run time"
   },
   {
-   "from": "technique:high-to-low-bake",
-   "to": "symptom:baked-light",
-   "rel": "fixes",
-   "why": "only after the colour is repaired"
-  },
-  {
    "from": "tool:partcrafter",
    "to": "risk:silent-dummy-part",
    "rel": "causes",
@@ -488,8 +482,8 @@
    "why": "nearest-point transfer"
   },
   {
-   "from": "technique:pose-test",
-   "to": "symptom:wrong-bone-follows",
+   "from": "symptom:wrong-bone-follows",
+   "to": "technique:pose-test",
    "rel": "measured_by",
    "why": "the test shows it"
   },
@@ -572,9 +566,9 @@
    "why": "issue 928"
   },
   {
-   "from": "metric:union-volume-bounds",
-   "to": "risk:closed-but-wrong-boolean",
-   "rel": "fixes",
+   "from": "risk:closed-but-wrong-boolean",
+   "to": "metric:union-volume-bounds",
+   "rel": "measured_by",
    "why": "detects it"
   },
   {

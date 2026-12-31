@@ -37,7 +37,7 @@ Both are young. Learn from them before you depend on them.
 | Winding, bad numbers, volume, box, genus | yes | volume, box, pieces, genus |
 | Faces that cross | yes, also a lint, with a work budget | none found in the report |
 | Thin walls, slivers, parts that cross or nearly touch | `lint` warnings | only what you `assert` |
-| Intent: clearance, grounded, hinge swing | `assert`, `clearance`, `swing_clear` | `assert`, `clearance`, `swing_clear`, `slide_clear` |
+| Intent: clearance, grounded, hinge swing | `assert`, `clearance`, `swing_clear()` | `assert`, `clearance`, `swing_clear()`, `slide_clear()` |
 | **Wrong volume in a closed result** | **no** | **no** |
 
 - **A closed wrong solid.** [Sculta issue 928](https://github.com/wrong-nebula/sculta/issues/928), open on 30 December 2026:
@@ -131,6 +131,6 @@ Blender. So much of the gap is Blender's start-up: build many parts in one Blend
 
 | Source | Commit | Licence |
 |---|---|---|
-| [Sculta](https://github.com/wrong-nebula/sculta) (version 0.6.0): `docs/reference/`, `crates/sculta-core/src/boolean.rs` | `36d0cfe` | MIT |
+| [Sculta](https://github.com/wrong-nebula/sculta) (version 0.6.0): `./docs/reference/`, `crates/sculta-core/src/boolean.rs` | `36d0cfe` | MIT |
 | [Bob](https://github.com/Bndrwe/bob): `src/spec.txt`, `src/csg.rt`, `tools/install.sh` | `7f6ec91` | MIT |
 | [Sculta issue 928](https://github.com/wrong-nebula/sculta/issues/928) | read 30 December 2026 | |

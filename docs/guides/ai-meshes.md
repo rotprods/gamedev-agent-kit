@@ -58,7 +58,7 @@ Check code, weights, every dependency (background remover, rasterizer, encoder) 
 |---|---|---|
 | TRELLIS.2 | Linux, NVIDIA with 24 GB or more (reported). On an H100: about 3 s at 512³, 17 s at 1024³, 60 s at 1536³ | community ports, below |
 | PartCrafter | CUDA with at least 8 GB (reported). The script fixes `device = "cuda"` | pull request 46, open and not merged: 3 parts in 307 s on an M5 Pro with 48 GB (reported) |
-| UniRig | CUDA with at least 8 GB (reported), plus `spconv` and `flash_attn` | no path found |
+| UniRig | CUDA with at least 8 GB (reported), plus `spconv` and `flash_attn=` | no path found |
 | HY-Motion | 26 GB of GPU memory, 24 GB for Lite (reported) | the README lists macOS; the runtime picks CUDA or CPU (read) |
 
 Mac ports of TRELLIS.2, all reported: [trellis-mac](https://github.com/shivampkumar/trellis-mac) takes about 5 minutes
@@ -84,8 +84,9 @@ an M5 with 32 GB, with a peak of 17 to 24 GB. Both download about 15 GB. We did 
 - Give a cut-out with real transparency. TRELLIS.2 then skips background removal if the picture is RGBA and its alpha is
   not all 255 (read). It still **loads** the remover at start-up, so replace that entry too.
 - TRELLIS.2 shrinks the long side to 1024 px (read).
-- PartCrafter downloads and loads RMBG-1.4 at every run, with or without `--rmbg` (read). Remove lines 98 to 102 of
-  `scripts/inference_partcrafter.py` or point them elsewhere. With a clean cut-out, run without `--rmbg`.
+- PartCrafter downloads and loads RMBG-1.4 at every run, with or without `--rmbg` (read). In
+  `./scripts/inference_partcrafter.py`, replace lines 98, 101 and 102 with one line, `rmbg_net = None`, and run without
+  `--rmbg` on a clean cut-out. Or point lines 98 to 102 at another remover.
 - For a character: arms away from the body, legs apart, fingers separate (**idea**). Parts that touch become one surface.
 
 ### 2. Generate
@@ -94,8 +95,8 @@ an M5 with 32 GB, with a peak of 17 to 24 GB. Both download about 15 GB. We did 
 
 | Parameter | `example.py` | Web app default (range) |
 |---|---|---|
-| `decimation_target` | 1,000,000 | 500,000 (100,000 to 1,000,000) |
-| `texture_size` | 4096 | 2048 (1024 to 4096) |
+| `decimation_target=` | 1,000,000 | 500,000 (100,000 to 1,000,000) |
+| `texture_size=` | 4096 | 2048 (1024 to 4096) |
 | `remesh` | True | True |
 
 You get a GLB with Y up, UVs, base colour, metallic-roughness (roughness in green, metallic in blue) and vertex normals.

@@ -23,7 +23,7 @@ the defects before you look at your code. Then say in the hand over that nobody 
 4. Art director: yes, no or cannot tell to two questions for each of the five looks below, the worst defect and
    what to do about it. The questions are in its own file. To know if the change helped, give it the old and
    the new render of the same camera as A and B, without saying which is which, and then again in the other
-   order. If its choice changes, there is no visible difference.
+   order. If its choice changes, the judge cannot tell: measure it, move closer or ask a person.
 5. Judge: put the render next to the photo of the same view. Which one is the render, and what gave it
    away? That is the next defect. Without a photo of that view, judge it against the data and the taste
    file, and do not call it a likeness.

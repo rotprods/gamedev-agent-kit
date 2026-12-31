@@ -33,7 +33,7 @@ that the look has not been checked.
 
 To say that a change is better, take both pictures with the same camera, exposure, size and frame. Name the one
 defect that you want to remove, change one thing, and keep or undo it. Then compare them without knowing which is
-new, and again in the other order. If the choice changes, there is no visible difference.
+new, and again in the other order. If the choice changes, the judge cannot tell: measure it, move closer or ask a person.
 
 ## What one picture hides
 

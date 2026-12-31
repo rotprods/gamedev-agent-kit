@@ -55,6 +55,17 @@ link.click();
 | Unity | the skill `unity-mcp` |
 | Unreal | import the `.glb` by hand in the editor |
 
+## Do not trust its state file as proof
+
+Read in its source, not tried:
+
+- The evidence of a step is any text. Open the files that it names.
+- Whoever records the visual score types it. Take it from a separate judge.
+- Add `--require-screenshot-files` to each call of `append_review.py`. Without it, nobody checks that the captures exist.
+- Do not raise `--max-per-pass` or `--max-total` unless the person agrees.
+- Its `parts.json` lists parts already built. It is not the list of measures of
+  [this guide](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/from-picture-to-parts.md).
+
 ## Common mistakes
 
 | Symptom | Cause |
