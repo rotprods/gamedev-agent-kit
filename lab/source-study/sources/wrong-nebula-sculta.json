@@ -444,7 +444,7 @@
   {
    "title": "Decimation that keeps a solid a solid",
    "kind": "technique",
-   "text": "Quadric collapse, planes weighted by triangle area. Solve for the optimum only if |det| > 1e-8 and keep it only inside the edge box padded by 25% of the edge length, else midpoint or end. Refuse an edge without exactly two faces, without exactly two common neighbours, the tetrahedron case, or a face normal turning past dot 0.25 (about 75 degrees). Keep at least 5% of triangles.",
+   "text": "Quadric collapse, planes weighted by triangle area. Solve for the optimum only if |det| > 1e-8 and keep it only inside the edge box padded by 25% of the edge length, else midpoint or end. Refuse an edge without exactly two faces, without exactly two common neighbours, the tetrahedron case, or a face normal turning past dot 0.25 (about 75 degrees). A ratio under 5% is raised to 5%; a triangle-count target has no such floor (minimum 4).",
    "why": "Unguarded collapse makes non-manifold edges, spikes and flipped faces.",
    "how_to_check": "Decimate a torus to 10%: still closed, genus 1.",
    "engines": "LOD scripts",
@@ -576,7 +576,7 @@
   {
    "title": "Gaps in face groups chosen by normal",
    "kind": "trap",
-   "text": "top and bottom are normal z beyond 0.7, sides is |z| under 0.3. Faces tilted between about 17 and 46 degrees from vertical are in none of them, and the groups depend on rotation.",
+   "text": "top and bottom are normal z beyond 0.7, sides is |z| under 0.3. Faces tilted between about 17 and 44 degrees from vertical are in none of them, and the groups depend on rotation.",
    "why": "An agent's edit by side name silently skips bevels and slopes.",
    "how_to_check": "Select sides on a 30 degree cone: empty.",
    "engines": "semantic selectors in bpy helpers",
@@ -763,7 +763,7 @@
   {
    "title": "Keep fit clearance and printer undersize as two numbers",
    "kind": "process",
-   "text": "Cutter diameter = shaft + 2 * radial clearance + measured diametral bore undersize. The measured value is keyed by printer, nozzle, material and bore direction (vertical if |axis z| >= 0.996, horizontal if <= 0.087). A missing entry is reported as missing and never borrowed from another direction.",
+   "text": "Cutter diameter = shaft + 2 * radial clearance + measured diametral bore undersize. The measured value is keyed by printer, nozzle, material and bore direction (vertical if |axis z| >= 0.996, horizontal if <= 0.087, angled between). A missing entry is reported as missing and never borrowed from another direction.",
    "why": "Printed holes shrink differently by direction; one global 'tolerance' hides what was measured and what was designed.",
    "how_to_check": "Ask for a horizontal bore with only vertical data: status must say missing.",
    "engines": "3D printing",
@@ -774,7 +774,7 @@
   {
    "title": "Facet tolerance applied at print export only",
    "kind": "technique",
-   "text": "Faces tagged with their exact surface are refined at export: allowed gap = max(0.01 mm, longest side * 0.0001), 0.75 of that on spheres and tori, at most 12 rounds and 500000 triangles. Shared edges split once, so the mesh stays closed; splits that would fold are pinned; if refinement adds a self-intersection the original is written.",
+   "text": "Faces tagged with their exact surface are refined at export: allowed gap = max(0.01 mm, longest side of the whole part's box * 0.0001), 0.75 of that on spheres and tori, at most 12 rounds and 500000 triangles. Shared edges split once, so the mesh stays closed; splits that would fold are pinned; if refinement adds a self-intersection the original is written.",
    "why": "Slicers print the facets they get; the modelling mesh can stay light.",
    "how_to_check": "Export a 40 mm cylinder of 24 sides to 3MF and count facets; check watertight.",
    "engines": "Printing export, high-poly bake source",

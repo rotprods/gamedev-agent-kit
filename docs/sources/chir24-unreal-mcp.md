@@ -129,7 +129,7 @@ Symptom: instanced, spline, skeletal or Nanite meshes show the default grid or a
 
 ### Gameplay camera test an agent can run
 
-In a running Play session, reset the pawn, tick the world 1 s at 60 Hz to settle (World.Tick plus ++GFrameCounter), then drive a fixed script: stand 0.5 s, forward 1.5, turn 180 deg/s while walking 1.0, strafe 1, back 1, pitch +60 deg/s 0.5, -120 0.5, +60 0.5, stand 0.5. Each step sample the camera manager's view. Flag: player outside 0.9 of the frame; camera moving over 30 cm more than the pawn in one step; turn over 720 deg/s; FOV step over 2 deg; all three sight lines to the pawn (centre and +-0.8 half height) blocked for 0.2 s or more; near-plane sphere overlapping ECC_Camera. [`McpGameCameraProbe.cpp:35`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraProbe.cpp#L35)
+In a running Play session, reset the pawn, tick the world 1 s at 60 Hz to settle (World.Tick plus ++GFrameCounter), then drive a fixed script: stand 0.5 s, forward 1.5, turn 180 deg/s while walking 1.0, strafe 1, back 1, pitch +60 deg/s 0.5, -120 0.5, +60 0.5, stand 0.5. Each step sample the camera manager's view. Flag: player outside 0.9 of the frame; camera move minus pawn move (as vectors) over 30 cm in one step; turn over 720 deg/s; FOV step over 2 deg; all three sight lines to the pawn (centre and +-0.8 half height) blocked for 0.2 s or more; near-plane sphere overlapping ECC_Camera. [`McpGameCameraProbe.cpp:35`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireCinematics/Private/Camera/McpGameCameraProbe.cpp#L35)
 
 - Solves: 'The camera feels bad' becomes numbers that can be compared before and after a change.
 - Check: Run twice from the same place: same samples. Put a pillar behind the start: 'occluded' appears.
@@ -164,7 +164,7 @@ Grid cell >= 0.48 x turn radius (also >= 1 m, at most 400 cells a side), turned 
 
 ### Rivers from the terrain's own drainage
 
-Fill depressions (Priority-Flood), send each cell to its steepest lower neighbour, take channels over a catchment threshold (default 2 % of the map). Width = 0.5*sqrt(A) clamped 100..20000, depth = 0.5*A^0.4 clamped 30..5000 (A m2 upstream, result cm), with A along the river = total x share^(1/0.6) (Hack's law, floor 0.05). Put the surface 10 cm above the filled bed. Leopold and Maddock exponents. [`McpWaterRivers.cpp:169`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterRivers.cpp#L169)
+Fill depressions (Priority-Flood), send each cell to its steepest lower neighbour, take channels over a catchment threshold (default 2 % of the map). Width = 0.5*sqrt(A) clamped 100..20000, depth = 0.5*A^0.4 clamped 30..5000 (A m2 upstream, result cm), with A along the river = total x share^(1/0.6), share = flat distance from the source / river length, floor 0.05 (Hack's law). Put the surface 10 cm above the filled bed. Leopold and Maddock exponents. [`McpWaterRivers.cpp:169`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Water/McpWaterRivers.cpp#L169)
 
 - Solves: Rivers that run downhill where water would, with growing width.
 - Check: Run the river checks: no uphill, no buried points.
@@ -269,7 +269,7 @@ Score = problem counts (clipping, pop, lost_player weighted 3) + 0.25 per hidden
 
 ### Calm camera route by dynamic programming over time
 
-Grid 13 beta x 15 phi per time layer (0.25 s). A cell is unsafe if it clips, leaves the frame, is too occluded or rolls over 5 deg. Cell cost = 4*(distance from preferred beta 0.5, phi 12 deg)^2 + 6*occluded share + 0.5*(1 - clearance/1000 cm); step cost = squared angular speed; max 30 deg/s per angle. If no cell survives a layer, report the time instead of cutting through geometry. [`McpCameraPathPlan.cpp:17`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathPlan.cpp#L17)
+Grid 13 beta x 15 phi per time layer (0.25 s). A cell is unsafe if it clips, leaves the frame, is too occluded or rolls over 5 deg. Cell cost = 4*(distance from preferred beta share 0.5, phi 12 deg in radians)^2 + 6*occluded share + 0.5*(1 - clearance/1000 cm, clearance clamped 0-1000); step cost = squared angular speed in rad/s, summed over both angles; max 30 deg/s per angle. If no cell survives a layer, report the time instead of cutting through geometry. [`McpCameraPathPlan.cpp:17`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWire/Private/Domains/Sequence/CameraPath/McpCameraPathPlan.cpp#L17)
 
 - Solves: One continuous shot with no whip and no clipping, deterministic, with a reason when impossible.
 - Check: Block the line with a wall: the error names the time.
@@ -332,7 +332,7 @@ If the search fails, run it again with the grade limit set to 1000 %. A path the
 
 ### Road slabs sink into crests between grid points
 
-Trace the ground every 1 m between route points; lift each point by 10 cm plus the largest rise above the straight line, then raise the lower end of any stretch now steeper than the limit until none is. When straightening, merge points only if the ground stays within 25 cm of the straight line, look at most 64 steps ahead, and keep the corner radius. [`McpRoadGround.cpp:102`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadGround.cpp#L102)
+First straighten: merge points only if the run is clear and within the grade, the ground stays within 25 cm of the straight line and the corner radius holds, looking at most 64 steps ahead. Then trace the ground every 1 m between route points; lift each point by 10 cm plus the largest rise above the straight line, then raise the lower end of any stretch now steeper than the limit until none is. [`McpRoadGround.cpp:102`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWireWorld/Private/Domains/Environment/Roads/McpRoadGround.cpp#L102)
 
 - Solves: Roads buried in bumps or cut 1 m into a hillside.
 - Check: Trace down along the road mesh: no point below ground.
@@ -486,7 +486,7 @@ A Sequencer playback range excludes its end. A track evaluated at the upper boun
 
 ### Exposure by particles traced both ways
 
-For each surface site (50 cm, cut down to 6 cm where exposure differs by over 0.2) shoot 192 directions in a flutter cone (15 deg snow, 3 deg rain; fall 1 and 6.5 m/s plus wind). Count a flake only if the trace down from the sky plane AND the trace up from the site are clear: a one-sided mesh only stops a trace on its face, so an interior ceiling with no roof is caught only by the upward trace. Skip sky domes. [`McpWeather.h:21`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWirePhysics/Private/Weather/McpWeather.h#L21)
+For each surface site (50 cm, cut down to 6 cm where exposure inside one piece varies by over 0.2) shoot 192 directions in a flutter cone (half-angle 15 deg snow, 3 deg rain; fall 1 and 6.5 m/s plus wind). Count a flake only if the trace down from the sky plane AND the trace up from the site are clear: a one-sided mesh only stops a trace on its face, so an interior ceiling with no roof is caught only by the upward trace. Skip sky domes. [`McpWeather.h:21`](https://github.com/ChiR24/Unreal_mcp/blob/e2cef09126bf816593f2cbd0ebe8491d5eca9b34/plugins/EngineWire/Source/EngineWirePhysics/Private/Weather/McpWeather.h#L21)
 
 - Solves: Puddles and snow under roofs, in blockouts and interior kits.
 - Check: A lone downward-facing plane above a floor must keep it dry.

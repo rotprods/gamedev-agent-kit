@@ -25,9 +25,10 @@ First, how near is the closest shot? Render one crop at that size: it decides wh
 3. **Better pores.** Scatter blue noise (random points with a minimum spacing), measuring distance as `sqrt(x²/a + y²·a)`: `x`
    along the skin's tension line, `y` across, so spacing along is `a` times that across (computed). Diameter in mm:
    `clamp(mean × exp(0.53·n + noise), 0.085, 0.66)`, `n` a standard normal number, `mean` chosen per region.
-4. **Join them.** Micro grooves are the edges between neighbouring pores (keep an edge if no third pore lies in the circle on
-   it). Or use Voronoi borders where each edge has its own strength, `0.08 + 0.92·r²` (`r` random 0 to 1), in three cell sizes,
-   0.7, 1.15 and 1.95 mm, mixed by region. Equal edges read as reptile scales.
+4. **Join them.** Micro grooves are edges between neighbouring points of that whole scatter (keep an edge if no third point lies
+   in the circle on it). Only some points, thinned by the region's pore density, become visible pores of that diameter. Or use
+   Voronoi borders where each edge has its own strength, `0.08 + 0.92·r²` (`r` random 0 to 1), in three cell sizes, 0.7, 1.15
+   and 1.95 mm, mixed by region. Equal edges read as reptile scales.
 5. **Portrait distance.** Pores vanish in mipmaps and skin turns waxy. Photohuman scales fine slope from 1 to 2.8 as a pixel
    grows from 0.12 to 0.34 mm of skin, and fades the pore tiles from 0.9 to 1.5 mm. Turn this off when you bake maps for export.
 
@@ -35,13 +36,13 @@ Check: no period in a cheek crop (autocorrelation), no identical polygons, A/B a
 
 ## 2. Wrinkles and age
 
-**One groove.** `x` = distance to its line, `w` = width, both in mm; `p` = shape exponent (not in what we read: try 1 to 2,
-idea); `d` = its depth in mm.
+**One groove.** `x` = distance to its line, `w` = width, both in mm; `p` = shape exponent (the source uses 1 to 2, often 1.3);
+`d` = its depth in mm.
 
 ```
 P(x) = 0.78·exp(-(sqrt(x² + 0.0036·w²) · 3/w)^p) + 0.22·exp(-x² / (0.8·w²))
 keep = product over all grooves of (1 - min(0.95, d·P(x) / 1.7))
-height_mm = -1.7·(1 - keep) + bulges          bulge: 0.12·d, centred 1.25·w to each side
+height_mm = -1.7·(1 - keep) + bulges          bulge: 0.12·d·exp(-((x - 1.25·w) / (0.6·w))²)
 ```
 
 The product stops a double pit where lines cross (computed: two equal 1 mm grooves cross about 1.4 to 1.5 times as deep as one).
@@ -50,8 +51,9 @@ The product stops a double pit where lines cross (computed: two equal 1 mm groov
   alternating, depth × 0.85 to 1.15, ends tapered. Add short branches at 0.22 to 0.47 rad.
 - **Fine lines** of one direction: phasor noise (wave fields summed, then sharpened by their phase). Keep spacing and depth
   uneven; regular under-eye lines read as worms.
-- **Neck** is crepe, not forehead. Sum warped noise waves at 0.9, 1.35, 2.15 and 3.6 mm along one direction, soften
-  `v/(1+0.7·|v|)`, shape `v - 0.45·|v| + 0.09` (wide crests, narrow troughs). Tint troughs redder and darker.
+- **Neck** is crepe, not forehead. Sum warped noise waves at 0.9, 1.35 and 2.15 mm along one direction (weights 0.7, 0.8, 0.42),
+  soften `v/(1+0.7·|v|)`, shape `v - 0.45·|v| + 0.09` (wide crests, narrow troughs). Height is 0.125 mm times that,
+  plus 0.15 mm times a 3.6 mm wave that is not shaped. Tint troughs redder and darker.
 
 **Lines arrive by region, not by one slider.** The author's choice, not measured data:
 
@@ -85,10 +87,10 @@ slow machine gets another result. Check: render a known style and see the search
 
 ```
 eu = 5.2·m^3.3        ph = 0.9·red²·(1.2 - 0.5·m)        var = exp((rand - 0.5)·vary·2.6)
-absorption = eu·(0.419, 0.697, 1.37)·var + ph·(0.187, 0.4, 1.05) + (0.0108, 0.0114, 0.0132)     for R, G, B
+absorption = eu·(0.419, 0.697, 1.37)·var + ph·(0.187, 0.4, 1.05)·(1 + var)/2 + (0.0108, 0.0114, 0.0132)   for R, G, B
 ```
 
-`rand` is 0 to 1 per strand, `vary` a slider. **Grey:** when one strand stands for several, mix the visible colours
+`rand` is 0 to 1 per strand, `vary` is 0.8 × a 0 to 1 slider. **Grey:** when one strand stands for several, mix the visible colours
 `exp(-sqrt(absorption)·5.89)` and convert back. Thinning the pigment turns hair ginger.
 
 **Beard density.** `c` = share of skin that hair hides there, read from the photo. `width` and `length` (visible, at least 0.3)
@@ -156,16 +158,17 @@ First pose and checks: [hands and first person](first-person-and-characters.md).
 | Middle finger / hand length | 0.46; index, ring, little are 0.87, 0.94, 0.66 of middle |
 | Thumb base bone / hand length | 0.24 (0.21 to 0.29); 0.6 or more of the ball's skin follows the thumb |
 | Thumb free part / index | 0.80 (0.60 to 0.95); 2.2 to 2.9 times as long as wide, fingers 3.6 or more |
-| Thumb last joint, nail / middle finger joint width | 0.85 to 1.0, 0.80 to 0.95 |
+| Finger (not thumb) width at last joint, at nail / at its middle joint | 0.85 to 1.0, 0.80 to 0.95 |
 
 **Fit the grip.** Pick pinch, tripod, power, flat, point or rest, against a simple solid. Choose the wrist first (scan roll every
 15°, then 3°, for the easiest arm). Close each finger in 0.02 steps toward a closed pose and bisect at first contact. If the thumb
 ends in air, search its 4 joint angles. A stronger way is least squares over joints plus a small hand move: touch at 0.5 mm,
 then press 1.5 mm, restart from several wrist turns.
 
-**Accept** a grip when contact error is under 0.3 mm, nothing is inside beyond the press, each pad on a flat face touches at least
-30 mm², and the thumb opens 10 to 50°. Flatten pad skin onto the object after animation, only within 3 mm of it. Each frame:
-solve the contacts again (damped least squares), then **read the error back** from the finished animation; above 1 mm shows.
+**Accept** a grip when contact error is under 0.3 mm, nothing is inside beyond the press plus what soft flesh may give (0.3 mm
+pinch, 1 mm power, 3 mm flat hand), each pad on a flat face touches at least 30 mm², and the thumb opens 10 to 50°. Flatten pad
+skin onto the object after animation, only within 3 mm of it. Each frame: solve the contacts again (damped least squares), then
+**read the error back** from the finished animation; above 1 mm shows.
 
 **Skin of the hand**, from joint positions: tendons +0.24 mm, veins +0.30 mm, palm creases -0.32 to -0.38 mm, knuckle folds 1.9 mm
 apart on the back only, red knuckles and tips, paler palm (more on dark skin). Full rings round a finger read as wood grain.

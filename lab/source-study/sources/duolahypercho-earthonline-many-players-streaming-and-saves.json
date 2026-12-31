@@ -233,7 +233,7 @@
   {
    "title": "Priority weight and interest radii",
    "kind": "number",
-   "text": "Entities sit in 64 m cells. Radius: traffic car 250 m, walker 150 m, player 600 m, player car 400 m, plus 15 m for an entity the client already holds. Weight is (1 + min(speed,20)/4) / (1 + d/25) + 0.05; players, and player cars within 60 m, get about 1000, which means must send.",
+   "text": "Entities sit in 64 m cells. Radius: traffic car 250 m, walker 150 m, player 600 m, player car 400 m, plus 15 m for an entity the client already holds. Weight is (1 + min(abs(speed),20)/4) / (1 + d/25) + 0.05, d on the ground plane; players, and player cars within 60 m, get about 1000, which means must send.",
    "why": "Gives starting numbers for who is told what, and no flicker at the edge.",
    "how_to_check": "Move an entity back and forth across a radius and count new and remove records.",
    "engines": "any engine",
@@ -266,7 +266,7 @@
   {
    "title": "Send a small position check; correct with the whole state",
    "kind": "technique",
-   "text": "The client sends the position it got after its newest input, in millimetres. If the server differs by more than 2 mm on any axis, or in driving mode, it sends its whole player state, floats bit for bit, after input k. The client restores it, replays later inputs, and only one correction id is open at a time.",
+   "text": "The client sends the position it got after its newest input, in millimetres. If the server differs by more than 2 mm on any axis, or the two disagree on whether the player drives, it sends its whole player state, floats bit for bit, after input k. The client restores it, replays later inputs, and only one correction id is open at a time.",
    "why": "Corrections are rare and cheap to detect, and exact when needed.",
    "how_to_check": "Shove the player 1.5 m on the server and measure replayed steps and visible jump.",
    "engines": "any engine",
@@ -288,7 +288,7 @@
   {
    "title": "Client clock and interpolation delay formula",
    "kind": "technique",
-   "text": "Sample = server tick + RTT/2 - local tick. Apply a positive error at 0.1 and a negative one at 0.02, so the clock follows the fastest path; snap over 30 ticks. Jitter = 0.95*old + 0.05*abs(error). Draw at now minus clamp(2*snapshot interval + 2.5*jitter + 1, 3, 30) ticks.",
+   "text": "Sample = server tick + RTT/2 - local tick. Apply a positive error at 0.1 and a negative one at 0.02, so the clock follows the fastest path; snap over 30 ticks, leaving jitter as it is. Jitter = 0.95*old + 0.05*abs(error). Draw at now minus clamp(2*snapshot interval + 2.5*jitter + 1, 3, 30) ticks.",
    "why": "One lost snapshot is bridged and the delay grows only when the link needs it.",
    "how_to_check": "Run with 80 ms RTT and 20 ms jitter; count frames that had to extrapolate.",
    "engines": "any engine",
@@ -311,8 +311,8 @@
    "title": "Smooth other players with Hermite on x and z only",
    "kind": "technique",
    "text": "Tangents come from the snapshots on either side, so velocity does not step 20 times a second and feet do not tick. Height stays linear so a kerb does not overshoot. A jump of 40 m or an arrived flag draws at the new place.",
-   "why": "Linear interpolation of walkers makes visible foot ticking.",
-   "how_to_check": "Plot a walker's speed per frame; it should have no steps at snapshot times.",
+   "why": "Linear interpolation of walking players makes visible foot ticking.",
+   "how_to_check": "Plot a walking player's speed per frame; it should have no steps at snapshot times.",
    "engines": "any engine",
    "file": "native/eo-net/src/snapshot.rs",
    "line": 733,
@@ -365,7 +365,7 @@
   {
    "title": "Regions that simulate only near players, with hand-off",
    "kind": "technique",
-   "text": "The world is 512 m cells. A cell runs while a player is near and closes 5 s after none is within 320 m. Spawn density is scaled by the share of each player's disc inside the cell. An agent 2 m inside another cell moves there with its id and route; the server records the largest pose change during hand-off, which must be 0. Each cell draws ids from its own block of 65536.",
+   "text": "The world is 512 m cells. A cell runs while a player is near and closes 5 s after none is within 320 m. Spawn density is scaled by the share of each player's disc inside the cell. An agent 2 m inside another running cell moves there with its id and route; the server records the largest pose change during hand-off, which must be 0. Each cell draws ids from its own block of 65536.",
    "why": "Traffic and crowds stay shared and continuous for several players without simulating the city.",
    "how_to_check": "Watch the hand-off moved distance and the opened and closed counts in the server report.",
    "engines": "any engine",

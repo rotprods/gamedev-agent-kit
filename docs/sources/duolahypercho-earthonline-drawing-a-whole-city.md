@@ -125,7 +125,7 @@ Clumps sit on a jittered world lattice (pitch 0.113 m, 2500 blades/m2 near). Bla
 
 ### Far sun shadows: two cached rings drawn a quarter a frame
 
-Past the cascades use ring 1 (2 km across at street level) and ring 2 (to the far plane), 4096 px Depth16 each, with a front and a back layer. A redraw fills the back in 2x2 scissored tiles, one tile a frame, culled per tile, then swaps. Redraw only when the sun turned 0.05 degree (about every 12 s at their clock) or the camera moved 0.125 of the radius; restart a redraw under way past 0.5 of the radius or 2 degrees. Fade by distance from 0.6 of 0.875 R to 0.875 R, centred on the eye, so a re-centre never steps. [`far_shadow.rs:110`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/far_shadow.rs#L110)
+Past the cascades use ring 1 (2 km across at street level) and ring 2 (to the far plane), 4096 px Depth16 each, with a front and a back layer. A redraw fills the back in 2x2 scissored tiles, one tile a frame, culled per tile, then swaps. Redraw only when the sun turned 0.05 degree (about every 12 s at their clock) or the camera moved 0.125 of the radius along the ground; restart a redraw under way past 0.5 of the radius or 2 degrees. Fade by distance from 0.6 of 0.875 R to 0.875 R, by ground distance from the eye, so a re-centre never steps. [`far_shadow.rs:110`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/far_shadow.rs#L110)
 
 - Solves: City-scale sun shadows at near-zero cost on most frames.
 - Check: Count tiles drawn while standing still: zero. Walk: no line or pop at the ring edge.
@@ -181,7 +181,7 @@ Dense meshes stored in world coordinates far from the map origin made single ray
 
 ### Cached lamp shadows: few new maps a frame, few redrawn
 
-Street lamps get 512 px tiles in one Depth16 atlas, at most 48. A lamp keeps its tile and its map while it stays selected; at most 2 new maps are drawn a frame, nearest first. Only the 4 nearest lamps are redrawn every frame with cars and people, plus up to 8 headlight vehicles. Lamp cone 72 degrees from straight down, near 0.25 m, receiver bias 0.04 m plus 1.5 texels along the normal, 4 taps at 0.75 texel, rim fade from 0.85. [`light_shadow.rs:21`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/light_shadow.rs#L21)
+Street lamps get 512 px tiles in one Depth16 atlas, at most 48 lamps, plus tiles for moving lamps and headlights (up to 32 MiB). A lamp keeps its tile and its map while it stays selected; at most 2 new maps are drawn a frame, nearest first. Only the 4 nearest lamps are redrawn every frame with cars and people, plus up to 8 headlight vehicles. Lamp cone 72 degrees from straight down, near 0.25 m, receiver bias 0.04 m plus 1.5 texels along the normal, 4 taps at 0.75 texel, rim fade from 0.85. [`light_shadow.rs:21`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/light_shadow.rs#L21)
 
 - Solves: Hundreds of lamps cannot each redraw a shadow map.
 - Check: Turn in place under lamps: new-map count never passes 2 a frame and settles to 0 when still.
@@ -202,7 +202,7 @@ Multiply sun diffuse and specular by saturate(|n.l| + 2*ao^2 - 1) (Chan 2018). O
 
 ### Sort glass by nearest point, then fix wide panes by their plane
 
-Draw blended panes farthest first by the squared distance from eye to the nearest point of the glass, not the centre; skewed panes get a box turned about the vertical per separate piece (welded at 1 mm). A nearest point still fails for a long pane, so wide flat pieces within 40 m also order every pane they cover on screen by which side of their plane it is on (at most 10,000 pairs, about 0.1 ms), by topological sort with cycle counting. Equal keys sort by object id so order never flickers. [`order.rs:3`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/glass_runs/order.rs#L3)
+Draw blended panes farthest first by the squared distance from eye to the nearest point of the glass, not the centre; skewed panes get a box turned about the vertical per separate piece (welded at 1 mm). A nearest point still fails for a long pane, so wide flat pieces within 40 m also order the panes they cover on screen that lie wholly on one side of their plane (at most 10,000 pairs, about 0.1 ms), by topological sort with cycle counting. Equal keys sort by object id so order never flickers. [`order.rs:3`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/glass_runs/order.rs#L3)
 
 - Solves: Windows seen at an angle blend in the wrong order.
 - Check: Long shopfront at a shallow angle with small objects behind its far end.
@@ -216,7 +216,7 @@ In TAA, the reflection in glass moves like its mirror image, which lies on the e
 
 ### Widen the history clip box for still pixels, tighten for motion
 
-Variance clipping in YCoCg with Karis range compression: box half-width 1.85-2.0 standard deviations when still, 0.95 by 1.2 px/frame of motion, 0.72 for moving objects or disocclusion. Blend weight 0.06 still up to 0.35, scaled by 1/(1+0.65*relative luma change) when still. A 1.25 still box clips thin wires and frond tips back to whichever side the sample fell. [`sky_resolve.wgsl:27`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/sky_resolve.wgsl#L27)
+Variance clipping in YCoCg with Karis range compression: box half-width 1.85-2.0 standard deviations when still, 0.95 by 1.2 px/frame of motion, 0.72 for moving objects or disocclusion. Blend weight 0.06 still, rising with speed (0.22 at 35 px/frame), 0.12-0.28 on a moving object, 0.85 when newly uncovered, scaled by 1/(1+0.65*relative luma change) when still. A 1.25 still box clips thin wires and frond tips back to whichever side the sample fell. [`sky_resolve.wgsl:27`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/sky_resolve.wgsl#L27)
 
 - Solves: Stair steps on sub-pixel edges versus ghosting.
 - Check: Still camera on wires: smooth after ~16 frames; walking figure: no trail.
@@ -244,7 +244,7 @@ Each instance is a slot with a 14-26 s cycle hashed from instance id and cycle n
 
 ### Motion blur: dilate velocity at edges and spare the followed car
 
-The blurred picture is resolved over jitter but depth and velocity are not, so a silhouette pixel takes the road's speed and a driven car's edge smears into scraps: take velocity from the nearest of the 3x3. Mark whether a speed is the object's own in the low bit; a followed car (own, under 0.5 px) takes nothing from the ground streaming past and gives it no colour. Clamp to 20 px at 1080p, zero on camera cuts, and use up to 14 taps a side so steps stay about 1.5 px. [`motion_blur.wgsl:85`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/motion_blur.wgsl#L85)
+The blurred picture is resolved over jitter but depth and velocity are not, so a silhouette pixel takes the road's speed and a driven car's edge smears into scraps: take velocity from the nearest of the 3x3. Mark whether a speed is the object's own in the low bit; a followed car (own, under 0.5 px) takes nothing from the ground streaming past, and the ground takes nothing from an object slower than a quarter of its own speed. Clamp to 20 px at 1080p, zero on camera cuts, and use up to 14 taps a side so steps stay about 1.5 px. [`motion_blur.wgsl:85`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/motion_blur.wgsl#L85)
 
 - Solves: Broken car edges and checker patterns under a chase camera.
 - Check: Follow a car at speed: sharp silhouette, no dots along its shadow.
@@ -347,9 +347,9 @@ When a cluster can keep only 32 lights and threads append in race order, the kep
 - Solves: Stable lighting and repeatable captures.
 - Check: Read back one crowded cluster list in two frames with a still camera: same order.
 
-### One stray vertex far underground killed city shadows
+### One stray vertex far underground killed a city's far shadows
 
-The far ring's radius and depth range came from the lowest and highest point of every object. A station model with escalator joints at y = -1704 m made every aerial view pick the far-plane ring and the city's shadows faded. Fix: take the floor from the terrain's lowest point, not from any object. [`far_shadow.rs:294`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/far_shadow.rs#L294)
+The far ring's radius and depth range came from the lowest and highest point of every object. A station model with escalator joints at y = -1704 m made every aerial view pick the far-plane ring and the city's far shadows faded. Fix: take the floor from the terrain's lowest point, not from any object. [`far_shadow.rs:294`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/far_shadow.rs#L294)
 
 - Solves: A scene-wide bound is only as good as its worst mesh.
 - Check: Print the scene height range at load; fail if far outside the terrain.
@@ -370,10 +370,10 @@ With 16-bit shadow depth, snapping x and y to texels is not enough: as the camer
 
 ### Shadow bias pair computed from texel size and worst slope
 
-Protect receivers up to phi = clamp(max(55, 90 - sun altitude), ..75) degrees. Required depth error = 0.5 tan(phi) texels. Normal offset in texels = min((required - 0.25)/cos phi, (1.5 - required)/(1 - cos phi)); depth pull-back = max(0.25, required - offset*cos phi) texels. Multiply both by the texel's world size. [`shadow.rs:137`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-look/src/shadow.rs#L137)
+Protect receivers up to phi = clamp(max(66.7, 90 - sun altitude), ..75) degrees. Required depth error = 0.5 tan(phi) texels. Normal offset in texels = max(0, min((required - 0.25)/cos phi, (1.5 - required)/(1 - cos phi))); depth pull-back = max(0.25, required - offset*cos phi) texels. Multiply both by the texel's world size. [`shadow.rs:137`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-look/src/shadow.rs#L137)
 
 - Solves: One formula keeps acne and peter-panning in bounds for every cascade and ring instead of hand-tuned constants.
-- Check: Post on flat ground at low sun: no stripes, shadow gap under 1.5 texels.
+- Check: Post on flat ground at low sun: no stripes, shadow gap under 2 texels.
 
 ### A plain-glass shader halves the transparent pass
 
@@ -384,7 +384,7 @@ Of 1,833 panes in San Francisco 1,825 are plain glass, yet all paid for one shad
 
 ### Per-pixel history confidence and thin-detail lock
 
-A two-channel buffer keeps sample confidence (adds sample weight/10, decays with motion, disocclusion, reactivity) and a lock that grows by 0.18 and decays by 0.92 on still high-contrast pixels. Blend weight = max(base, min(w/(n+w), 0.85) during warm-up); the lock widens the clip box from about 1.65 to 1.85 and cuts the weight to 0.65. Current colour is rebuilt from 9 samples with exp(-2.29 d^2) Blackman-Harris weights, depth-edge and luma weighted. [`sky_resolve.wgsl:2117`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/sky_resolve.wgsl#L2117)
+A two-channel buffer keeps sample confidence (adds sample weight/10, decays with motion, disocclusion, reactivity) and a lock that is lock x 0.92 + 0.18 x score on still high-contrast pixels and 0 at once elsewhere. Blend weight = max(base, min(w/(n+w), 0.85) during warm-up); the lock widens the clip box from about 1.65 to 1.85 and cuts the weight to 0.65. Current colour is rebuilt from 9 samples with exp(-2.29 d^2) Blackman-Harris weights, depth-edge and luma weighted. [`sky_resolve.wgsl:2117`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-render/src/sky_resolve.wgsl#L2117)
 
 - Solves: Upscaling keeps thin wires without ghosting.
 - Check: Debug-view lock: lit on wires and railings, black on moving objects.

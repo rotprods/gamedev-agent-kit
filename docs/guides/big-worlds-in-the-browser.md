@@ -43,8 +43,8 @@ More on measuring: [performance](performance.md).
    input, frees that slot, then waits to bake. Pick by rank in the **newest** wanted list, at the moment of dispatch. A short
    `setTimeout(0)` lets jobs that became ready together be compared.
 4. Keep the coarse cell unless **every** part of the fine one decoded. Never cache a result that had a failure.
-5. Pad the selection with the 4 corner rays of a slightly wider view. A margin given as an angle misses the trailing corners
-   of a wide screen.
+5. Select with a wider view (theirs: 1.3), and reuse it only while the current view's 4 corner rays fall inside. A margin given
+   as an angle misses the trailing corners of a wide screen.
 6. Reuse a cached area query of radius `R` only if it covers the whole near circle: `distance <= R - near_radius`, where
    `distance` is from the old query centre, all in metres.
 
@@ -93,10 +93,11 @@ The source stores 4 material IDs per texel and a weight map at twice that resolu
 **Never filter IDs.** Filtering weights across a change of ID gives one material the weight of another: coloured fringes.
 
 1. For each weight slot and each axis, interpolate only if both texels hold the **same ID** in that slot. Otherwise keep the
-   value of the nearer texel.
-2. The fourth weight is `1 - w0 - w1 - w2`.
+   value of the first (lower coordinate) texel, and take its ID.
+2. The fourth weight is `1 - w0 - w1 - w2`, clamped to 0..1 per texel, then filtered like the others.
 3. **Computed trap:** slots treated separately need not add to 1. With slot 0 held at 0.9 and slot 1 interpolated from 0.1
-   toward 1.0 at `t = 0.4`, the three sum to 1.36 and the fourth is -0.36. Clamp and renormalise (idea).
+   toward 1.0 at `t = 0.4`, the four sum to 1.36 if the fourth is 0 in both texels.
+   The source later divides the four by their total.
 
 Cleaner when baking pages: where the four surrounding ID texels differ, shape the weights per corner set, scale each set by
 its bilinear coefficient and **add by material ID**. Sample each texture once. Before mipmaps, spread covered texels into
@@ -111,15 +112,16 @@ uncovered neighbours, so no black creeps in.
 | Map | Pixels | Half extent | Texel, computed |
 |---|---|---|---|
 | Detail | 2048 | 21 m | 2 cm |
-| Near | 2048 (1536 low power, 3072 strong machine) | 140 m | 14 cm (18, 9) |
+| Near | 2048 (1536 in interactive worker play, 3072 strong machine) | 140 m | 14 cm (18, 9) |
 | Distant, off below 48 m altitude | 1024 | 630 m | 1.23 m |
 
 The near half extent grows to 210 m at 42 m altitude (back at 36 m) and to 280 m at 100 m (back at 92 m), so it does not flap.
 
 **Redraw rules for the near map**, a depth array with two layers:
 
-1. Redraw only when the snapped centre, the sun or the casters change, at most every 120 ms when still and 340 ms when moving
-   (distant map: 750 ms).
+1. Redraw when centre, sun, extent or casters change. Still: a new centre or sun redraws at once, casters alone wait 120 ms.
+   Moving: only for casters or a centre drift over 0.09 of the extent, at most every 340 ms. Distant map: 750 ms.
+   A forced redraw (rule 3) does not wait.
 2. Draw into the **other** layer with its new projection. In the shader, blend from the old one over 180 ms.
 3. Force a redraw when the extent changes, when the dot product of old and new sun directions is below 0.99998 (computed:
    0.36 degrees) or when the centre drifted over 0.2 of the extent. Over 0.35 drift, do not blend.
@@ -157,7 +159,8 @@ A full sky and ambient-light bake in one frame is a hitch.
 1. Bake a 1024 x 256 sky map into a **spare** texture, 64 rows a frame with a scissor rectangle (computed: 4 frames).
 2. After the last strip, make its 6 mips and the diffuse ambient light.
 3. Swap textures and blend old to new on screen over 220 ms.
-4. Rebake when the viewer has moved 320 m while moving, or 100 m once settled. A sun change needs a trigger too (idea).
+4. With clouds, rebake in strips once the viewer has moved 320 m while moving, or 100 m once settled. New lighting (the sun)
+   or cloud density rebakes all 256 rows in one frame, with no blend.
 
 **Check:** fly; no frame spike at a rebake, no jump in ambient light. Sky physics and clouds:
 [sky, light and weather](sky-light-and-weather.md).
@@ -188,10 +191,12 @@ Frame time also rises when the CPU decodes, where fewer pixels do not help. Coun
 
 | Rule | Value |
 |---|---|
-| Ignore waits under; cap one sample at | 8 ms; 50 ms |
+| A frame is late: wait at least 8 ms and 0.35 of the frame, frame 18.2 ms or more | each wait capped at 50 ms |
 | Window; reset after a gap of | 400 ms; 1,000 ms |
-| Blocked share that lowers one step; two steps | 0.35; 0.5 |
-| Raise after | 4 windows under 0.18 |
+| Lower one step: 2+ late frames, late or waited share over 0.35, mean frame over 20.4 ms | scales above 0.75 |
+| At 0.75 and under, one step needs both shares over 0.5 | mean frame over 25 ms at 0.75, 20.4 under it |
+| Emergency (repeated waits over 50 ms or slow queue drains) | jump to 0.625; two steps if already under 0.75 |
+| Raise one step after (under 0.75 the source raises faster, on extra conditions) | 4 windows, late share under 0.18 |
 | Scales | 1, .88, .75, .625, .5, .4, .33, .25; never under 480 x 270 |
 
 **Check:** a CPU busy loop must not move the scale. Overdraw must lower it, and it recovers later.

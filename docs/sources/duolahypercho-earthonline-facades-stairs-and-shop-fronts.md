@@ -69,14 +69,14 @@ Public stair (California code, as the source cites it): riser 0.102-0.178 m, tre
 
 ### Solve a stoop: fixed floor, whole risers, foot moves, iterate
 
-The door's floor height is never moved. n = ceil(rise / max riser); flights = ceil(n / floor(max flight rise / riser)) with the risers shared as evenly as possible; depth = landing + sum((k-1) * tread) + landings between flights. The foot of the stair lands on new ground, which changes the rise, so the solver repeats up to 6 times until the foot height stops moving. If a limit breaks, it returns a named refusal. [`stair.rs:276`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-frontage/src/stair.rs#L276)
+The door's floor height is never moved. n = ceil(rise / max riser); flights = ceil(n / floor(max flight rise / (rise / n))) with the risers shared as evenly as possible; depth = landing + sum((k-1) * tread) + landings between flights. The foot of the stair lands on new ground, which changes the rise, so the solver repeats up to 6 times until the foot height stops moving. If a limit breaks, it returns a named refusal. [`stair.rs:276`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-frontage/src/stair.rs#L276)
 
 - Solves: A stair sized from the ground at the door floats or sinks where it actually lands on a slope.
 - Check: Foot height equals ground under the foot; top equals the sill; every riser equal and in range.
 
 ### Shop front recipe with sizes
 
-Per shop front, drawn once per seed: stall riser 0.48-0.62 m, fascia zone 0.46-0.78 m (tall storey 3.1 m or more takes the upper half), transom 0.34-0.46 m only if glazing is at least 2.05 m, mullion spacing 1.15-1.9 m, glass set back 0.18 m in a 0.24 m reveal, frame 0.09 x 0.12 m, piers 0.30-0.44 m wide and 0.09-0.14 m proud, cornice 0.2-0.3 m high and 0.14-0.22 m proud, door recess 0.56-0.9 m, one shop every 6.2-9.4 m. [`shop_ground.rs:62`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-kit/src/shop_ground.rs#L62)
+Per shop front, drawn once per seed: stall riser 0.48-0.62 m, fascia zone 0.46-0.78 m (tall storey 3.1 m or more takes the upper half, a lower one 0.46), transom 0.34-0.46 m only if glazing is at least 2.05 m, mullion spacing 1.15-1.9 m, glass set back 0.18 m in a 0.24 m reveal, frame 0.09 x 0.12 m, piers 0.30-0.44 m wide and 0.09-0.14 m proud, cornice 0.2-0.3 m high and 0.14-0.22 m proud, door recess 0.56-0.9 m, one shop every 6.2-9.4 m. [`shop_ground.rs:62`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-kit/src/shop_ground.rs#L62)
 
 - Solves: A generated ground floor reads as a window grid without these parts.
 - Check: Street view: each shop has riser, glass, fascia, piers and a door.
@@ -97,14 +97,14 @@ Slide bents along the deck in 0.5 m steps and probe across it every 0.25 m. Rank
 
 ### Facade grammar: edge role, then bays, then openings per storey
 
-A spec is found per wall: by edge number, else by role (front, side, rear), else front for a second front, else default; a front with none gets punched windows, any other wall is blind. Bays: take end piers (0.6 m) off the length, count = floor(rest / 3.6), or an explicit list of widths that is scaled down only if too long and otherwise aligned start, centre or end. Window type resolves bay+storey, then storey, then bay, then ground, then default. [`elevation.rs:799`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-kit/src/elevation.rs#L799)
+A spec is found per wall: by edge number, else by role (front, side, rear), else front for a second front, else default; a front with none gets punched windows, any other wall is blind. Bays: take end piers (0.6 m) off the length, count = max(1, floor(rest / 3.6)), or an explicit list of widths that is scaled down only if too long and otherwise aligned start, centre or end. Window type resolves bay+storey, then storey, then bay, then ground, then default. [`elevation.rs:799`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-kit/src/elevation.rs#L799)
 
 - Solves: One small data spec covers every footprint without per-building code.
 - Check: Feed walls of 2, 4 and 30 m: no opening outside the wall, short walls stay plain.
 
 ### Stair placement ladder when the setback is short
 
-Try in order: straight out from the door, using the door recess for the landing; split, with the top risers inside a deep recess; parallel to the facade inside the setback, either side that is clear; otherwise refuse (no stair over the public walk without a decision). Each candidate is tested against other doors and stairs on the same front. Stair width = max(door width, code minimum) and at most a set share of the lot width. [`stair.rs:201`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-frontage/src/stair.rs#L201)
+Try in order: straight out from the door, using the door recess for the landing; split, with the top risers inside a deep recess; parallel to the facade inside the setback, either side that is clear; otherwise refuse (no stair over the public walk without a decision). Each candidate is tested against other doors and stairs on the same front. Stair width = max(door width, code minimum) and if that is over a set share of the lot width it is refused. [`stair.rs:201`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-frontage/src/stair.rs#L201)
 
 - Solves: Houses close to the walk have no room for a straight stair.
 - Check: Give a 1 m setback and a 1.5 m rise: the result must be parallel or refused, not across the walk.
@@ -146,7 +146,7 @@ Sort glazed openings along the wall. Draw a target width 6.2-9.4 m. Start a new 
 
 ### Fascia sign and awning fit by clearance, not by fixed size
 
-Fascia runs from 2 cm over the opening head up to the lowest of the cornice, the floor line and the roof; it is at least 0.42 m (0.72 for two lines) and is skipped under 0.26 m. Awning: valance 0.22 m, fall min(0.56 m, room left above 2.44 m clearance), skipped if fall is under 0.18 m, projection drawn 1.05-1.5 m and capped by the wall's fitting allowance; a canopy is at most 1.6 m deep. Gooseneck lamps on 55 % of signs: 3 if the shop is over 5.5 m, else 2. [`shop_ground.rs:1010`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-kit/src/shop_ground.rs#L1010)
+Fascia runs from 2 cm over the opening head up to the lowest of the cornice, the floor line and the roof; it is at least 0.42 m (0.72 for two lines) and is skipped under 0.26 m. Awning: valance 0.22 m, fall min(0.56 m, upper edge - 0.22 - 2.44 m clearance), skipped if fall is under 0.18 m, projection drawn 1.05-1.5 m and capped by the wall's fitting allowance; a canopy is at most 1.6 m deep. Gooseneck lamps on 55 % of signs: 3 if the shop is over 5.5 m, else 2. [`shop_ground.rs:1010`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-kit/src/shop_ground.rs#L1010)
 
 - Solves: Signs cross cornices and awnings hit heads.
 - Check: Assert every part over the walk is at least 2.44 m up.

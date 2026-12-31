@@ -215,7 +215,7 @@
    "id": "metric:hand-anatomy-limits",
    "type": "metric",
    "label": "Hand anatomy ranges that reject",
-   "summary": "Middle finger 0.46 of hand length, thumb free part 0.80 of index, thumb nail 0.80-0.95 of middle joint width. Numbers refuse, only a look accepts.",
+   "summary": "Middle finger 0.46 of hand length, thumb free part 0.80 of index, finger (not thumb) nail 0.80-0.95 of its middle joint width. Numbers refuse, only a look accepts.",
    "tags": [
     "characters",
     "hands"

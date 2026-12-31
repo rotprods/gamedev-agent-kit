@@ -62,7 +62,7 @@ Let the game settle for 1 s at 60 Hz, play these moves and record each step the 
 | Flag | When |
 |---|---|
 | Lost player | outside the middle 0.9 of the frame |
-| Position pop | camera moves over 30 cm more than the character in one step |
+| Position pop | camera's move minus character's move (as vectors) is over 30 cm in one step |
 | Turn pop | camera turns faster than 720 deg/s |
 | Zoom pop | field of view changes over 2 deg in one step |
 | Hidden | sight lines to centre and ±0.8 of half height all blocked for 0.2 s or more |
@@ -95,7 +95,7 @@ changes. A level is one 8-bit step.
 | Step that stays | z ≥ 10, 6 times local, 4 levels |
 
 It is motion, not a pop, if the pattern changes by more than half the level change, or the same change appears next door a
-frame apart. Tile size: not in what we read.
+frame apart. The picture is cut into 48 tiles across (measured at 1920 px wide at most).
 
 **Common causes of a pop when the camera turns or moves:**
 
@@ -155,15 +155,15 @@ Plan the whole shot as a shortest path through time (dynamic programming).
 
 ```
 cell = 4 * (distance from s = 0.5, phi = 12 deg)^2 + 6 * hidden_share + 0.5 * (1 - clearance_cm / 1000)
-step = (angular speed)^2          # and at most 30 deg/s for each of the two angles
+step = beta_rate^2 + phi_rate^2   # in rad/s, summed over both angles; each angle at most 30 deg/s (0.524 rad/s)
 ```
 
 4. If a time layer has no usable cell, report that time. Never cut through a wall.
 
-The units of "distance" were not in what we read (idea: `s` as is, `phi` in radians). Clamp clearance to 0 to 1000 cm
-(idea). Computed: one `phi` cell is 7.5 degrees, the most allowed in 0.25 s. A step of `s` moves `beta` further when `alpha`
-is under about 62 degrees, so a limit on `beta` in degrees would freeze `s`: use a finer grid.
-**Check:** a wall across the line gives an error that names the time.
+In "distance", `s` is taken as it is (a share) and `phi` is in radians. The source clamps clearance to 0 to 1000 cm. Computed:
+one `phi` cell is 7.5 degrees, the most allowed in 0.25 s. A step of `s` moves `beta` further when `alpha` is under about 62
+degrees, so a limit on `beta` in degrees would freeze `s`: use a finer grid. **Check:** a wall across the line gives an error
+that names the time.
 
 ## 8. Lint the cuts
 

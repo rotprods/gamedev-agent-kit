@@ -34,7 +34,7 @@ step = sill_height - pavement_height_at_door          # metres
 | `step` | Do |
 |---|---|
 | up to 0.0127 | the door counts as flush (a vertical edge is allowed only up to 0.0064) |
-| more, and there is length | a ramp, at most 8.33 % (1:12): length at least `12 * step` |
+| more, and there is length | a ramp, at most 8.33 % (1:12): run at least `12 * step`, plus a level top landing of 1.524 m |
 | up to one riser | one step. A shop entry takes at most one |
 | more, at a shop | move the entrance down to pavement level |
 | more, at a house or flats | a stoop (step 3) |
@@ -48,10 +48,11 @@ Find a front rule for each wall by edge number, else by role (front, side, rear)
 the front rule for a second street front, else a default. A front with no rule gets plain windows. Any other wall is blind.
 
 ```text
-count = floor((L - 2 * 0.6) / 3.6)     # bays on a wall L metres long; 0.6 m end piers; add 1e-9 before floor
+count = max(1, floor((L - 2 * 0.6) / 3.6))   # bays on a wall L metres long; 0.6 m end piers; add 1e-9 before floor
 ```
 
-**Computed:** a wall under 4.8 m gets no bay. Give narrow fronts an explicit list of bay widths. The source scales such a
+**Computed:** a wall under 8.4 m gets one bay, however narrow; openings that are too small
+are then dropped (below). An explicit list of bay widths also works. The source scales such a
 list only down, when too long, and otherwise aligns it to the start, centre or end.
 
 The window type comes from the most exact rule: bay and storey, then storey, bay, ground floor, default.
@@ -88,7 +89,7 @@ The window type comes from the most exact rule: bay and storey, then storey, bay
 ```text
 rise    = floor - foot_height                      # first guess: ground at the door
 n       = ceil(rise / riser_max)                   # risers
-flights = ceil(n / floor(flight_max / riser_max))  # share n between them as evenly as possible
+flights = ceil(n / floor(flight_max / (rise / n)))  # share n between them as evenly as possible
 riser   = rise / n                                 # refuse if under riser_min
 depth   = landing + sum((k - 1) * tread for each flight of k risers) + (flights - 1) * landing
 ```
@@ -104,7 +105,7 @@ public limits is 9 risers of 0.167 m and 3.45 m of depth.
 3. Parallel to the front, inside the setback, on whichever side is clear.
 4. Refuse. No stair over the public walk without someone's decision.
 
-Width is the larger of the door and the code minimum, capped at a share of the lot width.
+Width is the larger of the door and the code minimum. If that is over a set share of the lot width, refuse.
 
 **On a cross slope**, read the ground at both ends of the bottom riser. If the difference is at most 1:12 of the width, the
 riser follows the ground. Else build a level pad at the higher end. If its exposed face is over one riser, split it into
@@ -151,7 +152,7 @@ no shop window. Put piers at the ends, and merge piers closer than 1.4 pier widt
 | Stall riser (solid base under the glass) | 0.48 to 0.62 high |
 | Glass | set back 0.18 in a 0.24 reveal; frame 0.09 x 0.12; upright bars every 1.15 to 1.9 |
 | Transom (top light) | 0.34 to 0.46, only if the glazing is at least 2.05 high |
-| Fascia (sign band) zone | 0.46 to 0.78; a storey of 3.1 or more takes the upper half of the range |
+| Fascia (sign band) zone | 0.46 to 0.78; a storey of 3.1 or more takes the upper half of the range, a lower one 0.46 |
 | Piers | 0.30 to 0.44 wide, 0.09 to 0.14 proud of the wall |
 | Cornice | 0.2 to 0.3 high, 0.14 to 0.22 proud |
 | Door | 1.1 to 1.9 wide, recessed 0.56 to 0.9 |
@@ -166,13 +167,13 @@ front bay. **Check:** count clear doors per building; zero fails.
 | Item | Rule, metres |
 |---|---|
 | Fascia sign | 0.02 over the opening to the lowest of cornice, floor, roof; wants 0.42 (two lines 0.72); none under 0.26 |
-| Awning | valance (hanging edge) 0.22; fall `min(0.56, room above 2.44)`; none under 0.18; reach 1.05 to 1.5 |
+| Awning | valance (hanging edge) 0.22; fall `min(0.56, upper edge - 0.22 - 2.44)`; none under 0.18; reach 1.05 to 1.5 |
 | Canopy; lamps | at most 1.6 deep; on 55 % of signs, 3 if the shop is over 5.5 wide, else 2 |
 | Over the pavement | lowest point 2.44 or more; out at most: awnings 1.219, blade signs 1.981, pavement width less 0.46 |
 
-The two awning reaches disagree (1.5 and 1.219): take the smaller unless your rule says more. **Computed:** if the valance
-counts in the 2.44, an awning needs its upper edge at 2.84 or higher. The project's scripted buildings keep shop signs higher,
-at [3.05](buildings-by-script.md).
+The two awning reaches disagree (1.5 and 1.219): take the smaller unless your rule says more. **Computed:** the valance counts
+in the 2.44, so an awning needs its upper edge 2.84 or more above the floor. The project's scripted buildings keep shop signs
+higher, at [3.05](buildings-by-script.md).
 
 **Behind the glass.** For a painted or shader room, step inward from 1 to 3 m by 0.25 and test points at 8, 50 and 92 % of
 the window width. Keep the last depth where all three are 0.3 m or more inside the footprint.

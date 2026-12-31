@@ -64,7 +64,8 @@ fail.
 
 ## 3. Two bots: one must win, one must lose
 
-Write both for each game. The driver (fixed step, seed, replay, stuck detector) is in
+Writing both for each game is our advice (idea): the first source's driver can run them, but its
+current build skill tells the agent to write no robot player. The driver (fixed step, seed, replay, stuck detector) is in
 [play a game with an agent](play-a-game-with-an-agent.md).
 
 - Each step, the bot gets the scene name and a frozen **copy** of the state. It returns the keys to hold. It can play, but
@@ -73,7 +74,8 @@ Write both for each game. The driver (fixed step, seed, replay, stuck detector) 
 - A run ends 300 steps (5 s at 60 per second) after the end screen, half a second after leaving it, or at a 600 s cap.
 - A bot that throws gets its own result row. A missing bot is **not assessed**, never a pass.
 
-Let the game log three kinds of event: **act**, **result**, **reward**. Read from the run:
+Let the game log three kinds of event: **act**, **result**, **reward**. The source counts these and fails only a screen that
+does not respond or end, or a setback never left; the Loop and Restart fail rules below are ours (idea). Read from the run:
 
 | Row | Fails when |
 |---|---|

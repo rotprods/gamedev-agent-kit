@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-Not reviewed yet by an agent that did not write it.
+Five agents that had not written the new guides compared them with the source: of 469 claims, 89 were wrong and are corrected, also in
+`docs/sources` and in the graph. The three new programs have tests and were tried on real files, but no outside review yet.
 
 - **A second plugin, `game-studio`,** with seven skills that turn the guides into work to follow: `run-game-studio`, `polish-game-visuals`,
   `picture-to-game-asset`, `build-city-block`, `make-game-plants`, `make-game-audio` and `make-first-person-film`. They come from
@@ -15,8 +16,8 @@ Not reviewed yet by an agent that did not write it.
   Extended with them: foliage, clothes and rigs, from a picture to parts, and editors that say success.
 - `search-game-knowledge`: about 330 more pieces and 310 relations.
 - `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
-- Three lessons: try a new check on files known to be good, follow the ground between the points of a road, and test the colour of a video
-  with colours instead of grey.
+- Four lessons: check a guide against its source and not against the notes, try a new check on files known to be good,
+  follow the ground between the points of a road, and test the colour of a video with colours instead of grey.
 - `playtest-probe`: `drive_game.cjs` plays a browser game on its own clock, with and without each input, and names dead keys, blank or
   frozen pictures, hangs, errors and runs that do not repeat.
 - `game-asset-conventions`: `check_grain.py` tells noise, camouflage, blur and flat fills from the grain of a real material, alone or

@@ -107,7 +107,7 @@ flowchart LR
 
 ### Scale resolution from time blocked on a full GPU queue
 
-Do not steer on frame time. Count only the time the renderer waits because 2 submissions are already in flight (ignore waits under 8 ms, cap one sample at 50 ms). Sample 400 ms windows, reset after a 1000 ms gap. A blocked share of 0.35 lowers one step (0.5 is an emergency, 2 steps); 4 windows under 0.18 raise it. Scales 1, .88, .75, .625, .5, .4, .33, .25, never under 480x270. [`street-webgpu-resolution.hot.ts:9`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-resolution.hot.ts#L9)
+Do not steer on frame time alone. Count the time the renderer waits because 2 submissions are already in flight (cap one wait at 50 ms; a frame is late if it waits at least 8 ms and 0.35 of the frame and lasts 18.2 ms or more). Sample 400 ms windows, reset after a 1000 ms gap. Above 0.75 scale, one step down needs 2+ late frames, late or waited share over 0.35 and mean frame over 20.4 ms; at 0.75 and under, both shares over 0.5 (mean over 25 ms at 0.75). Repeated waits over 50 ms or slow queue drains jump to 0.625, or 2 steps if under 0.75. 4 windows with late share under 0.18 raise it (faster under 0.75, on extra conditions). Scales 1, .88, .75, .625, .5, .4, .33, .25, never under 480x270. [`street-webgpu-resolution.hot.ts:9`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-resolution.hot.ts#L9)
 
 - Solves: Frame time also rises from CPU stalls such as decoding, which lowering pixels does not fix.
 - Check: Add a CPU busy loop: the scale must not move. Add overdraw: it must step down and later recover.
@@ -163,7 +163,7 @@ Use one visible tab, wait 4.3 s of stable counts, warm the route, then drive a f
 
 ### Blend ID-and-weight splat maps only where IDs match
 
-Terrain control is a material-ID map (4 IDs per texel) plus a weight map at twice the resolution (1024 and 2048 per 512 m sector). Each weight is interpolated along x or y only if the two texels on that axis hold the same ID in that slot; otherwise it stays at the nearer corner value. The fourth weight is 1 minus the other three. [`street-dynamic-terrain.ts:659`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/terrain/street-dynamic-terrain.ts#L659)
+Terrain control is a material-ID map (4 IDs per texel) plus a weight map at twice the resolution (1024 and 2048 per 512 m sector). Each weight is interpolated along x or y only if the two texels on that axis hold the same ID in that slot; otherwise it takes the value and ID of the first (lower coordinate) texel. The fourth weight is 1 minus the other three, clamped to 0..1 per texel and filtered like them. [`street-dynamic-terrain.ts:659`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/terrain/street-dynamic-terrain.ts#L659)
 
 - Solves: Filtering weights across an ID change applies one material's weight to another and draws wrong-coloured fringes.
 - Check: Paint a border where slot 0 changes ID; compare plain bilinear with the guarded version at close range.
@@ -184,14 +184,14 @@ Texel size in metres is 2 / (length(lightRowX) * mapWidth). Near-cascade depth b
 
 ### Cache the near shadow map and crossfade when it is redrawn
 
-The near cascade is a two-layer depth array. It is redrawn only when the snapped centre, sun or casters change, at most every 120 ms when still and 340 ms moving (distant map 750 ms; 410 and 840 ms in the low-power mode). The new projection goes into the other layer and the shader blends from the old one over 180 ms. A redraw is forced on extent change, sun dot below 0.99998 or drift over 0.2 of the extent; no blend over 0.35 drift. [`street-shadows.ts:345`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/lighting/street-shadows.ts#L345)
+The near cascade is a two-layer depth array. It is redrawn when centre, sun, extent or casters change. Still: a new centre or sun redraws at once, casters alone wait 120 ms. Moving: only for casters or centre drift over 0.09 of extent, at most every 340 ms (distant map 750 ms; 410 and 840 ms in the paced interactive worker). The new projection goes into the other layer and the shader blends from the old one over 180 ms. A redraw is forced on extent change, sun dot below 0.99998 or drift over 0.2 of the extent; no blend over 0.35 drift. [`street-shadows.ts:345`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/lighting/street-shadows.ts#L345)
 
 - Solves: Redrawing every cascade every frame costs too much, and a sudden re-projection pops.
 - Check: Walk and count shadow passes per second; watch a shadow edge during a redraw.
 
 ### Bake the sky environment a strip at a time
 
-The 1024x256 sky map (6 mips) is baked into a spare texture 64 rows per frame with a scissor rectangle. Mips and diffuse irradiance run only after the last strip. Then the textures swap and the screen blends from old to new over 220 ms. A rebake starts when the viewer has moved 0.32 km while moving or 0.1 km when settled. [`street-webgpu-sky.ts:575`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-sky.ts#L575)
+The 1024x256 sky map (6 mips) is baked into a spare texture 64 rows per frame with a scissor rectangle. Mips and diffuse irradiance run only after the last strip. Then the textures swap and the screen blends from old to new over 220 ms. With clouds, a rebake starts when the viewer has moved 0.32 km while moving or 0.1 km when settled; new lighting or cloud density rebakes all 256 rows in one frame, with no blend. [`street-webgpu-sky.ts:575`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-sky.ts#L575)
 
 - Solves: A full sky and irradiance bake in one frame is a hitch.
 - Check: Fly and watch frame times: no spike at rebake, no jump in ambient light.
@@ -345,7 +345,7 @@ With a moving scene origin, the centre is snapped as round((local + origin) / st
 
 ### Cascade sizes and altitude hysteresis of a browser city
 
-Near map 2048 (3072 on 8 GiB and 8 threads, 1536 low power) with 140 m half extent; distant 1024 with 630 m; detail 2048 with 21 m. The near extent grows to 210 m at 42 m altitude and returns at 36, and to 280 m at 100 and returns at 92. The distant map is off below 48 m altitude. [`street-shadows.ts:246`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/lighting/street-shadows.ts#L246)
+Near map 2048 (3072 on 8 GiB and 8 threads, 1536 in interactive worker play) with 140 m half extent; distant 1024 with 630 m; detail 2048 with 21 m. The near extent grows to 210 m at 42 m altitude and returns at 36, and to 280 m at 100 and returns at 92. The distant map is off below 48 m altitude. [`street-shadows.ts:246`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/lighting/street-shadows.ts#L246)
 
 - Solves: Fixed extents are too coarse on foot or too small in flight; hysteresis stops flapping.
 - Check: Climb and descend across each threshold and count extent changes.
@@ -394,7 +394,7 @@ The screen offset for refraction follows the wave slope, scaled by min(depth,5) 
 
 ### Cover turns with the frustum corners, not an angle margin
 
-A turn margin given as an angle misses the trailing corners of a wide screen. Project the 4 corner rays of the padded view into the selection set. [`street-world-preparation.hot.ts:13`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/world/street-world-preparation.hot.ts#L13)
+A turn margin given as an angle misses the trailing corners of a wide screen. Select with a wider view (1.3) and reuse it only while the current view's 4 corner rays fall inside. [`street-world-preparation.hot.ts:13`](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/world/street-world-preparation.hot.ts#L13)
 
 - Solves: Corners pop in during turns on wide displays.
 - Check: Turn fast at 21:9 and watch the trailing corners.

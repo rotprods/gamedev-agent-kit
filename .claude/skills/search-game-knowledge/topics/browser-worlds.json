@@ -22,7 +22,7 @@
    "id": "symptom:corners-load-late",
    "type": "symptom",
    "label": "Screen corners load late",
-   "summary": "A selection margin given as an angle misses the trailing corners of a wide screen; pad with the 4 corner rays of a slightly wider view.",
+   "summary": "A selection margin given as an angle misses the trailing corners of a wide screen; select a wider view and reuse it only while the current 4 corner rays fall inside.",
    "tags": [
     "web",
     "streaming"
@@ -195,7 +195,7 @@
    "id": "technique:id-aware-weight-filtering",
    "type": "technique",
    "label": "Filter weights only between same ids",
-   "summary": "Never filter ids; interpolate a weight slot only when both texels hold the same id, then clamp and renormalise, or add by material id when baking pages. Mixed slots can sum to 1.36.",
+   "summary": "Never filter ids; interpolate a weight slot only when both texels hold the same id, or add by material id when baking pages. The four can sum to 1.36, so divide by their total.",
    "tags": [
     "terrain",
     "textures"
@@ -210,7 +210,7 @@
    "id": "technique:cached-shadow-crossfade",
    "type": "technique",
    "label": "Cached shadow map with crossfade",
-   "summary": "Redraw the near map only on change, into a second layer, at most every 120 ms still or 340 ms moving, and blend over 180 ms; force it past 0.36 degrees of sun or 0.2 extent of drift.",
+   "summary": "Redraw the near map only on change, into a second layer (casters alone wait 120 ms still; 340 ms moving), and blend over 180 ms; force it past 0.36 degrees of sun or 0.2 extent of drift.",
    "tags": [
     "web",
     "shadows"
@@ -256,7 +256,7 @@
    "id": "technique:sliced-sky-bake",
    "type": "technique",
    "label": "Sky baked in strips over frames",
-   "summary": "Bake a 1024x256 sky into a spare texture 64 rows a frame (4 frames), then mips and ambient, and blend over 220 ms; rebake after 320 m moving or 100 m settled.",
+   "summary": "Bake a 1024x256 sky into a spare texture 64 rows a frame (4 frames), then mips and ambient, and blend over 220 ms; with clouds rebake after 320 m moving or 100 m settled; new light rebakes in one frame.",
    "tags": [
     "web",
     "sky"
@@ -337,7 +337,7 @@
    "from": "technique:camera-first-loading",
    "to": "symptom:corners-load-late",
    "rel": "fixes",
-   "why": "Selection padded with the corner rays."
+   "why": "Corner rays test the wider selection."
   },
   {
    "from": "technique:loading-scale-tile-cache",

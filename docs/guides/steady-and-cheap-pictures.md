@@ -62,12 +62,13 @@ deviations, here in YCoCg, a brightness and two colour axes, with bright values 
 | Pixel | Box half-width `k` | Share of the new frame |
 |---|---|---|
 | Still | 1.85 to 2.0 | 0.06 |
-| Moving | 0.95 at 1.2 px per frame | up to 0.35 |
-| Moving object, or newly uncovered | 0.72 | up to 0.35 |
+| Moving | 0.95 at 1.2 px per frame | rises with speed, 0.22 at 35 px per frame |
+| Moving object | 0.72 | 0.12 to 0.28 |
+| Newly uncovered | 0.72 | 0.85 |
 
-A still box of 1.25 clips thin wires to whichever side the sample fell. For upscaling, keep a **lock** per pixel for thin
-detail (grows by 0.18 on still, high contrast pixels, decays by 0.92). It widens the box and lets less of the new frame in.
-Debug view: lit on wires and railings, black on movers.
+A still box of 1.25 clips thin wires to whichever side the sample fell. For upscaling, keep a **lock** per pixel for thin detail
+(on still, high contrast pixels: lock * 0.92 + 0.18 * score; else 0 at once). It widens the box and lets less of the new frame
+in. Debug view: lit on wires and railings, black on movers.
 
 **Cases that motion vectors miss:**
 
@@ -101,9 +102,9 @@ when the eye only turned.
 
 1. Draw blended panes farthest first, by the distance to the **nearest point** of the glass, not its centre. Equal keys sort
    by object id, so the order never flickers.
-2. A long pane still fails. For wide flat panes near the camera (there: within 40 m), add order rules from the pane's plane:
-   what lies on the eye's side of the plane is drawn after it, what lies behind before. Sort the rules topologically and
-   count cycles. Reported: at most 10,000 pairs, about 0.1 ms.
+2. A long pane still fails. For wide flat panes near the camera (there: within 40 m), add order rules from the pane's plane: of
+   the panes it covers on screen, those wholly on the eye's side are drawn after it, those wholly behind before it. Sort the
+   rules topologically and count cycles. Reported: at most 10,000 pairs, about 0.1 ms.
 3. Give plain glass its own small shader: in one city 1,825 of 1,833 panes were plain, and it ran in about half the time
    (reported). Write each indirect draw into its sorted slot and merge neighbours that share a shader.
 4. **Unreal, thin glass** (same source as in step 3): Translucent with Thin Translucent shading, per
@@ -120,7 +121,7 @@ Basics and shutter length: [light and materials](light-and-materials.md), step 1
 - The blurred picture is antialiased but depth and motion are not. A silhouette pixel can take the road's speed, and the car
   edge breaks into scraps. Take the motion of the **nearest** pixel in the 3 x 3.
 - Under a chase camera, mark whether a speed is the object's own. A followed car (own speed under 0.5 px) takes nothing from
-  the ground streaming past and gives it no colour.
+  the ground streaming past. The ground takes nothing from an object slower than a quarter of the ground's own speed.
 
 Keep steps near 1.5 px (there: up to 14 taps a side). **Check:** follow a car at speed: a sharp outline and no dots along
 its shadow.
@@ -134,14 +135,14 @@ shot, the first two end at 7.5 and 28.2 m: 5 mm a texel on the body instead of 2
 **Bias from texel size, not by hand.** All values in texels; multiply by the texel's size in metres.
 
 ```
-phi    = min(max(55, 90 - sun_altitude), 71)          // degrees: steepest slope protected
+phi    = min(max(66.7, 90 - sun_altitude), 75)        // degrees: steepest slope protected
 need   = 0.5 * tan(phi)                               // depth error to cover
-offset = min((need - 0.25) / cos(phi), (1.5 - need) / (1 - cos(phi)))   // push along the normal
+offset = max(0, min((need - 0.25) / cos(phi), (1.5 - need) / (1 - cos(phi))))   // push along the normal
 pull   = max(0.25, need - offset * cos(phi))          // push along depth
 ```
 
-The source caps `phi` at 75. **Calculated:** above 71.5 degrees the offset turns negative, so we cap at 71 (idea).
-**Check:** a post on flat ground under a low sun: no stripes, gap under 1.5 texels.
+66.7 is the angle on a wall seen at a slant, `acos(cos(52) * cos(50))`. Above 71.5 degrees the offset is 0 and `pull` covers all.
+**Check:** a post on flat ground under a low sun: no stripes, gap under 2 texels.
 
 **Stop shimmer.** Snap the box to whole texels, and also snap its depth origin: round it up to a multiple of 64 depth steps
 (about 0.3 to 0.5 m with 16 bit depth). Each still point then rounds the same. **Check:** bounce the camera and diff
@@ -156,20 +157,20 @@ Past the cascades, Earth Online keeps two rings: ring 1 is 2 km across at street
 
 1. Redraw into the back layer in 2 x 2 scissored tiles, **one tile a frame**, culled per tile, then swap.
 2. Start a redraw only when the sun turned 0.05 degrees (about every 12 s of real time) or the camera moved 1/8 of the ring
-   radius. Restart one that is under way only past half a radius or 2 degrees.
-3. Fade by distance from the eye, from 0.6 to 1.0 of `0.875 * radius`, so a new centre never steps.
+   radius along the ground. Restart one that is under way only past half a radius or 2 degrees.
+3. Fade by ground (horizontal) distance from the eye, from 0.6 to 1.0 of `0.875 * radius`, so a new centre never steps.
 4. Grow ring 1 with eye height: 1,000 m radius up to 150 m high, then doubling each time the height doubles. Add 10 %
    hysteresis at each step. Depth reach is `height / sin(sun altitude)`, at most 8,000 m, altitude at least 2 degrees.
-5. Take the scene's floor from the **terrain**, not from objects: one vertex at -1,704 m faded a whole city's shadows.
+5. Take the scene's floor from the **terrain**, not from objects: a model's parts at -1,704 m faded a whole city's far shadows.
 
 **Check:** standing still, no tiles are drawn. Walk and climb: no line or pop.
 
 ## 9. Lamp shadows and stable lamp lists
 
-Earth Online caches lamp shadows as tiles: at most 48 tiles of 512 px in a 16 bit atlas (**calculated:** 24 MiB). A selected
-lamp keeps its tile and map. At most 2 new maps a frame, nearest first. Only the 4 nearest lamps are redrawn every frame with
-cars and people, plus up to 8 vehicles with headlights. The lamp looks down with a half angle of 72 degrees, near plane 0.25
-m, receiver bias 0.04 m plus 1.5 texels along the normal, 4 taps.
+Earth Online caches lamp shadows as tiles: at most 48 lamp tiles of 512 px in a 16 bit atlas, plus tiles for moving lamps and
+headlights (**calculated:** up to 32 MiB). A selected lamp keeps its tile and map. At most 2 new maps a frame, nearest first.
+Only the 4 nearest lamps are redrawn every frame with cars and people, plus up to 8 vehicles with headlights. The lamp looks
+down with a half angle of 72 degrees, near plane 0.25 m, receiver bias 0.04 m plus 1.5 texels along the normal, 4 taps.
 
 - A stored depth is only valid with the near and far it was drawn with. Store the pair with the tile. If it differs, retire
   the tile at once.

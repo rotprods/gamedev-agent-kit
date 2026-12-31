@@ -238,7 +238,7 @@
    "id": "metric:cut-lint-camera-numbers",
    "type": "metric",
    "label": "Lint cuts from camera numbers",
-   "summary": "W = d*36/lens. Flag subjects under 1.0 W apart with W ratio under 1.4 and angle under 30 degrees, axis crossing 15 degrees or more on both sides, and still shots of 6 s or more.",
+   "summary": "W = d*36/lens. Flag subjects under 1.0 smaller W apart with W ratio (larger/smaller) under 1.4 and angle under 30 degrees, axis crossing 15 degrees or more on both sides, and still shots of 6 s or more.",
    "tags": [
     "film",
     "editing"
