@@ -241,36 +241,43 @@ The Three.js library (0.0.1) has no parallax or depth write. The Godot plugin is
 
 ## Lawn and ground cover
 
-- At 1080p a pixel covers about 1 mm per metre of distance: a 3 mm blade is under a pixel beyond 3 m. Keep true width to
-  about 4 m, then fewer and wider blades, at most about four times (idea).
+- At 1080p, with a vertical view of about 58 degrees, a pixel covers about 1 mm per metre of distance: a 3 mm blade is
+  under a pixel beyond 3 m. Keep true width to about 4 m, then fewer and wider blades, at most four times (done, below).
 - The floor shows between blades. The plan calculates about 78 % of pixels 1 m ahead even at 2,000 blades per m². Give
   the floor its own material: thatch, soil, dead blades.
 - Clump: shared height, lean and colour per clump, small changes per blade.
 - Store the distance to the nearest edge: growth thins and browns by paths and kerbs.
-- Bake the far ground material from the same generator, so near and far agree.
+- Bake the far ground material from the same generator, so near and far agree. Take the cover at the angle from which the
+  camera sees it: seen from above, tussocks cover too little for a camera at eye height (done).
 
 ### Thin the blades without popping
 
-From Earth Online's lawn (read): clumps fixed to the world, and a fixed rank per blade, so the same ones leave first.
+From Earth Online's lawn (read): clumps fixed to the world, and a fixed rank per blade, so the same ones leave first. The
+three lines marked "ours" were corrected after making a dry slope of 444,000 blades in Blender.
 
 ```
-n_d     = N * min(1, (4.5 / d) ^ 1.6)          blades of the clump that live at distance d
-grow_i  = clamp(n_d - i - h, 0, 1)             size factor of blade i (this line is ours)
+n_d     = N * clamp((4.5 / d) ^ 1.6, 0.25, 1)  blades of the clump that live at distance d (the 0.25 is ours)
+grow_i  = clamp(n_d + 1 - i - h, 0, 1)         size factor of blade i (ours)
 pixel_m = 2 * d * tan(fov_v / 2) / screen_h    size of one pixel at d, m
-width   = max(w0 / sqrt(n_d / N), 0.85 * pixel_m)
+width   = max(w0 * N / n_d, 0.85 * pixel_m)    (ours; the source divides by the square root of n_d / N)
 d = distance, m; N = blades in a full clump; i = rank, 0 to N-1; h = fixed random 0 to 1 per clump
 w0 = true width, m; fov_v = vertical view angle; screen_h = screen height, px
 ```
 
-Computed: `n_d / N` is 40 % at 8 m and 16 % at 14 m, and the width factor 1.6 and 2.5. Widening by the square root does not
-give all the area back (40 % of the coverage is left at 14 m, without the pixel floor). So:
-
-- Fade blades out from 14 to 21 m into a ground material with the same colour field.
+- **Width takes the whole share, not its square root.** With the root, 40 % of the area is left at 14 m (computed). On the
+  slope, with the pixel floor, cover was 30 % too low there.
+- **Never keep less than a quarter of the blades.** Without that limit a blade is 15 to 19 times too wide at 25 m: colour
+  and cover pass, but soft tussocks look like small agaves. With it, the whole slope from 24 m differed from the full one
+  by 0.7 of 255 in mean colour instead of 4.9, with 1.2 million triangles instead of 4.4 (done, one view, path tracer).
+  Farther away, change the whole plant for a card or an impostor (idea).
+- Fade blades out from 14 to 21 m into a ground material with the same colour field, but **only for a lawn a few cm high**.
+  Tussocks lost 83 % of their cover at 25 m that way.
 - Lay a flat thatch layer to 4.5 m, lit at about 0.3 of the blade tops, to fill the dark gaps.
 - Take each root's height from the triangle that draws the ground. Keep blades and thatch off paths and kerbs.
 - Choose `N` from your own density.
 
-**Check:** move the camera back slowly. Compare mean lawn colour and coverage at 3, 8, 14 and 25 m.
+**Check:** move the camera back slowly. Compare mean lawn colour and coverage at 3, 8, 14 and 25 m with the full version,
+and look at the shape of one plant: the numbers do not see blades that are too wide.
 
 ## Wind
 
@@ -297,13 +304,18 @@ sway   = a * (0.6*w + 1.6*slow) * r^2 * H * 0.012       trunk lean, metres
 bob    = a * L * 0.06 * (n3(0.9*t) * (1,1,1.6) + 0.3*w) branch
 leaf   = f * (a + 0.3*S) * (n3(2.2*t) * 0.12 + n3(6*t) * 0.03)
 offset = sway + bob + leaf
-w = unit wind direction; r = vertex height / tree height H (m); t = time, s; p = where the plant stands, m
+w = unit wind direction; r = height above the plant's foot / tree height H (m), 0 at every root; t = time, s; p = where the plant stands, m
 S = wind strength 0 to 1; G = gust strength 0 to 1; s = gust speed, m/s; slow = horizontal noise vector at time 0.35*t
 n1 = noise 0 to 1; n3 = noise colour minus 0.5
 ```
 
 - The branch phase and base shift the noise lookup of `bob`. `n3` is centred on zero, about -0.5 to 0.5 (read).
-- Gusts are about 25 m wide. 0.9, 2.2 and 6 are not hertz. Tilt each copy of a tree about its foot.
+- **For grass (done, 48 frames):** 0.12 and 0.03 are metres for the leaves of a tree. Multiply them by the length of the
+  blade in metres. Then walk each blade from its root and set every segment back to its length: as written, blades
+  stretched 10 % on average and 223 % at worst.
+- To loop over `T` seconds, move each noise lookup round a circle whose length is rate x `T`, and give the gust the speed
+  wavelength / `T` (done: roots still, no jump).
+- Gusts are about 25 m wide, so neighbouring tussocks sway almost together (0.92 correlated); blades of one tussock do not. 0.9, 2.2 and 6 are not hertz. Tilt each copy of a tree about its foot.
 - **Check in a clip:** the gust front crosses downwind, trunk feet stay still, neighbours are out of step.
 - **Bounds:** build them from the motion's own terms at the largest wind, or shadows of moving blades are clipped (read,
   Earth Online's grass).
@@ -358,7 +370,8 @@ Fall 0.8 to 1.5 m/s, drift 0.25 to 2.6 m/s with the wind, rest 6 to 14 s. 55 % f
 
 ## Not done
 
-- No tree, leaf map, lawn, impostor, wind or falling leaf was built or timed by us.
+- One dry slope with tussocks and wind was built in Blender from this page. No tree, leaf map, impostor or falling leaf
+  was, and nothing here ran in a game engine or was timed.
 - The research behind the plan's targets, leaf optics and crown fill values was not opened.
 - The source project's own visual verdict is "reject", so its plan is a diagnosis and a proposal, not a proven recipe.
 

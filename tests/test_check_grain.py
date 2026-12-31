@@ -164,6 +164,14 @@ def test_flat_roughness_is_a_note_not_a_fault(tmp_path, capsys):
     assert code == 0 and "flat_roughness" in codes(out, "notes")
 
 
+def test_flat_is_a_note_for_a_material_that_is_smooth_on_purpose(tmp_path, capsys):
+    paint = save(tmp_path, "c.png", np.full((N, N, 3), (30.0, 70.0, 120.0)))
+    code, out = run(capsys, paint)
+    assert code == 1 and codes(out) == {"flat"}
+    code, out = run(capsys, paint, "--smooth")
+    assert code == 0 and not codes(out) and "flat" in codes(out, "notes")
+
+
 def test_grey_map_is_judged_without_colour(tmp_path, capsys):
     code, out = run(capsys, save(tmp_path, "g.png", scan_like(rng())[..., 0]))
     assert code == 0 and "colour" not in out

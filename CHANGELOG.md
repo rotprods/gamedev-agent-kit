@@ -8,6 +8,11 @@
   sill, its streaks go and nothing else changes. Tried on one house.
 - "Cities and streets": an old house was made by following the guide. It now gives the size and the light of the room behind the glass, which
   ledges count for soot, and where splash and damp end.
+- "Foliage": a dry slope of 444,000 blades with wind was made from it. Six statements were wrong for tussocks. Blades now widen by the whole share
+  that is lost, never below a quarter of them, only a short lawn fades into the ground, and wind no longer stretches a blade.
+- "Ground and wear", "car paint", "textures from formulas": an old car was made from them. Nothing was wrong. New: push a dent along one direction,
+  and how much dust shows from far away.
+- `check_grain.py --smooth` is for clean paint and gloss plastic, which are flat on purpose.
 
 ## 0.8.0 (2026-12-31)
 

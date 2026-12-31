@@ -18,8 +18,9 @@ less than half or more than twice the contrast. Roughness and normal fail only a
 
 It does NOT check: that the texture looks right; that large blotches have a cause (camouflage with
 grain on it passes); tiling, size or channels (check_texture.py does); masks, painted atlases or
-flat stylised art, which can fail here rightly and still be what you want. Sizes are in texels, so
-a reference must have about the same texels per metre. The limits come from 20 real colour
+flat stylised art, which can fail here rightly and still be what you want. Clean car paint and gloss
+plastic are flat on purpose: give --smooth. An atlas with padding can pass on the edges of its
+islands alone: crop one island and check that. Sizes are in texels, so a reference must have about the same texels per metre. The limits come from 20 real colour
 textures and from fills made by formula. Of 15 scanned materials and 8 photographs that
 it had not seen, none failed. A picture that is mostly one colour gets a note:
 that colour is taken for padding. The set is small, so look at the picture before you act.
@@ -252,7 +253,7 @@ def measure(colour, rough=None, normal=None):
     return out
 
 
-def judge(m):
+def judge(m, smooth=False):
     """Faults and notes, each {"code", "text"}."""
     faults, notes = [], []
 
@@ -263,7 +264,7 @@ def judge(m):
     k = m["lightness"]["octaves"][0]["kurtosis"]
     top = max(s)
     if top < NO_GRAIN:
-        add(faults, "flat", "flat: no grain at any size")
+        add(notes if smooth else faults, "flat", "flat: no grain at any size")
     else:
         steps = [s[i + 1] / max(s[i], 1e-9) for i in range(4)]
         if (
@@ -396,6 +397,7 @@ def main(argv=None):
     p.add_argument("--reference", help="a real texture of the same material")
     p.add_argument("--reference-rough")
     p.add_argument("--reference-normal")
+    p.add_argument("--smooth", action="store_true", help="flat is a note, not a fault")
     p.add_argument("--json", action="store_true")
     o = p.parse_args(argv)
     try:
@@ -408,7 +410,7 @@ def main(argv=None):
     except (OSError, ValueError, SyntaxError, MemoryError, Image.DecompressionBombError) as e:
         print(json.dumps({"error": str(e)}) if o.json else f"error: {e}")
         return 2
-    faults, notes = judge(out)
+    faults, notes = judge(out, o.smooth)
     if ref:
         out["compare"], more = compare(out, ref)
         faults += more
