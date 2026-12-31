@@ -26,7 +26,7 @@ Guide: `docs/guides/game-characters.md`.
 | Invented person, any engine | MPFB (its bundled assets are CC0; check every extra pack) |
 | Consenting person, medium distance | Photo fit (Photohuman), then cleanup |
 | Exact likeness, close up | Scan wrapped to clean topology |
-| Mesh without a rig | UniRig: skeleton and weights only, no face shapes. The code is MIT; check weights and data |
+| Mesh without a rig | UniRig: skeleton and weights only, no face shapes. The code is MIT, except a GPL-3.0 folder, `src/model/michelangelo/`. Check weights and data |
 
 ## Order
 

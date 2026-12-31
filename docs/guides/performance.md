@@ -12,7 +12,7 @@ code and engine documentation.
 | **Reported** | the engine maker or the author says so, and we did not check it at the source |
 | **Idea** | a starting value or a piece of reasoning. Test it |
 
-Unity and Unreal statements are all **reported**: their documentation was not opened for this version.
+Unity and Unreal statements are all **reported**: their documentation was not opened.
 
 ## Decide first
 

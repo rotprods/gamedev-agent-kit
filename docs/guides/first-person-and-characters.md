@@ -35,7 +35,7 @@ The order that artists use. Each step fixes the one after it, so going back is e
 
 The last step looks like a formality, and it is where many serious faults appear.
 
-The video that we took this from says that the main character of a large game takes several specialists from
+[The video that we took this from](https://www.youtube.com/watch?v=sKaz2bQzMCQ) says that the main character of a large game takes several specialists from
 3 to 6 months. It is a promotional video, and we have not checked the number. Without that team, start from
 MetaHuman or from a base mesh with a licence that allows it. We have not made a full character with this
 method.

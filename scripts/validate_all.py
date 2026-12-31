@@ -71,6 +71,14 @@ NOT_TOOLS = {
     "bp_create", "scene_query",
     # the offline DaVinci Resolve server, which the registry does not cover
     "offline_ref", "color_trace", "audio_plan", "project_read", "project_db",
+    # parameters, keys and names of other projects that the guides explain
+    "area_weight", "decimation_target", "ef_dora", "em_alex", "em_santa", "enable_normalization",
+    "execute_python", "flash_attn", "from_port", "hide_render", "inference_steps", "loop_offset",
+    "max_polyphony", "no_touch", "nor_gl", "normal_tex", "normalization_type", "p_env_attack",
+    "p_env_decay", "p_env_sustain", "random_pitch", "random_volume_offset_db",
+    "repaint_wav_crossfade_sec", "run_script", "rusted_metal", "safety_checks", "sample_rate",
+    "sample_size", "save_file", "ssao_light_affect", "step_grass", "texture_size", "to_port",
+    "use_random_seed", "use_temperature", "verified_answers",
 }  # fmt: skip
 
 # Tools that upstream removed. Only these pages may name them, to say what to use instead.

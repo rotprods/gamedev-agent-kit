@@ -51,7 +51,7 @@ w = area_weight * (area_weight + painted_weight + height) ^ k
 then divide every w by their sum, and use the same weights for colour, normal, roughness and occlusion
 ```
 
-**Read:** `area_weight=` is the bilinear weight of the point. `k = 4 + 60 * blend_sharpness`, so 34 by default
+**Read:** `area_weight` is the bilinear weight of the point. `k = 4 + 60 * blend_sharpness`, so 34 by default
 (`main.glsl:308, 395`). Start there and lower it for soft soil (idea).
 
 ### Breaking repetition
@@ -251,7 +251,7 @@ one made without it at game distance (0 of 4), which is why the kit has no skill
 - No ground method was run. No dent was run.
 - No wear test on a wall, a vehicle or a second prop. No judge saw the fade to the mean.
 - The fade was not tried with normal maps, other engines or phones.
-- Not opened: articles on texture repetition and wet surfaces, and a talk on a game's terrain (network refused).
+- Not opened: articles on texture repetition and wet surfaces, and a talk on a game's terrain.
 
 ## Sources
 

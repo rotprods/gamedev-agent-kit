@@ -29,7 +29,13 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The skill `model-natural-place`, with a whole place modelled from start to end. Only plans were compared.
 - [ ] The skill `model-monument`, with a second monument from start to end, and its `horizon.py solve` with a real photo.
 - [ ] The skill `waterline-camera`, against an agent without it, and with steep waves or another engine.
-- [ ] The checks between parts and of UVs in the guide [geometry checks](docs/guides/geometry-checks.md). They are ideas: no code runs them.
+- [ ] The checks of UVs in the guide [geometry checks](docs/guides/geometry-checks.md). They are ideas: no code runs them.
+- [ ] The five subagents of `.claude/agents` and the [chains of work](docs/guides/chains-of-work.md), in a real project.
+- [ ] The skills `playtest-probe`, `make-a-game-person` and `game-audio-check`, on a real game. The first two were compared in
+  writing only.
+- [ ] The guides that come from reading source code: foliage, streets, light, performance, people, sound. Each says what
+  nobody has run.
+- [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.
 - [ ] The rock method and `rock_from_photos.py`, with a new real place.
 - [ ] The Unreal plugin of [`lab/room-kit`](lab/room-kit/README.md), compiled and run with the real engine.
@@ -41,7 +47,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 
 - [ ] Try `check-prop-geometry` with files exported by other programs.
 - [ ] Ask BlendKit if the asset list may be refreshed from their API. Their `robots.txt` says no to automatic programs.
-- [ ] Lessons about sound, animation and performance inside an engine. There are almost none.
+- [ ] Lessons about sound, animation and performance from inside an engine. The few that exist come from numbers, not from a game.
 - [ ] More free materials in the asset catalogue. It has 9.
 - [ ] Turn a bridge from "plan only" into one that moves a real file. See [`lab/bridges`](lab/bridges/README.md).
 - [ ] Publish the documentation as a website: enable Pages, then run the workflow "Deploy docs".

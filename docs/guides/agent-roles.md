@@ -36,7 +36,7 @@ On the last but one row: two reviewers with different material found 22 defects,
 
 Large studio templates exist. [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)
 has 49 agent files. All 49 list Write and Edit, and 15 of them disallow Bash (read, `.claude/agents/`). Its director
-gates are off in the default `solo` mode (read, `./.claude/docs/director-gates.md`, line 78). No source we read shows
+gates are off in the default `solo` mode (read, its `director-gates.md`, line 78). No source we read shows
 that more roles give a better game.
 
 ## Who may say no, and with what evidence
@@ -128,7 +128,7 @@ A skill or template from the net can run commands on your machine.
    a prompt you will never see. An allowed test runner runs any code in the project.
 3. Search hooks and scripts for `curl`, `wget`, `eval`, `npx` and writes outside the project.
 4. Look for background network calls. In Claude-Code-Game-Studios the session-start hook can start a request to the
-   GitHub releases API once a day; `updates.check: false` turns it off (read, `./.claude/hooks/update-check.sh`).
+   GitHub releases API once a day; `updates.check: false` turns it off (read, its hook `update-check.sh`).
 5. In [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), 2 of 12 plugin
    entries (`gamedev`, `router`) add a SessionStart hook that tells the agent to load their router first. Its
    README install command ends in `-y`, which skips questions (read, `.claude-plugin/marketplace.json`, `README.md`).
@@ -163,8 +163,8 @@ must pass. A few cases find a broken judge; they do not prove a good one. Add ev
 - [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents), opened 2026-12-30.
 - [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) at `abc0de7`, MIT.
 - [genex-desktop](https://github.com/genex-games/genex-desktop) at `26d6e8d`, MIT. Its checklist grader sends at most
-  8 frames per call, with each log summary cut to 4 kB, and uses a control item (read, `./scripts/evals/grade/checklist/evidence.ts`
-  lines 17 and 21, `./docs/evals.md`).
+  8 frames per call, with each log summary cut to 4 kB, and uses a control item (read, its `evidence.ts`
+  lines 17 and 21, and `evals.md`).
 - [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at `87a50af`,
   Apache-2.0 with a NOTICE file.
 - [blender-agent-skills](https://github.com/digitalkeed/blender-agent-skills) at `98ce7f7`, MIT.

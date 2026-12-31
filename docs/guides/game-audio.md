@@ -9,7 +9,7 @@ not run jsfxr, ACE-Step, Kokoro or nanolize, and we tested no engine. Each rule 
 |---|---|
 | **Measured** | we have a number of our own |
 | **Read** | we saw it in the source code or docs named. Not tried |
-| **Reported** | its author or an earlier reading says so. We did not open the page for this version |
+| **Reported** | its author or a second hand source says so. We did not open the page |
 | **Idea** | a starting value to tune by ear |
 
 See also the
@@ -32,7 +32,7 @@ and, for downloaded sounds, the skill `third-party-game-assets`.
 
    | Field | Example |
    |---|---|
-   | `id`, `kind` | `step_grass=`, `sfx` |
+   | `id`, `kind` | `step_grass`, `sfx` |
    | trigger or time | foot down; or `t` in seconds for a film |
    | `strength` 0 to 1, `side` -1 to 1 | 0.6, -0.3 |
    | loop or one-shot, mono or stereo | one-shot, mono |
@@ -47,16 +47,16 @@ and, for downloaded sounds, the skill `third-party-game-assets`.
 
 All **read** in `sfxr.js`.
 
-- **Set `sample_size=` to 16.** The default is 8, in the library (line 66), in `sfxr.generate` and in the
+- **Set `sample_size` to 16.** The default is 8, in the library (line 66), in `sfxr.generate` and in the
   `sfxr-to-wav` command.
-- **Keep `sample_rate=` at 44100 or lower.** The code divides by `floor(44100 / sample_rate)` (lines 646 and 776).
+- **Keep `sample_rate` at 44100 or lower.** The code divides by `floor(44100 / sample_rate)` (lines 646 and 776).
   At 48000 that is zero. Render at 44100 and resample after.
 - Presets: `pickupCoin`, `laserShoot`, `explosion`, `powerUp`, `hitHurt`, `jump`, `blipSelect`, `synth`, `tone`,
   `click`, `random`. `mutate` moves some values a little.
 - Presets and noise use `Math.random` with no seed. Save the JSON **and** the rendered WAV. The same call will not
   give the same sound.
-- Length in seconds is about `(a² + s² + d²) * 100000 / 44100`, where `a`, `s`, `d` are `p_env_attack=`,
-  `p_env_sustain=`, `p_env_decay=` (from the envelope lines).
+- Length in seconds is about `(a² + s² + d²) * 100000 / 44100`, where `a`, `s`, `d` are `p_env_attack`,
+  `p_env_sustain`, `p_env_decay` (from the envelope lines).
 - The renderer counts clipped samples in `clipping`. Require 0.
 
 In your own synth code: seed every random source, guard buffer writes, assert finite, not silent and exact length,
@@ -66,13 +66,13 @@ then scale to about 0.88 of full scale (**read**: nanolize `references/audio.md`
 
 - Make 4 to 8 takes per step and hit (idea).
 - Pick at random but never the last one. Godot has this: `AudioStreamRandomizer`, mode
-  `PLAYBACK_RANDOM_NO_REPEATS`, with `random_pitch=` and `random_volume_offset_db=` (**read**, class reference).
-  `random_pitch=` is a frequency multiplier: 1.0 is no change.
+  `PLAYBACK_RANDOM_NO_REPEATS`, with `random_pitch` and `random_volume_offset_db` (**read**, class reference).
+  `random_pitch` is a frequency multiplier: 1.0 is no change.
 - Start with pitch ±5 % and level ±2 dB (idea).
 
 ## Limits of voices
 
-- In Godot, `max_polyphony=` is **1** by default, and a new play cuts the oldest (**read**). Raise it for impacts.
+- In Godot, `max_polyphony` is **1** by default, and a new play cuts the oldest (**read**). Raise it for impacts.
 - Give each category a cap and a rule for who loses. Start (idea): steps 4, impacts 8, voice lines 1, music 1.
 - Test the busiest moment. Limits of other engines were not read.
 
@@ -81,12 +81,12 @@ then scale to about 0.88 of full scale (**read**: nanolize `references/audio.md`
 All **read** in the code unless marked.
 
 - Settings: `instrumental` true for beds; `bpm` 30 to 300; `keyscale`; `timesignature`; `duration` 10 to 600 s.
-- Repeatable runs: `use_random_seed=` false and a fixed `seed`. Keep both with the file.
-- Turbo models use 8 `inference_steps=`.
+- Repeatable runs: `use_random_seed` false and a fixed `seed`. Keep both with the file.
+- Turbo models use 8 `inference_steps`.
 - Ask for `wav32` or `flac`. Output is 48 kHz.
-- `enable_normalization=` is on and sets the **peak** to -1 dBFS (`audio_utils.py:72`). Its docstring says
+- `enable_normalization` is on and sets the **peak** to -1 dBFS (`audio_utils.py:72`). Its docstring says
   loudness. It is not. Set loudness after.
-- `repaint_wav_crossfade_sec=` is 0.0 by default: a repainted region is spliced with a hard cut.
+- `repaint_wav_crossfade_sec` is 0.0 by default: a repainted region is spliced with a hard cut.
 
 **Before you install or start it**
 
@@ -107,7 +107,7 @@ royalty-free or synthetic data. We could not open them. The README asks you to c
 
 ## Voice: Kokoro
 
-- **Spanish exists.** `lang_code='e'` (also `es`), with voices `ef_dora=`, `em_alex=`, `em_santa=` (**read**:
+- **Spanish exists.** `lang_code='e'` (also `es`), with voices `ef_dora`, `em_alex`, `em_santa` (**read**:
   `pipeline.py`, `kokoro.js/voices/`). The voice list in `kokoro.js/src/voices.js` grades all three **D**, with
   target quality C. Audition them before you plan a Spanish game around them. The accent was not checked.
 - **JavaScript is English only.** `kokoro.js` comments out the other voices and its phonemiser knows `a` and `b`.
@@ -147,7 +147,7 @@ An engine's decoder may differ. Trust no format by name. Record the engine outpu
 
 | Engine | Do (read) | Avoid |
 |---|---|---|
-| Godot | WAV: loop mode Forward, loop points in samples. Ogg: `loop` and `loop_offset=` in seconds | **Trim** (cuts below -50 dB, adds 500-sample fades) and **Normalize** on loop files |
+| Godot | WAV: loop mode Forward, loop points in samples. Ogg: `loop` and `loop_offset` in seconds | **Trim** (cuts below -50 dB, adds 500-sample fades) and **Normalize** on loop files |
 | Web Audio | `loop` on an `AudioBufferSourceNode`, `loopStart` and `loopEnd` in seconds | starting audio before the page is allowed to |
 | Unreal | the Looping flag of the Wave Player node (reported) | the Sound Cue Looping node (reported: not seamless) |
 | Unity | WAV source; test each platform's compression (reported) | MP3 for loops |
@@ -166,7 +166,7 @@ An engine's decoder may differ. Trust no format by name. Record the engine outpu
 - Sounds under 400 ms have no integrated loudness. Match them by peak and ear.
 - `loudnorm` in `ffmpeg` runs in two passes. Defaults are I -24, TP -2, LRA 7. It stays linear only if the gain keeps
   the true peak under `TP` and the input range is within `LRA`; otherwise it goes dynamic and can resample to 192 kHz
-  (**read**: `af_loudnorm.c`). Always add `-ar 48000` and read `normalization_type=` in the output.
+  (**read**: `af_loudnorm.c`). Always add `-ar 48000` and read `normalization_type` in the output.
 
 | Category | Ship as | Channels |
 |---|---|---|
@@ -193,8 +193,8 @@ The program `check_wav.py`, of the skill
 three synthetic files (**measured**).
 
 ```bash
-python3 check_wav.py --loop --frames 768000 music.wav
-python3 check_wav.py --max-lead-ms 10 hit_01.wav hit_02.wav
+python3 .claude/skills/game-audio-check/scripts/check_wav.py --loop --frames 768000 music.wav
+python3 .claude/skills/game-audio-check/scripts/check_wav.py --max-lead-ms 10 hit_01.wav hit_02.wav
 ```
 
 ## Video composed by code
@@ -230,7 +230,7 @@ they run with no fence (lines 281, 557): **on a Mac, never set that**. Its captu
 |---|---|---|
 | Crunchy effects | 8 bit default | `sample_size: 16` |
 | Machine-gun steps | one take | takes, no repeats |
-| Impacts cut off | voice limit of 1 | raise `max_polyphony=` |
+| Impacts cut off | voice limit of 1 | raise `max_polyphony` |
 | Buried effects | music peak normalized | set loudness and bus levels |
 | Loop clicks | codec length, import trim | check length, Trim off |
 | Line ends early | over 510 phonemes | one sentence per line |

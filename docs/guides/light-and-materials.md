@@ -78,7 +78,7 @@ A city game (**read**, earthonline): 3 cascades, 3072 px, 160 m, boxes snapped t
 
 ## 4. Ambient occlusion
 
-AO dims **indirect** light only. Never multiply the final picture. **Read:** Godot `ssao_light_affect=` is 0 by default.
+AO dims **indirect** light only. Never multiply the final picture. **Read:** Godot `ssao_light_affect` is 0 by default.
 With a baked AO map and screen AO, take the minimum, not the product (**reported**, Filament, after Lagarde).
 
 **Read, Three.js r188 change:** the WebGL passes `GTAOPass`, `SSAOPass`, `SAOPass` and `SSRPass` exist in r187 and are
