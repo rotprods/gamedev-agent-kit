@@ -38,6 +38,7 @@ once. A guide says in which order to work.
 - [Light meshes from heavy ones](light-meshes-from-heavy-ones.md)
 - [Likeness and soft parts: a head that matches its photo and moves like flesh](likeness-and-soft-parts.md)
 - [Localisation: text that survives other languages](localisation.md)
+- [Long work over many sessions](long-work.md)
 - [Make it look real](make-it-look-real.md)
 - [Many agents, one scene](many-agents-one-scene.md)
 - [Model an asset with code](model-an-asset.md)

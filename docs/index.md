@@ -47,6 +47,7 @@ Guides, one for each kind of work. [How far to trust them, and where they come f
 - [Light meshes from heavy ones](guides/light-meshes-from-heavy-ones.md)
 - [Likeness and soft parts: a head that matches its photo and moves like flesh](guides/likeness-and-soft-parts.md)
 - [Localisation: text that survives other languages](guides/localisation.md)
+- [Long work over many sessions](guides/long-work.md)
 - [Make it look real](guides/make-it-look-real.md)
 - [Many agents, one scene](guides/many-agents-one-scene.md)
 - [Model an asset with code](guides/model-an-asset.md)
