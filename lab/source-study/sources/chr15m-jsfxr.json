@@ -1,0 +1,239 @@
+{
+ "source": "chr15m/jsfxr",
+ "commit": "b7b6aa27d62f8f356db267276bf54b451555c49d",
+ "licence": "Unlicense (UNLICENSE)",
+ "verdict": "adopt",
+ "why": "Tiny, public domain, fully readable synth.",
+ "read": {
+  "text_kb": 73,
+  "read_kb": 49,
+  "files": 9,
+  "opened": 9,
+  "whole": 9
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "preset",
+    "label": "presets",
+    "does": "random parameters",
+    "file": "sfxr.js"
+   },
+   {
+    "id": "params",
+    "label": "Params",
+    "does": "22 numbers plus output settings",
+    "file": "sfxr.js"
+   },
+   {
+    "id": "b58",
+    "label": "base58 codec",
+    "does": "share string",
+    "file": "sfxr.js"
+   },
+   {
+    "id": "init",
+    "label": "SoundEffect.init",
+    "does": "sliders to per-sample values",
+    "file": "sfxr.js"
+   },
+   {
+    "id": "render",
+    "label": "getRawBuffer",
+    "does": "oscillator, filters, flanger, envelope",
+    "file": "sfxr.js"
+   },
+   {
+    "id": "wav",
+    "label": "riffwave",
+    "does": "WAV data URI",
+    "file": "riffwave.js"
+   },
+   {
+    "id": "cli",
+    "label": "sfxr-to-wav",
+    "does": "file from string or JSON",
+    "file": "sfxr-to-wav"
+   },
+   {
+    "id": "play",
+    "label": "Web Audio playback",
+    "does": "plays float samples",
+    "file": "sfxr.js"
+   }
+  ],
+  "edges": [
+   {
+    "from": "preset",
+    "to": "params",
+    "rel": "configures",
+    "why": "sets fields"
+   },
+   {
+    "from": "b58",
+    "to": "params",
+    "rel": "feeds",
+    "why": "no output settings"
+   },
+   {
+    "from": "params",
+    "to": "init",
+    "rel": "feeds",
+    "why": ""
+   },
+   {
+    "from": "init",
+    "to": "render",
+    "rel": "feeds",
+    "why": ""
+   },
+   {
+    "from": "render",
+    "to": "wav",
+    "rel": "feeds",
+    "why": "bytes"
+   },
+   {
+    "from": "render",
+    "to": "play",
+    "rel": "feeds",
+    "why": "floats"
+   },
+   {
+    "from": "cli",
+    "to": "params",
+    "rel": "calls",
+    "why": ""
+   },
+   {
+    "from": "cli",
+    "to": "wav",
+    "rel": "calls",
+    "why": "writes file"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Some sample rates play at the wrong pitch",
+   "kind": "trap",
+   "text": "The renderer always computes at 44100 and averages floor(44100/sample_rate) samples into one, but writes your rate in the header. Only integer divisors are right (44100, 22050, 14700, 11025). 32000 keeps every sample and plays 5.5 semitones flat and 38% longer; 8000 gives about 1.7 semitones flat. 48000 divides by zero.",
+   "why": "The kit says any rate of 44100 or lower is safe. It is not.",
+   "how_to_check": "Render the tone preset (440 Hz) at each rate and measure the frequency.",
+   "engines": "jsfxr",
+   "file": "sfxr.js",
+   "line": 646,
+   "value": 4
+  },
+  {
+   "title": "The share string drops volume, rate and bit depth",
+   "kind": "trap",
+   "text": "The base58 string holds only wave_type and 22 p_ values. Loaded through the library it gets sound_vol 0.5, 8 bit; loaded through sfxr-to-wav it gets sound_vol 0.25, 8 bit. The same sound is about 7 dB louder in one than the other, and can clip. Store the JSON with sound_vol, sample_rate and sample_size, and pipe JSON into the CLI.",
+   "why": "A saved sound does not come back the same.",
+   "how_to_check": "Encode, decode and compare the three fields; compare peaks of the two paths.",
+   "engines": "jsfxr",
+   "file": "sfxr.js",
+   "line": 136,
+   "value": 4
+  },
+  {
+   "title": "Gain formula and why presets clip",
+   "kind": "number",
+   "text": "gain = exp(sound_vol)-1 (0.25 gives 0.284, 0.5 gives 0.649). With no flanger offset the flanger still adds the sample to itself, so level doubles. Sustain is 1+2*punch at its start. A sine at 0.5 peaks near 1.30 and clips; at 0.25 it peaks near 0.57, and with punch 0.6 about 1.25.",
+   "why": "Clipping comes from punch and volume, and can be predicted. (Computed from the code.)",
+   "how_to_check": "wave.clipping must be 0; set sound_vol from 2*(exp(v)-1)*(1+2*punch) <= 0.9.",
+   "engines": "jsfxr and your own port",
+   "file": "sfxr.js",
+   "line": 765,
+   "value": 3
+  },
+  {
+   "title": "Square is 6 dB quieter than the other waves",
+   "kind": "number",
+   "text": "Square is generated at plus and minus 0.5; saw, sine and noise span plus and minus 1.",
+   "why": "Swapping wave type changes loudness.",
+   "how_to_check": "Peak of the same parameters with wave_type 0 and 1.",
+   "engines": "jsfxr",
+   "file": "sfxr.js",
+   "line": 728,
+   "value": 2
+  },
+  {
+   "title": "Frequency slider to Hz",
+   "kind": "number",
+   "text": "Hz = 3528*(v*v + 0.001), so v = sqrt(Hz/3528 - 0.001). 440 Hz is 0.3517, the top is about 3.5 kHz. Envelope stage seconds = v*v*100000/44100.",
+   "why": "An agent can ask for a pitch and a length instead of guessing sliders.",
+   "how_to_check": "Render the tone preset and measure.",
+   "engines": "jsfxr",
+   "file": "sfxr.js",
+   "line": 892,
+   "value": 3
+  },
+  {
+   "title": "A frequency floor ends the sound early",
+   "kind": "trap",
+   "text": "If p_freq_limit > 0 and the sliding pitch reaches it, the render stops, before the envelope is over. So the envelope sum is only the longest possible length. laserShoot sets this floor.",
+   "why": "The kit's length formula overstates these sounds.",
+   "how_to_check": "Compare sample count with the envelope sum.",
+   "engines": "jsfxr",
+   "file": "sfxr.js",
+   "line": 665,
+   "value": 3
+  },
+  {
+   "title": "Retrigger and one-step arpeggio",
+   "kind": "technique",
+   "text": "repeat_speed r gives a restart every floor((1-r)^2*20000)+32 samples of pitch, duty and arpeggio, while the envelope runs on. The arpeggio is one jump at floor((1-s)^2*20000)+32 samples: period *= 1-m*m*0.9 (m>=0) or 1+m*m*10. m=0.7454 is an octave up, m=-0.3162 an octave down.",
+   "why": "Two cheap tricks behind coin, alarm and power-up sounds, easy to write in your own synth.",
+   "how_to_check": "Spectrogram shows the steps at the computed times.",
+   "engines": "any synth code",
+   "file": "sfxr.js",
+   "line": 586,
+   "value": 3
+  },
+  {
+   "title": "Whole synth is a short per-sample recipe",
+   "kind": "technique",
+   "text": "Per 44100 Hz sample: period *= mult; mult += slide2; period can get vibrato 1+sin(phase)*depth. Run 8 sub-samples: wave(phase/period), then low-pass (v += (x-y)*w; v -= v*damp; y += v), then high-pass (h += y-prev; h -= h*hw), then add a copy delayed by the flanger offset, times the envelope; average the 8. w = lpf^3*0.1, damp = min(0.8, 5/(1+20*res^2)*(0.01+w)), hw = hpf^2*0.1 held in [1e-5, 0.1]. Envelope: linear up, 1+2*punch down to 1, linear down.",
+   "why": "Enough to write a seeded, dependency-free effect generator of your own.",
+   "how_to_check": "Compare spectra with jsfxr for non-noise presets.",
+   "engines": "any language",
+   "file": "sfxr.js",
+   "line": 712,
+   "value": 3
+  },
+  {
+   "title": "Noise is 32 random values per period",
+   "kind": "technique",
+   "text": "The noise wave reads a table of 32 random numbers across one period and refills it at each wrap, so base frequency sets the noise colour: low gives rumble, high gives hiss.",
+   "why": "One knob turns the same generator into engine, explosion or wind grain.",
+   "how_to_check": "Sweep base_freq on noise and look at the spectrum.",
+   "engines": "any synth code",
+   "file": "sfxr.js",
+   "line": 739,
+   "value": 3
+  },
+  {
+   "title": "mutate() is unbounded and unseeded",
+   "kind": "trap",
+   "text": "Each listed parameter moves by up to 0.05 with a coin flip, with no clamp, and one of them (p_vib_delay) does not exist and becomes NaN. For takes, jitter only pitch and decay with your own seeded numbers and clamp.",
+   "why": "Variants can leave the valid range and cannot be rebuilt.",
+   "how_to_check": "Assert every p_ value is finite and within [-1,1] after mutation.",
+   "engines": "jsfxr",
+   "file": "sfxr.js",
+   "line": 453,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "e2e-tests.js, playwright config",
+   "why": "UI tests"
+  },
+  {
+   "what": "sound editor web UI files not in the map",
+   "why": "not mapped"
+  }
+ ]
+}

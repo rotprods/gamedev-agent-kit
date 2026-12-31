@@ -1,0 +1,185 @@
+{
+ "source": "starwakelabs-sketch/game-model-detail",
+ "commit": "bb7b777a93132b1c386cbc18ee8e62c457323e15",
+ "licence": "no licence file: learn the idea only",
+ "verdict": "learn",
+ "why": "14 Chinese detail prompts with real construction logic; no code, nothing tested.",
+ "read": {
+  "text_kb": 17,
+  "read_kb": 17,
+  "files": 6,
+  "opened": 6,
+  "whole": 6
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "skill",
+    "label": "router",
+    "does": "diagnose or edit",
+    "file": "skills/game-model-detail/SKILL.md"
+   },
+   {
+    "id": "streets",
+    "label": "building prompts",
+    "does": "01-05",
+    "file": "skills/game-model-detail/references/streets.md"
+   },
+   {
+    "id": "props",
+    "label": "prop prompts",
+    "does": "06-10",
+    "file": "skills/game-model-detail/references/props.md"
+   },
+   {
+    "id": "review",
+    "label": "check prompts",
+    "does": "11-14",
+    "file": "skills/game-model-detail/references/review.md"
+   },
+   {
+    "id": "source",
+    "label": "source model",
+    "does": "edit at the generator, not the export",
+    "file": "skills/game-model-detail/SKILL.md"
+   },
+   {
+    "id": "views",
+    "label": "two cameras",
+    "does": "play view and side close-up",
+    "file": "skills/game-model-detail/SKILL.md"
+   },
+   {
+    "id": "grey",
+    "label": "grey model test",
+    "does": "shape without texture",
+    "file": "skills/game-model-detail/references/review.md"
+   },
+   {
+    "id": "report",
+    "label": "before and after",
+    "does": "same camera and light",
+    "file": "skills/game-model-detail/references/review.md"
+   }
+  ],
+  "edges": [
+   {
+    "from": "skill",
+    "to": "streets",
+    "rel": "calls",
+    "why": "buildings"
+   },
+   {
+    "from": "skill",
+    "to": "props",
+    "rel": "calls",
+    "why": "props"
+   },
+   {
+    "from": "skill",
+    "to": "review",
+    "rel": "calls",
+    "why": "checks"
+   },
+   {
+    "from": "skill",
+    "to": "source",
+    "rel": "configures",
+    "why": "where to edit"
+   },
+   {
+    "from": "views",
+    "to": "grey",
+    "rel": "feeds",
+    "why": "same pose"
+   },
+   {
+    "from": "grey",
+    "to": "report",
+    "rel": "checks",
+    "why": "geometry gain"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Basket weave is a structure, not stacked tubes",
+   "kind": "technique",
+   "text": "Stand flat stakes around the rim (try 32 for a close-up, always an even number for plain over-under), run flat strips with width and thickness in front of one stake and behind the next, swap the order on the next row, check the loop closes, twist two strands for the rim and tie the handle to the frame. Step sideways along the rim: the overlaps must change.",
+   "why": "Baskets look like rubber hoses.",
+   "how_to_check": "Side step capture: which strip hides which changes.",
+   "engines": "Blender, procedural meshes",
+   "file": "skills/game-model-detail/references/props.md",
+   "line": 10,
+   "value": 3
+  },
+  {
+   "title": "A cart is placed by its contact points, not by its origin",
+   "kind": "technique",
+   "text": "Sample the real ground under the lowest band of each wheel rim and under the feet; set height and tilt of the whole body from them; never stretch one wheel; spin wheels once around the axle to see wobble and clipping; then report gap or penetration with units.",
+   "why": "Floating wheels on slopes.",
+   "how_to_check": "View the tyre gap from road height.",
+   "engines": "any engine",
+   "file": "skills/game-model-detail/references/props.md",
+   "line": 24,
+   "value": 3
+  },
+  {
+   "title": "Test a window from a grazing side view",
+   "kind": "check",
+   "text": "Render the nearest window from the front and along the wall: the near frame must hide part of the far glass. Build inner reveal, head, a sill that slopes out with a drip edge, frame set into the wall and glass behind a bead. If it is still flat from the side, check depth, normals and back-face culling before touching reflections.",
+   "why": "Windows look like black paper.",
+   "how_to_check": "The side view shows occlusion.",
+   "engines": "any engine",
+   "file": "skills/game-model-detail/references/streets.md",
+   "line": 22,
+   "value": 3
+  },
+  {
+   "title": "Vary shops by use, not by random scale",
+   "kind": "technique",
+   "text": "Give three neighbour houses a use each (bakery flue and jettied floor on brackets, fish shop stone slab and drain, warehouse wide door and hoist beam over the upper door), differ bay width, eave height, ridge direction and setback, keep shared materials; with textures off they must still be told apart.",
+   "why": "A street of copies.",
+   "how_to_check": "Grey-material capture from both ends of the street.",
+   "engines": "level art, procedural buildings",
+   "file": "skills/game-model-detail/references/streets.md",
+   "line": 13,
+   "value": 3
+  },
+  {
+   "title": "Wet ground is a mask with three states",
+   "kind": "technique",
+   "text": "Place wetness from hollows, ruts and drainage; dry stone keeps grain, damp stone is darker and smoother, puddles also flatten the micro normal with a soft edge; stone stays non-metal. View the mask first: road crown and raised stones should be drier.",
+   "why": "After rain the street looks varnished.",
+   "how_to_check": "Show the wetness mask, then walk with and against the sun.",
+   "engines": "Unreal, Unity, Godot, Three.js materials",
+   "file": "skills/game-model-detail/references/review.md",
+   "line": 17,
+   "value": 3
+  },
+  {
+   "title": "Find which layer pops before raising distances",
+   "kind": "process",
+   "text": "On a fixed route, decide whether the whole building, the small geometry, texture sharpness or shadow vanishes. Whole building: check level loading, instance bounds, cull distance, proxy cover. Detail: compare projected ridge, window holes and base between LODs for pivot, scale and outline offsets. Run twice at play speed and turn fast; record first load and cached separately with peak frame time and VRAM.",
+   "why": "Raising every draw distance costs performance and may not fix it.",
+   "how_to_check": "The same route shows no pop.",
+   "engines": "streaming and LOD in any engine",
+   "file": "skills/game-model-detail/references/review.md",
+   "line": 29,
+   "value": 3
+  },
+  {
+   "title": "Geometry only where the outline, occlusion or contact changes",
+   "kind": "process",
+   "text": "Make geometry for what changes silhouette, occlusion or contact; texture what is only fine grain at play distance; edit the generator or source model, not an export that the next build overwrites.",
+   "why": "Polygon budget spent where nothing shows, and lost edits.",
+   "how_to_check": "Grey view at play camera before and after.",
+   "engines": "any pipeline",
+   "file": "skills/game-model-detail/SKILL.md",
+   "line": 22,
+   "value": 2
+  }
+ ],
+ "not_read": []
+}

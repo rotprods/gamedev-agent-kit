@@ -1,0 +1,304 @@
+{
+ "source": "gregzaal/Gaffer",
+ "commit": "f6633b80e9263607c358a11ae0531c02cc073c6f",
+ "licence": "GPL-2.0-or-later (file headers, no licence file): link, do not reuse code",
+ "verdict": "link",
+ "why": "Well-worn HDRI node chain and light tools worth knowing as recipes; UI add-on, GPL, not for scripted rigs.",
+ "read": {
+  "text_kb": 395,
+  "read_kb": 164,
+  "files": 11,
+  "opened": 6,
+  "whole": 4
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "props",
+    "label": "settings",
+    "does": "light and HDRI properties",
+    "file": "__init__.py"
+   },
+   {
+    "id": "lights",
+    "label": "light list",
+    "does": "finds lamps and emissive meshes",
+    "file": "functions.py"
+   },
+   {
+    "id": "hdris",
+    "label": "HDRI index",
+    "does": "groups variations, search, tags",
+    "file": "functions.py"
+   },
+   {
+    "id": "chain",
+    "label": "world node chain",
+    "does": "mapping, warmth, gamma, HSV, mix",
+    "file": "functions.py"
+   },
+   {
+    "id": "camera",
+    "label": "background branch",
+    "does": "camera-ray split",
+    "file": "functions.py"
+   },
+   {
+    "id": "clamp",
+    "label": "sun clamp",
+    "does": "limits HSV value",
+    "file": "functions.py"
+   },
+   {
+    "id": "solo",
+    "label": "solo and hide",
+    "does": "records and restores visibility",
+    "file": "operators.py"
+   },
+   {
+    "id": "exposure",
+    "label": "apply exposure",
+    "does": "bakes view exposure into lights",
+    "file": "operators.py"
+   },
+   {
+    "id": "aim",
+    "label": "aim tools",
+    "does": "track quat or fly the light",
+    "file": "operators.py"
+   },
+   {
+    "id": "sun",
+    "label": "sky to sun link",
+    "does": "drivers on sun_direction",
+    "file": "operators.py"
+   },
+   {
+    "id": "jpg",
+    "label": "JPG and thumbnails",
+    "does": "background images",
+    "file": "operators.py"
+   },
+   {
+    "id": "resize",
+    "label": "resize script",
+    "does": "headless compositor downscale",
+    "file": "resize.py"
+   },
+   {
+    "id": "radius",
+    "label": "radius overlay",
+    "does": "draws lamp size circles",
+    "file": "operators.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "props",
+    "to": "chain",
+    "rel": "configures",
+    "why": "update callbacks"
+   },
+   {
+    "from": "hdris",
+    "to": "chain",
+    "rel": "feeds",
+    "why": "chosen file"
+   },
+   {
+    "from": "chain",
+    "to": "camera",
+    "rel": "feeds",
+    "why": "separate settings"
+   },
+   {
+    "from": "chain",
+    "to": "clamp",
+    "rel": "feeds",
+    "why": "lighting branch"
+   },
+   {
+    "from": "lights",
+    "to": "solo",
+    "rel": "feeds",
+    "why": "names and state"
+   },
+   {
+    "from": "lights",
+    "to": "exposure",
+    "rel": "feeds",
+    "why": "strength sockets"
+   },
+   {
+    "from": "jpg",
+    "to": "resize",
+    "rel": "calls",
+    "why": "one Blender per HDRI"
+   },
+   {
+    "from": "jpg",
+    "to": "camera",
+    "rel": "feeds",
+    "why": "JPG background"
+   },
+   {
+    "from": "lights",
+    "to": "radius",
+    "rel": "draws",
+    "why": "colour per lamp"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Sun clamp inside the world shader",
+   "kind": "technique",
+   "text": "Convert the graded HDRI colour to HSV; if V is above the clamp value, replace V with the clamp value, keep H and S, and recombine. Only the lighting branch is clamped, so a separate camera background keeps the bright sun. 0 means off.",
+   "why": "An HDRI sun that is far brighter than the rest gives fireflies or fights a sun lamp; this limits it without editing the file.",
+   "how_to_check": "Clamp to a low value and render a chrome ball: the sun highlight dims, hue stays.",
+   "engines": "Blender Cycles; same idea as a custom sky shader in engines",
+   "file": "functions.py",
+   "line": 1397,
+   "value": 4
+  },
+  {
+   "title": "Camera background graded apart from lighting, with reflections chosen by ray type",
+   "kind": "technique",
+   "text": "Build two Background shaders and mix them by Light Path Is Camera Ray. To make reflections follow the backdrop too, use Math GREATER_THAN on Camera Ray and Glossy Ray (threshold 0.5) as the mix factor. Rotation, brightness, contrast, saturation, warmth and colour can each differ.",
+   "why": "Art direction often needs a darker or turned backdrop without changing the light on the model.",
+   "how_to_check": "Set the background brightness to -10: the sky goes black, the object stays lit.",
+   "engines": "Blender; any renderer with ray-type masks",
+   "file": "functions.py",
+   "line": 1390,
+   "value": 4
+  },
+  {
+   "title": "Warmth and tint as two divisions, with numbers",
+   "kind": "number",
+   "text": "Warmth node: red is multiplied by (1 + Temp/150), blue divided by the same, green multiplied by (1 + Tint/150). Temp and Tint are (slider - 1) x 100, so -100 to 100: at full warmth red is x1.667 and blue x0.6.",
+   "why": "A scripted world can colour-grade an HDRI with four math nodes and a repeatable number.",
+   "how_to_check": "Render a grey card before and after and read the pixel ratios.",
+   "engines": "any shader language",
+   "file": "functions.py",
+   "line": 1088,
+   "value": 3
+  },
+  {
+   "title": "HDRI brightness in stops; the darkened JPG is not an exact 4 EV",
+   "kind": "number",
+   "text": "Background strength is 2**brightness, so the slider is in EV. A JPG backdrop saved at exposure -4 is multiplied by 20 to restore it, although 2**4 is 16: the restored backdrop is about 0.32 EV brighter than the source (computed).",
+   "why": "Copying the 20 gives a backdrop that does not match the HDRI lighting.",
+   "how_to_check": "Compare mid grey of the HDR and of the darkened JPG backdrop.",
+   "engines": "Blender, any HDR plus LDR backdrop pair",
+   "file": "functions.py",
+   "line": 1564,
+   "value": 3
+  },
+  {
+   "title": "Apply Exposure over-scales shared light data",
+   "kind": "trap",
+   "text": "The operator multiplies light.data.energy by 2**exposure for each light object, and remembers objects, not data blocks. The light list holds every object, so N lamps sharing one data block would be scaled by 2**(N x exposure). Read in code, not run.",
+   "why": "Linked duplicates (Alt+D) are common; the scene gets far brighter or darker than before.",
+   "how_to_check": "Two linked lamps, view exposure 1, apply: energy should double once. Script your own loop over unique data blocks.",
+   "engines": "Blender",
+   "file": "operators.py",
+   "line": 548,
+   "value": 4
+  },
+  {
+   "title": "Blender 5.0 changed the compositor API",
+   "kind": "trap",
+   "text": "In 5.0 the compositor tree is scene.compositing_node_group and may need creating as a CompositorNodeTree group; it starts empty, so add a NodeGroupOutput and a colour output socket; Scale node options became inputs named Type and Frame Type. Before 5.0 use scene.node_tree and the Composite node.",
+   "why": "Headless image scripts written for 4.x fail on 5.0.",
+   "how_to_check": "Run a resize script on 4.5 and 5.0.",
+   "engines": "Blender Python",
+   "file": "resize.py",
+   "line": 46,
+   "value": 4
+  },
+  {
+   "title": "save_render bakes the view transform; reset it first",
+   "kind": "trap",
+   "text": "To write an image from an HDR the add-on saves the view settings, sets gamma 1, look None, curves off and a neutral view transform, calls save_render, then restores. It tries the names Default and sRGB EOTF, never Standard, so on current Blender the transform may stay as the scene had it (not run).",
+   "why": "Converted textures and backdrops come out tone-mapped twice.",
+   "how_to_check": "Save a mid-grey image with AgX active and read the pixel; set view_transform to Standard explicitly.",
+   "engines": "Blender Python",
+   "file": "functions.py",
+   "line": 1860,
+   "value": 3
+  },
+  {
+   "title": "Sky texture that follows a sun lamp",
+   "kind": "technique",
+   "text": "Drive the three components of the Sky Texture sun_direction with the lamp matrix_world[2][0], [2][1] and [2][2] (its local +Z, which points from the lamp away from its light). Refuse if the socket is already animated or driven.",
+   "why": "Moving one lamp keeps sky colour and shadows agreeing.",
+   "how_to_check": "Rotate the lamp: the sky disc and shadow direction move together.",
+   "engines": "Blender; same idea as a directional light driving a sky material in engines",
+   "file": "operators.py",
+   "line": 695,
+   "value": 3
+  },
+  {
+   "title": "Finding the strength of a node lamp",
+   "kind": "technique",
+   "text": "From the linked Emission node, walk input sockets of type VALUE: the first unlinked one is the strength; if linked, follow the link upstream, with a 1000 step stop. Mesh lights use only the first emissive material and only in Cycles.",
+   "why": "A script that edits emission.inputs[1] misses lamps driven by a falloff or group.",
+   "how_to_check": "Lamp with a Light Falloff node: the falloff Strength must be what changes.",
+   "engines": "Blender",
+   "file": "functions.py",
+   "line": 190,
+   "value": 2
+  },
+  {
+   "title": "Mute adjustment nodes at their neutral values",
+   "kind": "technique",
+   "text": "Each gamma, hue-saturation, mapping, warmth and mix node is muted when its settings are at default, and the whole chain is prebuilt.",
+   "why": "Keeps one stable node tree while costing nothing in render when unused.",
+   "how_to_check": "Check node.mute after reset.",
+   "engines": "Blender shaders",
+   "file": "functions.py",
+   "line": 1637,
+   "value": 2
+  },
+  {
+   "title": "Horizon shift on an HDRI through the mapping node",
+   "kind": "technique",
+   "text": "To lower the horizon: Mapping location Z = shift^2 x 2 and scale Z = (1 - (2*warp - 1) x shift^2)^2, applied to the texture coordinates; shift 0 to 1.",
+   "why": "Lets an agent put a building-free horizon behind a model without editing the panorama.",
+   "how_to_check": "Render the world only at shift 0, 0.3, 0.6.",
+   "engines": "Blender; any equirectangular lookup",
+   "file": "functions.py",
+   "line": 1744,
+   "value": 2
+  },
+  {
+   "title": "Kelvin to RGB without Blender",
+   "kind": "number",
+   "text": "For overlay colours it uses the Tanner Helland fit: temperature/100 as t; red is 255 up to t=66 else 329.7*(t-60)^-0.133; green 99.47*ln(t)-161.12 below, 288.12*(t-60)^-0.0755 above; blue 0 under t=19, 138.52*ln(t-10)-305.04, 255 from 66. Clamp 0 to 255.",
+   "why": "Same lamp colour in an engine or web viewer.",
+   "how_to_check": "Compare with Blender Blackbody at 3200 and 6500 K.",
+   "engines": "any engine",
+   "file": "functions.py",
+   "line": 446,
+   "value": 2
+  },
+  {
+   "title": "Default to the 1k HDRI for working",
+   "kind": "check",
+   "text": "When an HDRI is chosen the add-on picks the smallest file, but a file with 1k in its name wins; larger sizes are a deliberate later switch.",
+   "why": "Large HDRIs slow every preview and add little to lighting.",
+   "how_to_check": "Compare a 1k and 4k lit render.",
+   "engines": "any HDRI use",
+   "file": "functions.py",
+   "line": 1273,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "ui.py, addon_updater*.py, most of operators.py (search, tags, download and debug-upload operators), constants wavelength table",
+   "why": "panel layout and file handling; the updater is already covered in the kit"
+  }
+ ]
+}

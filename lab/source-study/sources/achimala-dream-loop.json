@@ -1,0 +1,191 @@
+{
+ "source": "achimala/dream-loop",
+ "commit": "9bddb901f7d071cfefdd21e264267c757177a9df",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "Target-image loop with a judge rubric and a safe paid-job helper; the rest is prose.",
+ "read": {
+  "text_kb": 46,
+  "read_kb": 47,
+  "files": 10,
+  "opened": 10,
+  "whole": 10
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "skill",
+    "label": "entry",
+    "does": "target image and time budget",
+    "file": "SKILL.md"
+   },
+   {
+    "id": "plus",
+    "label": "low-tier loop",
+    "does": "orchestrate 3 builder passes",
+    "file": "references/plus-mode/workflow.md"
+   },
+   {
+    "id": "pro",
+    "label": "judge loop",
+    "does": "build, shot, judge, repeat",
+    "file": "references/pro-mode/workflow.md"
+   },
+   {
+    "id": "assets",
+    "label": "asset ladder",
+    "does": "download, image-to-3D, Blender, code",
+    "file": "references/pro-mode/assets-3d.md"
+   },
+   {
+    "id": "fal",
+    "label": "fal recipes",
+    "does": "two endpoints and states",
+    "file": "references/fal.md"
+   },
+   {
+    "id": "batch",
+    "label": "batch helper",
+    "does": "submit and collect GLBs",
+    "file": "scripts/fal-batch.mjs"
+   },
+   {
+    "id": "preview",
+    "label": "capture server",
+    "does": "saves PNG posted by the page",
+    "file": "scripts/preview-server.py"
+   },
+   {
+    "id": "tests",
+    "label": "helper tests",
+    "does": "mocked queue",
+    "file": "scripts/fal-batch.test.mjs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "skill",
+    "to": "pro",
+    "rel": "configures",
+    "why": "high tier"
+   },
+   {
+    "from": "skill",
+    "to": "plus",
+    "rel": "configures",
+    "why": "low tier"
+   },
+   {
+    "from": "pro",
+    "to": "assets",
+    "rel": "calls",
+    "why": "when a model is needed"
+   },
+   {
+    "from": "assets",
+    "to": "fal",
+    "rel": "configures",
+    "why": "recipes"
+   },
+   {
+    "from": "fal",
+    "to": "batch",
+    "rel": "calls",
+    "why": "runs jobs"
+   },
+   {
+    "from": "preview",
+    "to": "pro",
+    "rel": "feeds",
+    "why": "screenshot"
+   },
+   {
+    "from": "tests",
+    "to": "batch",
+    "rel": "checks",
+    "why": "states"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Paid job states that prevent double spending",
+   "kind": "process",
+   "text": "Save state submitting before the POST. Never resubmit a job that has a request id or is submitting or uncertain. On error: not-submitted only if the connection never happened (ENOTFOUND, ECONNREFUSED, connect timeout...), rejected for HTTP 400, 401, 403, 404, 405, 422, otherwise submission-uncertain. Result and download failures retry the same URLs.",
+   "why": "An agent that retries a timeout buys the same model twice.",
+   "how_to_check": "Mock a network timeout and run submit twice: one call.",
+   "engines": "any paid generation API",
+   "file": "scripts/fal-batch.mjs",
+   "line": 142,
+   "value": 4
+  },
+  {
+   "title": "Check a downloaded GLB is complete",
+   "kind": "check",
+   "text": "Require length >= 20, magic glTF, version 2 and the header length equal to the byte count; write to .part and rename.",
+   "why": "A truncated file or an error page saved as .glb.",
+   "how_to_check": "Truncate a GLB by one byte: the check fails.",
+   "engines": "any pipeline that downloads models",
+   "file": "scripts/fal-batch.mjs",
+   "line": 133,
+   "value": 3
+  },
+  {
+   "title": "Judge rubric with stall rules",
+   "kind": "process",
+   "text": "A fresh judge gets screenshot, target, previous screenshot and verdict, and scores composition 0-3, lighting 0-3, materials 0-3, details 0-1. Stop at 8 or more with acceptable FPS. If the best score has not risen 1 point in 2 rounds, or the same gap is named twice, change the whole approach; if that fails, ask the user. Note the previous verdict can anchor the judge.",
+   "why": "Stops endless small tweaks.",
+   "how_to_check": "Log scores per round and apply the two rules by script.",
+   "engines": "game and scene visual loops",
+   "file": "references/pro-mode/workflow.md",
+   "line": 45,
+   "value": 3
+  },
+  {
+   "title": "Ask for a screenshot, not concept art",
+   "kind": "trap",
+   "text": "The target image prompt must ask for a real in-engine screenshot and avoid words like concept art, cinematic shot or painting. For an existing game, edit its current screenshot so the target keeps the layout.",
+   "why": "A target no real-time renderer can reach, or a different game.",
+   "how_to_check": "Check the target keeps the camera and the HUD area of the current build.",
+   "engines": "image generation for game targets",
+   "file": "SKILL.md",
+   "line": 38,
+   "value": 3
+  },
+  {
+   "title": "Cut each asset out of the target image before image-to-3D",
+   "kind": "technique",
+   "text": "Pass the whole target to the image model and ask for a clean image of one asset on a plain or transparent background; use that as the image-to-3D input. Then check scale and orientation of the GLB in the scene. Suggested budgets: face_limit 200000 and about 0.30 USD for hero assets, about 0.02 USD with texture 1024 for props (author figures).",
+   "why": "Assets generated from text do not match the target.",
+   "how_to_check": "Place the asset and compare the same crop.",
+   "engines": "image-to-3D with any engine",
+   "file": "references/pro-mode/assets-3d.md",
+   "line": 25,
+   "value": 3
+  },
+  {
+   "title": "Let the orchestrator fix bugs only, not looks",
+   "kind": "process",
+   "text": "Builders get a fresh context, the latest screenshot and the target and implement without testing; the orchestrator runs the product, fixes loading and orientation errors only, screenshots, and repeats 3 times before asking the user.",
+   "why": "Keeps the expensive context small and roles clear.",
+   "how_to_check": "Count the rounds; diff of orchestrator touches only bug fixes.",
+   "engines": "multi-agent game building",
+   "file": "references/plus-mode/workflow.md",
+   "line": 23,
+   "value": 2
+  },
+  {
+   "title": "Page posts its own canvas to a local capture endpoint",
+   "kind": "technique",
+   "text": "A small server serves the project and accepts POST /__capture with a PNG (8 bytes to 20 MB, signature checked), saving a timestamped file and latest.png, bound to 127.0.0.1.",
+   "why": "Screenshots of a WebGL app without a browser tool.",
+   "how_to_check": "POST canvas.toBlob output and open latest.png.",
+   "engines": "Three.js and browser games",
+   "file": "scripts/preview-server.py",
+   "line": 13,
+   "value": 2
+  }
+ ],
+ "not_read": []
+}

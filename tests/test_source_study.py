@@ -147,3 +147,8 @@ def test_reading_outside_the_map_is_said(repo, tmp_path, capsys):
     capsys.readouterr()
     study.main(["check", str(repo), str(notes), str(ledger)])
     assert "not on the map: docs/readme_zh.md" in capsys.readouterr().out
+
+
+def test_text_of_others_makes_no_link():
+    assert "](" not in study.text("write [word](/phonemes/) and <b>")
+    assert "<" not in study.text("write [word](/phonemes/) and <b>")

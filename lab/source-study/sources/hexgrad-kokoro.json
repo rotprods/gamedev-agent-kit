@@ -1,0 +1,263 @@
+{
+ "source": "hexgrad/kokoro",
+ "commit": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
+ "licence": "Apache-2.0 (LICENSE), code; weights not checked",
+ "verdict": "adopt",
+ "why": "Small local voice with Spanish through eSpeak; needs your own checks.",
+ "read": {
+  "text_kb": 379,
+  "read_kb": 77,
+  "files": 42,
+  "opened": 15,
+  "whole": 11
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "text",
+    "label": "script text",
+    "does": "split on newlines",
+    "file": "kokoro/pipeline.py"
+   },
+   {
+    "id": "g2pen",
+    "label": "misaki English",
+    "does": "words to phonemes, timestamps",
+    "file": "kokoro/pipeline.py"
+   },
+   {
+    "id": "g2pes",
+    "label": "eSpeak G2P",
+    "does": "Spanish and others",
+    "file": "kokoro/pipeline.py"
+   },
+   {
+    "id": "chunk",
+    "label": "chunker",
+    "does": "510 phoneme limit",
+    "file": "kokoro/pipeline.py"
+   },
+   {
+    "id": "voice",
+    "label": "voice packs",
+    "does": "style by length, averaging",
+    "file": "kokoro/pipeline.py"
+   },
+   {
+    "id": "vocab",
+    "label": "vocab filter",
+    "does": "drops unknown",
+    "file": "kokoro/model.py"
+   },
+   {
+    "id": "dur",
+    "label": "duration predictor",
+    "does": "pred_dur, speed",
+    "file": "kokoro/model.py"
+   },
+   {
+    "id": "dec",
+    "label": "iSTFT decoder",
+    "does": "24 kHz audio",
+    "file": "kokoro/istftnet.py"
+   },
+   {
+    "id": "cli",
+    "label": "CLI writer",
+    "does": "int16 wav",
+    "file": "kokoro/__main__.py"
+   },
+   {
+    "id": "js",
+    "label": "kokoro.js",
+    "does": "English only, sentence stream",
+    "file": "kokoro.js/src/kokoro.js"
+   }
+  ],
+  "edges": [
+   {
+    "from": "text",
+    "to": "g2pen",
+    "rel": "feeds",
+    "why": "a, b"
+   },
+   {
+    "from": "text",
+    "to": "g2pes",
+    "rel": "feeds",
+    "why": "others"
+   },
+   {
+    "from": "g2pen",
+    "to": "chunk",
+    "rel": "feeds",
+    "why": ""
+   },
+   {
+    "from": "g2pes",
+    "to": "chunk",
+    "rel": "feeds",
+    "why": ""
+   },
+   {
+    "from": "chunk",
+    "to": "vocab",
+    "rel": "feeds",
+    "why": "phonemes"
+   },
+   {
+    "from": "voice",
+    "to": "dur",
+    "rel": "configures",
+    "why": "style"
+   },
+   {
+    "from": "vocab",
+    "to": "dur",
+    "rel": "feeds",
+    "why": "ids"
+   },
+   {
+    "from": "dur",
+    "to": "dec",
+    "rel": "feeds",
+    "why": "alignment"
+   },
+   {
+    "from": "voice",
+    "to": "dec",
+    "rel": "configures",
+    "why": "timbre"
+   },
+   {
+    "from": "dec",
+    "to": "cli",
+    "rel": "streams",
+    "why": "chunks"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Truncation warnings are switched off",
+   "kind": "trap",
+   "text": "The package calls logger.disable(\"kokoro\") at import, which mutes its loguru messages, including the truncation at 510 phonemes, the language mismatch of a voice and the non-English chunking warning. Call logger.enable(\"kokoro\") or check len(ps) yourself.",
+   "why": "The kit says a long line is cut with a warning. By default it is cut silently.",
+   "how_to_check": "Feed an over-long Spanish sentence with no full stop: no message, short audio.",
+   "engines": "kokoro 0.9.4 Python",
+   "file": "kokoro/__init__.py",
+   "line": 20,
+   "value": 5
+  },
+  {
+   "title": "Unknown phonemes are dropped without a word",
+   "kind": "trap",
+   "text": "The model maps each phoneme character through its vocabulary and removes the ones it lacks. A typo in a hand-written phoneme string, or a symbol from another phonemizer, just vanishes.",
+   "why": "Missing sounds in names, with no error.",
+   "how_to_check": "assert not [c for c in ps if c not in model.vocab] for every line.",
+   "engines": "kokoro",
+   "file": "kokoro/model.py",
+   "line": 128,
+   "value": 4
+  },
+  {
+   "title": "Dry run: phonemes of the whole script, no audio",
+   "kind": "check",
+   "text": "KPipeline(lang_code='e', model=False) yields text and phonemes only. Run the full dialogue through it: check length under 510, look at names, numbers and abbreviations, and diff the phoneme file in review before rendering.",
+   "why": "Catches pronunciation errors in text form, which an agent can read and ears are not needed for.",
+   "how_to_check": "The dump is stable between runs.",
+   "engines": "kokoro",
+   "file": "kokoro/pipeline.py",
+   "line": 59,
+   "value": 4
+  },
+  {
+   "title": "Force a pronunciation with raw phonemes",
+   "kind": "technique",
+   "text": "generate_from_tokens accepts a phoneme string (at most 510, else an error) in place of text. So: phonemize, fix the wrong word in the string, synthesize. This also works for Spanish. The [word](/phonemes/) markup shown in the README is demonstrated only for the English front end.",
+   "why": "Invented names and game terms in Spanish can be fixed by hand.",
+   "how_to_check": "Transcribe the result with speech-to-text.",
+   "engines": "kokoro",
+   "file": "kokoro/pipeline.py",
+   "line": 272,
+   "value": 4
+  },
+  {
+   "title": "Lip sync for Spanish from pred_dur",
+   "kind": "technique",
+   "text": "Spanish results carry no word tokens, but result.pred_dur has one duration per input id (start and end markers included), in frames of 25 ms (600 samples at 24 kHz). Walk the phoneme string against it and map each phoneme to a mouth shape. Remove characters not in the vocabulary first, or the index slides.",
+   "why": "Mouth animation for characters in any language without a forced aligner. (Derived from the code, not run.)",
+   "how_to_check": "sum(pred_dur)*600 should equal the sample count.",
+   "engines": "kokoro; any engine with blend shapes",
+   "file": "kokoro/pipeline.py",
+   "line": 297,
+   "value": 4
+  },
+  {
+   "title": "Blend voices by name",
+   "kind": "technique",
+   "text": "A comma separated voice string such as \"ef_dora,em_alex\" loads each style pack and averages them. It also accepts a tensor, so a weighted mix is possible.",
+   "why": "More character voices than the three Spanish ones. Audition them; quality of blends is untested.",
+   "how_to_check": "Render one line with each parent and the blend.",
+   "engines": "kokoro Python",
+   "file": "kokoro/pipeline.py",
+   "line": 176,
+   "value": 4
+  },
+  {
+   "title": "Voice style depends on line length",
+   "kind": "trap",
+   "text": "The style vector is picked by phoneme count: pack[len(ps)-1]. A two-phoneme bark and a long sentence use different rows of the voice file, so very short lines can sound unlike the rest. speed may be a function of len(ps) to compensate.",
+   "why": "Barks and one-word lines may not match the character. (The effect on sound is inferred.)",
+   "how_to_check": "Render barks alone and inside a carrier sentence and compare; if better, render in a carrier and cut on pred_dur.",
+   "engines": "kokoro",
+   "file": "kokoro/pipeline.py",
+   "line": 242,
+   "value": 3
+  },
+  {
+   "title": "Spanish is chunked only between sentences",
+   "kind": "trap",
+   "text": "For non-English text the pipeline splits at . ! ? and packs sentences up to 400 characters. A single sentence longer than that stays whole and is cut at 510 phonemes. Split lines on newlines and commas yourself. The command line tool writes chunks back to back with no pause.",
+   "why": "Long lines lose their end.",
+   "how_to_check": "Max characters per line in the script linter, about 300 (idea).",
+   "engines": "kokoro",
+   "file": "kokoro/pipeline.py",
+   "line": 402,
+   "value": 3
+  },
+  {
+   "title": "eSpeak code 'es' picks the accent",
+   "kind": "technique",
+   "text": "lang_code 'e' builds EspeakG2P(language='es'). To try Latin American phonemes, replace pipeline.g2p with espeak.EspeakG2P(language='es-419'). In eSpeak NG 'es' is the Spain variety; that and the swap were not run here, and the voices keep their own timbre.",
+   "why": "A project must choose Spain or Latin America and keep it in all lines.",
+   "how_to_check": "Dry run a sentence with c and z and compare the phonemes (θ or s).",
+   "engines": "kokoro Python",
+   "file": "kokoro/pipeline.py",
+   "line": 29,
+   "value": 3
+  },
+  {
+   "title": "The CLI converts to 16 bit without a clip guard",
+   "kind": "trap",
+   "text": "Audio is multiplied by 32767 and cast to int16. A sample outside [-1,1] would wrap into a loud click. Clamp in your own writer and add silence between lines there.",
+   "why": "Rare clicks in batch renders (the model's range was not checked).",
+   "how_to_check": "Count samples with magnitude over 1 before casting.",
+   "engines": "kokoro",
+   "file": "kokoro/__main__.py",
+   "line": 64,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "modules.py, custom_stft.py, most of istftnet.py, demo UI, tests",
+   "why": "network internals"
+  },
+  {
+   "what": "Spanish phonemizer itself (misaki.espeak) and the model vocabulary",
+   "why": "not in this repository"
+  }
+ ]
+}
