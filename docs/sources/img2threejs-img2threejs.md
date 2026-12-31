@@ -9,7 +9,7 @@ Best mined for checks, rig order and effect contracts; the whole pipeline is hea
 | Repository | [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs), commit `6516ceb7fe` |
 | Licence | Apache-2.0 |
 | Verdict | **learn**: take the ideas, not the code |
-| Read | 7 %: 620 of 9074 KB of text, on 2026-12-31 |
+| Read | 11 %: 1040 of 9074 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -36,6 +36,20 @@ flowchart LR
   n17["Scene composition"]
   n18["VFX modules"]
   n19["VFX review"]
+  n20["Skill composer"]
+  n21["Presets"]
+  n22["Timing plan lint"]
+  n23["Fire slices"]
+  n24["Smoke puffs"]
+  n25["Shockwave"]
+  n26["Lightning"]
+  n27["Energy and vortex"]
+  n28["Wind"]
+  n29["Destruction"]
+  n30["Spirit"]
+  n31["Atmosphere"]
+  n32["Sound synth"]
+  n33["Browser pixel tests"]
   n0 -->|feeds| n2
   n1 -->|configures| n2
   n1 -->|configures| n16
@@ -58,6 +72,19 @@ flowchart LR
   n15 -->|checks| n14
   n18 -->|feeds| n19
   n17 -->|draws| n5
+  n21 -->|configures| n20
+  n22 -->|checks| n20
+  n20 -->|calls| n23
+  n20 -->|calls| n24
+  n20 -->|calls| n25
+  n20 -->|calls| n26
+  n20 -->|calls| n27
+  n20 -->|calls| n28
+  n20 -->|calls| n29
+  n20 -->|calls| n30
+  n20 -->|calls| n31
+  n20 -->|streams| n32
+  n33 -->|checks| n20
 ```
 
 - **Image intake**: Probes image, fits camera, extracts colour and material evidence (`forge/stage1_intake/solve_camera_pose.py`)
@@ -80,6 +107,20 @@ flowchart LR
 - **Scene composition**: Places objects from a solved camera (`forge/stage6_compose/placement.py`)
 - **VFX modules**: Deterministic weapon effects (`runtime/vfx/core.mjs`)
 - **VFX review**: Flash, visibility and residue measures (`forge/vfx/review.py`)
+- **Skill composer**: compiles a preset, orders layers, budgets, hit-stop, tiers (`runtime/vfx/weapon-skill.mjs`)
+- **Presets**: timed cue lists of seven skills (`runtime/vfx/presets.mjs`)
+- **Timing plan lint**: checks beats, stagger, peak cost (`forge/vfx/plan.py`)
+- **Fire slices**: view-facing noise slices and embers (`runtime/vfx/fire.mjs`)
+- **Smoke puffs**: instanced lit puffs, optional soft depth (`runtime/vfx/smoke.mjs`)
+- **Shockwave**: ground ring and dust (`runtime/vfx/shockwave.mjs`)
+- **Lightning**: bounded displaced ribbons and lamp (`runtime/vfx/lightning.mjs`)
+- **Energy and vortex**: ribbons, motes, lens card (`runtime/vfx/energy.mjs`)
+- **Wind**: ribbons plus instanced dust, petals, chips (`runtime/vfx/wind.mjs`)
+- **Destruction**: Voronoi floor, analytic rocks, trails (`runtime/vfx/destruction.mjs`)
+- **Spirit**: surface-sampled particles and shell (`runtime/vfx/spirit.mjs`)
+- **Atmosphere**: fog cards and shafts (`runtime/vfx/atmosphere.mjs`)
+- **Sound synth**: seeded layers into Web Audio (`runtime/vfx/sound.mjs`)
+- **Browser pixel tests**: contribution, scale, order, shader and audio checks (`tests/weapon-vfx-browser.mjs`)
 
 ## What we took from it
 
@@ -103,6 +144,13 @@ Order: bones parent-first with offset = joint − parent joint; keep pose pivots
 
 - Solves: Each wrong variant renders something plausible and deforms wrongly.
 - Check: Rotate one bone 90° and compare one vertex with the hand-computed position; at rest all vertices must match the unskinned mesh.
+
+### Lightning as bounded midpoint slopes, so a bolt never folds back
+
+Cut the path into segments of random length (0.55 to 1.45). Recurse on a split at 34 to 66 % of the range; add the push as a lateral slope to both halves, never along the axis; shrink amplitude by 0.84 per octave and weaken detail shorter than about 1.3 times the ribbon half-width. Soft-clamp slope with 0.72*tanh(s/0.72), limit the change between segments to 0.80, then subtract the length-weighted mean slope so the path ends on its target. 36 to 88 segments per trunk, 16 to 56 per twig. [`lightning.mjs:143`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/lightning.mjs#L143)
+
+- Solves: Plain midpoint displacement makes loops and crossed quads at high jitter.
+- Check: For many seeds and jitter values, every segment has positive progress along the axis and no turn exceeds 0.8 rad.
 
 ### Turntable gate: find background enclosed inside the figure, and fail if the mask did not segment
 
@@ -159,6 +207,118 @@ The scale hard gate (max error 0.08) read camelCase keys from a snake_case resul
 
 - Solves: Defaults turn typos into passing results.
 - Check: Break each gate's input on purpose and confirm the gate fails.
+
+### A strike is a timed leader, return and re-strikes, not a fade
+
+A dim leader grows for the first 22 % of the cue (glow 0.42*sin). The return stroke flashes at 1.34 and decays as exp(-15*dt); up to three re-strikes follow, each 0.14 to 0.23 of the duration after the last, weaker (0.84-0.13*n, decay 13) and on a new seeded path. The return front runs back up the channel in 0.018 of the duration. To hit at time T, start the cue at T - 0.22*duration. [`lightning.mjs:178`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/lightning.mjs#L178)
+
+- Solves: Gives anticipation and the stutter of real lightning from one clock.
+- Check: Plot brightness over time: one ramp, then up to four decaying spikes.
+
+### Fracture a ground disc with Voronoi cells that share every seam
+
+Put sites on jittered rings (a small inner ring of 5, then 2 to 4 rings, then an unused outer ring) and clip a square by each bisector. Weld junctions closer than 0.016 to 0.030 of the radius once for all cells, give a shared edge one kink so one slab bulges where the neighbour is chipped, then pull both sides back by the same miter (0.0021) for a kerf. If over the triangle budget, drop the slab with the fewest shared edges first. Budgets 232, 612 and 867 triangles. [`destruction.mjs:25`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/destruction.mjs#L25)
+
+- Solves: Independent random shards leave overlaps and holes and do not read as one broken floor.
+- Check: At time zero the slabs tile the disc with constant-width cracks.
+
+### Analytic debris that lands on its own lowest vertex
+
+No physics engine. Height is v0*t - 0.5*g*t^2 (g = 24 units) with up to two bounces at restitution 0.28; horizontal travel is start + reach*(1-exp(-drag*t)), drag 1.85 for hero rocks and 2.6 to 3.6 for others; big rocks are slower (divide by 1+0.72*mass). Each frame rotate the rock hull points and lift by the lowest one. Hero and medium rocks must come to rest at least 0.2*radius + 5*size away, so they do not hide the contact point. [`destruction.mjs:741`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/destruction.mjs#L741)
+
+- Solves: Bounding-sphere support leaves small rocks floating; free throws cover the hit.
+- Check: Seek to the end: every rock touches the floor and the contact point is visible from a 20 degree camera.
+
+### Hit-stop as a flat piece of the clock, invertible for seek
+
+Keep action time and host time apart. Each contact adds a hold: host = action + sum of earlier holds, and the inverse returns the contact time for every host time inside a hold. A direct seek to contact then shows the same frame as playback. Sounds triggered at contact are not delayed. Holds used: 0.032 to 0.12 s; the plan caps them at 0.25 s. [`weapon-skill.mjs:108`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/weapon-skill.mjs#L108)
+
+- Solves: Pausing by changing dt breaks replay, seek and audio sync.
+- Check: Pause before, inside and after a hold, resume, and compare position with the formula (error under 1e-6 s).
+
+### Admit effect layers by priority into one budget
+
+Draw layers in order of meaning: lightning, destruction, trail, wind, shockwave, spirit, fire, energy, particles, smoke, atmosphere, camera. After each, if particles, lights or debris exceed the tier, clear that whole layer. Tier caps in particles/lights/debris: mobile 2000/2/30, desktop 15000/4/150, cinematic 50000/8/500. These are resource limits, not frame rates. [`weapon-skill.mjs:11`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/weapon-skill.mjs#L11)
+
+- Solves: Stacked effects otherwise multiply cost, and the wrong layer (mist) survives over the hit.
+- Check: Run the heaviest preset on mobile and check the counters and that contact layers are still drawn.
+
+### Flame and explosion from a few view-facing slices of 3D noise
+
+Draw 4, 7 or 11 quads stacked in depth, turned to the camera around the fire axis, sharing domain-warped value noise; gain = 4.7/slices*intensity, alpha capped near 0.9. For a burst, age and heat come from distance to the blast point, not height, and the erosion grows with that distance, so tips tear and darken. A plume advects noise upward at 2.8 units/s. No textures. [`fire.mjs:71`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/fire.mjs#L71)
+
+- Solves: A card sprite fire looks flat; a ray march costs too much.
+- Check: Orbit the camera: no card edges, a solid hot base and torn tips.
+
+### Lint shader strings for undefined GLSL math
+
+GLSL leaves smoothstep undefined when the first edge is not below the second, and pow undefined for a negative base. A test parses each shader, evaluates both edges for 40 value sets of the names in them, and accepts a pow base only if it is nonnegative by form (abs, max(0.,..), noise, a constant). It first proves it catches five bad samples. [`vfx-wind.test.mjs:690`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-wind.test.mjs#L690)
+
+- Solves: Such code works on one GPU and gives black or garbage on another; agents write reversed smoothstep often.
+- Check: Add smoothstep(.12,-.30,x) to a shader and see the test fail.
+
+### No particle may vanish while still visible
+
+Sample the effect at 60 Hz, identify each piece by kind and seed, and fail if a piece with alpha over 0.2 (0.12 for dust) is missing in the next frame, or a large piece changes size by 1.2 times. When several cues share a budget, compute the shares also at the cue starts and ends within 0.15 s, so pieces to be dropped fade first. [`vfx-wind.test.mjs:64`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-wind.test.mjs#L64)
+
+- Solves: Live particle caps and pool overflow make debris pop out or shrink in one frame.
+- Check: Run it with more cues than pool slots.
+
+### Lit smoke puffs from one quad each
+
+Treat each puff as a sphere: thickness = sqrt(1-r^2), eroded by two warped noises (+1.52 coarse, +0.78 fine); alpha = 1-exp(-body*thickness*opacity*1.66). Normal from the quad position plus noise gives diffuse; one extra noise sample toward the lamp gives self-shadow exp(-k*density), k = 1.3+2.9*thickness. Outward speed is 1-exp(-k*t) (k 4.6 to 8.4), opacity falls as (1-age)^1.83, early puffs stretch along velocity. 38, 96 or 168 puffs. [`smoke.mjs:84`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/smoke.mjs#L84)
+
+- Solves: Flat alpha sprites read as cut-outs with no volume or light.
+- Check: Move the lamp: the lit side of the cloud moves.
+
+### Three.js keeps the first frame sort sphere of dynamic effect meshes
+
+A transparent mesh whose vertices are placed by code is sorted by its bounding sphere, computed once from whatever was drawn first. The same moment then blends differently after a seek. Set a fixed sphere (centre 0, infinite radius) on the geometry, keep frustumCulled false, and do not let a scene-wide computeBoundingSphere recompute it. [`wind.mjs:328`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/wind.mjs#L328)
+
+- Solves: Captures and replays stop matching for no visible reason.
+- Check: Visit the same five times in three orders and require identical pixels.
+
+### Prove each effect layer reaches the picture by hiding it
+
+At chosen times render with all effects, then hide one group of meshes and render again. Count pixels whose red+green differ by more than 16; require over 0.4 % of the frame for each layer on every tier. Collect shader console errors in the same run. [`weapon-vfx-browser.mjs:132`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/weapon-vfx-browser.mjs#L132)
+
+- Solves: A shader that fails to compile or a layer off screen passes every state test.
+- Check: Break one shader and the share goes to zero.
+
+### Render effects at parent scale 0.1, 1 and 10 and compare pixels
+
+Scale the effect parent and camera together. Each effect must cover over 0.2 % of the frame, and under 1 % of pixels may differ (threshold 24 levels, 2 for mist) between scale 1 and the other two. Shaders take scale from length(modelViewMatrix[0].xyz), and light intensity is multiplied by scale squared. [`vfx-host-browser.mjs:53`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-host-browser.mjs#L53)
+
+- Solves: Point sizes, soft fade distances, light reach and depth tests break silently when the game uses other units.
+- Check: The test is itself the check.
+
+### Check that the first play compiles no new host materials
+
+Count lit programs in renderer.info.programs after one render, then seek the whole action at 15 Hz and require the peak to stay equal. In the demo, wrap gl.linkProgram after prewarm and require zero links over later seeks, also after an automatic tier drop. [`vfx-host-browser.mjs:85`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-host-browser.mjs#L85)
+
+- Solves: Shader builds in the middle of a hit are the worst hitch.
+- Check: Count stays equal; link counter stays 0.
+
+### Determinism and leak checks for one effect
+
+Hash the pixels: direct seek equals stepped playback and equals a second instance with the same seed, differs with another seed and from no effect. The end frame and clear() equal the baseline, and GPU geometry and texture counts return to the values before creation. [`vfx-motion-browser.mjs:84`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-motion-browser.mjs#L84)
+
+- Solves: Catches hidden frame-to-frame state, residue and leaks.
+- Check: Run for each module in a headless browser (SwiftShader).
+
+### Test synthesized sound offline, including a small-speaker pass
+
+Render each preset in an OfflineAudioContext: peak between 0.025 and 0.95, onset of the heavy hit under 9 ms, peak under 45 ms, same seed gives the same hash, another seed does not. A second render goes through a 230 Hz high-pass to stand for a phone, and RMS is measured there. [`vfx-motion-browser.mjs:154`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-motion-browser.mjs#L154)
+
+- Solves: An agent cannot listen; these numbers catch clipping, late attack and bass-only hits.
+- Check: Read the metrics file and the WAV exports. No human listening is implied.
+
+### Lint a VFX timing plan before any rendering
+
+Beats in order: anticipation, commitment, contact, consequence, aftermath, each at least 1/30 s. Require a visible cue in the windup; on every tier a costed cue starting at contact or live across it; costed cues from contact spread over at least 1/30 s; final hit strength strictly above earlier ones; hit-stop from contact, at most 250 ms; peak cost by sweeping [start,end) intervals against the tier. [`plan.py:196`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/vfx/plan.py#L196)
+
+- Solves: Agents tend to fire everything on one frame with no windup.
+- Check: Feed a plan with all cues at one time: it must fail.
 
 ### Keep hair, decals and panels rigid; automatic weights give hair neck weight
 
@@ -230,6 +390,97 @@ Walk: duration 1.0-1.2 s, speed 0.40 body heights/s, foot contact 0.60 (double s
 - Solves: Gives an agent numbers instead of adjectives.
 - Check: Sample the clip and compare speed, contact share and loop error.
 
+### A cooling bolt breaks into pieces instead of fading
+
+Each vertex carries arc length. A noise of arc length (0.62 at frequency 3.1 plus 0.38 at 8.7) is compared with a decay uniform: live = 1-smoothstep(ion-0.16, ion+0.10, decay*0.92-0.10). The same value pinches width to 0.22, and weak parts move to the halo colour, because translucent white reads grey. Core edge 0.03 to 0.125 of half-width, corona exp(-36x^2), halo (1-x^2)^3.5*exp(-4x^2), additive. [`lightning.mjs:46`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/lightning.mjs#L46)
+
+- Solves: A uniform alpha fade looks like a decal being turned off.
+- Check: Freeze a late frame: the channel has gaps and thin segments.
+
+### Drop a quality tier from frame times, with hysteresis
+
+Count a slow sample at 25 ms or more; a sample at 19 ms or less removes 2, one in between removes 0.25. At 4, build the next lower tier, dispose the old one, and do not go back up during the action. Audio is not restarted. [`weapon-skill.mjs:279`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/weapon-skill.mjs#L279)
+
+- Solves: One long frame must not flip quality, and flipping back would pop.
+- Check: Force 45 ms frames and watch one drop; 20 ms frames must not drop.
+
+### Black-body ramp for fire, in linear light
+
+Colour from heat 0 to 1: linear (0.037,0.0016,0.00045) to (0.96,0.043,0.003) over 0.09 to 0.54, to (1,0.37,0.041) over 0.49 to 0.82, to (1,0.93,0.70) over 0.78 to 1.03, each with smoothstep. Below heat about 0.3 blend to dark soot. [`fire.mjs:49`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/fire.mjs#L49)
+
+- Solves: Orange-to-yellow lerps look like paint.
+- Check: Render a heat gradient and see dull red, orange, pale core.
+
+### Shockwave: fast ease-out front with a ragged speed, dust behind it
+
+Front travel = 0.04+0.91*(1-(1-t)^3.85); each direction has speed 0.79 + 0.23*noise(4d) + 0.14*noise(9d). The ground ring is a thin tip exp(-|gap|*224) torn by noise plus a wide wake behind it, alive only to t 0.17; dust puffs (24, 57, 96) sit inside the front, start up to 0.045 late and live to the end. [`shockwave.mjs:28`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/shockwave.mjs#L28)
+
+- Solves: A perfect expanding torus looks like a UI ripple.
+- Check: Top view: the front is jagged and dust trails it.
+
+### Build impact sounds from seeded noise, modes and sweeps
+
+Each hit is layers at offsets: a 41 ms transient, a mid body 9 to 10 ms later, a sub sweep (98 to 29 Hz) at 21 ms, stone contacts and debris later. Modes are damped sines at inharmonic ratios (485, 841, 1637, 2879 Hz); debris is 14 jittered grains under 75 ms. Each layer is normalised to a target peak, mixed, and passed through a soft knee at 0.53. Keep mid energy apart from the sub. Synthesis is sliced into 4 ms jobs. [`sound.mjs:31`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/sound.mjs#L31)
+
+- Solves: No audio files or licences, and the hit still reads on a phone.
+- Check: Spectrum and onset metrics of the previous claim.
+
+### Contact frame review: does the object survive its own effect
+
+For each beat capture beauty, clean (same pose and camera, effects, effect lights and post off) and a binary mask of the object. The reviewer compares an enlarged clean/beauty pair at contact and writes visible, where and evidence, bound to a hash of the capture. Measured flags include white over 18 % of the frame, black frame 98 %, end residue over 2 %. [`vfx-director.md:311`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/vfx-director.md#L311)
+
+- Solves: Glow and smoke that hide the weapon pass outline-style numbers.
+- Check: A stale or missing answer must block the pass.
+
+### Screen-space lens: copy the frame, and guard the foreground
+
+A black-hole or heat lens copies the default framebuffer in onBeforeRender and bends it. Traps: a render target cannot be copied this way (draw unbent); three.js may skip binding unit 0 and write into the depth texture, so select TEXTURE0 first; copyFramebufferToTexture swapped its arguments at r165; foreground objects are duplicated unless a depth prepass is checked in a 4x4 texel block. [`energy.mjs:177`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/energy.mjs#L177)
+
+- Solves: These give wrong pictures only on some versions or passes.
+- Check: Put a box in front of the lens and in an effect composer.
+
+### Soft smoke needs a separate opaque depth pass
+
+The fade reads a depth texture from an earlier opaque pass with the same camera, viewport and resolution. Sampling the depth attachment being drawn is framebuffer feedback. The reconstruction assumes normal WebGL depth; logarithmic or reverse depth is not supported, and a log depth buffer hides ground effects. [`smoke.md:35`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/vfx/smoke.md#L35)
+
+- Solves: Common first try gives black or missing smoke.
+- Check: Cross a wall with smoke: no hard line, no GL feedback warning.
+
+### Cap near-camera dust quads on mobile
+
+In the vertex shader limit a dust billboard half-size to max(0,-viewZ)*0.29/projection[0][0], so it cannot exceed a fixed share of the screen width. [`wind.mjs:159`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/wind.mjs#L159)
+
+- Solves: Puffs near the camera stack into several full-screen transparent layers.
+- Check: Fly the camera into the dust and watch fill cost.
+
+### Point sprites need the pixel ratio
+
+gl_PointSize is in device pixels. Multiply by renderer.getPixelRatio(), set it in onBeforeRender, and clamp (about 1 to 9 px). The test draws only the points at ratio 1 and 3 and requires coverage within 0.6 to 1.6 times. [`vfx-host-browser.mjs:108`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/tests/vfx-host-browser.mjs#L108)
+
+- Solves: Embers almost vanish on phones.
+- Check: Compare covered share at two ratios.
+
+### Take the camera shake off again after rendering
+
+Apply the kick in advance(), render, then restore before controls or raycasts read the camera. Commands between frames do not move the camera; reduced motion removes rotation and zoom. [`weapon-skill.mjs:307`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/weapon-skill.mjs#L307)
+
+- Solves: Orbit controls adopt the shaken pose and the camera drifts.
+- Check: After many hits the camera returns to the same matrix.
+
+### Fade ground cards by height above the floor
+
+For fog cards compute height above the anchor plane in cloud units and multiply alpha by smoothstep(0, 0.16 to 0.34, height). Add fixed screen grain of half a display step over alpha to stop banding in dark gradients. [`atmosphere.mjs:115`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/atmosphere.mjs#L115)
+
+- Solves: Billboard fog shows a straight line where the floor cuts it, without needing scene depth.
+- Check: Look at a low angle at the floor line.
+
+### Weapon trail: draw one clean swept run, not all history
+
+Sample base and tip at absolute past times. Break the run where the two end sweeps oppose, the blade turns more than 60 degrees between samples, or the sweep direction dot drops below 0.22; skip stills; keep the run nearest now that reaches 0.095 blade lengths, so a small recoil cannot erase the slash. [`weapon-trail.mjs:161`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/weapon-trail.mjs#L161)
+
+- Solves: Bow-tie quads and recoil wipe out the ribbon.
+- Check: Trail a thrust, a reversal and a recoil.
+
 ### Skinned meshes need frustumCulled=false or a bounds update in three.js
 
 The bounding sphere of a SkinnedMesh is computed at rest, so a limb swung outside it makes the whole mesh vanish at screen edges. The generator switches culling off for skinned meshes. [`generate_threejs_factory.py:2316`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage3_build/generate_threejs_factory.py#L2316)
@@ -267,7 +518,5 @@ glTF splits vertices at UV seams, so raw non-manifold counts inflate (43,462 aga
 
 ## What nobody has read
 
-- forge/stage0_route, most of stage1_intake and stage6_compose, forge/_shared: routing, journals and authority plumbing; budget
-- runtime/vfx wind, spirit, fire, energy, smoke, sound, shockwave, atmosphere, weapon-skill; most of destruction and lightning; forge/vfx/plan.py: effect shaders and presets; budget
-- grimoire/character head_construction, structure_decomposition, readiness/*, intake/*; most of docs/design and grimoire/review: prose guidance; budget
-- forge/textured render, sheet, deliver, jev_backend; tests: plumbing; tests only used to confirm limits
+- tests/vfx-host.test.mjs after line 200, tests/vfx-wind.test.mjs 476-546 partly, tests/vfx-polish*.mjs, tests/vfx-energy*.mjs, tests/vfx-matter*.mjs, tests/*-scene.mjs, forge/tests/test_vfx_director.py: unit and probe code; mostly unread
+- runtime/vfx/index.mjs, forge/vfx/brief.py, iterate.py, _io.py, export_catalogue.mjs: wiring and file handling

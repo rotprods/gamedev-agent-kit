@@ -6,10 +6,10 @@
  "why": "take the check-harness ideas and evidence gates, not the studio roles",
  "read": {
   "text_kb": 7011,
-  "read_kb": 495,
+  "read_kb": 867,
   "files": 771,
-  "opened": 68,
-  "whole": 41
+  "opened": 134,
+  "whole": 90
  },
  "date": "2026-12-31",
  "graph": {
@@ -97,6 +97,54 @@
     "label": "Studio tests",
     "does": "text-reading specs and rubric for skills",
     "file": "studio-tests/README.md"
+   },
+   {
+    "id": "bot-js",
+    "label": "bot.js (BOT.end, BOT.lose)",
+    "does": "plays the game by returning keys",
+    "file": ".claude/scripts/one-shot-run.sh"
+   },
+   {
+    "id": "run-script",
+    "label": "one-shot-run.sh",
+    "does": "injects driver and bot, sets seed, cap and limit",
+    "file": ".claude/scripts/one-shot-run.sh"
+   },
+   {
+    "id": "game-hook",
+    "label": "window.game",
+    "does": "step, state, scene, events",
+    "file": ".claude/scripts/one-shot-driver.js"
+   },
+   {
+    "id": "rows",
+    "label": "TSV rows",
+    "does": "loop, pressure, frametime, noexit, nonfinite",
+    "file": ".claude/scripts/one-shot-driver.js"
+   },
+   {
+    "id": "config",
+    "label": "config values with min, max, step",
+    "does": "all tunable numbers",
+    "file": ".claude/docs/templates/one-shot-lean/tune.js"
+   },
+   {
+    "id": "tune-panel",
+    "label": "tune.js panel",
+    "does": "live sliders, copies a block",
+    "file": ".claude/docs/templates/one-shot-lean/tune.js"
+   },
+   {
+    "id": "tune-writer",
+    "label": "one-shot-tune.sh",
+    "does": "checks and writes tuned values",
+    "file": ".claude/scripts/one-shot-tune.sh"
+   },
+   {
+    "id": "feel-log",
+    "label": "feel-log.md",
+    "does": "date, value change, the person's words",
+    "file": ".claude/scripts/one-shot-tune.sh"
    }
   ],
   "edges": [
@@ -183,6 +231,54 @@
     "to": "check",
     "rel": "calls",
     "why": "data or control flow"
+   },
+   {
+    "from": "run-script",
+    "to": "driver",
+    "rel": "configures",
+    "why": "query: seed, bot, cap"
+   },
+   {
+    "from": "bot-js",
+    "to": "driver",
+    "rel": "feeds",
+    "why": "keys per step"
+   },
+   {
+    "from": "driver",
+    "to": "game-hook",
+    "rel": "calls",
+    "why": "step(1)"
+   },
+   {
+    "from": "driver",
+    "to": "rows",
+    "rel": "streams",
+    "why": "measurements"
+   },
+   {
+    "from": "config",
+    "to": "tune-panel",
+    "rel": "feeds",
+    "why": "builds sliders"
+   },
+   {
+    "from": "tune-panel",
+    "to": "tune-writer",
+    "rel": "feeds",
+    "why": "pasted block"
+   },
+   {
+    "from": "tune-writer",
+    "to": "config",
+    "rel": "checks",
+    "why": "old value and range"
+   },
+   {
+    "from": "tune-writer",
+    "to": "feel-log",
+    "rel": "streams",
+    "why": "one line per change"
    }
   ]
  },
@@ -450,24 +546,288 @@
    "file": ".claude/agents/economy-designer.md",
    "line": 120,
    "value": 2
+  },
+  {
+   "title": "Two scripted players: one must win, one must lose",
+   "kind": "technique",
+   "text": "The game folder holds bot.js with window.BOT.end and window.BOT.lose. The check calls the bot once per fixed step (60 a second) with a frozen {scene, copy of state}; it returns the keys to hold, so it can play but never change the game. The run ends 300 steps after results or over, half a second after leaving it, or at a 600 s cap, and a throwing bot is its own result row. The repository ships no bot: the builder writes it per game.",
+   "why": "Proves that both endings can be reached through the real controls.",
+   "how_to_check": "Run BOT.end and BOT.lose; each must report an end row with the expected scene. A missing bot is 'not assessed', never a pass.",
+   "engines": "web; any engine with a step function",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 559,
+   "value": 4
+  },
+  {
+   "title": "Pity timers raise the real drop rate above the table",
+   "kind": "trap",
+   "text": "The economy template lists 12% rare with a 10-drop pity and 3% legendary with a 30-drop pity beside rates that sum to 100%. With independent pity counters the mean number of draws is (1-(1-p)^N)/p, so the effective rates are about 16.6% and 5.0%, not 12% and 3%. About 41% of legendaries come from the pity (0.97^29). Tune with the effective rate, or solve for a lower base rate.",
+   "why": "An economy balanced on the written rate hands out far more rare items than planned.",
+   "how_to_check": "Simulate 100,000 draws with the pity and compare the observed rate with the design target. The figures here are computed from the formula, not simulated.",
+   "engines": "all",
+   "file": ".claude/docs/templates/economy-model.md",
+   "line": 90,
+   "value": 4
+  },
+  {
+   "title": "A tuned value is only valid against the value it replaced",
+   "kind": "technique",
+   "text": "The tweak panel builds a slider for every config entry with value, min, max and step, and buttons for every word entry with options. A value saved in localStorage is stored as {value, was}; it is applied only while the config still holds 'was' and the value still fits, otherwise it is dropped. Save also copies a text block of 'key old → new' lines. The panel works only on file: or localhost, is left out of shared builds and hides its hint under automation.",
+   "why": "Stale browser tuning silently overriding an edited config file.",
+   "how_to_check": "Save a value, change the same key in the config, reload: the file's value must win.",
+   "engines": "web; same idea for any live tuning tool",
+   "file": ".claude/docs/templates/one-shot-lean/tune.js",
+   "line": 45,
+   "value": 4
+  },
+  {
+   "title": "A script writes tuned values back and refuses the unsafe ones",
+   "kind": "process",
+   "text": "The pasted block is applied by a script, one row per line: set, same, moved (the file no longer holds the old value), out_of_range, unknown, unreadable, bad_line, other_game. It writes only the number, keeps the comment and line ends, refuses a block from another game, and logs date, key, old, new and the person's words. Widening min or max happens only when the person asks.",
+   "why": "An agent that retypes tuning numbers by hand can miss one, overwrite a newer value or leave the range.",
+   "how_to_check": "Feed a block with one stale, one out-of-range and one good line: only the good one changes.",
+   "engines": "all",
+   "file": ".claude/scripts/one-shot-tune.sh",
+   "line": 178,
+   "value": 3
+  },
+  {
+   "title": "Live sliders must give the keyboard back to the game",
+   "kind": "trap",
+   "text": "A focused range slider takes the arrow keys. The panel blurs the slider on pointerup and each option button after its click, stops keydown from leaving the panel, and listens for its toggle key on the capture phase so it runs before the game's handlers. Slider values are rounded to the number of decimals of the step.",
+   "why": "After one drag the character no longer moves, or the sliders move instead.",
+   "how_to_check": "Drag a slider, then press an arrow: the game must react and the value must stay.",
+   "engines": "web",
+   "file": ".claude/docs/templates/one-shot-lean/tune.js",
+   "line": 121,
+   "value": 2
+  },
+  {
+   "title": "Prove every level or board can be cleared",
+   "kind": "check",
+   "text": "Three proofs by genre. Made levels: a level is saved only after its maker plays it to the goal. Physics puzzles, which no solver can search: fixed time step and a recorded input clear kept per level. Logic puzzles: a solver shows the board is solvable by reasoning from the first move, with a safe first click and no guess. Generated runner chunks must each be passable at the current speed.",
+   "why": "Unwinnable content that only a player discovers.",
+   "how_to_check": "Replay each recorded clear in CI; run the solver over many seeds and fail on any unsolved board.",
+   "engines": "all",
+   "file": ".claude/genres/chipsets/physics-puzzle.md",
+   "line": 4,
+   "value": 4
+  },
+  {
+   "title": "Judge a physics shot only when everything is at rest",
+   "kind": "technique",
+   "text": "Run physics on a fixed step, never the frame rate, so the same shot gives the same result. Judge only after all bodies have come to rest; a wobbling tower can still fall. Keep a recorded clear for each level.",
+   "why": "False misses, and a puzzle that cannot be solved twice.",
+   "how_to_check": "Run the recorded shot at two different frame rates and compare the final state.",
+   "engines": "all engines with physics",
+   "file": ".claude/genres/chipsets/physics-puzzle.md",
+   "line": 15,
+   "value": 3
+  },
+  {
+   "title": "Count the steps of the core loop from the game itself",
+   "kind": "check",
+   "text": "The game logs loop events of kind act, result and reward, and keeps state.beat (show, try, test). The check reports how often each happened, the step of the first reward, acts after it (repeat), deaths, restarts, acts inside the try beat, and whether each ending had something gained.",
+   "why": "A build that renders and takes input but never rewards, never repeats or cannot restart.",
+   "how_to_check": "A bot run must show act, result and reward above 0 and a restart after a loss.",
+   "engines": "web; any engine that can log events",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 609,
+   "value": 3
+  },
+  {
+   "title": "End screen with no exit, failure with no recovery",
+   "kind": "check",
+   "text": "Two rows cost a few lines. noexit: an end scene was reached and never left during the extra steps. norecover: the game set state.staged while showing a planned failure and the run ended with it still set. Both are skipped after a crash.",
+   "why": "Soft locks after winning, dying or a scripted setback.",
+   "how_to_check": "Plant a results screen that ignores input; the row must appear.",
+   "engines": "all",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 702,
+   "value": 3
+  },
+  {
+   "title": "Scan the live state for NaN and Infinity",
+   "kind": "check",
+   "text": "Every 60 steps and at the end, walk the game state to depth 4 and the first 200 keys of each object, and report each path holding a non-finite number once.",
+   "why": "A NaN in a position or timer spreads quietly and shows later as a vanished object or a dead control.",
+   "how_to_check": "Set one value to 0/0 in a test build; the path must be named.",
+   "engines": "all",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 544,
+   "value": 3
+  },
+  {
+   "title": "Headless resize wipes the canvas before the picture",
+   "kind": "trap",
+   "text": "Headless Chrome can set the window to its final size just before taking the screenshot. A game that resizes its canvas on that event has then cleared it. The driver draws and measures the frame again on every resize and keeps the last measurement.",
+   "why": "Black or empty screenshots from a game that works.",
+   "how_to_check": "Fire a resize just before capture and compare with the earlier frame.",
+   "engines": "web",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 717,
+   "value": 3
+  },
+  {
+   "title": "Changing digits need one width",
+   "kind": "check",
+   "text": "For each font that draws a digit, measure '0' to '9' with measureText. A spread under 0.01 px is tabular; anything more is proportional.",
+   "why": "Scores and timers that jitter as they count.",
+   "how_to_check": "Read the digits row for every HUD font.",
+   "engines": "web; HUDs in any engine",
+   "file": ".claude/scripts/one-shot-driver.js",
+   "line": 590,
+   "value": 2
+  },
+  {
+   "title": "Answer \"too easy\" with a rule, then with numbers",
+   "kind": "process",
+   "text": "When the complaint is that the game is too easy or every part is the same, add at least one rule that raises pressure or gives a new choice (an escalating threat, a chase, a new hazard or tool), and only then move numbers. Plain tuning goes into config values, never into game code.",
+   "why": "Raising health and damage makes the same play longer, not harder or more varied.",
+   "how_to_check": "The change list for such a note names a new rule, not only values.",
+   "engines": "all",
+   "file": ".claude/skills/prototype/references/one-shot-4-change.md",
+   "line": 69,
+   "value": 3
+  },
+  {
+   "title": "Balance verdict is healthy only if every value had a target",
+   "kind": "check",
+   "text": "Each data value is compared with its target (a registry value or a design range). A value with no target is listed as 'no stated range, not judged' and the verdict is NOT ASSESSED, not HEALTHY. A range is never inferred from the data itself. A registry value beats a stale range in a design doc. The spec is a text test; the skill was not run.",
+   "why": "An agent invents a plausible range and passes its own numbers.",
+   "how_to_check": "Add an orphan stat to a fixture: the verdict must not be HEALTHY.",
+   "engines": "all",
+   "file": "studio-tests/skills/analysis/balance-check.md",
+   "line": 213,
+   "value": 3
+  },
+  {
+   "title": "Starting economy targets are placeholders, not results",
+   "kind": "number",
+   "text": "The template proposes a sink-to-source ratio of 0.7 to 0.9, wealth Gini under 0.4 with a warning above 0.5, and under 5% of players at the currency cap with a warning above 10%. All are bracketed defaults with no data behind them; its simulation section is empty.",
+   "why": "Gives a first band to measure a simulated economy against.",
+   "how_to_check": "Simulate play sessions and report the three figures.",
+   "engines": "all",
+   "file": ".claude/docs/templates/economy-model.md",
+   "line": 60,
+   "value": 2
+  },
+  {
+   "title": "Depth-lane brawlers need line-up help",
+   "kind": "trap",
+   "text": "In a side view with a strip of depth, a swing can look like a hit and miss because the fighter stands a little higher or lower. Attacks should nudge the attacker into line with the enemy they face.",
+   "why": "The old complaint of the genre: hits that visibly connect and do nothing.",
+   "how_to_check": "Offset the target by half the depth tolerance and attack; it must connect.",
+   "engines": "2.5D games",
+   "file": ".claude/genres/chipsets/beat-em-up.md",
+   "line": 26,
+   "value": 3
+  },
+  {
+   "title": "Hit areas smaller than the sprite, pickup areas larger",
+   "kind": "technique",
+   "text": "Put the player's hit area a little inside the sprite and the catch area for pickups a little outside it. Bullet games shrink it to a small core and draw enemy shots over every effect; each pattern leaves a way through and no spot is safe from all patterns.",
+   "why": "A near miss looks like one, and a grab that looks like a grab counts.",
+   "how_to_check": "Draw the hit shapes over a capture.",
+   "engines": "2D and 3D action",
+   "file": ".claude/genres/chipsets/arcade-classic.md",
+   "line": 27,
+   "value": 2
+  },
+  {
+   "title": "Shown odds and softened misses contradict each other",
+   "kind": "trap",
+   "text": "The tactics sheet asks that the shown hit chance is the real one and also that a run of misses is softened. Softening changes the real probability after a miss. Either show the adjusted chance for the next roll or say that the number is the base chance.",
+   "why": "Players, and tests, find a hit rate that differs from the screen.",
+   "how_to_check": "Roll many attacks at a shown 50% and compare, split by the previous result.",
+   "engines": "turn-based games",
+   "file": ".claude/genres/chipsets/tactical-rpg.md",
+   "line": 11,
+   "value": 2
+  },
+  {
+   "title": "A bot partner or rival needs written limits",
+   "kind": "principle",
+   "text": "Rivals react after a human delay, miss sometimes and never see through walls. A co-op partner never gets the player caught, never blocks a door and revives them. The sheets give no delay or accuracy numbers.",
+   "why": "Perfect or clumsy bots make one-player modes feel unfair.",
+   "how_to_check": "Log the bot's reaction times and line-of-sight checks in a bot run.",
+   "engines": "all",
+   "file": ".claude/genres/chipsets/co-op.md",
+   "line": 11,
+   "value": 2
+  },
+  {
+   "title": "A # comment breaks a .gdextension file",
+   "kind": "trap",
+   "text": "A .gdextension file uses Godot's ConfigFile format, where only ';' starts a comment. A '#' after a value becomes part of the next key, swallows the [libraries] header, and the extension fails to load. Also: an extension built for a later 4.x does not load in an earlier one.",
+   "why": "A silent native-library load failure from an innocent comment.",
+   "how_to_check": "Lint .gdextension files for '#'.",
+   "engines": "Godot 4",
+   "file": ".claude/agents/godot-gdextension-specialist.md",
+   "line": 250,
+   "value": 3
+  },
+  {
+   "title": "Rules for hand-editing Godot scene files",
+   "kind": "process",
+   "text": "Never change format=, never reuse an ext_resource or sub_resource id, drop unique_id= when copying a node (4.6+), never invent a uid://, never hand-edit TileMapLayer or GridMap data, commit and move .uid files with their script. Then run godot --headless --path . --import and open the scene once.",
+   "why": "A broken hand edit can drop references with no error.",
+   "how_to_check": "A script can check duplicate ids and orphan .uid files, then run the headless import.",
+   "engines": "Godot 4",
+   "file": ".claude/agents/godot-gdscript-specialist.md",
+   "line": 261,
+   "value": 3
+  },
+  {
+   "title": "Do not edit Unity YAML while an editor may be open",
+   "kind": "trap",
+   "text": "With the Editor reachable (open, or through its command line or MCP tools), change scenes and prefabs through it: its next save can overwrite a file edit. If unsure, treat it as reachable. With none, keep every fileID and guid, never invent a GUID or touch .meta files, and open the scene afterwards.",
+   "why": "Edits that vanish or conflict, and broken references.",
+   "how_to_check": "After an edit, open the scene and check for missing references.",
+   "engines": "Unity",
+   "file": ".claude/agents/unity-specialist.md",
+   "line": 106,
+   "value": 2
+  },
+  {
+   "title": "Unreal GAS tags match only their own parents",
+   "kind": "trap",
+   "text": "Applying 'Stunned' and checking 'Status.Stunned' are two different tags; hierarchical matching only matches a tag to its parents. Apply and query the same full tag. A stacking rule governs one effect only: several effects pushing an attribute out of range must be clamped in the AttributeSet.",
+   "why": "A stun or buff that applies and is never detected.",
+   "how_to_check": "Grep applied and queried tag names and compare the full strings.",
+   "engines": "Unreal",
+   "file": ".claude/agents/ue-gas-specialist.md",
+   "line": 127,
+   "value": 2
+  },
+  {
+   "title": "Per-pass frame budget as a first split",
+   "kind": "number",
+   "text": "At 60 frames per second the agents propose: opaque geometry 4-6 ms, shadows 2-3, transparency and particles 1-2, post 1-2, UI under 1 to 2; draw calls under 2000 on PC and 500 on mobile; variants under 500 per shader. These are unsourced starting targets.",
+   "why": "Gives each pass a number to be judged against before profiling exists.",
+   "how_to_check": "Compare with a GPU profile on the target machine.",
+   "engines": "Unity, Godot, any",
+   "file": ".claude/agents/unity-shader-specialist.md",
+   "line": 146,
+   "value": 1
   }
  ],
  "not_read": [
   {
-   "what": "most of the 69 genre chipsets",
-   "why": "same form; 21 read"
+   "what": "genre sheets mmo, party-game, cozy-cleanup, skate-and-surf, sailing, pet-raising, hidden-object; parts of puzzle-platformer, co-op, sandbox, parkour",
+   "why": "same form, low yield"
   },
   {
-   "what": ".claude/docs (templates, effects-map, config docs), docs/, UPGRADING, CHANGELOG",
-   "why": "process and reference text"
+   "what": ".claude/docs/effects-map.md (beyond its head), other docs, UPGRADING, yaml-helper and config scripts",
+   "why": "settings documentation and plumbing"
   },
   {
-   "what": "most SKILL.md files, engine-specialist agents, studio-tests specs",
-   "why": "same pattern; samples read"
+   "what": "agents: live-ops, lead, engine, gameplay, ui, tools, ux, accessibility, sound, prototyper; tails of godot-specialist and godot-shader",
+   "why": "outside budget"
   },
   {
-   "what": "yaml-helper.sh, session hooks, config, test-scaffold and registry scripts; bot-player and tune.js templates",
-   "why": "plumbing, or outside the budget"
+   "what": "most studio-tests specs, team-* and process skills, prototype references 1-9 and card files",
+   "why": "process text"
   }
  ]
 }
