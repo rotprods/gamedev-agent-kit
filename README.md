@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->28<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->102<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->105<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin that models real places in Blender at 1:1: cities, large buildings and their rooms, natural places, and monuments |
 | [Game studio](plugins/game-studio) | a plugin with seven workflows: run the project, polish the picture, photo to asset, streets, plants, sound and film |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |

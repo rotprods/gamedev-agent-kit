@@ -22,7 +22,8 @@
 - `game-studio`: an agent used four of the seven skills for the first time, on a 40 m street with a tree and sounds. What it had to guess is now
   written: which programs check a street, the ratio of sun to sky without a photo, old stone paving, limits for far trees, and what to do
   with no game yet.
-- A lesson: check between the angles that a thing was made for.
+- Four lessons: check between the angles that a thing was made for, do not leave two faces in one plane, keep the whole name when you match
+  by name, and let somebody use a skill once before you call it reviewed.
 
 ## 0.7.0 (2026-12-31)
 
