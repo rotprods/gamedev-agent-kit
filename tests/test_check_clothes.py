@@ -104,6 +104,72 @@ def test_skin_through_the_garment_is_counted_and_placed(tmp_path):
     assert code == 1 and "through" in out and "bone upper" in out, out
 
 
+THIN = """
+import bmesh
+for ob in (body, shirt):
+    for v in ob.data.vertices:
+        v.co.x *= 0.4; v.co.y *= 0.4
+def cut(ob, test):
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if test(v.co)], context="VERTS")
+    bm.to_mesh(ob.data); bm.free()
+cut(shirt, lambda co: co.y > 0.001)
+"""
+
+
+@pytest.mark.parametrize("take", ["mask(", "cut(body, "])
+def test_cloth_seen_through_an_opening_is_on_the_other_side(tmp_path, take):
+    """An eye socket, or skin hidden on the back: the ray leaves the body and meets a scarf."""
+    code, out = check(make(tmp_path, THIN + take + "lambda co: co.y < -0.02 and 0.3 < co.z < 0.7)"))
+    assert "skin through" not in out, out
+
+
+def test_every_place_with_skin_through_is_named(tmp_path):
+    bulge = "for v in body.data.vertices:\n    x = v.co.x\n"
+    bulge += "    if (abs(v.co.z - 0.7) < 0.03 and x > 0.08) or (abs(v.co.z - 0.3) < 0.03 and x < -0.08):\n"
+    bulge += "        v.co.x *= 1.3"
+    code, out = check(make(tmp_path, bulge))
+    assert code == 1 and "upper " in out and "lower " in out, out
+
+
+def test_skin_of_an_open_group_is_not_judged(tmp_path):
+    bulge = "g = body.vertex_groups.new(name='ankle')\nfor v in body.data.vertices:\n"
+    bulge += "    if abs(v.co.z - 0.65) < 0.03 and v.co.x > 0.08:\n        v.co.x += 0.03\n"
+    bulge += "    if abs(v.co.z - 0.65) < 0.06:\n        g.add([v.index], 1, 'REPLACE')"
+    path = make(tmp_path, bulge)
+    assert check(path)[0] == 1
+    code, out = check(path, "--open-group", "ankle")
+    assert code == 0, out
+
+
+def test_hidden_skin_of_an_open_group_is_no_hole(tmp_path):
+    more = "g = body.vertex_groups.new(name='neck')\n"
+    more += "g.add([v.index for v in body.data.vertices if v.co.z > 0.7], 1, 'REPLACE')\n"
+    path = make(tmp_path, more + "mask(lambda co: 0.5 < co.z < 0.9)")
+    assert check(path)[0] == 1
+    code, out = check(path, "--open-group", "neck")
+    assert code == 0, out
+
+
+def test_one_garment_may_stand_off_more_than_the_others(tmp_path):
+    more = "skirt = tube('Skirt', 0.25, 0.1, 0.15, False); bind(skirt)"
+    names = ("--body", "Body", "--garment", "Shirt", "Skirt")
+    path = make(tmp_path, more)
+    assert check(path, names=names)[0] == 1
+    code, out = check(path, "--max-gap", "0.08", "Skirt=0.25", names=names)
+    assert code == 0, out
+    code, out = check(path, "--max-gap", "0.01", "Skirt=0.25", names=names)
+    assert code == 1 and "Shirt too far" in out and "Skirt too far" not in out, out
+    assert check(path, "--max-gap", "Coat=0.25", names=names)[0] == 2
+
+
+def test_a_rigid_garment_keeps_its_own_bone(tmp_path):
+    path = make(tmp_path, weights="bind(shirt, lambda v: {'far': 1})")
+    assert "does not use" in check(path)[1]
+    code, out = check(path, "--rigid", "Shirt")
+    assert code == 0 and "does not use" not in out, out
+
+
 def test_a_garment_that_does_not_follow_the_bend(tmp_path):
     code, out = check(make(tmp_path, weights="bind(shirt, lambda v: {'lower': 1})"), poses=BEND)
     assert code == 1, out

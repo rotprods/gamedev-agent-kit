@@ -64,13 +64,15 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [ ] The skill `model-monument`, with a second monument from start to end, and its `horizon.py solve` with a real photo.
 - [ ] The water guide with steep waves, or in another engine.
 - [ ] The space between islands of a UV map, and normals on large flat faces. They are ideas: no code checks them.
-- [ ] The five subagents of `.claude/agents` and the [chains of work](docs/guides/chains-of-work.md), in a real project.
+- [ ] The five subagents of `.claude/agents` and the [chains of work](docs/guides/chains-of-work.md), in a real project. Two of the five, the
+  visual judge and the geometry auditor, were used on pieces made for the test.
 - [ ] The skills `playtest-probe`, `make-a-game-person` and `game-audio-check`, on a real game. The first two were compared in
   writing only.
-- [ ] The guides that come from reading source code: foliage, streets, light, performance, people, sound. Each says what
-  nobody has run.
+- [ ] The guides that come from reading source code: foliage, streets, light, performance, people, sound. One house front,
+  one grass slope, one car and one walking person were made with them in Blender. Each guide says what nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
-- [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion and `check_captures.py` on captures of a real game.
+- [ ] `check_clothes.py` on the characters of a real project (one invented person was checked), `check_motion.py` on captured motion and
+  `check_captures.py` on captures of a real game.
 - [ ] The other five skills of `game-studio` against an agent without them, and all seven in a real game. Each was used once, on something
   invented for the test.
 - [ ] `drive_game.cjs` on a commercial game, `check_grain.py` on the textures of a real project and `check_streets.py` on a whole city.

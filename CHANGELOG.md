@@ -14,6 +14,12 @@
   and how much dust shows from far away.
 - The subagents `blind-visual-judge` and `geometry-auditor` were used in real work for the first time. The auditor found a wrong width that we had
   planted. The judge saw faults that the numbers had passed. What was unclear in their instructions is corrected.
+- "Clothes and rigs", "Walking and crowds": an invented woman with a blouse, a skirt, a scarf and shoes was dressed and made to walk. Six
+  statements were wrong, such as measuring the slide at the ankle. New: a walk made by script whose sole drifts 1.5 mm.
+- `check_clothes.py` no longer sees cloth through eye sockets and open shoes: about 230 false points on that woman are now 19 or fewer. It counts
+  the places by bone, takes a limit for each garment (`--max-gap 0.08 Skirt=0.25`) and knows stiff garments (`--rigid`).
+- `check_motion.py` follows a foot over the seam of a loop, and `--ground-speed` finds a ground that moves at another speed than the feet.
+- Two lessons: print every place that a check reports, and make one thing by following a guide before you trust it.
 - `check_grain.py --smooth` is for clean paint and gloss plastic, which are flat on purpose.
 
 ## 0.8.0 (2026-12-31)

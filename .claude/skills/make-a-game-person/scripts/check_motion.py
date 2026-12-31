@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find sliding feet, broken loops and machine-like camera shake in motion data. Needs numpy.
 
-  check_motion.py clip walk.json [--loop] [--in-place]
+  check_motion.py clip walk.json [--loop] [--in-place [--ground-speed 1.2]]
   check_motion.py camera handheld.json
 
 clip reads {"fps": 30, "up": "z", "unit": "m", "joints": {name: [[x, y, z], ...]},
@@ -10,6 +10,10 @@ clip reads {"fps": 30, "up": "z", "unit": "m", "joints": {name: [[x, y, z], ...]
 per foot), "ground" (default 0), "contact" ({foot: [true, false, ...]}), "loop": true.
 camera reads {"fps": 30, "position": [[x, y, z], ...], "rotation": [[rx, ry, rz], ...]}; one of
 the two lists is enough. It wants a path that should look held by hand.
+
+Name the toe joints as "feet". In a right walk the heel rises while the toe stands, so an ankle
+drifts 3 to 5 cm. --in-place takes the speed of the ground from the feet, so it cannot see a
+ground that is drawn too fast: give --ground-speed too.
 
 Not checked: rotations of bones, knee direction, feet on stairs or slopes (the ground is flat),
 contact with objects, turning loops (only travel is removed at the seam). Without "contact", a
@@ -125,9 +129,13 @@ def runs(mask):
     return list(zip(edges[::2], edges[1::2], strict=True))
 
 
+def over_the_seam(mask, p, travel):
+    """Mask and path of a loop played twice, so that a contact that crosses the seam is whole."""
+    return np.r_[mask, mask], np.concatenate([p, p + travel])
+
+
 def check_feet(o, fps, joints, feet, root, height, contact, ground, bad, notes):
     frames = len(joints[root])
-    time = np.arange(frames) / fps
     speed = np.linalg.norm(np.gradient(joints[root][:, :2], 1 / fps, axis=0), axis=1)
     masks = {}
     for f in feet:
@@ -161,6 +169,12 @@ def check_feet(o, fps, joints, feet, root, height, contact, ground, bad, notes):
         return
     common = np.median(planted, axis=0)
     belt = common if o.in_place else np.zeros(2)
+    if o.ground_speed is not None:
+        need(np.linalg.norm(common) > 0.05, "the feet do not move, so the ground has no direction")
+        belt = common / np.linalg.norm(common) * o.ground_speed
+    loop = o.loop or o.said_loop
+    ends = pose_ends(joints, root)
+    cycle = frames - 1 if ends else frames
     body = np.linalg.norm(belt) if o.in_place else np.median(speed)
     if o.in_place:
         notes.append(f"in place: the ground moves at {body:.2f} m/s")
@@ -169,9 +183,14 @@ def check_feet(o, fps, joints, feet, root, height, contact, ground, bad, notes):
                 masks[f] &= step[f] @ belt > 0
     for f in feet:
         spans = [(a, b) for a, b in runs(masks[f]) if b - a >= max(3, round(0.1 * fps))]
-        drift = [0.0]
-        for a, b in spans:
-            rest = joints[f][a:b, :2] - np.outer(time[a:b], belt)
+        drift, path, judged = [0.0], joints[f][:, :2], spans
+        if loop and not masks[f].all():
+            p = joints[root][:, :2]
+            travel = p[-1] - p[0] if ends else (p[-1] - p[0]) * frames / (frames - 1)
+            twice, path = over_the_seam(masks[f][:cycle], path[:cycle], travel)
+            judged = [(a, b) for a, b in runs(twice) if b - a >= max(3, round(0.1 * fps))]
+        for a, b in judged:
+            rest = path[a:b] - np.outer(np.arange(a, b) / fps, belt)
             drift.append(float(np.linalg.norm(np.ptp(rest, axis=0))))
         inside = np.zeros(frames, bool)
         for a, b in spans:
@@ -192,10 +211,18 @@ def check_feet(o, fps, joints, feet, root, height, contact, ground, bad, notes):
                 hint = "; if the clip runs on the spot, use --in-place"
             if not contact and height and height[f] < 0.04:
                 hint += '; this joint is low in the swing too: give "contact"'
+            if contact:
+                hint += "; if this is an ankle, name the toe joint: the heel rises first"
             bad.append(
                 f"{f} slides {max(drift) * 100:.1f} cm while planted "
                 f"({share:.0%} of the body speed){hint}"
             )
+
+
+def pose_ends(joints, root):
+    """Whether the last frame repeats the first, apart from the travel."""
+    flat = joints[root] * [1, 1, 0]
+    return max(np.linalg.norm((p - flat)[-1] - (p - flat)[0]) for p in joints.values()) < 0.005
 
 
 def check_seam(o, fps, joints, root, bad):
@@ -232,6 +259,8 @@ def check_seam(o, fps, joints, root, bad):
 def check_clip(o):
     d, joints, bones, feet, root, height, contact, ground = load_clip(o.file)
     fps, bad, notes = d["fps"], [], []
+    o.said_loop = d.get("loop") is True
+    need(o.ground_speed is None or o.in_place, "--ground-speed needs --in-place")
     names = list(joints)
     pose = np.stack([joints[n] for n in names], 1)
     flat = np.c_[joints[root][:, :2], np.zeros(len(pose))][:, None]
@@ -265,7 +294,7 @@ def check_clip(o):
         check_feet(o, fps, joints, feet, root, height, contact, ground, bad, notes)
     else:
         notes.append("feet: NOT CHECKED (none named)")
-    if o.loop or d.get("loop") is True:
+    if o.loop or o.said_loop:
         check_seam(o, fps, joints, root, bad)
     return bad, notes
 
@@ -368,6 +397,7 @@ def main(argv=None):
     p.add_argument("file")
     p.add_argument("--loop", action="store_true", help="the clip is played again and again")
     p.add_argument("--in-place", action="store_true", help="the root stays and the ground moves")
+    p.add_argument("--ground-speed", type=limit, help="m/s of the ground as it is drawn")
     p.add_argument("--slide", type=limit, default=0.02, help="m of drift per contact")
     p.add_argument("--ground", type=limit, default=0.02, help="m under or over the ground")
     p.add_argument("--bone", type=limit, default=0.002, help="m of change in bone length")

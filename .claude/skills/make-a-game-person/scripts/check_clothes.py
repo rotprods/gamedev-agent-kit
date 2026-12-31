@@ -2,6 +2,8 @@
 
   python check_clothes.py person.blend --body Body --garment Shirt Trousers \\
     --poses poses.json --frames 1 20 --action Walk
+  python check_clothes.py person.blend --body Body --garment Shirt Skirt Shoes --rigid Shoes \\
+    --max-gap 0.08 Skirt=0.25 --open-group ankle eyes
   blender -b --factory-startup -P check_clothes.py -- person.blend --body Body --garment Shirt
 
 poses.json turns named bones, in degrees XYZ in the bone's own axes, from the rest pose:
@@ -14,8 +16,9 @@ layer or body part less than 3 cm above it; a poke smaller than the spacing of t
 or deeper than 10 cm; a hole seen only at more than 40 degrees from the skin normal; a hole in
 the middle of skin that was deleted for good (its cut edge is checked, the inside only when a
 Mask modifier hides it); cloth simulation, drivers that need Python, or what an engine does with
-the export. Openings that are in the mesh itself (eyes, mouth, a separate head) count as holes
-when the mesh has deleted skin and no mask: name their vertex group with --open-group.
+the export. On a real person the skin at a neckline, inside a shoe or round an eye can be reported
+rightly by the rules and wrongly by the eye: look at a render of each place that is named, then give
+its vertex group with --open-group. Its skin is not judged, and its edges are no holes.
 
 Exit code: 0 no fault, 1 faults, 2 wrong use or the file cannot be checked.
 """
@@ -24,6 +27,7 @@ import argparse
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 import bpy  # isort: skip  (mathutils exists only after this)
@@ -104,18 +108,24 @@ def hit(trees, start, direction, far):
     return best
 
 
-def through(skin, cloth):
+def through(skin, full, cloth, is_open):
     """Points of the visible skin that have a garment just under them and nothing above."""
     faces = welded(skin, skin.faces)
     face_n = normals_of(skin.co, faces)
     vert_n = np.zeros_like(skin.co)
     for f, n in zip(faces, face_n, strict=True):
         vert_n[f] += n
-    points = [(skin.co[i], vert_n[i], True) for i in sorted({i for f in faces for i in f})]
-    points += [(skin.co[f].mean(axis=0), n, False) for f, n in zip(faces, face_n, strict=True)]
+    left_out = {i for i in range(len(skin.co)) if is_open(skin, i)}
+    points = [
+        (skin.co[i], vert_n[i], True) for i in sorted({i for f in faces for i in f} - left_out)
+    ]
+    for f, n in zip(faces, face_n, strict=True):
+        if not left_out.intersection(f):
+            points.append((skin.co[f].mean(axis=0), n, False))
     for a, b in boundary(faces)[1]:
-        points.append(((skin.co[a] + skin.co[b]) / 2, vert_n[a] + vert_n[b], False))
-    body, found = skin.tree(), []
+        if not left_out.intersection((a, b)):
+            points.append(((skin.co[a] + skin.co[b]) / 2, vert_n[a] + vert_n[b], False))
+    body, whole, found = skin.tree(), full.tree(), []
     for p, n, is_vertex in points:
         p, n = Vector(p), Vector(n).normalized()
         depth, normal = hit(cloth, p - n * TOL, -n, DEPTH)
@@ -123,6 +133,8 @@ def through(skin, cloth):
             continue
         if hit([body], p - n * TOL, -n, depth)[1] is not None:
             continue  # the ray left the body first: that cloth belongs to the other side
+        if whole.find_nearest(p - n * (depth + TOL))[1].dot(n) <= 0:
+            continue  # the ray left through an opening: that cloth lies on skin that looks away
         if hit([*cloth, body], p + n * TOL, n, COVER)[1] is None:
             found.append((depth + TOL, p, is_vertex))
     return found
@@ -150,6 +162,8 @@ def holes(skin, full, cloth, is_open):
             places.append((p, normal[n]))
     for f, n in zip(faces, normals_of(full.co, faces), strict=True):
         p = full.co[f].mean(axis=0)
+        if all(is_open(full, i) for i in f):
+            continue
         if masked and not (len(shown) and centres.find(p)[2] < 1e-4):
             places.append((p, n))
     trees = [*cloth, skin.tree()]
@@ -295,6 +309,12 @@ def place(found, arm, scale):
     return depth, f"at {xyz} m, bone {nearest_bone(arm, Vector(p), scale)}"
 
 
+def by_bone(found, arm, scale):
+    """Every place that has some of them, or one false place would hide the true ones."""
+    count = Counter(nearest_bone(arm, Vector(f[1]), scale) for f in found)
+    return "    near " + ", ".join(f"{name} {n}" for name, n in count.most_common())
+
+
 def check(args):
     path = Path(args.file)
     if not path.is_file() or path.suffix.lower() != ".blend":
@@ -315,6 +335,11 @@ def check(args):
         ob.hide_set(False)
         objects.append(ob)
     body, garments = objects[0], objects[1:]
+    args.gap = next((v for n, v in args.max_gap if not n), 0.08)
+    args.gap_of = {n: v for n, v in args.max_gap if n}
+    for name in [*args.gap_of, *args.rigid]:
+        if name not in args.garment:
+            raise RefusedError(f"{name!r} is not one of the garments")
     for group in args.open_group or []:
         if group not in body.vertex_groups:
             raise RefusedError(f"{body.name} has no vertex group {group!r}")
@@ -401,7 +426,7 @@ def check(args):
                     )
                 if none:
                     bad.append(f"{ob.name}: {len(none)} vertices with no weight to a bone")
-                if wrong:
+                if wrong and ob.name not in args.rigid:
                     bad.append(
                         f"{ob.name}: {len(wrong)} vertices weighted to bones that the "
                         "skin there does not use"
@@ -409,7 +434,7 @@ def check(args):
         elif np.abs(full.co - rest_co).max() < 1e-4:
             raise RefusedError(f"pose {name} did not move the body, so it tests nothing")
         trees = [c.tree() for c in cloth]
-        found = through(skin, trees)
+        found = through(skin, full, trees, is_open)
         if found:
             depth, where = place(found, arm, scale)
             count = sum(f[2] for f in found)
@@ -417,19 +442,22 @@ def check(args):
                 f"skin through the clothes: {count} vertices, {len(found) - count} other "
                 f"points, deepest {depth * 1000:.1f} mm {where}"
             )
+            lines.append(by_bone(found, arm, scale))
         found = holes(skin, full, trees, is_open)
         if found:
             lines.append(
                 f"hole: {len(found)} places where one sees inside, highest "
                 f"{place(found, arm, scale)[1]}"
             )
+            lines.append(by_bone(found, arm, scale))
         for ob, mesh in zip(garments, cloth, strict=True):
             d = gaps(mesh, full)
             rest = rest_gaps.setdefault(ob.name, d)
             if len(d) != len(rest):
                 raise RefusedError(f"{ob.name} changes its vertex count between poses")
             with np.errstate(invalid="ignore"):
-                far = np.flatnonzero((d > args.max_gap) | (d - rest > args.max_drift))
+                limit = args.gap_of.get(ob.name, args.gap)
+                far = np.flatnonzero((d > limit) | (d - rest > args.max_drift))
             if len(far):
                 found = [(d[i], mesh.co[i], True) for i in far]
                 depth, where = place(found, arm, scale)
@@ -456,6 +484,11 @@ def metres(text):
     return value
 
 
+def gap(text):
+    name, _, value = text.rpartition("=")
+    return name, metres(value)
+
+
 def main():
     p = argparse.ArgumentParser(prog="check_clothes.py")
     p.add_argument("file")
@@ -464,14 +497,25 @@ def main():
     p.add_argument("--poses", help="JSON of bone rotations")
     p.add_argument("--frames", type=int, nargs="+")
     p.add_argument("--action")
-    p.add_argument("--max-gap", type=metres, default=0.08, help="metres (default %(default)s)")
+    p.add_argument(
+        "--max-gap",
+        type=gap,
+        nargs="+",
+        default=[],
+        help="metres (default 0.08); NAME=metres for one garment that hangs loose",
+    )
+    p.add_argument(
+        "--rigid", nargs="+", default=[], help="garments that follow one bone: shoes, hats"
+    )
     p.add_argument(
         "--max-drift",
         type=metres,
         default=0.05,
         help="how much a gap may grow in a pose, in metres (default %(default)s)",
     )
-    p.add_argument("--open-group", action="append", help="body vertex group of real openings")
+    p.add_argument(
+        "--open-group", nargs="+", action="extend", help="body vertex groups of real openings"
+    )
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     try:
         return check(p.parse_args(argv))

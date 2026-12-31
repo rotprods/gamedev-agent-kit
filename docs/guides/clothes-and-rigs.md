@@ -3,7 +3,8 @@
 For people built in code: body, clothes, hidden skin, bones, cloth motion, export. Route and permission come first:
 [game characters](game-characters.md).
 
-**How far to trust it.** We ran none of these tools and built no character. Everything is **read**: seen in the source of
+**How far to trust it.** We dressed one invented person by our own code (MakeHuman's CC0 body, a blouse, a skirt, a scarf and
+shoes) and made it walk. What that showed is marked **tried**. The rest is **read**: seen in the source of
 open projects, not run by us. **Author** marks a number its author measured, **computed** our own arithmetic, **idea**
 something nobody tried. Constants from humanoit and Photohuman are hand tuned to one
 template: expect to retune. MPFB's code is GPL v3, so this page takes method only. Calling it from your scripts inside Blender
@@ -72,7 +73,9 @@ file offset (x, y up, z)  ->  Blender (x, -z, y)
 ```
 
 Read `v1..v3` from the body **with morphs applied**. To bind a garment you modelled, give its vertex groups the same names as
-body groups, then check thin parts (fingers, ears): the last matching step ignores which side a face points to.
+body groups. For each garment vertex take the nearest body triangle and its barycentric weights; the offset is the vertex minus
+that point (tried: a refit onto the same body moved the blouse 0.14 mm, and on a body 3.5 % taller its middle gap went from 7.0 to
+7.2 mm). Then check thin parts (fingers, ears): the last matching step ignores which side a face points to.
 
 **Onto a different body.** [humanoit](https://github.com/azakhary/humanoit) moves cloth by a patch of skin, not one point:
 
@@ -102,6 +105,7 @@ Check: a refit onto the source body moves nothing. On a larger body the skin gap
 A shirt that follows the body, as [humanoit](https://github.com/azakhary/humanoit) makes it.
 
 1. **Measure the unposed body.** Girth = perimeter of the convex hull of the vertices within 9 mm of a cut plane.
+   Leave the arms out by their weights, or the chest is measured with them.
 2. **Draft the torso.** Each panel takes a quarter of the girth plus ease (the extra room a garment has over the body).
 
 | Measure | Rule |
@@ -133,12 +137,15 @@ h      = bisect 24 times between 30 and 230 mm until length(curve) = target
 ## 5. Hide the skin under clothes, without holes
 
 **Simple and safe (MPFB).** For each face that touches the delete list but has a vertex outside it, drop all of that face's
-vertices from the list. The mask shrinks by one ring, so no hole opens at neck or cuff. Keep one mask per garment.
+vertices from the list. The mask shrinks by one ring, so no hole opens at neck or cuff if the list was drawn by hand for that garment. A list made with rays
+needs more: hide no vertex within 3 cm of an open edge of the garment (tried: without it, a dark gap showed at the collar).
+Keep one mask per garment.
 
 **Posed characters (humanoit).**
 
 1. A vertex may be hidden if a ray from it meets the garment within 6 cm outward or 4 cm inward, the two normals have a dot
-   product of at least 0.3, and it is at least 1 cm from uncovered skin.
+   product of at least 0.3, and it is at least 1 cm from uncovered skin. Shoot no inward rays from the face: they leave
+   through the mouth and the eyes and meet a scarf or a collar (tried).
 2. In every check pose, sample 7 points per body triangle (centre, near each corner, near each edge middle) from 24 views:
    8 azimuths at elevations -25, 0 and 40 degrees.
 3. Score area times view cosine: **plus** where hiding opens a hole, **minus** where shown skin draws a patch over the cloth.
@@ -164,6 +171,8 @@ Check: sweep the poses; single-bone parts keep their shape.
 
 - **Clothes take their weights from the binding:** for each bone, `sum(w_k * body weight of v_k) / sum(w_k)`. No surface
   transfer is needed, so cloth and body bend alike.
+- **A skirt too** (tried): with the weights of the binding no leg came through in a walk; with weights made by height and side, 73 faces
+  did. It still parts like trousers in a crouch, so a skirt that must sit needs cloth or its own bones.
 - **Weld before weighting.** Open-edge vertices closer than 0.05 mm get the mean weights of their group, or seams crack.
 - **No binding: walk through the solid.** Voxelise the mesh, run shortest paths from each bone through solid
   voxels, keep the top 4. The distance then cannot jump from arm to ribs. img2threejs uses `1/d^3`;
@@ -257,8 +266,11 @@ python3 check_clothes.py person.blend --body Body --garment Shirt Trousers --pos
 
 - It reports skin through cloth, holes where skin was hidden, cloth too far from the body (over 8 cm, or a gap that grows
   by over 5 cm in a pose), bad weights, and leftovers such as visible helper vertices or hidden objects.
-- Raise `--max-gap` for a coat or skirt (idea). If skin is deleted for good, name real openings (eyes, mouth) with
-  `--open-group`.
+- Give a loose garment its own limit: `--max-gap 0.08 Skirt=0.25`. One wide limit for all also passed a cuff pulled 12 cm away (tried).
+- Name shoes, hats and stiff scarves after `--rigid`: they follow one bone on purpose.
+- **Expect false reports on a real person** (tried): the skin inside a shoe, the neckline, the eye sockets, and thin gaps at the
+  waistband. The line `near` counts them by bone. Render each place once. If nothing shows, give its vertex group with
+  `--open-group`, or keep the first list and look only at what is new. Our walking person never reached exit code 0.
 - Exit code 0 = no fault found, 1 = faults, 2 = it could not check. With no pose given it checks the rest pose only.
 - It does not check looks, folds, garment through garment, cloth simulation or the engine's import. Read the full list at the
   top of the file, and still look at renders.

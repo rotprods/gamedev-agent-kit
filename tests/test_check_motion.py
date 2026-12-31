@@ -169,7 +169,28 @@ def test_given_contacts_are_used(tmp_path, capsys):
     j = walk()
     contact = {f: [True] * 90 for f in ("foot_l", "foot_r")}
     code, out = run(tmp_path, capsys, j, contact=contact)
-    assert code == 1 and "slides" in out
+    assert code == 1 and "slides" in out and "toe joint" in out
+
+
+@pytest.mark.parametrize("foot", ["foot_l", "foot_r"])
+@pytest.mark.parametrize("start", [0, 9, 24])
+def test_a_slide_over_the_seam_of_a_loop_is_found(tmp_path, capsys, foot, start):
+    """A contact that is under way when the clip starts must not be cut in two."""
+    j = walk(60)
+    age = (np.arange(60) / FPS + (0.5 if foot == "foot_r" else 0)) % 1
+    j[foot][:, 1] += 0.03 * np.clip(age / 0.6, 0, 1) * (age < 0.61)
+    j = {k: p[start : start + 30] for k, p in j.items()}
+    code, out = run(tmp_path, capsys, j, "--loop", "--max-speed", "50")
+    assert code == 1 and f"{foot} slides" in out, out
+
+
+def test_a_ground_that_moves_at_another_speed_is_found(tmp_path, capsys):
+    j = walk(treadmill=True)
+    code, out = run(tmp_path, capsys, j, "--in-place", "--ground-speed", "1.2")
+    assert code == 0, out
+    code, out = run(tmp_path, capsys, j, "--in-place", "--ground-speed", "1.5")
+    assert code == 1 and "slides" in out, out
+    assert run(tmp_path, capsys, walk(), "--ground-speed", "1.2")[0] == 2
 
 
 @pytest.mark.parametrize("fault_name", ["position", "speed"])
