@@ -18,7 +18,7 @@ sharp reflection. You need both.
 | Coat | 1, or 0 where there is no lacquer | read |
 | Roughness of the coat | 0.03 | example of Three.js |
 | Refraction index of the coat | 1.5 | glTF and Filament |
-| Strength of the flakes in the normal | 0.15 | example of Three.js |
+| Strength of the flakes in the normal (scale of the x and y of their normal map) | 0.15 | example of Three.js |
 
 These are places to start, not measures of real paint.
 

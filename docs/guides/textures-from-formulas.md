@@ -136,7 +136,7 @@ What its author reports from 13 scanned Poly Haven props at 2K, a useful set of 
 | A "used" can with 8.7 % in big slabs | read as wrong |
 | Sheltered places | 4 to 15 L* darker (CIELAB lightness), roughness +0.12 to +0.35 |
 | Foot of an object | 2 to 7 L* darker, roughness +0.04 to +0.22 |
-| Faces that look up | never rougher, so top dust changes colour only |
+| Faces that look up | never rougher, so top dust changes colour only. Not true of glossy car paint: [dust there raises the roughness](car-paint-and-sun-shadows.md) |
 | Calm areas | keep 53 to 87 % of the usual grain |
 
 Two rules from the same source. **Films have no relief:** scratches, dirt, dust, stains and fade change colour and roughness

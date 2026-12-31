@@ -156,7 +156,9 @@ box with large stains, soil and sun fade lost. Big stains made it worse: the lid
 streaks looked airbrushed. A wide sun fade can make a face look new.
 
 So for a prop: put chips with strong contrast on every visible face, the top too, and leave calm areas between them.
-Then render it 200 pixels wide beside a clean one. Large stains and tide lines may suit walls; that is not tested.
+Then render it 200 pixels wide beside a clean one. Large stains and tide lines suit walls: on one old house they showed
+from across the road ([facades](cities-and-streets.md#facades-one-cause-for-each-mark)). A thick pale film also shows more than chips: on one dark
+car, 235 pixels wide, dust raised the mean lightness from 65 to 96 and the chips by less than 1.
 
 For a streak that does not look painted: start it at something visible, such as rust or a sill; let it wander, widen
 and fade; make no two alike (idea; the judges faulted alike and source-less streaks).
@@ -218,13 +220,16 @@ Cage recipe (**read** in Earth Online's plan and `crash_marks.rs`; not run):
 1. Put points at least 0.2 m apart on the convex hull and a 0.3 m grid at least 0.1 m inside: those points stop
    the engine bay from showing through a dent. Leave wheels and mirrors out.
 2. Weight each vertex to its 8 nearest points by inverse distance to the power 4. Give wheels zero.
-3. Move points only inwards. Join contacts within about 1 s into one hit.
+3. Move points only inwards, and all points of one dent **along one direction**. Along the normal of each vertex, close
+   rows at a sharp line cross each other (done without a cage: 14 pairs of crossing triangles, and none with one
+   direction). Join contacts within about 1 s into one hit.
 4. Ignore a hit with less energy than the body takes with no lasting crush (theirs: a 1.12 m/s barrier hit), so kerbs
    never add up.
 5. Turn normals with the offset's gradient, and use the same offset in the shadow pass.
 
 Depths to aim for (reported): no lasting damage outside the bumper at 4 km/h; 0.37 to 0.65 m of front crush at
-56 km/h. Their own check says their table dents slow hits too deeply.
+56 km/h. Their own check says their table dents slow hits too deeply. Dents of parking and stones, on one parked car of
+ours: 16 to 42 mm deep and 0.25 to 0.75 m wide. Dust hides them, so look at them on a mirror material.
 
 ## Limits of our tests
 
@@ -254,8 +259,8 @@ That is why the kit has no skill for wear.
 
 ## Not done
 
-- No ground method was run. No dent was run.
-- No wear test on a wall, a vehicle or a second prop. No judge saw the fade to the mean.
+- No ground method was run. No crash was run.
+- One old car and one old wall were made; no judge compared them with others. No judge saw the fade to the mean.
 - The fade was not tried with normal maps, other engines or phones.
 - Not opened: articles on texture repetition and wet surfaces, and a talk on a game's terrain.
 
