@@ -8,7 +8,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [x] The plugin installs from the public address with the command of the README.
 - [x] Agents that did not write them have checked a sample of the claims of the fourteen new guides against their sources, and what they
   found is corrected.
-- [ ] It has a tag and a release.
+- [x] It has a tag and a release.
 
 ## Version 0.5.0 is done when
 
