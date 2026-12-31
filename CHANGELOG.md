@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (not released)
+## 0.6.0 (2026-12-31)
 
 More to read and more to check with. Fourteen guides come from reading other projects, six new programs find faults that a picture hides, and
 an outside review corrected what 0.5.0 got wrong. If you have 0.5.0, update: some of its checks passed broken files.
