@@ -52,6 +52,24 @@ python3 scripts/gates/gate_content_license.py --path ThirdParty/PolyHaven/WoodPl
 
 That only checks that the files are there. It does not check that the licence is true.
 
+## Poly Haven by script
+
+`fetch_polyhaven.py` needs only Python. It checks every file against the hash that the site publishes, writes
+`MANIFEST.json` and `LICENSE.txt`, and never replaces a file without `--force`. `$SKILL` is the folder of this file.
+
+```bash
+python3 $SKILL/scripts/fetch_polyhaven.py list --type hdris --category night
+python3 $SKILL/scripts/fetch_polyhaven.py fetch --type hdris --category night --res 2k --limit 3 --out ThirdParty/PolyHaven/night
+python3 $SKILL/scripts/fetch_polyhaven.py verify --out ThirdParty/PolyHaven/night
+```
+
+Say how many files and megabytes you will download, and ask first. `verify` fails on a file that is missing, changed or not in
+the list. The site sends no licence for each file: CC0 comes from <https://polyhaven.com/license>. Its
+[API terms](https://github.com/Poly-Haven/Public-API/blob/master/ToS.md) ask for a visible credit if your own program shows
+their content live. The tests use a false server. The last real download was in another project, before the last changes.
+
+## Never
+
 Never run an installer that comes with an asset, and never pipe a download into a shell. A plugin runs
 code in the editor: ask the user before you install one. Models made with an AI generator have their own
 terms too.

@@ -16,7 +16,7 @@ tools and scripts from the source, and fails its own tests if a document names o
 | Part | State |
 |---|---|
 | [Skills](.claude/skills) for Claude Code and other agents | <!-- auto:skill-count -->18<!-- /auto:skill-count -->, ready to use |
-| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->65<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
+| [Learnings](learnings/README.md) | <!-- auto:lesson-count -->68<!-- /auto:lesson-count --> lessons from real work, each with its evidence |
 | [Real place modeler](plugins/real-place-modeler) | a plugin with three skills that model real places in Blender at 1:1: buildings and cities, natural places, and monuments |
 | [Tool registry](docs/TOOL_REGISTRY.md) | generated from the pinned source, with file and line |
 | [Starter projects](templates) | Godot, Unity, Unreal, Three.js and a trailer folder |
@@ -96,8 +96,8 @@ The last lessons. [All of them, by topic and by program](learnings/README.md).
 - [Let falling water speed up](learnings/animation/let-falling-water-speed-up.md)
 - [Measure how aligned a group of animals is](learnings/animation/measure-how-aligned-a-group-is.md)
 - [Send time around a circle to close a loop](learnings/animation/send-time-around-a-circle.md)
+- [Do not accept a picture because its brightness and contrast are normal](learnings/checking/brightness-does-not-say-that-a-picture-can-be-read.md)
 - [Do not save a mesh with bad numbers](learnings/checking/do-not-save-a-mesh-with-bad-numbers.md)
-- [Give each small detail its own camera](learnings/checking/give-each-small-detail-its-own-camera.md)
 <!-- /auto:latest-lessons -->
 
 ## Find a free asset
