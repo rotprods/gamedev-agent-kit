@@ -61,7 +61,8 @@ What is missing, most useful first. Each line is done when somebody has run it a
   nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
 - [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion and `check_captures.py` on captures of a real game.
-- [ ] The seven skills of `game-studio`, on real work and against an agent without them.
+- [ ] The skills of `game-studio` against an agent without them. Four were used once, on a 40 m street in Blender. `run-game-studio`,
+  `picture-to-game-asset` and `make-first-person-film` have not been used.
 - [ ] The fifteen guides of version 0.7.0, followed in an engine.
 - [ ] `drive_game.cjs` on a commercial game, `check_grain.py` on the textures of a real project and `check_streets.py` on a whole city.
 - [ ] The fourteen guides of version 0.6.0, followed in an engine. Most of them were read, not run.

@@ -145,6 +145,15 @@ buried. It does not see gaps over 5 cm. Plain strips along the lines of the map 
 junction: join them first. On a real steep town, strips with a point every 8 m were under the ground in 4612 places, and with one every
 metre and five across in 1838.
 
+**After an export, compare every copy**, above all plants and stones placed by nodes. Counting them is not enough:
+
+```bash
+python3 "$SKILL/scripts/check_copies.py" my-place/scene/place.blend my-place/export/place.glb
+```
+
+It reports copies that are missing, extra, turned, resized or of another kind. For an exporter of your own, `--write copies.json` gives
+the list that Blender really draws. It compares names of meshes, so keep them in the export.
+
 ## 6. Hand over
 
 The final message has, in this order:

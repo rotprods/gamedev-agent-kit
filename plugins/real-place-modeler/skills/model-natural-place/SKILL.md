@@ -86,6 +86,10 @@ Fill a square with patches, choosing the best of about 70 for each, and cut wher
 **Plants.** A plant is wood and twigs. Model the twig once and repeat it.
 - **Low scrub is one continuous mantle** of several species that touch. Small ones sew the big ones together. Big bushes
   alone on sand read as balls.
+- **Narrow trees such as cypresses:** trunk, branches that climb to the skin, and on each one a tuft of twigs that points up and out. Fill
+  the inside with dark twigs. Loose sheets on a green sleeve show the hill behind them. Make several outlines (thin tip, wide, two leaders,
+  open at the foot, with bare patches), and compare the brightness of tree and photo, zone by zone. Ours matched in colour (38 against 37
+  of brightness), and those near the entrance were still among the worst things of the scene.
 - Place them on a jittered grid. The chance of each species comes from slope, moisture, distance to the sea and to paths.
 - Groups with the old one in the middle. Species brought by people, only near paths and houses.
 - Three levels: whole, light up to 40 m, and two or three crossed cards photographed from the same mesh, with the colour
@@ -137,6 +141,8 @@ Stop if a level of detail is missing: a silent `try` gave 22 million triangles i
 ## Before you say that it is done
 
 - All tests pass **and** somebody opened every view.
+- The export has the same plants as the scene, **kind included**: `check_copies.py` of `model-real-place`. In one of ours the totals were
+  right, and a part that asked for 4 shrubs of one species had 191.
 - Somebody rebuilt it in a clean copy from your instructions only.
 - The hand over says what is measured, inferred and invented, the decisions with their other options, and the worst
   defect left.

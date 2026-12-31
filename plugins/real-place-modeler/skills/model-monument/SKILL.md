@@ -101,6 +101,10 @@ a wall in 20 seconds. Order: outline, clothes, hands, head.
 - **Middle wear.** Clean towers looked new, and very worn ones no longer read as towers. No two alike: change size, turn,
   corner and seed. If the plan was measured, use `exact=True` and change only the seed.
 - **`sculpt.old_wall`:** a piece of wall between two points, with the same wear. Cells of 12 to 20 cm; bigger ones lose the joints.
+- **Rubble masonry** (`$SKILL/scripts/stones.py`): flat stones that fit, from the big ones to the small ones, sunk in the wall with only
+  their flat face out. Round pebbles at random look like barnacles. Copy six shapes with instances, and change `scale` by zones: one
+  size for the whole building looks like wallpaper. The stones cover half of the wall, so give the wall behind them a texture of small
+  stones with relief. For cut stone in rows, use another method.
 - **Rock:** a height map of 5 m does not have it. A step with a different slope on each side, and three families of tilted
   planes for the strata.
 - **The side that no photo shows** copies the opposite one, without new ornaments, and is marked *inferred*.
@@ -187,5 +191,7 @@ after every change** of plants or shape: two of ours ended up covered.
 
 - Nobody has made a second monument with this. It was tested with written plans only.
 - The second judge gave 6.7 out of 10. The worst: soft tunic, old walls without LiDAR and houses seen close.
+- `stones.py` took away the worst fault that a judge had found in an old church ("balls stuck in the wall"). Seen close, a later judge still
+  said "pebbles". It was also rendered on a test wall, beside the same sizes placed at random.
 - No recipe of our own for marble, cut stone, stained glass, bronze or interiors.
 - The light GLB (164,000 triangles) has no textures and no levels of detail.

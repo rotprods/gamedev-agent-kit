@@ -17,6 +17,7 @@ passes (our starting value), 2 tries for each fault. What the user praised is pr
 1. Make a branch or a copy. Find the source of each asset; do not edit exports.
 2. Save three fixed views (normal play, the slowest place, a low close-up) and one route of 10 s with the same input and seed.
 3. Record GPU time with the frame cap off: median and slowest 1 %.
+   For a still render without a game, use render time at a fixed size and sample count, and leave the route out.
 4. Capture twice with no change. If the pictures differ, freeze clouds, seeds and exposure first.
 
 If you cannot run the project, say so and give instructions, not claims.
@@ -28,8 +29,9 @@ For each: the place in the picture, what is seen, what the repaired picture show
 
 | Order | You see | Do first |
 |---|---|---|
+| 0 | Black slots, holes, flickering patches | The geometry: two faces in one plane, gaps, faces turned round |
 | 1 | Too dark, burnt, or colours that shift | Exposure on a grey ball, then the tone curve (AgX or ACES). Tone map once |
-| 2 | Sky, light and reflections disagree | One HDRI for all three, with the sun lamp where the sun is in the image, and not counted twice |
+| 2 | Sky, light and reflections disagree | One sky for all three: an HDRI, or a gradient without a sun, with the sun lamp where the sun is in the image, and not counted twice. On a grey card, sun to sky is about 4 to 1 at noon |
 | 3 | Black or yellow shade | Bounce light and a bluer sky, compared with a photo. Not saturation |
 | 4 | A box, a toy, no scale | Outline and proportion, bevels, a 1.8 m figure beside it |
 | 5 | Things float | Shadow area fitted to what is seen, contact shadows, ambient occlusion on indirect light only |
@@ -75,4 +77,5 @@ the visible choices that were not in the request, and what stays open or was not
 ## Status
 
 The order joins a public prompt of art direction, the passes of a city project and our tests of judges and wear. The loop has not been run on a
-whole game. An older skill of ours only for wear lost to an agent without it, so wear here is one row and not a recipe.
+whole game. One agent ran three passes on a street in Blender: the low close-up showed a fault that two programs had missed.
+An older skill of ours only for wear lost to an agent without it, so wear here is one row and not a recipe.

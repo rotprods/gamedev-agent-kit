@@ -182,6 +182,16 @@ approaches or circles, use larger views or switch farther out.
 **Check the switch** from eight directions at three heights: area within 3 %, Oklab lightness within 0.02, outline overlap
 at least 0.9 (idea, plan).
 
+**We tried those limits on one street tree (measured,** 16 directions, 256 px, Cycles):
+
+| Far level | Area | Oklab lightness | Overlap at 0°, 45°... | Overlap half-way between | To the eye |
+|---|---|---|---|---|---|
+| Half the leaves, 1.41 times larger | +2 to +4 % | up to +0.006 | 0.88 to 0.90 | 0.88 to 0.90 | the same tree |
+| Four crossed planes, baked colour, no normals | +2 to +7 % | -0.07 to +0.05 | 0.93 to 0.94 | 0.83 to 0.86 | flat dark planes |
+
+So measure half-way between the angles of the cards too, and do not let the overlap decide alone: at the angles of the cards it
+preferred the bad level. Lightness told them apart.
+
 ### Build an octahedral impostor
 
 Hemi-octahedral: the view directions of the upper half are laid out on a square grid (read,

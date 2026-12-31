@@ -29,7 +29,8 @@ Path trace the same tree with the same light. If it looks real there, repair the
 1. Fixed cameras and frame time.
 2. Light and shade under the crowns.
 3. **One** good near tree: trunk that swells at the foot, forks, gaps, no leaf without a twig.
-4. Far levels made from that tree: near, cards, impostor.
+4. Far levels made from that tree. First fewer and larger leaves, then cards for each shoot or branch, then an impostor. Bake colour without
+   light, and normals. A few planes through the whole tree look like planes: only for a tree a few pixels high.
 5. Several variants (start with three: idea), with sizes from a survey or a photo.
 6. Grass: fixed rank for each blade, so the same ones leave first; fade into ground of the same colour.
 7. Wind: one field for everything, with gusts that cross. The root stays still, shadows move too, and bounds include the largest movement.
@@ -37,11 +38,14 @@ Path trace the same tree with the same light. If it looks real there, repair the
 
 ## 4. Accept it
 
-- [ ] From eight directions, near and far have the same outline, and their area and lightness agree
-- [ ] When fewer leaves stay, each grows by 1 / √(share that stays), and by no more than 1.41 times
+- [ ] At the size of the switch, from eight directions **and the eight between them**, near and far agree: area within 3 %, Oklab lightness
+      within 0.02, outline overlap about 0.9. Then look: in our test flat cards passed the overlap and a good level missed it
+- [ ] When fewer leaves stay, each grows in width and length by 1 / √(share that stays), and by no more than 1.41 times
 - [ ] Walk away slowly: no pop, no shimmer, and the lawn keeps its mean colour at 3, 8, 14 and 25 m
 - [ ] No two neighbours are equal
 - [ ] Time with plants on and off fits the budget
+
+One tree or a still picture: write "not applicable" beside the lines on lawn, neighbours and motion.
 
 If step 2 changes nothing on screen, find out why before you model more.
 
@@ -50,4 +54,6 @@ Leaf values, impostor formulas, grass and wind: [foliage](https://github.com/rot
 
 ## Status
 
-Read in the code of Earth Online, two impostor libraries and the Godot documentation. We have not built a plant with this skill.
+Read in the code of Earth Online, two impostor libraries and the Godot documentation. One agent built a
+street tree with this skill in Blender: the near tree and the level with half the leaves hold, its four crossed cards do not. Grass, wind,
+impostor and variants are untried.
