@@ -6,10 +6,10 @@
  "why": "Working Blender generators and numeric checks under a permissive licence; end-to-end quality is self-reported and marked research preview.",
  "read": {
   "text_kb": 61000,
-  "read_kb": 470,
+  "read_kb": 1282,
   "files": 2042,
-  "opened": 71,
-  "whole": 46
+  "opened": 112,
+  "whole": 72
  },
  "date": "2026-12-31",
  "graph": {
@@ -109,6 +109,120 @@
     "label": "Editor",
     "does": "writes the cut list",
     "file": "nano-code2video/harness/roles/EDITOR.md"
+   },
+   {
+    "id": "paving-surface",
+    "label": "paving.surface",
+    "does": "material stages and scatter from features",
+    "file": "nano-code2video/harness/kit/paving.py"
+   },
+   {
+    "id": "paving-rules",
+    "label": "paving layer rules",
+    "does": "seeded features in (s,d)",
+    "file": "nano-code2video/harness/kit/paving.py"
+   },
+   {
+    "id": "wet-basins",
+    "label": "wet.basins",
+    "does": "hollows and water levels",
+    "file": "nano-code2video/harness/kit/wet.py"
+   },
+   {
+    "id": "wet-wetten",
+    "label": "wet.wetten",
+    "does": "per-material wet shading",
+    "file": "nano-code2video/harness/kit/wet.py"
+   },
+   {
+    "id": "wet-veil",
+    "label": "wet.veil",
+    "does": "rain in air",
+    "file": "nano-code2video/harness/kit/wet.py"
+   },
+   {
+    "id": "sky-daylight",
+    "label": "sky.daylight",
+    "does": "sky world plus calibrated sun",
+    "file": "nano-code2video/harness/kit/sky.py"
+   },
+   {
+    "id": "closeup-hand",
+    "label": "closeup hand fit",
+    "does": "grip solver",
+    "file": "nano-code2video/harness/kit/closeup/hand.py"
+   },
+   {
+    "id": "closeup-skin",
+    "label": "closeup skin bake",
+    "does": "height and colour maps",
+    "file": "nano-code2video/harness/kit/closeup/skin.py"
+   },
+   {
+    "id": "closeup-perform",
+    "label": "closeup perform",
+    "does": "motion layers",
+    "file": "nano-code2video/harness/kit/closeup/perform.py"
+   },
+   {
+    "id": "closeup-contact",
+    "label": "closeup contact",
+    "does": "pins and error",
+    "file": "nano-code2video/harness/kit/closeup/contact.py"
+   },
+   {
+    "id": "showrunner",
+    "label": "Showrunner role",
+    "does": "writes bible, scene texts, shared module, timeline",
+    "file": "nano-code2video/harness/roles/SHOWRUNNER.md"
+   },
+   {
+    "id": "assembler",
+    "label": "kit/build.py",
+    "does": "loads packages with rollback, then passes",
+    "file": "nano-code2video/harness/kit/build.py"
+   },
+   {
+    "id": "integrator",
+    "label": "Integrator",
+    "does": "makes packages load together",
+    "file": "nano-code2video/harness/roles/INTEG.md"
+   },
+   {
+    "id": "passes",
+    "label": "Light, surface, motion passes",
+    "does": "whole-set functions voted blind",
+    "file": "nano-code2video/harness/roles/SURFACE.md"
+   },
+   {
+    "id": "qcsort",
+    "label": "Plan matcher",
+    "does": "explains findings from planned events",
+    "file": "nano-code2video/harness/checks/qcsort.py"
+   },
+   {
+    "id": "closure",
+    "label": "Findings ledger",
+    "does": "settles every finding, checks fixes",
+    "file": "nano-code2video/harness/checks/closure.py"
+   },
+   {
+    "id": "sources",
+    "label": "Source freeze",
+    "does": "fingerprints edit inputs",
+    "file": "nano-code2video/harness/filmwork/editsafe.py"
+   },
+   {
+    "id": "master",
+    "label": "Delivery checks",
+    "does": "encode read-back and peaks",
+    "file": "nano-code2video/harness/docs/FILM.md"
+   },
+   {
+    "id": "revise",
+    "label": "Revision notes",
+    "does": "director plans, shot sessions revise",
+    "file": "nano-code2video/harness/roles/REVDIRECTOR.md"
    }
   ],
   "edges": [
@@ -219,6 +333,96 @@
     "to": "editor",
     "rel": "feeds",
     "why": "rendered shots"
+   },
+   {
+    "from": "paving-rules",
+    "to": "paving-surface",
+    "rel": "feeds",
+    "why": "features become maps and points"
+   },
+   {
+    "from": "paving-surface",
+    "to": "wet-wetten",
+    "rel": "feeds",
+    "why": "PAVE_OUT hooks"
+   },
+   {
+    "from": "wet-basins",
+    "to": "wet-wetten",
+    "rel": "feeds",
+    "why": "level image"
+   },
+   {
+    "from": "sky-daylight",
+    "to": "wet-veil",
+    "rel": "feeds",
+    "why": "horizon light"
+   },
+   {
+    "from": "closeup-hand",
+    "to": "closeup-skin",
+    "rel": "feeds",
+    "why": "joints place the maps"
+   },
+   {
+    "from": "closeup-perform",
+    "to": "closeup-contact",
+    "rel": "calls",
+    "why": "pins solved again"
+   },
+   {
+    "from": "showrunner",
+    "to": "builders",
+    "rel": "configures",
+    "why": "shared numbers and functions"
+   },
+   {
+    "from": "builders",
+    "to": "assembler",
+    "rel": "feeds",
+    "why": "region modules"
+   },
+   {
+    "from": "integrator",
+    "to": "assembler",
+    "rel": "feeds",
+    "why": "finish.py"
+   },
+   {
+    "from": "passes",
+    "to": "assembler",
+    "rel": "feeds",
+    "why": "surface, motion, look"
+   },
+   {
+    "from": "animatic",
+    "to": "showrunner",
+    "rel": "checks",
+    "why": "contract cuts before build"
+   },
+   {
+    "from": "qc",
+    "to": "qcsort",
+    "rel": "feeds",
+    "why": "findings"
+   },
+   {
+    "from": "qcsort",
+    "to": "closure",
+    "rel": "feeds",
+    "why": "unexplained ones"
+   },
+   {
+    "from": "sources",
+    "to": "master",
+    "rel": "feeds",
+    "why": "edit list bound to frame hashes"
+   },
+   {
+    "from": "revise",
+    "to": "closure",
+    "rel": "checks",
+    "why": "revised versions looked at again"
    }
   ]
  },
@@ -552,28 +756,611 @@
    "file": "nano-code2video/harness/kit/cards/density.md",
    "line": 11,
    "value": 3
+  },
+  {
+   "title": "Puddles from the ground's own heights: priority flood plus runoff budget",
+   "kind": "technique",
+   "text": "Sample the ground as a height grid. Priority-flood from the edge (and drains) gives each cell its fill height and the cell it drains to. Walking the pop order backwards sums the catchment of each hollow. Want = amount_mm x 1e-3 x catchment area; bisect the level 40 times until the volume under it equals that, never above the brim. Drop hollows under 3 mm deep or under 4 cells. amount 1 = after a shower, 3 = an hour of rain, 10 = all it holds.",
+   "why": "Painted puddle masks sit on slopes and ignore ruts; here ruts and kerb feet fill first and a wide dip gets only a film.",
+   "how_to_check": "Render top view: every shore follows a height contour; no hollow is filled above its lowest exit.",
+   "engines": "any engine with a height grid",
+   "file": "nano-code2video/harness/kit/wet.py",
+   "line": 1821,
+   "value": 5
+  },
+  {
+   "title": "Wet look per material: drink first, shine later",
+   "kind": "number",
+   "text": "Per material: colour multiplier, saturation multiplier, the wetness at which pores are full, film strength, beading, damp roughness factor. Asphalt 0.42/1.10/0.50, concrete 0.55/1.12/0.60, stone 0.60/1.20/0.35, brick 0.55/1.20/0.75, soil 0.40/1.15/0.55, wood 0.50/1.25/0.70, cloth 0.50/1.10/0.95, metal 0.97/1.0/none, paint 0.95/1.05/none. Darkening ramps with wetness from 0 to the pore value; the clear coat (IOR 1.33, roughness 0.025) only starts above it, over the next 0.3.",
+   "why": "One 'wetness' slider that darkens and glosses everything alike looks like varnish.",
+   "how_to_check": "Sweep wetness 0 to 1 on asphalt and painted metal: asphalt darkens before it shines; metal barely darkens.",
+   "engines": "PBR with a clear coat",
+   "file": "nano-code2video/harness/kit/wet.py",
+   "line": 3213,
+   "value": 5
+  },
+  {
+   "title": "Hand: acceptance numbers that refuse a bad hand",
+   "kind": "check",
+   "text": "At rest: thumb base bone 0.24 of hand length (0.21-0.29); 0.6 or more of the ball-of-thumb skin follows the thumb; thumb free part 0.80 of index (0.60-0.95), 2.2-2.9 times long as wide (fingers 3.6+); last joint 0.85-1.0 and nail 0.80-0.95 of middle joint width; web path 1.27 x straight line. Middle finger 0.46 of hand; index, ring, little 0.87, 0.94, 0.66 of middle. The unadjusted base mesh failed several: thumb base 0.149, ball share 0.46, nail area 0.25 and 0.69 against 0.30-0.60. Numbers can refuse a hand, never accept it.",
+   "why": "Agent-built hands read as mittens: thumb like a fifth finger, cone fingers.",
+   "how_to_check": "Script these on the mesh and skin weights, then look at it in a low view.",
+   "engines": "any rigged hand",
+   "file": "nano-code2video/harness/kit/closeup/README.md",
+   "line": 61,
+   "value": 5
+  },
+  {
+   "title": "Performance layers on top of authored keys, with numbers",
+   "kind": "technique",
+   "text": "Write to a copy of the action. Weight shift: root follows 10 % of the hand's travel, 0.12 s early, tanh-capped 3 cm, sinking 18 %. Anticipation: -12 % of the move 0.18 s ahead, only while quiet. Follow through: spring 4.5/(1+0.25 link) Hz, damping 0.55. Breathing 14/min, phase sin(p+0.45 sin p), chest tips 0.6 deg, rises 1.5 mm, never scaled, held under effort. Corrections 1.2 mm and 0.8 deg at 0.31/0.83/1.9 Hz plus 0.4 regrips/s. Cloth spring 2.2 Hz, damping 0.35, gain 0.004, cap 15 mm.",
+   "why": "Keyed motion is correct and dead.",
+   "how_to_check": "Compare original and layered sequence; pins report under 1 mm.",
+   "engines": "any rig",
+   "file": "nano-code2video/harness/kit/closeup/perform.py",
+   "line": 67,
+   "value": 5
+  },
+  {
+   "title": "Wetness is never uniform, and a wet paving is a broken mirror",
+   "kind": "technique",
+   "text": "wetness = amount + 1.6u(noise 0.35/m - 0.5) + 0.8u(noise 3.1/m - 0.5), u = 0.35; add 0.6c(pit - 0.5), 0.35 x hold (ruts, silt); multiply by 1 - 0.35(1 - up) and by clamp(4nz + 1.2) so undersides stay dry; splash near the ground; wheel bands add near^2 x 0.3. In pits, water stands where (pit - (1 - fill))/0.12 + 0.5 > 0, so stone heads stay dull until flooded. No film on faces steeper than 9 to 17 degrees (true normal z 0.988 to 0.956).",
+   "why": "A mesh step one cell wide mirrors the sky as a white line; a uniform film hides the texture.",
+   "how_to_check": "Look at a wet kerb or patch edge at grazing angle: no white rim; pits shine, stone heads do not.",
+   "engines": "PBR shaders",
+   "file": "nano-code2video/harness/kit/wet.py",
+   "line": 3423,
+   "value": 4
+  },
+  {
+   "title": "Rain rings sized from the drop distribution",
+   "kind": "technique",
+   "text": "Drops per m3 above d mm: 8000/L x exp(-L d), L = 4.1 R^-0.21. Fall speed 9.65 - 10.3 exp(-0.6 d) m/s. On a pond use two ring classes: small (1-2 mm): life 0.28 s, wavelength 10 mm, crest 0.25 mm, 2 layers; big (2 mm up): life 0.85 s, wavelength 20 mm, crest 1 mm, 4 layers. Each layer is a Voronoi with cell = sqrt(layers/(rate x life)), one ring per cell and period, reach 0.42 cell; height falls as sqrt(wavelength/radius). Fade rings out on water thinner than 1 to 3 mm. Heights are the author's estimates.",
+   "why": "Ring ripples at invented density and size look like a shader demo; rings sloping under 1/50 vanish in the render.",
+   "how_to_check": "At 8 mm/h about 1,200 rings per m2 per second, about 100 of them big.",
+   "engines": "any shader",
+   "file": "nano-code2video/harness/kit/wet.py",
+   "line": 3682,
+   "value": 4
+  },
+  {
+   "title": "Rain in the air: near drops in a wrapping box, streak sticks, far sheets",
+   "kind": "technique",
+   "text": "Near drops live in a box of half side 6 m that follows the camera (position wrapped), at most 60,000; if the rain has more, raise the smallest diameter by ln(n/max)/L. Each is a stick as long as its motion relative to the camera over the shutter time, with transparency = 1 - the share of the streak the drop fills, lit 0.35 translucent/diffuse. Far rain is 5 emissive sheets out to 450 m using the horizon sky colour (mean of the panorama rows 52-70 %). Nothing that decides a drop may be read at sub-frame time, or drops dash through shelters.",
+   "why": "Particle rain costs grow with path length and nearly vanishes, or looks like confetti, under motion blur.",
+   "how_to_check": "Drive the camera at 25 m/s: rain comes almost level at the lens; count stays constant.",
+   "engines": "Blender Geometry Nodes; any instancing engine",
+   "file": "nano-code2video/harness/kit/wet.py",
+   "line": 4220,
+   "value": 4
+  },
+  {
+   "title": "Paving as a layered history in (s, d) with seeded features",
+   "kind": "process",
+   "text": "Give the ground two attributes: s metres along, d metres from the centre line. History is a list of features in fixed order: cracks, patches, seams, paint, marks, deposits, edges. Each rule is seeded (seed, layer salt) and accepts hand-placed items. Features are drawn into 2 cm maps over (s, d); the material adds detail below that with noise; the same feature list feeds the loose-object scatter and the physics ground. Paint moves under patches when patches are newer.",
+   "why": "Noise-mask wear has no cause or order; a car's wheels, the picture and the props disagree.",
+   "how_to_check": "Turn one layer off: only its marks go; patches sit over the cracks they repair.",
+   "engines": "any engine",
+   "file": "nano-code2video/harness/kit/paving.py",
+   "line": 31,
+   "value": 4
+  },
+  {
+   "title": "Crack families, each with its cause and numbers",
+   "kind": "number",
+   "text": "Longitudinal in wheel tracks: lengths lognormal median 9 m, 40 % branch off at 0.5-1.2 rad. Cross cracks: spacing 0.6-1.4 x 15 m, 55 % full width. Edge crescents: 2-8 m long, 0.2-0.5 m inside, shaped sin^0.6. Alligator: patches median 2.5 m, 0.5-0.95 m wide, cell 8-16 cm. Block: 1.1-2.6 m rectangles never square. Width lognormal median 4 mm, clamped 1.5-16. A crack wanders amp at 2.2 m + 0.35 amp at 0.35 m + 0.2 amp per point (4 cm step).",
+   "why": "Random Voronoi cracks everywhere read as dried mud.",
+   "how_to_check": "Cracks lie where the load or the cold puts them: tracks, edges, joints, across.",
+   "engines": "procedural roads and yards",
+   "file": "nano-code2video/harness/kit/paving.py",
+   "line": 207,
+   "value": 4
+  },
+  {
+   "title": "Store a vector to the nearest line, not the distance",
+   "kind": "technique",
+   "text": "For thin lines in a coarse map (cracks in 2 cm cells) store the vector from the cell centre to the nearest point of the line, plus the line's half width. Across the line the vector changes sign, so bilinear filtering still finds zero. The shader takes its length, warps the lookup with 12 mm and 3 mm noise, and cuts at the half width with a 1.2 mm ramp.",
+   "why": "A filtered distance map never reaches zero between two texels, so thin cracks break into dots.",
+   "how_to_check": "A 2 mm crack on a 20 mm map stays continuous at close range.",
+   "engines": "any shader",
+   "file": "nano-code2video/harness/kit/paving.py",
+   "line": 255,
+   "value": 4
+  },
+  {
+   "title": "Close-up window: subdivide only where the camera is, pin the borders",
+   "kind": "technique",
+   "text": "Mark faces inside the camera window, subdivide them at render time by levels = ceil(log2(face width/target) - 0.25), at most 6. A point may move only if all its faces are divided and it is not on the mesh border, so no gap opens. Refuse before changing anything above 8 million faces (about 2.2-2.7 KB of memory per face, 20 GB) and print the window length that would fit. Below 3 mm leave relief to shading; far away fade fine relief by 85 % into roughness.",
+   "why": "Fine displacement over a whole road runs out of memory; naive windows crack.",
+   "how_to_check": "No slits at window edges; face count printed and under budget.",
+   "engines": "Blender; any tessellating engine",
+   "file": "nano-code2video/harness/kit/paving.py",
+   "line": 2979,
+   "value": 4
+  },
+  {
+   "title": "Compute low sun colour from three scale heights",
+   "kind": "technique",
+   "text": "Integrate along the sun ray over a spherical Earth: air density exp(-h/8000), dust exp(-h/1500), ozone exp(-((h-22000)/6000)^2), 1200 steps to 120 km. Optical depth per R,G,B = (0.0411, 0.0973, 0.2428) x air/8000 + 0.03 x turbidity x (0.759, 1.0, 1.337) x dust/1500 + (0.012, 0.030, 0.002) x ozone x column/10630. Lamp colour = exp(-tau), normalised so that a white card facing the overhead sun at sea level reads 1.0.",
+   "why": "Hand-picked sunset colours do not match the sky model, so ground and sky disagree.",
+   "how_to_check": "Sun at 90, 10, 2 degrees: strength falls and turns orange without hand tuning.",
+   "engines": "any renderer with a sun light",
+   "file": "nano-code2video/harness/kit/sky.py",
+   "line": 360,
+   "value": 4
+  },
+  {
+   "title": "One brightness unit for sun and sky (Blender Nishita)",
+   "kind": "number",
+   "text": "Measured: sun lamp strength 3.14159 makes a white card facing it read 1.0; the Nishita world needs strength 0.02415 to match its own sun. Sky fills the shade at about 7 % of sun. For dusk or night, choose what a white card facing up should read (dusk 0.12, night 0.03, storm 0.18) and scale the sky by level/measured_card instead of guessing strengths.",
+   "why": "Agents tune exposure and light strengths in circles.",
+   "how_to_check": "Render a white card: the pixel equals the asked value in linear.",
+   "engines": "Blender Cycles",
+   "file": "nano-code2video/harness/kit/sky.py",
+   "line": 67,
+   "value": 4
+  },
+  {
+   "title": "Grip acceptance: contact error, penetration, pad patch",
+   "kind": "check",
+   "text": "For each fitted grip print contact error (accept under 0.3 mm), skin inside the object beyond the press, smallest pad patch (at least 30 mm2 on a plane), thumb opening 10-50 degrees. Pads sink 1.5 mm, then the skin is flattened onto the surface after the motion is keyed. Grips are fitted against simple solids (cylinder, sphere, plane, box); choose pinch, tripod, power, flat, point or rest by the object.",
+   "why": "Fingers that float or pass through, or touch with a nail edge.",
+   "how_to_check": "Print the line per grip and assert the limits.",
+   "engines": "any hand rig",
+   "file": "nano-code2video/harness/kit/closeup/README.md",
+   "line": 75,
+   "value": 4
+  },
+  {
+   "title": "Skin relief and colour that stop the mannequin look",
+   "kind": "number",
+   "text": "Bake height, colour and mask from the joint positions. Tendons +0.24 mm, gaussian 2.6 mm; veins +0.30 mm, 1.5 mm; knuckle folds 1.9 mm apart with uneven length, only on the back (back^3; full rings read as wood grain); palm creases -0.32 to -0.38 mm; nail plate from 0.44 of the last bone, ending 0.10 short of the tip. Colour: red at knuckles and tips, palm paler by more for dark skin (k=(0.62-lum)/0.4), folds x0.78, fine mottling +-4.5 %.",
+   "why": "A correct skeleton with smooth even skin reads as plastic.",
+   "how_to_check": "Close crop at film resolution from back and table-height views.",
+   "engines": "any character",
+   "file": "nano-code2video/harness/kit/closeup/skin.py",
+   "line": 294,
+   "value": 4
+  },
+  {
+   "title": "Grip fitting as staged least squares with multi-starts",
+   "kind": "technique",
+   "text": "Unknowns: joint angles plus a small hand move (8 cm, 0.9 rad). Residuals scaled 0.5 mm for contacts, 0.3 mm for penetration: pads at press depth, pad normal against surface normal, thumb opposing fingers, thumb opening limits, stiffness toward the named pose; finger spread held within 8 deg. Contacts use a soft minimum (0.4 mm) while closing, then the lowest vertex is fixed and solved again. Touch at 0.5 mm first, then press to 1.5 mm. Restart from wrist turns 0, +-18, +-36, +-54 deg and seeded pose noise (9 deg) until error < 0.2 mm. Moving objects: contacts ride the object, each frame starts from the last.",
+   "why": "Hand-keyed grips float or pierce; one solve gets stuck.",
+   "how_to_check": "Printed contact error, depth and pad patch per grip and the worst frame of follow.",
+   "engines": "any skinned hand",
+   "file": "nano-code2video/harness/kit/closeup/hand.py",
+   "line": 861,
+   "value": 4
+  },
+  {
+   "title": "Prop settling: enlarge small things, lift overlaps first",
+   "kind": "trap",
+   "text": "The rigid body solver is poor below 10 cm and throws intersecting boxes apart. Simulate scaled by k = clamp(0.25/median size, 1, 50) and scale back; first lift objects from lowest up until boxes clear (gap 4 mm); 20 substeps, 30 iterations, 120 frames; then fix transforms and remove physics. Report how much still moves; put back anything that left (0.5 m under the floor).",
+   "why": "Heaps explode or small props fall through tables.",
+   "how_to_check": "Log says flew-off 0 and residual motion near 0 mm.",
+   "engines": "Blender; any physics engine",
+   "file": "nano-code2video/harness/kit/sim.py",
+   "line": 286,
+   "value": 4
+  },
+  {
+   "title": "Prove a volume or effect shows: render with and without it, twice each",
+   "kind": "check",
+   "text": "Render at about 256 wide, 8 samples, two seeds, with and without the effect's objects. A 4x4 tile counts if both pairs change in the same sign by more than max(0.04, seed noise) in one channel; keep only clusters of three or more touching tiles. Mute hide_render animation while hiding and verify it hid.",
+   "why": "Object-ID passes cannot tell whether smoke or haze is visible, and noise fakes a change.",
+   "how_to_check": "An effect behind the camera scores zero tiles.",
+   "engines": "any renderer",
+   "file": "nano-code2video/harness/kit/medium/visibility.py",
+   "line": 50,
+   "value": 4
+  },
+  {
+   "title": "Close fingers until contact, then search the thumb",
+   "kind": "technique",
+   "text": "From an open pose each digit moves toward a closed pose in 0.02 steps; bisect the first penetration and freeze joints up to the one that touched, then carry on with the rest. If the thumb ends in air, grid its 4 joint angles (10x10x6x6), reject collisions, score distance of pad to object plus closeness to an opposed pose. The wrist placement is chosen first by scanning roll every 15 deg then 3 deg for the easiest arm (flex/55)^2+((dev-5)/22)^2+(turn/75)^2.",
+   "why": "A cheap deterministic grip with no optimiser; wrists stay natural.",
+   "how_to_check": "No segment inside the object; arm joint limits reported in words when unreachable.",
+   "engines": "any rigged hand",
+   "file": "nano-code2video/harness/kit/operate/body.py",
+   "line": 968,
+   "value": 4
+  },
+  {
+   "title": "Close-up skin material and pressing flat",
+   "kind": "number",
+   "text": "Principled random-walk skin, weight 1.0 (nail 0.55), radius (1, 0.35, 0.18), scale 2.6 mm, IOR 1.4; roughness 0.40 + pores, nail 0.17 with coat 0.6. Pores: two 3D Voronoi edge sets (2600 and 1100 per m) on a rest-position attribute, 0.06 mm, so pose and scale do not move them. Where a pad presses, a Shrinkwrap (outside, nearest point) after subdivision, limited to vertices within 3 mm of the thing in any frame.",
+   "why": "Plastic skin; fingertips passing into the held thing.",
+   "how_to_check": "Close crop: pads lie flat, no skin elsewhere snaps to edges.",
+   "engines": "Blender Cycles",
+   "file": "nano-code2video/harness/kit/closeup/build.py",
+   "line": 153,
+   "value": 4
+  },
+  {
+   "title": "Repairs and holes: the numbers that make them hand-made",
+   "kind": "number",
+   "text": "Of repairs per 100 m: 22 % hand-filled round holes 0.35-0.9 m, then 40 % in a wheel track (0.7-1.4 m wide), 23 % along an edge, 15 % half width. Length lognormal median 2.2 m, 0.6-14. Half are 1-4 overlapping blobs of different age with no straight edge; rectangles stand +3 to +10 mm or sink 3 to 12 mm; 35 % get a tar band. Potholes 0.3-0.9 m, 3-8 cm deep, 60 % inside alligator areas, with 25-60 broken stones around.",
+   "why": "Uniform rectangles on a random grid look like decals.",
+   "how_to_check": "Potholes cluster in failed areas; patches have height, age and overlap.",
+   "engines": "roads",
+   "file": "nano-code2video/harness/kit/paving.py",
+   "line": 899,
+   "value": 3
+  },
+  {
+   "title": "Loose things come from the same maps, by rule",
+   "kind": "number",
+   "text": "Densities per m2: gravel stones 420 (size 6 mm + 11 mm x gravel amount, lognormal 0.45), mud clods 60, leaves 30, needles 140. Along an edge per metre and side: 22 grass tufts, 30 stones, 110 tufts per m2 of verge; tufts in runs by a 2.5 m wave; grass grows in cracks 4 mm and wider. Stones are thrown out of wheel tracks (kept where rand > wear); gravel roads need 320 stones/m2 between tracks because a flat picture gives the road away. Stones sink so lift = 0.12 x size.",
+   "why": "Even scatter over a road shows that no traffic ever passed.",
+   "how_to_check": "Tracks are clean, edges and centre carry debris.",
+   "engines": "any scatter system",
+   "file": "nano-code2video/harness/kit/paving.py",
+   "line": 1630,
+   "value": 3
+  },
+  {
+   "title": "Sky traps: dark below the horizon, noisy sun disc, stars that flicker",
+   "kind": "trap",
+   "text": "The Nishita texture is dark below the horizon: clamp the lookup direction z to 0.004 or more so far ground fades into the right colour. Show the sun disc only to camera rays and light with a lamp. Show stars only to camera and glossy rays. Size star discs in pixels of the shot's lens (radius = 1.3 px x fov/width); keep the fraction of cells on at keep x 2.1e-4/theta so density holds.",
+   "why": "Grey band at the far horizon, fireflies, shimmering stars.",
+   "how_to_check": "Night frame with and without stars has equal noise on the ground.",
+   "engines": "Blender Cycles",
+   "file": "nano-code2video/harness/kit/sky.py",
+   "line": 444,
+   "value": 3
+  },
+  {
+   "title": "Contact lock: damped least squares, error read back from the scene",
+   "kind": "technique",
+   "text": "Every frame solve a small Jacobian over the chain: w = J^T (J J^T + 1e-3 trace/3 I)^-1 error, cap each link turn at 0.35 rad, apply from the body outward, iterate; key with quaternion sign continuity. Then re-evaluate the finished animation and report the largest distance. Above 1 mm shows in close-up and usually means the target is out of reach.",
+   "why": "Solver-reported success differs from what the scene evaluates.",
+   "how_to_check": "Re-read positions after baking.",
+   "engines": "any rig",
+   "file": "nano-code2video/harness/kit/closeup/contact.py",
+   "line": 104,
+   "value": 3
+  },
+  {
+   "title": "Close the far side of a forest with torn dark walls",
+   "kind": "technique",
+   "text": "Behind the last readable trunks place 3 rows of walls on a 10 m grid, inset one cell and 2 cells apart, 0.55 of median tree height, following the ground. Stem streaks about 2 m apart, tops torn by noise from 0.7 height, near walls holed and lighter, far wall solid and darkest (0.2 x tone). No wall within 25 m of a camera path or for cameras above twice wall height. A few thousand faces.",
+   "why": "A wood needs hundreds of metres of real trees before sky stops showing between trunks.",
+   "how_to_check": "From the path no sky pixels between far trunks.",
+   "engines": "any engine",
+   "file": "nano-code2video/harness/kit/flora/scatter.py",
+   "line": 3005,
+   "value": 3
+  },
+  {
+   "title": "A failed package is rolled back and its stand-in stays",
+   "kind": "technique",
+   "text": "The scene is base, then one module per package in a fixed list, then optional passes. The base puts grey boxes in a collection PROXY_<ID> for each package. The assembler records object names, calls the module, and on success deletes that proxy. On any error it removes every object that was not there before and keeps the proxy, then writes status, seconds, objects, polygons and the traceback to a report. Only objects are removed: materials, images and edits to other objects stay.",
+   "why": "One agent's broken code cannot break the scene for the others, and the gap stays visible.",
+   "how_to_check": "Plant an exception after a module adds an object; build; the object is gone, the box is there, the report names it.",
+   "engines": "Blender; any scripted scene assembly",
+   "file": "nano-code2video/harness/kit/build.py",
+   "line": 240,
+   "value": 5
+  },
+  {
+   "title": "One owner per file, collection and name prefix",
+   "kind": "process",
+   "text": "Each builder writes one module (region_<id>.py, helpers with the same stem). All its objects go in a collection <ID> and start with <ID>_. Positions come from constants in base.py. Only that module is collected, so edits to base, build or other packages are dropped by construction.",
+   "why": "Parallel agents cannot overwrite each other, and any object can be traced to its owner.",
+   "how_to_check": "A script lists objects whose prefix does not match their collection; the hand over copies only the owned files.",
+   "engines": "all",
+   "file": "nano-code2video/harness/roles/BUILDER.md",
+   "line": 35,
+   "value": 4
+  },
+  {
+   "title": "Integrator: make it load and stop clashes, never tidy",
+   "kind": "process",
+   "text": "A separate session after the builders edits their modules only to make them load, and cuts a failing part out instead of rewriting it. Cross-package fixes go in finish.py, which looks objects up by name and skips missing ones. It removes or moves a thing only if it intersects, floats or blocks a camera, because disorder is deliberate. It times a frame and hands on, per package, what is weak as seen through the cameras.",
+   "why": "An integrator with a free hand removes the variety the builders were asked to add.",
+   "how_to_check": "Diff object transforms before and after: each changed one has an intersection, float or occlusion reason.",
+   "engines": "all",
+   "file": "nano-code2video/harness/roles/INTEG.md",
+   "line": 29,
+   "value": 4
+  },
+  {
+   "title": "Whole-set passes find things by property and must survive change",
+   "kind": "process",
+   "text": "Material and motion passes run while builders still edit, so each is one apply() function over whatever is there. It finds by name pattern, collection or property, never exact lists; each kind of surface or motion sits in its own try; it prints how many objects each reached and what it did not recognise. The material pass may not move or reshape anything and may add about 15 % render time; motion about 10 %, and leaves already animated objects and cameras alone. A pass is used only if the set with it beats the set without it blind.",
+   "why": "One agent can unify materials or add secondary motion without locking the others.",
+   "how_to_check": "Run with and without the pass (a --no-surface switch), compare frame time and pictures.",
+   "engines": "Blender; any scripted scene",
+   "file": "nano-code2video/harness/roles/SURFACE.md",
+   "line": 45,
+   "value": 4
+  },
+  {
+   "title": "Lamp names let a lighting agent work on an unfinished set",
+   "kind": "technique",
+   "text": "Builders name every light <ID>_LAMP_... and every emitting material <ID>_EMIT_.... The lighting function finds them by these names each time it runs, never counts on a lamp existing, and has a default by package and kind for lamps it has never seen. Lighting never moves cameras or set objects. Lamps of one kind are spread by plus or minus 300 K and plus or minus one third in strength with a fixed seed.",
+   "why": "Lighting can run at the same time as modelling, and late lamps still behave.",
+   "how_to_check": "Add a new _LAMP_ light after the look is written; it gets the default.",
+   "engines": "Blender, Unity, Unreal, Godot",
+   "file": "nano-code2video/harness/roles/LIGHT.md",
+   "line": 25,
+   "value": 4
+  },
+  {
+   "title": "Guard against a rework that empties its own package",
+   "kind": "check",
+   "text": "After a second-round edit, an object ID pass counts, per package, the pieces of 64 px or more and the package share of the frames, only for shots rendered in both rounds. Each measure is compared with 0.8 times its earlier value; by default the version is refused only when both the piece count and the share fall below, since fewer pieces covering as much picture means remodelled, not emptied. A wanted reduction is declared by a first line \"less: <ID>\" in the notes file; the words of a note never lift the guard, and the record keeps guard_would_refuse.",
+   "why": "Agents \"improve\" by deleting or hiding; the picture looks calmer and a judge may accept it.",
+   "how_to_check": "Delete half of a package: the guard refuses; add the line: it passes and is recorded.",
+   "engines": "all with an ID pass",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 401,
+   "value": 5
+  },
+  {
+   "title": "Protected values are read back on every frame",
+   "kind": "check",
+   "text": "Later stages may not change a named list per shot: camera (position, lens, sensor), shutter (all motion blur settings), aperture and focus, plus any data path named. After saving, every protected value is read on every frame of both the source and the saved file from the evaluated scene, so a change made through a driver counts. One difference rejects that version.",
+   "why": "A finishing or fix agent quietly changes the framing or the blur to hide a problem.",
+   "how_to_check": "Add a driver on the lens in a copy; the check must reject it.",
+   "engines": "Blender; same idea for Unity or Unreal sequences",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 431,
+   "value": 5
+  },
+  {
+   "title": "A revision note unlocks by name, never by its wording",
+   "kind": "process",
+   "text": "A revision holds camera, motion blur, aperture and focus unless the note carries an unlock line naming them. \"Walk towards the camera\" then moves the figure only. The director of a revision is told to write one or two changes a shot, say what is wrong as seen, what must be there, and what must stay; shots without a note are not touched or rendered again. A second way can be written as a fallback that runs only if no version of the first was kept.",
+   "why": "Free text notes are read too widely and change what the client never asked for.",
+   "how_to_check": "Measure the protected values of both versions after the session.",
+   "engines": "all",
+   "file": "nano-code2video/harness/roles/REVISE.md",
+   "line": 54,
+   "value": 4
+  },
+  {
+   "title": "Judges who see no difference is not a vote for the change",
+   "kind": "process",
+   "text": "A revision is compared blind with the delivered shot on two questions: where is the request done, and which fits the film better. It is rejected if it breaks a check the old one passed, shows more than 10 % fewer visible pieces in the middle frame (one configuration), changes a held value, or the judges do not find the request done. The author is told that doing nothing and saying why is a right result, and that half the request in the same style beats all of it in another.",
+   "why": "Stops change for its own sake and style drift in fix rounds.",
+   "how_to_check": "Submit an unchanged shot: it must be rejected as not done.",
+   "engines": "all",
+   "file": "nano-code2video/harness/roles/REVISE.md",
+   "line": 202,
+   "value": 3
+  },
+  {
+   "title": "Every finding ends in a state; unverified is never a pass",
+   "kind": "process",
+   "text": "All checks write to one findings.json through two functions, add and settle, under a file lock with atomic replace; a damaged file is kept and writers refuse. An id is source:shot:key@place, and a finding found again on a new version reopens with its history. States: open, note, repair, dismissed, explained, left; none is open when the scene ends, and each left carries why. A check that could not be made (no answer, judged outside the planned frames, probe did not measure) becomes an unverified item.",
+   "why": "Report-only checks pile up, nobody acts, and the fixed version is never looked at again.",
+   "how_to_check": "At the end assert no item is open; kill one judge and see its element listed as unverified.",
+   "engines": "all",
+   "file": "nano-code2video/harness/checks/closure.py",
+   "line": 21,
+   "value": 5
+  },
+  {
+   "title": "\"Worse than before\" needs two judges, not one",
+   "kind": "number",
+   "text": "An element is worse only when at least 2 fewer judges pass it and at least 2 more reject it (closure_drop); a judge who did not answer counts as neither. From looks of ten delivered scenes the author estimates that with 1 an unchanged element is refused once in fifteen (a shot of ten elements every second time), with 2 once in seventy (such a shot one time in eight). This is a fitted model, not a count.",
+   "why": "Model judges are noisy; a one-vote regression rule rejects good fixes.",
+   "how_to_check": "Ask the same judges twice about unchanged crops and count the flips.",
+   "engines": "all",
+   "file": "nano-code2video/harness/checks/closure.py",
+   "line": 59,
+   "value": 5
+  },
+  {
+   "title": "Explain check findings from the plan before fixing them",
+   "kind": "technique",
+   "text": "The contract lists sudden events with what they show: switch, flash, flicker, impact, cut, hold, silence or dark. A finding is explained if a moment of a fitting kind lies within 2 frames. One instant explains one finding of each kind; a flicker span over 24 frames explains single flashes only at its two ends. Events written by a simulation explain nothing unless they say what they show. Missing or unreadable frames are never explained by a plan.",
+   "why": "A frame-difference check flags every planned lamp switch, and a loose plan would hide every real pop.",
+   "how_to_check": "Plan a flash at frame 40 and inject another at frame 80: only the second stays open.",
+   "engines": "any rendered or captured video",
+   "file": "nano-code2video/harness/checks/qcsort.py",
+   "line": 45,
+   "value": 5
+  },
+  {
+   "title": "Cut lint from camera numbers alone",
+   "kind": "check",
+   "text": "With camera position, subject and lens per shot, framing width = distance x 36 / lens. A cut is \"too alike\" when the subjects are under 1.0 framing widths apart, the width ratio is under 1.4 and the view angle under 30 degrees. It crosses the axis when the cameras are on opposite sides and both at least 15 degrees off it. A shot is a still risk at 6 s or more with at most one move and under 3 degrees of camera sweep, unless marked as a hold. Three equal sizes in a row are flagged.",
+   "why": "Jump cuts, side swaps and dead shots are found before anything is built or rendered.",
+   "how_to_check": "Feed two nearly equal cameras and a mirrored pair; each must be flagged.",
+   "engines": "any engine with cinematics; Sequencer, Timeline, Blender",
+   "file": "nano-code2video/harness/kit/animatic/measure.py",
+   "line": 244,
+   "value": 5
+  },
+  {
+   "title": "Sound track checks with thresholds",
+   "kind": "number",
+   "text": "Length may differ from picture by 1 frame. Silent: peak under -70 dBFS. Clipping: 3 or more samples in a row at 0.999 or more. Dropout: 10 ms windows 20 dB under the running median of about a second each side, lasting 30 to 1000 ms. Level jump: 100 ms medians differ by at least 12 dB and 6 robust sigmas, with 60 % of it between two neighbouring windows; within 2 frames of a cut it is named as a hard join.",
+   "why": "An agent cannot listen; these catch the usual mix faults.",
+   "how_to_check": "Insert a 50 ms gap and a 15 dB step into a copy and run the check.",
+   "engines": "any game or film audio",
+   "file": "nano-code2video/harness/kit/qc/qc.py",
+   "line": 101,
+   "value": 4
+  },
+  {
+   "title": "A model can judge sound from annotated spectrograms",
+   "kind": "technique",
+   "text": "Each track and the mix is drawn as a spectrogram (20 Hz to 20 kHz, log) with event ticks, red ticks where an event has no sound, the pitch predicted from scene data as dotted lines, loudness and left-right panels, and a real recording on the same scale. The judge answers seven questions: every event on time and side, followers on their line, loops, hits with a tail, depth, balance, clipping or pumping; then up to six repair lines naming track and change.",
+   "why": "Gives an agent a way to review audio it cannot hear.",
+   "how_to_check": "Shift one event by 0.5 s or loop the bed; the judge should name it. Not measured here.",
+   "engines": "any; synthesised or mixed audio",
+   "file": "nano-code2video/harness/judge/SOUNDJ.md",
+   "line": 1,
+   "value": 4
+  },
+  {
+   "title": "Read the encoded master back, and measure peaks as float",
+   "kind": "check",
+   "text": "After encoding, the file is read back and the stage fails unless: picture count, a sound stream, exactly 2000 sample pairs per picture (48 kHz at 24 fps), range, matrix, primaries and transfer tags, size, first picture at 0, decodes, and not silent if the source was not. A 16-bit read-back shows an over-full-scale peak as 0.0, so peaks are decoded as float. Repair lowers the track by the excess plus 0.1 dB, at most 2 tries and 3 dB in all, and keeps a new encode only if its peak is lower, since an encoder can answer a lower track with a higher peak.",
+   "why": "Delivery faults that no frame check sees.",
+   "how_to_check": "Encode a full-scale square burst and confirm the float reading exceeds 0 dBFS.",
+   "engines": "ffmpeg pipelines",
+   "file": "nano-code2video/harness/docs/FILM.md",
+   "line": 138,
+   "value": 4
+  },
+  {
+   "title": "ffmpeg YUV to RGB reads about one code dark",
+   "kind": "trap",
+   "text": "Measuring frames from a video with default scaling reads it about one 8-bit code darker than it is (author measured -0.9, -1.5, -0.8 in R, G, B). Adding scale flags area+accurate_rnd+full_chroma_int gives 0.1, 0.0, 0.2.",
+   "why": "False brightness differences when a check compares a video with its source frames.",
+   "how_to_check": "Encode a flat grey, decode both ways, compare means.",
+   "engines": "any video check using ffmpeg",
+   "file": "nano-code2video/harness/kit/qc/qc_media.py",
+   "line": 175,
+   "value": 4
+  },
+  {
+   "title": "Pin only the few moments an editor must not lose",
+   "kind": "process",
+   "text": "The planner declares 3 to 8 named moments: scene, frame, optional bar and beat, slack 1 frame, frames around it with no cut, and material that must not be seen before it. A hard pin that the cut loses, repeats, moves or anticipates makes the edit invalid; a soft one may move only with a written reason. A second editor is told why the first failed; if both fail, plain scene order is used.",
+   "why": "An editing agent reorders or trims away the reveal without noticing.",
+   "how_to_check": "Cut a held moment in the edit list; the checker must reject it.",
+   "engines": "any edit list or cinematic",
+   "file": "nano-code2video/harness/docs/FILM.md",
+   "line": 50,
+   "value": 4
+  },
+  {
+   "title": "Freeze the list of sources before editing",
+   "kind": "technique",
+   "text": "Extra handle frames arrive late, so the driver waits a bounded time, fixes the count per shot, and ignores later ones. Every list of sources is saved under its fingerprint with per-frame hashes. An old edit is kept only if the same shots are there in the same order, every frame it uses has the same hash and every range fits; otherwise it is moved aside and redone. A film already cut stops and names scene, shot, field and both values.",
+   "why": "An edit made on frames that later change is silently wrong after a restart or re-render.",
+   "how_to_check": "Change one used frame and one unused frame; only the first invalidates the edit.",
+   "engines": "any render-then-edit or bake-then-assemble pipeline",
+   "file": "nano-code2video/harness/filmwork/editsafe.py",
+   "line": 459,
+   "value": 4
+  },
+  {
+   "title": "What must match between teams goes in numbers or shared functions",
+   "kind": "process",
+   "text": "Teams that cannot see each other get three things from the planner: a bible, their scene text and shared.py. The bible fixes hour, sun azimuth and elevation, wetness, five to eight named sRGB colours, lamp kelvin and exact sizes of recurring things; each recurring thing is also a function, tested by a render, that changes nothing on import. Each cut is described by what both frames share.",
+   "why": "Whatever is left open comes out different in every scene.",
+   "how_to_check": "Build the same recurring object in two scenes and compare bounds and materials.",
+   "engines": "all multi-agent builds",
+   "file": "nano-code2video/harness/roles/SHOWRUNNER.md",
+   "line": 56,
+   "value": 4
+  },
+  {
+   "title": "Identical pictures are a tie without asking a judge",
+   "kind": "number",
+   "text": "Before a pair goes to judges the difference is measured: mean under 0.10 and peak at most 2 (luma-weighted, 0 to 255) means tie, recorded as identical and not counted as a seat that chose. A contest of only such seats keeps the first candidate.",
+   "why": "Saves calls and removes coin-flip winners between equal images.",
+   "how_to_check": "Send the same render twice: no call is made and the record says identical.",
+   "engines": "any visual A/B",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 569,
+   "value": 4
+  },
+  {
+   "title": "Hidden control twins measure how often a judge invents a difference",
+   "kind": "process",
+   "text": "About one pair seat in twenty (control_share 0.05, chosen by seat name so restarts agree) gets a twin with the same picture on both sides. Its answer goes to a separate log that no decision reads, and gives per model how often it picks a side and which. In package votes the control is compulsory: if a family does not answer tie on it, the holder stays.",
+   "why": "Gives a live false-preference rate without a separate calibration run.",
+   "how_to_check": "Read the controls log: the share of non-tie answers per model and the left or right bias.",
+   "engines": "any model judge",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 605,
+   "value": 4
+  },
+  {
+   "title": "A judge with no tools, pictures inline, and a receipt",
+   "kind": "technique",
+   "text": "The judge gets all pictures in its only message, each under its name, with tools disabled. A receipt stores name, hash and size of every picture sent. The ballot counts only if the receipt lists exactly the question's pictures, the session had no tool, and the answer matches the result line. Pictures over 1920 px or 3.5 MB are shrunk, all of one question the same way.",
+   "why": "A judge cannot vote without having seen the pictures, or read other files.",
+   "how_to_check": "Drop one picture from the message: the ballot is refused.",
+   "engines": "Claude Code and other agent CLIs",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 556,
+   "value": 4
+  },
+  {
+   "title": "One human go-ahead before the render farm, tied to what was shown",
+   "kind": "process",
+   "text": "With farm_hold, the run stops once before the full render and prints the low-resolution reel, frame count and GPU hours from timed frames (example: 960 frames, about 10.7 GPU hours, 40 s a frame). The go-ahead is bound to digests of versions, files, proofs and reels; a new winner or changed reel asks again. A stop is exit code 2 with blocked.json holding reason and resume commands, separate from failure (1).",
+   "why": "Spending is approved on the thing actually rendered.",
+   "how_to_check": "Change a shot after approval: it must ask again.",
+   "engines": "any costly bake or render",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 518,
+   "value": 4
+  },
+  {
+   "title": "Hold all sessions of a kind when they die before the first model step",
+   "kind": "process",
+   "text": "A pool-wide hold opens on a quota or login message, or when 6 different tasks of a kind in a row end within 10 minutes with no model step. Held tasks keep their clocks and full time, a probe reopens it, and a person's pause is never lifted by a probe. Claude sessions start only if the login lasts longer than their remaining time. Never work around with another account.",
+   "why": "An expired login or cap otherwise burns every queued task as failed.",
+   "how_to_check": "Point sessions at a bad credential: after six, nothing more starts.",
+   "engines": "agent orchestration",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 617,
+   "value": 3
+  },
+  {
+   "title": "Pick the prompt cache lifetime by the gap between requests",
+   "kind": "number",
+   "text": "Judges that are one short call write the five-minute cache, billed lower. Authors, editor and research sessions keep the one-hour cache, because a render between two of their requests can take longer than five minutes. The result of each session shows which tier it paid.",
+   "why": "Cost control without changing any answer.",
+   "how_to_check": "Read ephemeral_5m and ephemeral_1h input tokens in the usage record.",
+   "engines": "Claude API",
+   "file": "nano-code2video/harness/SCENE.md",
+   "line": 700,
+   "value": 3
+  },
+  {
+   "title": "Re-render a doubted frame once, and compare pixels",
+   "kind": "technique",
+   "text": "A frame flagged as flash, black or missing with nothing planned is rendered again from the hashed saved file with the worker's exact settings and scripts off. Compare pixels, not files, since a PNG carries render time: mean, max and worst block of a 32 by 18 grid. With a time limit and adaptive sampling a good frame can differ by more than the 0.75 code bound, so use a fixed sample count.",
+   "why": "Tells a one-off render corruption from a scene fault.",
+   "how_to_check": "Corrupt one tile of a frame: re-render gives a clean one with a high tile value.",
+   "engines": "Blender; any offline renderer",
+   "file": "nano-code2video/harness/kit/qc/again.py",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Cover silent cut parts and match the joins",
+   "kind": "technique",
+   "text": "At a change of ambience the two tracks are crossed over 60 ms centred on the cut, equal power for different sounds and equal gain when nearly the same wave. The film fades in 0.4 s and out 0.6 s only at its ends, and scene tracks must not fade themselves. A part with no sound borrows the neighbour track, repeating its last steady seconds. The record lists level 0.1 s before and after every cut.",
+   "why": "Holes and pumping at cuts.",
+   "how_to_check": "Read the listed steps; find the lowest level near each cut.",
+   "engines": "any cinematic or trailer",
+   "file": "nano-code2video/harness/docs/FILM.md",
+   "line": 88,
+   "value": 3
   }
  ],
  "not_read": [
   {
-   "what": "kit/closeup, kit/operate, kit/graphic, kit/people, kit/medium, sim.py, sky.py, wet.py, paving.py, course.py, camlike/lensfilm code",
-   "why": "only READMEs or cards read, or not opened; budget went to flora, wear, checks and roles"
+   "what": "checks/closure.py after line 420; checks/qcact.py, pilots.py, owner*.py, compose*.py, versions.py, timejudge.py",
+   "why": "budget"
   },
   {
-   "what": "flora/under.py, fitout/panels.py and parts.py, most of scatter.py, wear.py materials",
-   "why": "cards and key functions only"
+   "what": "drivers/*.py, lanework/lanerun.py, soundlane.py, simlane.py, lookfarm.py; sched.py",
+   "why": "budget; behaviour learned from docs only"
   },
   {
-   "what": "filmwork (except editsafe header), lanework, drivers, most of checks (closure, pilots, qcact, owner)",
-   "why": "scheduling and film assembly; not opened or searched only"
+   "what": "filmwork/revfilm.py, revise.py, deliver.py, master.py, masterpeak.py, beats.py, timeline.py; editsafe.py after 510",
+   "why": "budget"
   },
   {
-   "what": "harness tests, pool, node, common, tools",
-   "why": "tests and cluster plumbing"
+   "what": "kit/qc/qc.py after line 230, qc_picture.py, temporal.py; kit/reel.py; shotcheck.py rest",
+   "why": "budget; picture tests already reported"
   },
   {
-   "what": "nanolize/strategies and nanolize/skills",
-   "why": "not opened; they are not about building scenes (inferred from paths)"
+   "what": "docs/CONFIG.md, MAP.md, other harness docs; remaining judge and role texts; nanolize/ core and owner-checks.md",
+   "why": "outside this packet or low yield"
   }
  ]
 }

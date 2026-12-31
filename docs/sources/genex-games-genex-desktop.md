@@ -9,7 +9,7 @@ MIT, deep and tested-minded playtest, motion-check and judging code; adopt the m
 | Repository | [genex-games/genex-desktop](https://github.com/genex-games/genex-desktop), commit `26d6e8d9a9` |
 | Licence | MIT |
 | Verdict | **adopt**: use it |
-| Read | under 1 %: 483 of 52345 KB of text, on 2026-12-31 |
+| Read | 2 %: 963 of 52345 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -33,6 +33,22 @@ flowchart LR
   n14["Play detectors"]
   n15["Motion check"]
   n16["Finish reviewer"]
+  n17["Two-client PIE tests"]
+  n18["Shared movement vectors"]
+  n19["Headless test runner"]
+  n20["Editor log reader"]
+  n21["Pilot runtime"]
+  n22["Game controllers"]
+  n23["Walk and look loop"]
+  n24["Attack reader"]
+  n25["UI shot and widgets"]
+  n26["Runtime probes"]
+  n27["Playtest record"]
+  n28["Godot play protocol"]
+  n29["Godot job runner"]
+  n30["Godot output parser"]
+  n31["Unity play target"]
+  n32["Unity command gate"]
   n0 -->|streams| n2
   n1 -->|feeds| n3
   n2 -->|configures| n3
@@ -48,6 +64,15 @@ flowchart LR
   n14 -->|feeds| n11
   n15 -->|feeds| n16
   n11 -->|feeds| n16
+  n21 -->|calls| n22
+  n22 -->|calls| n23
+  n22 -->|calls| n24
+  n22 -->|calls| n25
+  n21 -->|feeds| n27
+  n29 -->|feeds| n30
+  n19 -->|calls| n17
+  n19 -->|calls| n18
+  n26 -->|feeds| n27
 ```
 
 - **Instrumented page**: wraps WebGL, audio, pointer lock and samples frames (`scripts/evals/prober/instrument.ts`)
@@ -67,6 +92,22 @@ flowchart LR
 - **Play detectors**: falls, hitches, T-pose, slide (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/detect.py`)
 - **Motion check**: per-frame slide, pop, montage numbers (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_build/motion_check_math.py`)
 - **Finish reviewer**: independent yes or no on 'done' (`src/harness-seed/loop/finish-check.ts`)
+- **Two-client PIE tests**: drive two game instances against a real server (`src/plugins/unreal/multiplayer/GenexMultiplayer/Source/GenexMultiplayerEditor/Private/GenexPIETest.cpp`)
+- **Shared movement vectors**: check client arithmetic bit for bit (`src/plugins/unreal/multiplayer/GenexMultiplayer/Source/GenexMultiplayer/Private/Tests/GenexCoreTests.cpp`)
+- **Headless test runner**: run UnrealEditor-Cmd and read its report (`src/plugins/unreal/automation-tests.ts`)
+- **Editor log reader**: loading, crash, port and error lines (`src/plugins/unreal/editor-log.ts`)
+- **Pilot runtime**: step moves each frame, look, pick (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/pilot.py`)
+- **Game controllers**: walk, aim, shoot, dodge (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/pilot_game.py`)
+- **Walk and look loop**: steer by forced input with mouse calibration (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/walk.py`)
+- **Attack reader**: seconds until an enemy hit (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/threat.py`)
+- **UI shot and widgets**: window shot cropped to play view; UMG list (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/screen.py`)
+- **Runtime probes**: ground, facing, near clip, post-process (`src/plugins/unreal/GenexEditorHelper/Content/Python/genex_loop/probes.py`)
+- **Playtest record**: keeps outcome, findings and picks in the game folder (`src/plugins/unreal/playtest-record.ts`)
+- **Godot play protocol**: JSON lines on stdin and stdout, step-locked (`src/plugins/godot/addon/genex/play_protocol.gd`)
+- **Godot job runner**: import, check, run, capture with deadlines (`src/plugins/godot/godot-run.ts`)
+- **Godot output parser**: errors with file and line (`src/plugins/godot/godot-output.ts`)
+- **Unity play target**: input, shot, state through eval snippets (`src/plugins/unity/computer-play.ts`)
+- **Unity command gate**: filters agent commands and paths (`src/plugins/unity/pipeline-gate.ts`)
 
 ## What we took from it
 
@@ -118,6 +159,34 @@ Run the room module in the server's sandbox for 30 simulated seconds with random
 
 - Solves: Finds nondeterminism, unbounded state, orphaned entities and faults before publishing.
 - Check: Plant Math.random or a module-level counter: the hashes must differ.
+
+### Test two players with two PIE clients in one editor process
+
+An Unreal automation test sets 2 clients, PIE_Standalone and run-under-one-process, loads /Engine/Maps/Entry, starts PIE, then drives both game instances from latent commands. It waits until both report connected (60 s timeout), holds forward on client 1 for 1.5 s, and checks that client 1 moved at least 4 units and client 2 drew at least 2 of them (it draws about 100 ms behind). Server addresses come from environment variables; if they are missing the test fails, it does not skip. [`GenexPIETest.cpp:153`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/multiplayer/GenexMultiplayer/Source/GenexMultiplayerEditor/Private/GenexPIETest.cpp#L153)
+
+- Solves: A one-client test never shows that the other player sees anything.
+- Check: Stop the server: the test must fail, not pass or skip.
+
+### Prove prediction: it was exercised and never corrected
+
+For client prediction that should match the server bit for bit, assert three things together: reconciliations happened (more than 0), visible corrections are 0 and the peak correction is at most 1e-6. The first guards against a vacuous pass. Before handing the client the collision world, the test also asserts that prediction is off with the reason world_mismatch, then that the world hash equals the room's and prediction turns on. [`GenexPIEFirstpersonTest.cpp:186`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/multiplayer/GenexMultiplayer/Source/GenexMultiplayerEditor/Private/GenexPIEFirstpersonTest.cpp#L186)
+
+- Solves: Zero corrections is also what you get when nothing was predicted.
+- Check: Give the client a world with one box moved: the hash check and then the correction count must fail.
+
+### Calibrate mouse look before using it
+
+Push the mouse 10 px for one frame, wait 4 frames, and take gain = degrees turned / 10 per axis (bounded 0.01 to 10, sign kept, so inverted axes work). If nothing turned by 0.05 degrees, report that a menu or the game holds the mouse. Then each frame turn 40 % of the remaining angle, at most 20 degrees, which stays stable with a frame of lag; while tracking, move the yaw gain 30 % toward what each push of 3 px or more really turned. Aimed within 2.5 degrees. [`walk.py:549`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/walk.py#L549)
+
+- Solves: Sensitivity, aim-down-sights and smoothing differ per game and change mid-aim.
+- Check: Change the sensitivity and invert Y: the aim still settles.
+
+### Unity: inject input through the Input System without flushing
+
+Queue relative mouse motion with QueueDeltaStateEvent (y negated, wheel x 120) and do not call InputSystem.Update, which would consume the delta before game code reads it. Queue all keys of a combo in one state event per device so modifiers compose and wasPressedThisFrame fires. Move the aim, let one frame run, then press. Release in a finally block; call Update only to flush when the game is no longer playing. Legacy Input cannot be injected, so check ENABLE_INPUT_SYSTEM first and say so. [`computer-play-code.ts:25`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unity/computer-play-code.ts#L25)
+
+- Solves: Scripted input that looks sent but the game never sees it.
+- Check: Log mouse.delta.ReadValue() in Update while sending one motion.
 
 ### Multiplayer acceptance test with bots and a bad link
 
@@ -224,6 +293,90 @@ JSON lines on stdin/stdout: hello with capability levels, screenshot, key, point
 - Solves: Lets an agent play Godot, Unity or native games reproducibly.
 - Check: Same seed and inputs twice give equal states without 'volatile'.
 
+### Judge a remote projectile by its pace frame to frame
+
+On the watching client, for every frame compare the distance a bolt moved with speed x elapsed time, only for samples more than 5 ms apart, and fail above 0.5 units (bolt speed 18 per second). Also require: each shot is listed the same frame it is fired, each is confirmed under its predicted id, and the watcher saw at least 3 of 4 and at least 1 unit of travel. [`GenexPIEProjectileTest.cpp:141`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/multiplayer/GenexMultiplayer/Source/GenexMultiplayerEditor/Private/GenexPIEProjectileTest.cpp#L141)
+
+- Solves: A frozen or lag-interpolated projectile passes a simple exists check.
+- Check: Draw foreign projectiles from interpolated history: the pace check must fail.
+
+### Compare movement code bit for bit inside the engine build
+
+One JSON file of inputs and expected states is shared by server and clients. An engine test replays it through the client step built with the engine's own compiler flags and compares the 64-bit patterns of each value (497 top-down and 3,536 first-person steps). The same run checks that the step with a broadphase gives the same bits as brute force, and that every collision world hashes to the value in the file. [`GenexCoreTests.cpp:142`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/multiplayer/GenexMultiplayer/Source/GenexMultiplayer/Private/Tests/GenexCoreTests.cpp#L142)
+
+- Solves: Compiler float settings can change results that a separate unit test build never shows.
+- Check: Turn on fast math for the module: the first differing case and step is printed.
+
+### Run Unreal tests headless and read the report, not the exit code
+
+Run UnrealEditor-Cmd with the project, -ExecCmds=Automation RunTests &lt;prefix>, -TestExit=Automation Test Queue Empty, -ReportExportPath=&lt;dir>, -unattended -nullrhi -nosound -nosplash -nopause -stdout. Read index.json (it may start with a byte-order mark). Without it, parse the 'Test Completed. Result={..} Name={..} Path={..}' lines; a run that crashed has no report. Count any state that is neither pass nor fail as not run, use a 30 minute deadline and kill the whole process tree. [`automation-tests.ts:80`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/automation-tests.ts#L80)
+
+- Solves: Gives an agent a counted pass, fail and not-run result for Unreal code.
+- Check: Plant a failing test and a crash: one counts as failed, the other leaves no index.json.
+
+### A taken port leaves the editor MCP server silent for ever
+
+Symptom: the editor is open but the MCP server never answers, often right after quitting a previous editor whose sockets still hold the port. Cause: Unreal logs 'LogHttpListener: Error: HttpListener unable to bind to 127.0.0.1:&lt;port>' and continues without that listener. Fix: scan the log for this line for your port and, if present, end that editor and open again. 'LogLoad: (Engine Initialization) Total time:' marks the end of loading; the server answers about a second later. [`editor-log.ts:55`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/editor-log.ts#L55)
+
+- Solves: An agent otherwise waits or retries until its timeout.
+- Check: Occupy the port before opening the editor and read the log.
+
+### Detect an editor crash while a call waits
+
+Remember the log's inode and size when the call starts and read only what is appended. A crash is a line 'appError called: &lt;msg>' or '=== Critical error: ==='; take the signal (SIG.. or EXCEPTION_..), up to 8 stack frames and name the first frame from the game's own module. Report when the stack has arrived, the process is gone, or one look later. A process missing for 2 looks in a row with no crash text is reported as exited. A new inode or a shorter file means a new log: read it from the start. [`editor-log.ts:545`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/editor-log.ts#L545)
+
+- Solves: Turns a hung tool call into a cause and a function name.
+- Check: Call a function that asserts from the game module and read the report.
+
+### Split a game bot into fast moves and slow picking
+
+The agent writes a pilot file: look() at 10 Hz of game time returns facts, moves() lists moves in preference order, and each move is a generator stepped once a frame. A decision model may pick (3 Hz), but if its answer takes 2 s it is dropped and list order wins; with nothing running the first move starts after 0.3 s. A running move is replaced only if it allows it and the new pick leads by 0.2 probability or is urgent. Success of a move is judged from game state. [`pilot.py:415`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/pilot.py#L415)
+
+- Solves: A model call is too slow to play a game frame by frame; this also works with no model at all.
+- Check: Run with the decider off: the pilot still reaches the goal by list order.
+
+### A walk command that recovers and never steps off a ledge
+
+Follow the nav mesh path (else a straight line), forcing the move action with a 0.25 s lease so a dead script lets go by itself. Progress means 30 cm closer to the waypoint within 1.5 s; else try in turn jump, side step left, right, replan (0.6 s each), then report stuck with the position. Release early by speed x 0.12 s, ease off over the last 3 m but not under 0.4 push (stick dead zone 0.2), arrive only under 100 cm/s. Without a nav path, stop if the floor 60 cm ahead is over 300 cm down. [`walk.py:471`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/walk.py#L471)
+
+- Solves: Scripted movement overshoots, sticks on edges and falls off maps.
+- Check: Send it past a low box, over a cliff edge and to a moving target.
+
+### Dodge on the frame by reading the attack animation
+
+Read the enemy's current montage, playhead and play rate every frame, and the times of its notifies once per montage. A hit notify has a word like hit, damage, trace, strike, swing or impact and none like check, combo, sound, fx, footstep, start, end. Seconds to the hit = (notify time - position) / rate. Press dodge once per hit when that is under 0.3 s; a new montage or a playhead that went back 0.05 s is a new attack. [`threat.py:56`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/threat.py#L56)
+
+- Solves: A picked move arrives too late for a parry or dodge; combat tests then always lose.
+- Check: Log each press with its time to hit and compare with hits taken.
+
+### The UI is not in a high-resolution shot
+
+Symptom: judge frames show no HUD or menu. Cause: HighResShot renders the 3D frame only; Slate draws the UI over the play view. Fix: take 'Shot showui' of the whole editor window, find the play view inside it by matching a quarter-size HighResShot (coarse 1/16, then 1/4), crop and cache the position. A shot request can land on the other viewport, so retry if the window shot is no bigger than the view (3 tries), and wait until the file size holds for 0.15 s before reading. [`screen.py:3`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/screen.py#L3)
+
+- Solves: A HUD or a menu can block the game and the frames would not show it.
+- Check: Show a full-screen red widget: it must appear in the returned shot.
+
+### Test first-person meshes against the near clip plane
+
+Build the near-plane rectangle from the camera (default 10 cm; camera or DefaultEngine.ini may override). For each visible mesh of the view target test overlap with its oriented box (separating axis), or for skinned meshes whether any bone, taken as 4 cm thick, reaches it. Apply the first-person field of view and scale first. The same probe flags post values outside readable ranges: motion blur over 0.7, exposure bias outside -3..4, bloom over 3, vignette over 0.8, chromatic aberration over 2, focal distance under 5 m. [`probes.py:441`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_loop/probes.py#L441)
+
+- Solves: Weapons and arms cut open by the near plane are only visible at some angles.
+- Check: Move the weapon mesh 8 cm toward the eye: clipping turns true.
+
+### A background Unreal editor plays at a few frames per second
+
+Symptom: a play test measures a slow game while the editor is behind another window. Cause: Use Less CPU when in Background. Fix: set bThrottleCPUWhenNotForeground to false on /Script/UnrealEd.Default__EditorPerformanceSettings, which changes the running editor and not the saved config, and read it first. The source warns that on a Mac, UE 5.8 with hardware ray tracing on then hangs the GPU, so lift it on Mac only when r.RayTracing is 0 (their report). [`editor-throttle.ts:32`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/editor-throttle.ts#L32)
+
+- Solves: Frame-rate and timing checks are wrong on an unfocused editor.
+- Check: Compare game frame rate with the editor in front and behind, before and after.
+
+### Godot: check every script, scene and resource headless
+
+Run an import first (godot --headless --path P --import), then a script that loads every gd, tscn, scn, tres and res under res:// (skipping dot folders) with CACHE_MODE_IGNORE and prints a count. Godot ends with exit code 0 either way, so parse lines starting SCRIPT ERROR:, ERROR:, USER ERROR: and the indented 'at: ... (res://file:line)' below, deduplicated. A missing count line means the check never finished. [`genex_check.gd:16`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/godot/scripts/genex_check.gd#L16)
+
+- Solves: Finds parse errors and broken references in files the current scene never opens.
+- Check: Add a syntax error to an unused script: it is listed with file and line.
+
 ### Seeded soak with a stillness floor and a heap rule
 
 5 minutes: keys 70%, pointer moves 20%, clicks 10%, seeded; a refused input still consumes its random draws. Cut into 20 s windows; change above a quarter of the idle p95 (not the input threshold) in at least 80% means no soft lock. Heap is unbounded only if slope over 100 KiB/s after dropping the first 25% AND end over 1.6x start. Chromium needs --enable-precise-memory-info or the value is quantised. [`soak-rows.ts:46`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/phases/soak-rows.ts#L46)
@@ -266,6 +419,97 @@ On a claim, a read-only reviewer with no part in the work gets the person's own 
 - Solves: The builder approving itself, or relayed wording replacing the request.
 - Check: Edit the build during review: the yes must be discarded.
 
+### Error lines since a checkpoint, without engine noise
+
+After each build step, read only log bytes after the saved offset and keep lines shaped 'Category: Error|Fatal: message'. Drop the categories that are never the game's (LogHttpConnection, LogHttpListener, LogModelContextProtocol, LogToolsetRegistry, LogEOS*, LogOnline*, LogPortal*), list each message once, at most 40 plus a count, and replace absolute paths with base names or paths from Source/. [`editor-log.ts:112`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/editor-log.ts#L112)
+
+- Solves: A full Unreal log is too long and too noisy for an agent, and leaks home paths.
+- Check: Plant one Blueprint runtime error: exactly one line comes back.
+
+### Stop a bot that loops without progress
+
+A run ends as stalled when no stage is done and no move worked for 30 game seconds, or one stage takes 120 s. A move that fails within 0.5 s twice in a row is withheld for 3 s. A wall clock cap of 4 x seconds + 10 ends it when the game clock stands. A broken look() 20 times in a row ends it as broken. Every run ends in one of done, failed, stalled, timed-out, stopped, broken. [`pilot.py:497`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/pilot.py#L497)
+
+- Solves: A bot that bumps a wall looks busy for the whole budget.
+- Check: Put the goal behind a locked door: the run ends stalled with the failed moves listed.
+
+### Pressing a UI button by script skips hit testing
+
+Broadcasting a UMG button's on_clicked works even when another widget covers the button, so a test can pass on a menu no player can use. The source still refuses invisible or disabled buttons and lists widget boxes in shot pixels, so compare boxes or click real pixels when the question is whether a player can press it. [`ui.py:112`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_play/ui.py#L112)
+
+- Solves: Keeps a scripted menu test from proving too much.
+- Check: Cover the button with a panel: a real click fails, the broadcast passes.
+
+### Measure feet, facing and wheels in the running game
+
+For every pawn trace down from 50 cm above its capsule bottom (50 m deep) to get the gap to the ground; if nothing is below, trace from 20 m above to tell under-the-floor from over nothing. Report the angle between facing and velocity (over 1 cm/s), whether the character is falling, whether its mesh is hidden, and how many wheels touch. [`probes.py:252`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unreal/GenexEditorHelper/Content/Python/genex_loop/probes.py#L252)
+
+- Solves: A screenshot hides floating, sunk and backwards-walking characters.
+- Check: Sink one pawn 30 cm and turn one by 180 degrees.
+
+### Unity: hold input by game time and frames, with a wall bound
+
+Wait until Time.timeAsDouble advanced by the hold and Time.frameCount rose; fail after 30 s wall as a stopped clock (paused, timeScale 0), and fail if game time went backwards (play restarted). Set Application.runInBackground for the session, keeping the old value before the write in case the reply is lost, and restore it on close. Stop only a play the agent itself started, tracked by a marker file written before the Play command. [`computer-play.ts:223`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unity/computer-play.ts#L223)
+
+- Solves: A wall-clock hold on a stalled editor gives a different input each run.
+- Check: Set timeScale 0 and send an input: it must fail, not return.
+
+### Never save an unnamed Unity scene from a script
+
+Symptom: the editor stops answering during an automated save. Cause: saving a scene with no name opens a system save dialog that the command server cannot see. Fix: list open scenes, save each dirty named scene by its path, then AssetDatabase.SaveAssets, only count the untitled ones, and give a new project a saved first scene at once. [`editor-life.ts:11`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unity/editor-life.ts#L11)
+
+- Solves: Prevents an unattended run from hanging for good.
+- Check: Open a new untitled scene and run the save step: it returns.
+
+### Godot: stills need a window, so put it off screen
+
+Use --headless only when no picture is needed: a headless script awaiting a drawn frame waits for ever. For stills run with --position -10000,-10000 --resolution 1280x720 --disable-vsync --fixed-fps 60, press keys on a frame timeline, await RenderingServer.frame_post_draw and save one PNG per camera in a chosen group. Give every job a deadline (here 30 s + 3 s per game second). A plain run is --fixed-fps 60 --quit-after seconds*60. [`godot-run.ts:252`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/godot/godot-run.ts#L252)
+
+- Solves: Automated captures of Godot hang or cover the person's screen otherwise.
+- Check: Run a capture with --headless and see it hit the deadline.
+
+### Godot: read a stdin protocol one byte at a time
+
+Symptom: an autoload that takes JSON commands on stdin answers late or never. Cause: per the source, a larger pipe read waits for a full buffer and a line read cannot tell an empty line from the end. Fix: read 1 byte in a thread and split on newline. Also set the node to PROCESS_MODE_ALWAYS with priority -1000000 so it runs first while the tree is paused, and after a scene reload await 2 frames before setting tick 0. [`play_protocol.gd:71`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/godot/addon/genex/play_protocol.gd#L71)
+
+- Solves: Needed to drive a Godot game step by step from outside.
+- Check: Send one short command and time the reply.
+
+### Gate editor commands by catalogue name and real path
+
+Let an agent run only the exact command names the editor lists, and deny run-C#-text, quit and root-widening under every old alias. Resolve each file parameter with links followed and require it inside the game folder, require a build's output folder, refuse menu items that quit or open another project, and check every operation of a batch, refusing $ references that cannot be read ahead. The source says this is a guardrail, not a sandbox. [`pipeline-gate.ts:34`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/src/plugins/unity/pipeline-gate.ts#L34)
+
+- Solves: Aliases and batches bypass a naive deny list.
+- Check: Call eval by its short alias and inside a batch: both are refused.
+
+### A probe needs its own budget and an unresponsive mode
+
+Give the run a budget of max(4 x soak - 120 s, soak + 360 s). Keep 90 s for writing evidence, drop optional phases first and shorten the soak rather than overrun. After 3 page calls in a row time out, treat the page as unresponsive for the rest of the run: read timeout 10 s to 2.5 s, input and screenshot 15 s to 4 s. The report says what was cut. [`probe-budget.ts:39`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/probe-budget.ts#L39)
+
+- Solves: The source reports slow pages once ran past the grader and left no evidence at all.
+- Check: Freeze the page main thread and confirm that a report is still written.
+
+### A timed-out screenshot is still running
+
+Racing a capture against a timeout does not cancel it, so retries pile up captures on a page that is already slow. Use one lane: keep it busy until the real promise settles, and refuse a second request as in flight. [`canvas-capture.ts:29`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/canvas-capture.ts#L29)
+
+- Solves: Retries make a slow game look frozen.
+- Check: Delay the capture 20 s with a 5 s timeout and ask twice.
+
+### Keep the newest samples, not the first
+
+The first version kept the first 4,000 camera samples and refused the rest, so the last entry, read as the camera now, froze mid-run and a verdict was computed from a stale slice. Use a ring buffer for samples and accumulate run-long figures (heading sweep, unwrapped by the short way round) as each sample arrives. [`instrument.ts:254`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/instrument.ts#L254)
+
+- Solves: Long soaks silently judge old data.
+- Check: Run past the buffer size, turn the camera, and read the last sample.
+
+### Hear a web game by tapping connections to the speakers
+
+Before page scripts run, wrap AudioContext and AudioNode.connect. When a node connects to the destination, also connect it to your own AnalyserNode (fftSize 2048) that goes nowhere, and sample RMS each frame; 0.002 counts as audible. Track new Audio() and audio tags separately for play events. [`instrument.ts:1194`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/instrument.ts#L1194)
+
+- Solves: Says whether an input made a sound without changing what the player hears.
+- Check: Trigger one effect and see RMS rise above 0.002.
+
 ### Latency: trust a fast pass, not a slow fail from a slow sampler
 
 Target 200 ms to first pixel or sound change. A measurement under 200 ms passes at any sampler resolution; a slower one fails only if the sampler resolved 100 ms or finer, else it is unknown. No response at all from guessed verbs is unknown. [`ack.ts:97`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/phases/ack.ts#L97)
@@ -280,12 +524,16 @@ The rubric is fixed text, hashed, and refused if it matches incumbent, champion,
 - Solves: A rubric that names the old version biases the judge.
 - Check: Add 'the incumbent keeps ties': loading must fail.
 
+### A phone-size pass that only proves drawing
+
+Open the game again in a 390x844 touch context at scale 3, poll up to 45 s for a canvas, tap the centre, wait 8 s and check that the canvas is not flat. HTTP 400 or more, or a failed capture, is unknown, not fail. It does not test layout or touch controls, and the source only flags it for a person. [`mobile.ts:23`](https://github.com/genex-games/genex-desktop/blob/26d6e8d9a92437489c74b01900c0d1310f9e68bd/scripts/evals/prober/phases/mobile.ts#L23)
+
+- Solves: Catches a blank canvas on phones cheaply; do not report it as mobile support.
+- Check: Give the canvas zero height under 500 px width.
+
 ## What nobody has read
 
-- src/substrate/engines, plugins, mcp, bonsai, local-server: model provider adapters and plugin loading; outside the wanted topics
-- src/main/play, src/main/dev: main/play is store, gallery, purchases and installs; main/dev not opened
-- most of src/harness-seed/loop (director, workers, chat turns, verdict.ts, observers): orchestration; only finish check, proof head and judge frames read
-- prober: instrument.ts (most), full-probe, playwright-driver, probe-budget, mobile, interact, legibility: wiring and repeat of rows read
-- scripts/evals report, campaign, collect, ledger, lanes, review, remote, watch, boot-scan: run management and statistics
-- Unreal: pilot.py, pilot_game.py, motion_strip callers, multiplayer C++ and its PIE tests, editor-log.ts, automation-tests.ts, playtest-record.ts: budget; multiplayer PIE tests are the best next read
-- Unity, Godot, Roblox plugin code; tests/; other docs and Genex skills: budget or product specific
+- Unreal plugin backend, editor-mcp, editor-queue, launch, setup, blueprint-check, genex_build: budget; editor lifecycle and asset building
+- GenexAuthoritySession.cpp and other multiplayer core, rest of GenexCoreTests and SubsystemTests, LocalPractice and WorldScene tests: budget
+- Godot backend.ts and multiplayer GDScript; Unity backend, pipeline, editor-mcp, multiplayer C#: budget
+- tests/conformance, docs/plugins.md, renderer UI: mostly repeats code or UI

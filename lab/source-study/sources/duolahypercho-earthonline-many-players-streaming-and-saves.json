@@ -1,0 +1,524 @@
+{
+ "source": "duolahypercho/earthonline",
+ "part": "many players, streaming and saves",
+ "commit": "cef5689ffbb83d37b1561b716a37f2ee19c49432",
+ "licence": "Apache-2.0 for independent code; some folders under the Unreal EULA, map data ODbL, assets mixed (as an earlier reader recorded; not re-read here)",
+ "verdict": "learn",
+ "why": "Clear netcode with tests; re-implement the ideas.",
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "net-input",
+    "label": "Quantised input",
+    "does": "9-byte input, all unacknowledged resent",
+    "file": "native/eo-net/src/wire.rs"
+   },
+   {
+    "id": "net-client",
+    "label": "Client net thread",
+    "does": "handshake, snapshots, clock, reconnect",
+    "file": "native/eo-net/src/client.rs"
+   },
+   {
+    "id": "net-predict",
+    "label": "Predictor",
+    "does": "steps own player, rewinds and replays",
+    "file": "native/eo-net/src/predict.rs"
+   },
+   {
+    "id": "net-game",
+    "label": "Shared step",
+    "does": "one step function for server and client",
+    "file": "native/eo-net/src/game.rs"
+   },
+   {
+    "id": "net-conn",
+    "label": "Packet layer",
+    "does": "sequence, ack bits, reliable ordered messages",
+    "file": "native/eo-net/src/conn.rs"
+   },
+   {
+    "id": "net-link",
+    "label": "Link conditioner",
+    "does": "UDP socket with delay, loss, duplicates",
+    "file": "native/eo-net/src/link.rs"
+   },
+   {
+    "id": "net-proto",
+    "label": "Handshake",
+    "does": "padded request, cookie, world check",
+    "file": "native/eo-net/src/proto.rs"
+   },
+   {
+    "id": "srv-tick",
+    "label": "Server tick",
+    "does": "inputs, contacts, regions, snapshots at 60 Hz",
+    "file": "native/eo-server/src/lib.rs"
+   },
+   {
+    "id": "srv-regions",
+    "label": "Regions",
+    "does": "512 m simulation cells and hand-off",
+    "file": "native/eo-server/src/regions.rs"
+   },
+   {
+    "id": "net-interest",
+    "label": "Interest grid",
+    "does": "64 m cells, radii, weights",
+    "file": "native/eo-net/src/interest.rs"
+   },
+   {
+    "id": "net-snapshot",
+    "label": "Delta replicator",
+    "does": "baseline delta under a byte budget",
+    "file": "native/eo-net/src/snapshot.rs"
+   },
+   {
+    "id": "srv-tiles",
+    "label": "Shared tile cookers",
+    "does": "collision tiles cooked once",
+    "file": "native/eo-server/src/tiles.rs"
+   },
+   {
+    "id": "srv-bots",
+    "label": "Protocol bots",
+    "does": "load test clients",
+    "file": "native/eo-server/src/bots.rs"
+   },
+   {
+    "id": "disk-cache",
+    "label": "Build caches",
+    "does": "digest-checked cooked models and structures",
+    "file": "native/eo-assets/src/cache.rs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "net-client",
+    "to": "net-input",
+    "rel": "streams",
+    "why": "sends inputs"
+   },
+   {
+    "from": "net-predict",
+    "to": "net-game",
+    "rel": "calls",
+    "why": "predicts with it"
+   },
+   {
+    "from": "srv-tick",
+    "to": "net-game",
+    "rel": "calls",
+    "why": "authoritative step"
+   },
+   {
+    "from": "net-client",
+    "to": "net-conn",
+    "rel": "calls",
+    "why": "packets"
+   },
+   {
+    "from": "net-conn",
+    "to": "net-link",
+    "rel": "feeds",
+    "why": "datagrams"
+   },
+   {
+    "from": "net-proto",
+    "to": "srv-tick",
+    "rel": "feeds",
+    "why": "admits players"
+   },
+   {
+    "from": "srv-tick",
+    "to": "srv-regions",
+    "rel": "calls",
+    "why": "steps traffic"
+   },
+   {
+    "from": "srv-regions",
+    "to": "net-interest",
+    "rel": "feeds",
+    "why": "entities"
+   },
+   {
+    "from": "net-interest",
+    "to": "net-snapshot",
+    "rel": "feeds",
+    "why": "desired set"
+   },
+   {
+    "from": "net-snapshot",
+    "to": "net-client",
+    "rel": "streams",
+    "why": "snapshots"
+   },
+   {
+    "from": "net-client",
+    "to": "net-predict",
+    "rel": "feeds",
+    "why": "corrections"
+   },
+   {
+    "from": "srv-tiles",
+    "to": "net-game",
+    "rel": "feeds",
+    "why": "colliders"
+   },
+   {
+    "from": "srv-bots",
+    "to": "srv-tick",
+    "rel": "checks",
+    "why": "load"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Quantise the input first, then simulate with the quantised value",
+   "kind": "technique",
+   "text": "The client turns raw stick and camera values into the wire form (axes in int8 or uint8, yaw in 2*pi/65536) and steps its own player with that decoded form. The server runs the same bytes through the same step function. The lossy-link test asserts zero mm prediction error at every acknowledged input.",
+   "why": "If the client predicts with raw floats and the server runs rounded ones, they drift on every tick and corrections never stop.",
+   "how_to_check": "Walk and jump for 12 s over a lossy link; every acknowledged predicted position must equal the server's.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/wire.rs",
+   "line": 5,
+   "value": 5
+  },
+  {
+   "title": "Trap: streamed colliders make replay depend on worker speed",
+   "kind": "trap",
+   "text": "Collision tiles cooked on threads arrive when the CPU allows, so a replay faster than real time walks over ground that is not there. With a 40 ms cook, 1157 of 2400 steps were over a missing tile and replays ended 4 to 1850 m apart. Fix: before each authoritative step, make every tile within 96 m resident and wait for a late one.",
+   "why": "Server, client and rewind must see the same colliders at the same step.",
+   "how_to_check": "Wrap the ground provider with a 40 ms sleep; compare full player state with the fast run on every step (author's numbers, test read).",
+   "engines": "any engine",
+   "file": "native/eo-server/tests/determinism.rs",
+   "line": 305,
+   "value": 5
+  },
+  {
+   "title": "Insert and drop colliders on a schedule that follows the body, not the workers",
+   "kind": "technique",
+   "text": "Physics engines solve contacts in handle order, and handles follow insertion order. So each world inserts due tiles nearest first, then by key, at most N per step, and drops the farthest one past the drop radius. Ask for tiles 96 m beyond the 160 m load radius so they are cooked before they are due; drop past 260 m.",
+   "why": "A server world and a client world with different insertion order can solve the same contact differently.",
+   "how_to_check": "Run one world from a shared tile feed and one with its own cookers; assert equal state each step.",
+   "engines": "any engine",
+   "file": "native/eo-player/src/world.rs",
+   "line": 1537,
+   "value": 4
+  },
+  {
+   "title": "Trap: a rebuilt physics world has no contact history",
+   "kind": "trap",
+   "text": "After a reconnect the client builds a fresh world from the server's state. On foot the replay is exact. A car in contact can differ by centimetres because contact warm-starting is not in the saved state. The test allows under 0.10 m and lets the position check correct it.",
+   "why": "You cannot expect bit equality after restoring a rigid body from pose and velocity only.",
+   "how_to_check": "Save state every 300 steps, replay each in a fresh world, record the worst final distance.",
+   "engines": "any engine",
+   "file": "native/eo-server/tests/determinism.rs",
+   "line": 263,
+   "value": 4
+  },
+  {
+   "title": "Delta snapshots against the last acknowledged one, with a priority budget",
+   "kind": "technique",
+   "text": "The server keeps the set each client holds after each of its last 32 snapshots and encodes only changes from the newest acknowledged one. Over budget, each skipped record adds its weight to an accumulator and keeps the client's baseline value, so far things update less often instead of packets growing. Removals and players always go. Defaults: 20 Hz and 96 kB/s per client.",
+   "why": "Bandwidth stays fixed however crowded the scene is, and lost packets need no resend.",
+   "how_to_check": "Drop every 4th snapshot and compare sets; with a 1200 byte budget and 400 moving entities, none is more than 12 snapshots stale (the repo's test).",
+   "engines": "any engine",
+   "file": "native/eo-net/src/snapshot.rs",
+   "line": 20,
+   "value": 5
+  },
+  {
+   "title": "Priority weight and interest radii",
+   "kind": "number",
+   "text": "Entities sit in 64 m cells. Radius: traffic car 250 m, walker 150 m, player 600 m, player car 400 m, plus 15 m for an entity the client already holds. Weight is (1 + min(speed,20)/4) / (1 + d/25) + 0.05; players, and player cars within 60 m, get about 1000, which means must send.",
+   "why": "Gives starting numbers for who is told what, and no flicker at the edge.",
+   "how_to_check": "Move an entity back and forth across a radius and count new and remove records.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/interest.rs",
+   "line": 116,
+   "value": 4
+  },
+  {
+   "title": "Resend every unacknowledged input in each packet",
+   "kind": "technique",
+   "text": "An input is 9 bytes. Each packet carries all unacknowledged ones, up to 30 (0.5 s at 60 Hz), bit-packed as changes from the one before. The server waits 0.25 s for a gap, then stands in the last input without its tap buttons (jump, enter car). With 10% loss, 5% duplicates and 40 ms jitter the test expects no stand-ins.",
+   "why": "Input loss is covered without a reliable channel and without a stall.",
+   "how_to_check": "Count stood-in inputs on the server under a lossy link; it should be 0.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/wire.rs",
+   "line": 156,
+   "value": 4
+  },
+  {
+   "title": "Input token bucket against speed hacks and bursts",
+   "kind": "technique",
+   "text": "Each session gains one token per server tick, capped at 30, and runs one input per token, at most 12 in a tick. A client cannot run faster than real time but can catch up after a stall.",
+   "why": "The server owns the rate of time for every player.",
+   "how_to_check": "Send 120 inputs a second from a test client and measure its speed.",
+   "engines": "any engine",
+   "file": "native/eo-server/src/lib.rs",
+   "line": 246,
+   "value": 4
+  },
+  {
+   "title": "Send a small position check; correct with the whole state",
+   "kind": "technique",
+   "text": "The client sends the position it got after its newest input, in millimetres. If the server differs by more than 2 mm on any axis, or in driving mode, it sends its whole player state, floats bit for bit, after input k. The client restores it, replays later inputs, and only one correction id is open at a time.",
+   "why": "Corrections are rare and cheap to detect, and exact when needed.",
+   "how_to_check": "Shove the player 1.5 m on the server and measure replayed steps and visible jump.",
+   "engines": "any engine",
+   "file": "native/eo-server/src/lib.rs",
+   "line": 289,
+   "value": 4
+  },
+  {
+   "title": "Hide a correction with a decaying offset, but cut on teleports",
+   "kind": "number",
+   "text": "The draw offset is old position minus new position and decays as exp(-dt/0.1 s). A jump over 30 m is shown at once. State that is not in the snapshot but changes replay, such as how far a crash has folded, is stored per input and rewound too.",
+   "why": "No visible snap for small errors, no slow glide across the map after fast travel.",
+   "how_to_check": "Log the pre-smoothing jump per correction; look at a capture around one.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/predict.rs",
+   "line": 34,
+   "value": 3
+  },
+  {
+   "title": "Client clock and interpolation delay formula",
+   "kind": "technique",
+   "text": "Sample = server tick + RTT/2 - local tick. Apply a positive error at 0.1 and a negative one at 0.02, so the clock follows the fastest path; snap over 30 ticks. Jitter = 0.95*old + 0.05*abs(error). Draw at now minus clamp(2*snapshot interval + 2.5*jitter + 1, 3, 30) ticks.",
+   "why": "One lost snapshot is bridged and the delay grows only when the link needs it.",
+   "how_to_check": "Run with 80 ms RTT and 20 ms jitter; count frames that had to extrapolate.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/client.rs",
+   "line": 351,
+   "value": 4
+  },
+  {
+   "title": "Ping without the server's tick wait",
+   "kind": "technique",
+   "text": "The client stamps each input packet with a 16 bit millisecond clock. The snapshot echoes the newest stamp and how long the server held it. Ping = now - echo - hold, smoothed 7/8 old, 1/8 new.",
+   "why": "Plain echo adds up to one snapshot interval to the measured ping.",
+   "how_to_check": "Compare with a known simulated delay.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/client.rs",
+   "line": 519,
+   "value": 2
+  },
+  {
+   "title": "Smooth other players with Hermite on x and z only",
+   "kind": "technique",
+   "text": "Tangents come from the snapshots on either side, so velocity does not step 20 times a second and feet do not tick. Height stays linear so a kerb does not overshoot. A jump of 40 m or an arrived flag draws at the new place.",
+   "why": "Linear interpolation of walkers makes visible foot ticking.",
+   "how_to_check": "Plot a walker's speed per frame; it should have no steps at snapshot times.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/snapshot.rs",
+   "line": 733,
+   "value": 3
+  },
+  {
+   "title": "Refuse a client whose world differs, in the handshake",
+   "kind": "technique",
+   "text": "The hello carries the protocol version, the map scale and bits for every switch that changes collision or traffic. A mismatch is denied with the server's own value, so the message can name the switches. The protocol version has a change log in the source.",
+   "why": "A client with other roads would desync silently and look like a netcode bug.",
+   "how_to_check": "Connect with one world switch flipped and read the refusal.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/proto.rs",
+   "line": 13,
+   "value": 4
+  },
+  {
+   "title": "Stateless UDP handshake with no amplification",
+   "kind": "technique",
+   "text": "The request and response are padded to 1000 bytes and shorter ones are ignored. The server answers with a salt and a keyed cookie of address and salts and keeps nothing until the cookie comes back. The repo's hash is not a cryptographic MAC; use a real one.",
+   "why": "Stops spoofed sources from using the server as an amplifier or filling its session table.",
+   "how_to_check": "Send a short request and a forged cookie; no session and no reply.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/proto.rs",
+   "line": 30,
+   "value": 3
+  },
+  {
+   "title": "Reconnect keeps the body; then forget the replication state",
+   "kind": "process",
+   "text": "A lost client keeps its player for 30 s. It returns with player id and resume key, checked against the account. The server then clears the delta history, pending inputs, checks, corrections and sent damage records, and sends the full state; the client resets its snapshot store and clock.",
+   "why": "Reusing old baselines after a reconnect corrupts the client's world.",
+   "how_to_check": "Pull the link for 3.5 s in a test; same player id, moved under 15 m, weather still right.",
+   "engines": "any engine",
+   "file": "native/eo-server/src/lib.rs",
+   "line": 1000,
+   "value": 3
+  },
+  {
+   "title": "One link conditioner inside the socket layer, two named profiles",
+   "kind": "process",
+   "text": "A seeded wrapper around the UDP socket delays, jitters, drops and duplicates both ways, with a blackout flag. Profiles: 40 ms each way with 20 ms jitter and 2% loss; 80 ms, 40 ms, 5% loss and 1% duplicates. End-to-end tests run a real server and real clients on localhost through it.",
+   "why": "Every protocol path is tested in CI without network tools.",
+   "how_to_check": "Assert the link really lost snapshots, so the test means something.",
+   "engines": "any engine",
+   "file": "native/eo-net/src/link.rs",
+   "line": 49,
+   "value": 4
+  },
+  {
+   "title": "Regions that simulate only near players, with hand-off",
+   "kind": "technique",
+   "text": "The world is 512 m cells. A cell runs while a player is near and closes 5 s after none is within 320 m. Spawn density is scaled by the share of each player's disc inside the cell. An agent 2 m inside another cell moves there with its id and route; the server records the largest pose change during hand-off, which must be 0. Each cell draws ids from its own block of 65536.",
+   "why": "Traffic and crowds stay shared and continuous for several players without simulating the city.",
+   "how_to_check": "Watch the hand-off moved distance and the opened and closed counts in the server report.",
+   "engines": "any engine",
+   "file": "native/eo-server/src/regions.rs",
+   "line": 105,
+   "value": 4
+  },
+  {
+   "title": "Cook each collision tile once and share the shapes between player worlds",
+   "kind": "technique",
+   "text": "Each player has a private physics world. Tiles are cooked on a few threads, nearest first, and inserted as copies that share shapes. Unused cooked tiles are dropped after 60 s. A joining player spawns only when its tiles are ready (or after 10 s), at most two spawns a tick.",
+   "why": "Memory follows the area in use, not the player count, and joins do not stall the tick.",
+   "how_to_check": "Count cooked tiles with many bots in one place and spread out.",
+   "engines": "any engine",
+   "file": "native/eo-server/src/tiles.rs",
+   "line": 1,
+   "value": 3
+  },
+  {
+   "title": "Prepare the arrival of a fast travel off the render thread",
+   "kind": "technique",
+   "text": "The server accepts, waits half a second of ticks, then sends the arrival as a state correction. Meanwhile the client loads a new collision world round the target on a thread and swaps it in when the correction is within 3 m. If it is not ready, the normal in-place correction runs.",
+   "why": "Teleports do not freeze the frame or drop the player through unloaded ground.",
+   "how_to_check": "Time the frame of an arrival with a cold and a warm area.",
+   "engines": "any engine",
+   "file": "native/eo-app/src/net.rs",
+   "line": 1282,
+   "value": 3
+  },
+  {
+   "title": "Server bench with bots in a child process",
+   "kind": "process",
+   "text": "The bench starts a server, spawns scripted protocol clients in another process, warms up, then records tick time split by stage, late ticks, CPU per tick, memory, per-client kB/s (UDP headers included), deferred records, stand-ins and corrections, for 1, 16, 64 and 256 bots, to JSON.",
+   "why": "Gives a repeatable answer to how many players fit and what breaks first.",
+   "how_to_check": "Run it twice and compare the JSON.",
+   "engines": "any engine",
+   "file": "native/eo-server/src/main.rs",
+   "line": 394,
+   "value": 3
+  },
+  {
+   "title": "Byte-budget tile cache, 16x larger while loading",
+   "kind": "technique",
+   "text": "Tile caches are capped in bytes, drop the least recently read and anything idle for 30 s. During load the budget is 16 times larger with no idle rule, until streaming settles or 600 s. Tight budgets during load took one step from 70.8 s to 164 s. The big release runs on its own thread because it frees gigabytes.",
+   "why": "Load-time sweeps and play need very different cache sizes.",
+   "how_to_check": "Log hits and misses per cache; time the frame at the release.",
+   "engines": "any engine",
+   "file": "native/eo-street/src/tile_cache.rs",
+   "line": 18,
+   "value": 4
+  },
+  {
+   "title": "Put every switch and source hash in the cache key",
+   "kind": "technique",
+   "text": "A build script scans the crate sources for command-line switches and environment variables. The disk cache key hashes those given, the source hash, data tables, input roads and scales. A switch added later is in the key without anyone listing it. Entries are written whole, renamed into place and end with a SHA-256.",
+   "why": "Stale caches after a code or option change are a classic false result.",
+   "how_to_check": "Change one switch and see a miss; flip one byte and see a miss, not a different world.",
+   "engines": "any engine",
+   "file": "native/eo-structures/src/cache.rs",
+   "line": 30,
+   "value": 4
+  },
+  {
+   "title": "Progress-based load deadlines with a fence",
+   "kind": "process",
+   "text": "Startup prefetch has three limits: 180 s with no progress, 420 s for the stage and 540 s for the whole start, under a 600 s supervisor wait. Progress means bytes, jobs done or a new source. Each turn runs at most 4 pumps or 5 ms and waits for a GPU done callback every 16 pumps.",
+   "why": "A slow but healthy load is not killed, a stuck one is, and uploads cannot pile up.",
+   "how_to_check": "Unit test the deadlines with fake clocks, as the repo does.",
+   "engines": "any engine",
+   "file": "native/eo-app/src/play/material_prefetch.rs",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Upload under a byte and a time budget, and free payloads as they go",
+   "kind": "technique",
+   "text": "Each pump stops at a byte budget or a time budget; textures split at whole rows. Each payload is freed as soon as it is sent: dropping a finished job of hundreds of MB at once caused a 15 ms stall.",
+   "why": "A byte budget alone still hitches under CPU contention, and so does a big free.",
+   "how_to_check": "Trace frame time when a large job completes.",
+   "engines": "any engine",
+   "file": "native/eo-render/src/upload.rs",
+   "line": 374,
+   "value": 3
+  },
+  {
+   "title": "Trap: one bad field resets a whole settings section",
+   "kind": "trap",
+   "text": "Stored keys are merged over the defaults, then the section is parsed as one object; a parse error keeps the defaults for all of it, and an unreadable file gives all defaults with no message. The writer uses a temporary file and rename. This loss follows from the code; the author does not report it. Parse field by field, keep the bad file and say so.",
+   "why": "Players lose their settings after one schema change or hand edit.",
+   "how_to_check": "Put a string in one numeric field and load.",
+   "engines": "any engine",
+   "file": "native/eo-ui/src/settings.rs",
+   "line": 2056,
+   "value": 3
+  },
+  {
+   "title": "Keep a launch timeline that other threads can write",
+   "kind": "process",
+   "text": "Each startup phase logs its duration and when it ended since process start, and the list goes into the bench report. Phases on threads overlap, and the end column shows which one the load waited for.",
+   "why": "Sums of phase times mislead with parallel loading.",
+   "how_to_check": "Read the report and find the latest end time.",
+   "engines": "any engine",
+   "file": "native/eo-app/src/startup.rs",
+   "line": 4,
+   "value": 2
+  },
+  {
+   "title": "Trap: a loading screen with a silent time-out",
+   "kind": "trap",
+   "text": "The title flow leaves the loading screen when models are settled or after 20 s, whatever is resident. The player then stands in a part-built city with no notice. If you keep a time-out, log it and keep coarse stand-ins.",
+   "why": "A time-out turns a stuck load into holes that look like bugs elsewhere.",
+   "how_to_check": "Slow the disk and start a game.",
+   "engines": "any engine",
+   "file": "native/eo-app/src/ui.rs",
+   "line": 3208,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "native/eo-app/src/play.rs, agents.rs, main.rs, net.rs (all but two slices), models.rs",
+   "why": "too large for the budget; main start-up order and remote drawing unread"
+  },
+  {
+   "what": "native/eo-assets except cache.rs (cc0.rs, glb.rs, virtual_texture.rs, region.rs)",
+   "why": "cooking and formats, out of the net focus"
+  },
+  {
+   "what": "native/eo-player/src player.rs, camera.rs, character.rs, contacts; most of world.rs",
+   "why": "movement and contact code, partly read before"
+  },
+  {
+   "what": "native/eo-net car_damage, weather, planet, pool, bits, auth",
+   "why": "small helpers"
+  },
+  {
+   "what": "native/eo-server npc_contact.rs rest, crash_tests.rs, sys.rs, tests/structures.rs",
+   "why": "traffic physics detail"
+  },
+  {
+   "what": "crash reporting",
+   "why": "a search of parts of eo-app and eo-render found no panic hook or crash report; not all files were searched"
+  },
+  {
+   "what": "native/eo-app/src/play/live/*, forward_feed.rs rest",
+   "why": "editor and diagnostics"
+  }
+ ],
+ "read": {
+  "text_kb": 127063,
+  "read_kb": 519,
+  "files": 8322,
+  "opened": 34,
+  "whole": 17
+ }
+}

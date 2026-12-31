@@ -20,6 +20,7 @@
 - Extended guides: water, foliage, digital people, AI meshes, game audio and geometry checks. Corrected in them: what ACE-Step does
   with a repainted join, the `--rmbg` flag of PartCrafter and the bone names of UniRig.
 - `search-game-knowledge`: about 300 new pieces and 200 relations, from water to the replies of an editor that hide a failure.
+- `docs/sources`: the largest sources were read a second time, and three parts of a city project have pages of their own.
 - `model-real-place`: `check_streets.py` measures streets on real ground: road off the ground, cracks, steps, doubled surfaces, slopes.
 - Five checking programs and one that makes textures, each announced in its skill: `check_glb.py` (an exported model), `make_texture.py`
   (tiling maps from a seed), `check_motion.py` (sliding feet, bad loops, machine-like shake), `check_clothes.py` (skin through cloth),

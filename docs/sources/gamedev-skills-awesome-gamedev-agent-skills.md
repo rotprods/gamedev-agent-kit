@@ -9,7 +9,7 @@ rewrite the checks and processes in our words; the hook and full pack are not ne
 | Repository | [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), commit `87a50afff2` |
 | Licence | Apache-2.0 (LICENSE and NOTICE) |
 | Verdict | **learn**: take the ideas, not the code |
-| Read | 18 %: 515 of 2838 KB of text, on 2026-12-31 |
+| Read | 33 %: 926 of 2838 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -27,6 +27,11 @@ flowchart LR
   n8["Trigger eval runner"]
   n9["Unit, engine and browser tests"]
   n10["CI workflow"]
+  n11["Save systems skill"]
+  n12["Input skill"]
+  n13["Godot multiplayer skill"]
+  n14["Godot export skill"]
+  n15["SteamPipe checker"]
   n1 -->|configures| n0
   n0 -->|calls| n2
   n2 -->|calls| n3
@@ -41,6 +46,8 @@ flowchart LR
   n10 -->|calls| n7
   n10 -->|calls| n8
   n10 -->|calls| n9
+  n12 -->|feeds| n11
+  n14 -->|feeds| n15
 ```
 
 - **Router skill**: picks one skill from engine files and task (`router/SKILL.md`)
@@ -54,6 +61,11 @@ flowchart LR
 - **Trigger eval runner**: scores descriptions with an external judge (`scripts/run-trigger-evals.py`)
 - **Unit, engine and browser tests**: run published examples and scripts (`tests`)
 - **CI workflow**: offline checks on three systems and engines (`.github/workflows/ci.yml`)
+- **Save systems skill**: atomic write, migration, round-trip test (`skills/disciplines/save-systems/SKILL.md`)
+- **Input skill**: deadzone, buffer, rebind, binding audit (`skills/disciplines/input-systems/SKILL.md`)
+- **Godot multiplayer skill**: RPC, synchronizers, two-instance test (`skills/godot/godot-multiplayer/SKILL.md`)
+- **Godot export skill**: CLI export and pack smoke run (`skills/godot/godot-export/SKILL.md`)
+- **SteamPipe checker**: reads VDF scripts and counts files per depot (`skills/workflows/steam-publish/scripts/check_steam_build.py`)
 
 ## What we took from it
 
@@ -63,6 +75,13 @@ In Unity, glTFast 6.20 decodes images stored inside a .glb (or as data: URIs) wi
 
 - Solves: AI mesh tools and Blender export GLB with large embedded maps, and the build grows with no warning.
 - Check: Read the Build Report: the .glb entries at the top. After fix B the same texture shows a block format.
+
+### A Godot release export closes or goes on with no error
+
+In a release export, an engine method on a typed variable that is null or freed closes the game and logs nothing. Other null or index errors give null and run the next line. assert() is removed. print() is written in blocks, so a crash loses the end of the log; set run/flush_stdout_on_print=true, print the version at start and one line per event. Give testers --export-debug. [`SKILL.md:86`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-export/SKILL.md#L86)
+
+- Solves: Players report a close and godot.log is empty; 'no errors in the release log' proves nothing.
+- Check: Make a release export that calls hide() on a freed typed Sprite2D; the log stays without an error. The author ran this on 4.8 Linux.
 
 ### A playtest plan must check and capture after its last input
 
@@ -126,6 +145,76 @@ With LZ4 or LZ4HC, Unity packs player data into one data.unity3d in 128 KB compr
 
 - Solves: Players download hundreds of MB for a one-line fix.
 - Check: Build twice with one small change and hash every file in both folders.
+
+### Run the exported pack before calling an export good
+
+Export with --export-pack, run it with godot --headless --main-pack game.pck --quit-after 300, and grep the log for SCRIPT ERROR or ^ERROR:. It needs no export templates and loads only what was packed, so it finds files left out by filters and writes to res://. A .csv is imported as a translation, so reading the raw file fails only in the build. [`SKILL.md:35`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-export/SKILL.md#L35)
+
+- Solves: Works in the editor, fails in the build.
+- Check: Remove a needed .txt from the include filter and run the pack.
+
+### set_multiplayer_authority also gives away the child synchronizers
+
+Setting a player as authority of the avatar also sets every child MultiplayerSynchronizer. Server health and score then never reach clients, and nothing is printed. Use two synchronizers: one kept by the owner for position, one set back to peer 1 after that call for health and score. Set authority and replication_config in _enter_tree, not _ready. [`SKILL.md:218`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-multiplayer/SKILL.md#L218)
+
+- Solves: Server damage never shows, or a client's value wins.
+- Check: Change health once on the server and once on the client; the client log must show the server's value.
+
+### Two headless instances as the multiplayer test
+
+Host and join from arguments after --, start the server with timeout 20, wait 2 s, start the client with timeout 15, then grep both logs for SCRIPT ERROR/ERROR and for the handshake lines. A wrong synchronizer authority prints no error, so also change a server-owned value on each side and compare the logs. Report static check, handshake and synced play as three different results. [`SKILL.md:65`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-multiplayer/SKILL.md#L65)
+
+- Solves: An agent can prove netcode without a screen.
+- Check: Run the two commands; no error lines and both handshake lines.
+
+### Godot JSON turns saved integers into floats
+
+version 3 loads as 3.0, so MIGRATIONS.has(data.version) is false and whole-dictionary comparison fails. Integers above 2^53 (64-bit ids, seeds, rng.state) lose digits. Convert with int(), store big ones as strings, or use JSON.from_native/to_native. [`SKILL.md:196`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/save-systems/SKILL.md#L196)
+
+- Solves: Old saves silently skip migration; seeds change after load.
+- Check: Save {version:3, seed:2^60+1}, load, compare types and values.
+
+### Atomic save, and what it does not cover
+
+Write path.tmp, rename the old file to .bak, rename tmp into place; the loader tries the file, then .bak. Godot's Windows rename deletes the target first, so Windows also depends on the .bak. Neither flush nor close calls fsync, so a power cut can still lose the newest save. Refuse saves from a newer version, and keep every migration step forever. [`SKILL.md:96`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/save-systems/SKILL.md#L96)
+
+- Solves: A crash in the middle of a save destroys progress.
+- Check: Truncate the main file and load: the .bak values must come back. Keep one real save per shipped version as a test fixture.
+
+### Steam has calendar gates that no code can shorten
+
+Fee USD 100 per app, earned back after USD 1,000. For a first few titles, 21 days between paying and releasing. The store page must be public as Coming Soon for at least 2 weeks, and the clock starts only when a person clicks Post as Coming Soon. Store review takes about 3 to 5 business days; ask at least 7 business days ahead. Tax checks take 2 to 30 days. Nothing releases by itself. Dates as the author checked them on 2026-11-30. [`SKILL.md:238`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/workflows/steam-publish/SKILL.md#L238)
+
+- Solves: Launch dates that cannot be met.
+- Check: Plan backwards from the launch date and recheck the Steamworks pages.
+
+### AI content must be declared on Steam and itch.io
+
+Steam's Content Survey separates pre-generated AI content that ships (art, audio, text, translation) from content made while the game runs, which also needs a description of guardrails. AI used only as a work tool needs no entry, and some answers cannot be edited after approval. On itch.io, asset, soundtrack, comic and book pages with generative AI but no AI disclosure may be delisted. [`SKILL.md:190`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/workflows/steam-publish/SKILL.md#L190)
+
+- Solves: Games built with agents usually ship AI-made content.
+- Check: Keep a list of shipped files with their maker (hand, AI, third party) and fill the survey from it.
+
+### Text size and contrast numbers for accessibility
+
+Xbox guideline 101: at 1080p default text is at least 26 px on console and TV and 18 px on PC, and scales to 200 % without lost content. Guideline 102: contrast 4.5:1 for text, 3:1 for large text and key visuals. Never use colour as the only signal. [`SKILL.md:165`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/game-ui-ux/SKILL.md#L165)
+
+- Solves: Gives a pass or fail limit for HUD reviews.
+- Check: Measure the smallest glyph height in a 1080p capture and the contrast of text against its background.
+
+### Unity 6.6+ keeps static values between Play runs
+
+New projects from Unity 6.6, and 6.7 projects made from a script or -createProject, enter Play mode without a domain reload. Static fields and static event subscribers carry over to the next run; a build never does this. Reset them in a method marked RuntimeInitializeOnLoadMethod(SubsystemRegistration), or use AutoStaticsCleanup (6.5+). [`SKILL.md:141`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/unity/unity-csharp-scripting/SKILL.md#L141)
+
+- Solves: An agent that presses Play repeatedly sees double events and stale state that look like game bugs.
+- Check: Add a static counter, enter Play twice, read it.
+
+### Godot Movie Maker ignores --resolution for frame size
+
+--write-movie takes the frame size from the base size or the Window Width/Height Override, not --resolution, and crops any other window shape. On 4.8, asking for 2560x1080 gave 1152x648 frames with the right edge cut. Write a temporary override.cfg with the two override keys, capture, delete it. [`SKILL.md:207`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-ui-control/SKILL.md#L207)
+
+- Solves: A UI check passes or fails on a picture that is not the screen asked for.
+- Check: Read the size of the written PNG.
 
 ### Count coyote and buffer windows in whole ticks
 
@@ -218,6 +307,139 @@ If the state is logged in each update and the screenshot is taken at draw time, 
 - Solves: False agreement or false disagreement between rule and picture.
 - Check: Force two updates in one frame and compare labels.
 
+### A save file that can run code
+
+str_to_var or get_var with objects allowed, a ConfigFile holding objects, or ResourceLoader on a .tres that the player can replace create an object whose script runs during the load. Saves are shared online, so keep them plain data. [`SKILL.md:202`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/save-systems/SKILL.md#L202)
+
+- Solves: Remote code through a shared save.
+- Check: Grep the save path for store_var/get_var with objects and for ResourceLoader on user://.
+
+### Steam traps at the first upload
+
+Add every depot to the Developer Comp package and the store package, or nobody owns the files (Mac or Linux installs nothing). Publish the App Admin config, or uploads fail with Failed to get application info. A script cannot set the default branch live. On macOS point the launch option at Game.app, not the binary inside, or it runs as Intel on Apple Silicon. Build review also asks someone to launch with Steam's Play button and play 5 minutes. [`SKILL.md:203`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/workflows/steam-publish/SKILL.md#L203)
+
+- Solves: Uploads that succeed but give players nothing.
+- Check: Install from a beta branch on each listed OS.
+
+### Why an HTML5 game breaks on itch.io
+
+index.html must be at the upload root. File names are case sensitive. The game is served from a subfolder, so paths that start with / break. Folder URLs return 403, and only HTTPS calls to other domains work. The page needs Kind = HTML and the channel marked as played in browser; the channel name sets neither. [`SKILL.md:115`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/workflows/itch-publish/SKILL.md#L115)
+
+- Solves: Blank page, 403, or a download instead of play.
+- Check: Serve the build from a subfolder on a case-sensitive server before upload.
+
+### Screen size sweep and focus check
+
+Capture the UI at 1280x720, 2560x1080 and 1080x2340 and look for clipping and overlap. The headless renderer draws nothing, so use xvfb-run. Separately, a headless script opens each screen and fails if no control owns focus. Then drive every menu without a pointer, including Back and reopen. [`SKILL.md:50`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/game-ui-ux/SKILL.md#L50)
+
+- Solves: Ultrawide, phones and gamepad users are not covered by one desktop capture.
+- Check: The script exits non-zero when a screen has no focus owner.
+
+### Safe area on phones, without breaking on rotation
+
+Intersect the display safe area with the window rectangle, convert to UI units, round margins up, and set them on a full-screen MarginContainer; rerun on viewport size change. If the system gives an empty rectangle during rotation, keep the last layout. In Unity, set anchorMin/anchorMax from Screen.safeArea divided by the screen size. [`SKILL.md:88`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/game-ui-ux/SKILL.md#L88)
+
+- Solves: Notches and rounded corners hide health and buttons.
+- Check: Unit-test the fit function with fake rectangles; check on a real phone.
+
+### Input traps: layouts, player 2 and Steam Input
+
+Bind physical key positions, or WASD moves on AZERTY; show the layout's label. A captured pad event keeps device 0; store device -1. When Steam Input is on, every pad looks like Xbox, so ask Steam for the real type. A buffer timed with wall clock expires during pause and hit-stop; use game time. [`SKILL.md:236`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/input-systems/SKILL.md#L236)
+
+- Solves: Faults that only appear with other people's hardware.
+- Check: Rebind with a second pad and a French layout; print the glyph chosen under Steam.
+
+### Headless audit of input bindings
+
+A script reads the input map and exits 1 when an action has no keyboard/mouse or no gamepad binding, or when two actions share an exact event (axis direction and modifiers count). Pairs that are never active together are listed as allowed. The same file gives a radial deadzone of 0.2 rescaled to the rim, with an exponent for the response curve. [`SKILL.md:175`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/input-systems/SKILL.md#L175)
+
+- Solves: Missing pad bindings and clashes are found without a player.
+- Check: Add an action with only a key and run it.
+
+### Build each player's view on the server
+
+Hidden cards, fog of war and private stock must be removed before serialising; hiding them in the renderer does not hide them. In matchmaking, count pending reservations, give them an expiry and a one-use join ticket, and apply a match result once, so a retry cannot score twice. [`networking.md:98`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/ebitengine/ebitengine-game/references/networking.md#L98)
+
+- Solves: Cheating and double-booked slots.
+- Check: Dump one client's received bytes and search for a hidden value; join two clients at once for the last slot.
+
+### Two requests pass one check when the handler yields
+
+Roblox starts handlers in order, but a handler that yields lets the next message from the same player start. Claim the cooldown or mark the request before the first yield, and spend money before any wait or store call. A token bucket (example: 6 tokens, 3 per second) rejects spam before raycasts or store calls. [`SKILL.md:61`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/other-engines/roblox-networking/SKILL.md#L61)
+
+- Solves: Duplicated items and double purchases.
+- Check: Send the same request twice while the handler waits; at most one change.
+
+### A failed load must never save
+
+If the load call errors, mark the session not loaded and refuse to save, or defaults overwrite real progress. BindToClose has 30 s in total. Since 2026-11-11 Roblox destroys the Player 5 s after PlayerRemoving, so read all values before the first yield. A failed write may still have happened: rewriting full state is safe, repeating an increment is not. [`SKILL.md:172`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/other-engines/roblox-datastores/SKILL.md#L172)
+
+- Solves: Wiped player data.
+- Check: Force the load to error with a store double and check that no write follows.
+
+### Grant ads and purchases once, from a queued result
+
+Give each request an id and each purchase a transaction id, queue callbacks for the game update, and grant at most once. Dismissed is not rewarded and submitted is not owned. Test with a fake service: no fill, close without reward, reward before and after close, duplicate, stale, timeout then late, pending, restore, restart between payment and grant. [`monetization.md:95`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/ebitengine/ebitengine-game/references/monetization.md#L95)
+
+- Solves: Double rewards, lost purchases, stuck loading screens.
+- Check: Run the listed cases against the fake; then a real sandbox.
+
+### Play policy and C++ runtime traps in Unity
+
+Since 2026-08-31 Google Play needs target API level 36 for new apps and updates. A Windows build from Unity 6.7 links the Visual C++ runtime dynamically and copies three DLLs beside UnityPlayer.dll; an upload script that ships only part of the folder gives VCRUNTIME140.dll not found. Developer PCs hide it. [`SKILL.md:158`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/unity/unity-build-pipeline/SKILL.md#L158)
+
+- Solves: Rejected upload or a game that does not start for players.
+- Check: Read the target API in Player Settings; start the shipped folder on a clean PC.
+
+### A script error does not stop the engine, so require a finish line
+
+In Defold a Lua error in a callback logs ERROR:SCRIPT and the game keeps running, so a test hangs or ends by timeout; bad message targets log errors without stopping. Run under timeout, require a printed marker, and fail on any ERROR: anywhere in a line, because stderr can land in the middle of stdout text. [`build-and-run.md:156`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/other-engines/defold-core/references/build-and-run.md#L156)
+
+- Solves: Exit code 0 or a finished process proves nothing.
+- Check: Add a nil access in update; the test must fail.
+
+### Know the real UI size before testing layouts
+
+With canvas_items and aspect expand, a 2560x1080 window on a 1152x648 base gives the UI 1536x648. A headless test can put the menu in a SubViewport of each real size, wait two frames, and fail if a visible control is not inside the screen or nothing has focus. Skip children of scroll containers. [`SKILL.md:121`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-ui-control/SKILL.md#L121)
+
+- Solves: Layout tests at window pixels test sizes the UI never gets.
+- Check: Run the script; exit code 1 on a failure.
+
+### Godot's own frame time monitor is not per frame
+
+Performance.get_monitor(TIME_PROCESS) is the worst frame of the last second, in seconds, refreshed once a second. Time frames yourself to find spikes and percentiles. Repeat a route at least three times and treat a change smaller than the spread as noise. [`SKILL.md:73`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/performance-optimization/SKILL.md#L73)
+
+- Solves: An agent that samples it each frame reports wrong averages.
+- Check: Inject one 50 ms frame and compare both readings.
+
+### Godot compressor ducking numbers
+
+Godot cuts 2.08 x (peak - threshold) x (1 - 1/ratio) dB, about twice the usual figure: with a voice at -12 dB and threshold -30, ratio 1.5 dips 12 dB and ratio 8 dips 32 dB. attack_us is in microseconds (20 to 2000) and release_ms in milliseconds. Duck a separate bus between Music and Master so the player's slider is not overwritten. Author says measured with steady tones on 4.7.2 and 4.8. [`SKILL.md:101`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/audio-design/SKILL.md#L101)
+
+- Solves: Ratios copied from a DAW make the music vanish.
+- Check: Render with a tone on Voice and measure the Music bus.
+
+### Injected actions skip the key mapping in Unreal
+
+A test that injects an Input Action proves the handler, not the binding. Check the mapping in PIE with showdebug enhancedinput. Add the mapping context in PawnClientRestart or the PlayerController; in BeginPlay the pawn may not be possessed, so input is dead on clients and after respawn. [`SKILL.md:104`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/unreal/unreal-enhanced-input/SKILL.md#L104)
+
+- Solves: Green tests while the key does nothing.
+- Check: Remove the key from the IMC; the injection test still passes.
+
+### Script check of a Unity project edited outside the Editor
+
+Without Unity: fail on duplicate GUIDs, a .meta left behind when its asset moved, a malformed guid line, and a scene or prefab whose m_Script fileID 11500000 guid is in no .meta under Assets, Packages or the package cache (only a warning if some package could not be read). Warn on class and file name mismatch. [`check_unity_project.py:10`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/unity/unity-csharp-scripting/scripts/check_unity_project.py#L10)
+
+- Solves: Agents move files by shell and break references silently until the next import.
+- Check: Move a .cs without its .meta and run it.
+
+### Script check of Godot references without Godot
+
+Godot loads an ext_resource by uid and falls back to path. So: uid resolves is fine even with a stale path; unknown uid with a missing path is an error. Also report res:// case differences (break on Linux and in .pck), duplicate uids, parent= paths not declared earlier, [connection] nodes that do not exist (Godot drops the connection) and orphan .uid/.import files. Do not guess inside imported or binary scenes. [`check_godot_project.py:12`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/godot/godot-nodes-scenes/scripts/check_godot_project.py#L12)
+
+- Solves: Hand-edited .tscn files fail only when loaded.
+- Check: Rename a node referenced by a connection and run it.
+
 ### The step clamp turns slow frames into slow motion
 
 An accumulator loop clamps the frame delta to step × max_steps (5 in the example) to avoid the spiral of death; below PHYSICS_HZ / max_steps frames per second the game then runs in slow motion. Godot's default is 8 steps per frame; Unity bounds it with Maximum Allowed Timestep. Reset previous state after a teleport or interpolation slides the object. [`timestep-and-ccd.md:40`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/87a50afff22be42be0deb8f60c85fac1189794e4/skills/disciplines/physics-tuning/references/timestep-and-ccd.md#L40)
@@ -234,8 +456,8 @@ Derive sub-seeds as a stable hash (blake2b) of run seed, stream name and depth: 
 
 ## What nobody has read
 
-- 83 SKILL.md: read by the earlier study, per packet (router/SKILL.md not opened either)
-- check_godot_project.py, check_unity_project.py, check_defold_project.py, check_docs.py, check_steam_build.py (mostly headers or parts): rule lists taken from their headers; bodies not needed
-- skills/ebitengine references and scripts (except one diagnostics page): Go-specific 2D; outside 3D aim; may hold further testing ideas
-- Roblox, Defold, LÖVE, pygame, Unreal, most Godot and Unity API references; game-docs templates: API usage notes, low expected value
-- most of tests/, scripts/generate-site.py, scripts/site: tests repeat the code; site building
+- Godot: signals, animation, shaders, csharp, audio, tilemap, 2d-movement, 3d-essentials skills and most references; check_godot_project.py mostly (read about 400 lines): budget; engine API reference more than new traps
+- Unity: navmesh, animation, tilemap, scriptableobjects skills and references; unity-build-size SKILL from line 28; check_unity_build_size.py rest: budget; build size largely covered by the first reading
+- Unreal cpp, blueprints, niagara, behavior trees; Roblox ui, characters, physics, luau, studio skills: budget
+- web: phaser, pixijs, most of threejs skills; Ebitengine gameplay-systems, tilemaps, assets; check_ebitengine.py and package_macos_app.py after the header parts; check_defold_project.py: budget; checker internals look narrow
+- genre skills, dialogue, level design, camera, shader; physics-tuning SKILL from line 41; tests/, scripts/site, router, docs/: outside the packet's subjects or repeats code

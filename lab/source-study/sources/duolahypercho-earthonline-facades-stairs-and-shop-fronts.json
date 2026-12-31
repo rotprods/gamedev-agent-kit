@@ -1,0 +1,536 @@
+{
+ "source": "duolahypercho/earthonline",
+ "part": "facades, stairs and shop fronts",
+ "commit": "cef5689ffbb83d37b1561b716a37f2ee19c49432",
+ "licence": "Apache-2.0 (root LICENSE); kit notes part of the style grammar (native/eo-kit/src/grammar) is under the Unreal Engine licence",
+ "verdict": "learn",
+ "why": "Rules and numbers are reusable as facts; write own code.",
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "rows",
+    "label": "Standards rows",
+    "does": "cited sizes; missing row holds the element",
+    "file": "scripts/world-data/sources/california-street-standards.json"
+   },
+   {
+    "id": "typology",
+    "label": "Frontage typology",
+    "does": "first matching rule picks the building type",
+    "file": "native/eo-frontage/src/typology.rs"
+   },
+   {
+    "id": "levels",
+    "label": "Floor levels",
+    "does": "floor rise, sills, whole risers",
+    "file": "native/eo-frontage/src/levels.rs"
+   },
+   {
+    "id": "planner",
+    "label": "Frontage planner",
+    "does": "orders drives, stairs, yards, walls, base",
+    "file": "native/eo-frontage/src/planner.rs"
+   },
+   {
+    "id": "stoop",
+    "label": "Stoop solver",
+    "does": "stair, landing, guards at a door",
+    "file": "native/eo-frontage/src/stair.rs"
+   },
+   {
+    "id": "entry",
+    "label": "Shop entry and drive",
+    "does": "recess floor, ramp, driveway",
+    "file": "native/eo-frontage/src/entry.rs"
+   },
+   {
+    "id": "shop-ground",
+    "label": "Shop ground floor",
+    "does": "tenancies, doors, fascia, awnings, piers",
+    "file": "native/eo-kit/src/shop_ground.rs"
+   },
+   {
+    "id": "wall-paint",
+    "label": "Wall paint",
+    "does": "primer, palettes, chroma cap",
+    "file": "native/eo-kit/src/wall_paint.rs"
+   },
+   {
+    "id": "far-facade",
+    "label": "Far facade",
+    "does": "summary of the spec for the far shader",
+    "file": "native/eo-kit/src/far_facade.rs"
+   },
+   {
+    "id": "clutter",
+    "label": "Facade clutter",
+    "does": "fire escapes, signs, meters, roof items",
+    "file": "native/eo-kit/src/clutter.rs"
+   },
+   {
+    "id": "stairway",
+    "label": "Public stairway",
+    "does": "flights and rails along a hill path",
+    "file": "native/eo-streetscape/src/stairway.rs"
+   },
+   {
+    "id": "grammar",
+    "label": "Elevation grammar",
+    "does": "edge role, bays, openings, trim",
+    "file": "native/eo-kit/src/elevation.rs"
+   },
+   {
+    "id": "bents",
+    "label": "Bents and walls",
+    "does": "columns in legal street space, retaining walls",
+    "file": "native/eo-structures/src/bents.rs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "rows",
+    "to": "planner",
+    "rel": "configures",
+    "why": "all sizes"
+   },
+   {
+    "from": "grammar",
+    "to": "shop-ground",
+    "rel": "feeds",
+    "why": "bays and openings"
+   },
+   {
+    "from": "planner",
+    "to": "grammar",
+    "rel": "configures",
+    "why": "fitted floor and sills"
+   },
+   {
+    "from": "typology",
+    "to": "planner",
+    "rel": "feeds",
+    "why": "building type"
+   },
+   {
+    "from": "planner",
+    "to": "levels",
+    "rel": "calls",
+    "why": "floor first"
+   },
+   {
+    "from": "planner",
+    "to": "stoop",
+    "rel": "calls",
+    "why": "main doors"
+   },
+   {
+    "from": "planner",
+    "to": "entry",
+    "rel": "calls",
+    "why": "shop doors and garages"
+   },
+   {
+    "from": "rows",
+    "to": "stairway",
+    "rel": "configures",
+    "why": "stair standards"
+   },
+   {
+    "from": "shop-ground",
+    "to": "clutter",
+    "rel": "feeds",
+    "why": "tenancies"
+   },
+   {
+    "from": "wall-paint",
+    "to": "far-facade",
+    "rel": "feeds",
+    "why": "same colour near and far"
+   },
+   {
+    "from": "shop-ground",
+    "to": "far-facade",
+    "rel": "feeds",
+    "why": "shop ground flag"
+   },
+   {
+    "from": "rows",
+    "to": "clutter",
+    "rel": "configures",
+    "why": "reach limits"
+   },
+   {
+    "from": "rows",
+    "to": "bents",
+    "rel": "configures",
+    "why": "sidewalk zones"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "A stair size table that a builder can read",
+   "kind": "number",
+   "text": "Public stair (California code, as the source cites it): riser 0.102-0.178 m, tread at least 0.279 m, at most 3.658 m of rise per flight, landing 1.219 m (or the stair width if that is less). One- or two-unit house: riser up to 0.197 m, tread from 0.254 m, width 0.914 m, riser variation up to 9.5 mm. Handrail 0.864-0.965 m above the nosings (house: only where a flight has 4 or more risers), grip 32-51 mm, level end 0.305 m. Guard where the drop passes 0.762 m within 0.914 m of the edge: 1.067 m high, openings under a 0.102 m sphere.",
+   "why": "Scripted stairs get guessed riser and rail sizes.",
+   "how_to_check": "Assert every generated flight against the table.",
+   "engines": "any",
+   "file": "scripts/world-data/sources/california-street-standards.json",
+   "line": 3694,
+   "value": 5
+  },
+  {
+   "title": "Solve a stoop: fixed floor, whole risers, foot moves, iterate",
+   "kind": "technique",
+   "text": "The door's floor height is never moved. n = ceil(rise / max riser); flights = ceil(n / floor(max flight rise / riser)) with the risers shared as evenly as possible; depth = landing + sum((k-1) * tread) + landings between flights. The foot of the stair lands on new ground, which changes the rise, so the solver repeats up to 6 times until the foot height stops moving. If a limit breaks, it returns a named refusal.",
+   "why": "A stair sized from the ground at the door floats or sinks where it actually lands on a slope.",
+   "how_to_check": "Foot height equals ground under the foot; top equals the sill; every riser equal and in range.",
+   "engines": "any",
+   "file": "native/eo-frontage/src/stair.rs",
+   "line": 276,
+   "value": 5
+  },
+  {
+   "title": "Shop front recipe with sizes",
+   "kind": "number",
+   "text": "Per shop front, drawn once per seed: stall riser 0.48-0.62 m, fascia zone 0.46-0.78 m (tall storey 3.1 m or more takes the upper half), transom 0.34-0.46 m only if glazing is at least 2.05 m, mullion spacing 1.15-1.9 m, glass set back 0.18 m in a 0.24 m reveal, frame 0.09 x 0.12 m, piers 0.30-0.44 m wide and 0.09-0.14 m proud, cornice 0.2-0.3 m high and 0.14-0.22 m proud, door recess 0.56-0.9 m, one shop every 6.2-9.4 m.",
+   "why": "A generated ground floor reads as a window grid without these parts.",
+   "how_to_check": "Street view: each shop has riser, glass, fascia, piers and a door.",
+   "engines": "any",
+   "file": "native/eo-kit/src/shop_ground.rs",
+   "line": 62,
+   "value": 5
+  },
+  {
+   "title": "Paint every wall through a neutral primer",
+   "kind": "trap",
+   "text": "Symptom: one cream colour owns the whole city whatever paint is picked. Cause: each painted finish had a warm base colour that multiplied every paint. Fix: draw painted finishes on a near white primer (sRGB 242,242,241) by scaling the material by primer / own colour, keep its maps, and write tint = target / primer.",
+   "why": "Tints over a coloured base cannot reach whites, navy or teal.",
+   "how_to_check": "Render one white and one navy wall on two finishes and compare colours.",
+   "engines": "any",
+   "file": "native/eo-kit/src/wall_paint.rs",
+   "line": 63,
+   "value": 5
+  },
+  {
+   "title": "Columns under a viaduct: probe the street for legal room",
+   "kind": "technique",
+   "text": "Slide bents along the deck in 0.5 m steps and probe across it every 0.25 m. Rank column sites: off paving, then street median, then parking lane or the sidewalk furniture zone (past the kerb top, short of throughway and frontage). Never in a travel or bike lane, junction, crosswalk or walking zone. Else use a straddle bent with columns both sides.",
+   "why": "Evenly spaced bridge piers land in the middle of roads.",
+   "how_to_check": "For each column, look up what its footprint stands on.",
+   "engines": "any",
+   "file": "native/eo-structures/src/bents.rs",
+   "line": 322,
+   "value": 5
+  },
+  {
+   "title": "Facade grammar: edge role, then bays, then openings per storey",
+   "kind": "technique",
+   "text": "A spec is found per wall: by edge number, else by role (front, side, rear), else front for a second front, else default; a front with none gets punched windows, any other wall is blind. Bays: take end piers (0.6 m) off the length, count = floor(rest / 3.6), or an explicit list of widths that is scaled down only if too long and otherwise aligned start, centre or end. Window type resolves bay+storey, then storey, then bay, then ground, then default.",
+   "why": "One small data spec covers every footprint without per-building code.",
+   "how_to_check": "Feed walls of 2, 4 and 30 m: no opening outside the wall, short walls stay plain.",
+   "engines": "any",
+   "file": "native/eo-kit/src/elevation.rs",
+   "line": 799,
+   "value": 5
+  },
+  {
+   "title": "Stair placement ladder when the setback is short",
+   "kind": "process",
+   "text": "Try in order: straight out from the door, using the door recess for the landing; split, with the top risers inside a deep recess; parallel to the facade inside the setback, either side that is clear; otherwise refuse (no stair over the public walk without a decision). Each candidate is tested against other doors and stairs on the same front. Stair width = max(door width, code minimum) and at most a set share of the lot width.",
+   "why": "Houses close to the walk have no room for a straight stair.",
+   "how_to_check": "Give a 1 m setback and a 1.5 m rise: the result must be parallel or refused, not across the walk.",
+   "engines": "any",
+   "file": "native/eo-frontage/src/stair.rs",
+   "line": 201,
+   "value": 4
+  },
+  {
+   "title": "Stair foot on a cross slope",
+   "kind": "technique",
+   "text": "Read the ground at both ends of the bottom riser. If the difference is at most the allowed cross slope times the width (1:12), the bottom riser follows the ground. Else put a level pad at the higher end; if its exposed face is over one max riser, split it into ceil(face / riser) steps.",
+   "why": "A level bottom step on a sloping pavement leaves a gap or buries one end.",
+   "how_to_check": "Stair on a 10 % cross slope: no gap under either end.",
+   "engines": "any",
+   "file": "native/eo-frontage/src/stair.rs",
+   "line": 245,
+   "value": 4
+  },
+  {
+   "title": "Guards come from a drop test along each open side",
+   "kind": "check",
+   "text": "Sample each open edge of landings and flights. Drop = walking height minus the lower of the ground at the edge and at 0.914 m outward. Every run of samples with drop over 0.762 m gets a guard line. A side against the wall or inside a recess gets none.",
+   "why": "Rails placed by taste are missing where a character can fall and present where not needed.",
+   "how_to_check": "Raise one porch above 0.76 m: a guard must appear only on its open sides.",
+   "engines": "any",
+   "file": "native/eo-frontage/src/stair.rs",
+   "line": 458,
+   "value": 4
+  },
+  {
+   "title": "Long stairways: split rise into flights and follow the hill",
+   "kind": "technique",
+   "text": "Ground along the path (max of centre and both edges) is smoothed 6 times with weights 0.25/0.5/0.25, then forced non-decreasing from both ends. Flight count aims at 72 % of the max flight rise (at least 4 max risers), and more landings are added while the mean tread would exceed max(2.05 * min tread, 0.54 m). Each flight uses riser near the middle of the range, and flight starts are placed where the ground reaches each height, then pushed apart so every landing keeps its full depth. Stairs are used where grade exceeds the ramp limit.",
+   "why": "Outdoor hill stairs made as one even ramp of steps leave the ground and have no rests.",
+   "how_to_check": "No flight over the max rise, landings at least 1.2 m, stair never below terrain.",
+   "engines": "any",
+   "file": "native/eo-streetscape/src/stairway.rs",
+   "line": 596,
+   "value": 4
+  },
+  {
+   "title": "Handrail and cheek wall line: one continuous function",
+   "kind": "technique",
+   "text": "The rail line is level over landings and a straight ramp over each flight, and the ramp starts one tread before the first riser. So rail and side wall pass the same height over every nosing with no vertical jump. Posts at most 1.45-1.85 m apart, a lower rail at 48 % of the way from wall top to top rail, post feet sunk 4 cm into the wall.",
+   "why": "Rails built per step make a saw line and jump at landings; posts float.",
+   "how_to_check": "Sample rail height minus step height at each nosing: constant.",
+   "engines": "any",
+   "file": "native/eo-streetscape/src/stairway.rs",
+   "line": 217,
+   "value": 4
+  },
+  {
+   "title": "Cut a street front into tenancies",
+   "kind": "technique",
+   "text": "Sort glazed openings along the wall. Draw a target width 6.2-9.4 m. Start a new shop when the gap exceeds 1.4 m, or when the current one has reached the target (or 5 openings) and the gap exceeds 0.2 m. Drop groups with no shop window. Piers go at the ends; pier places closer than 1.4 pier widths are merged to their mean.",
+   "why": "Gives each shop its own name, colour and awning instead of one long front.",
+   "how_to_check": "A 30 m front yields 3 to 5 shops, no doubled piers.",
+   "engines": "any",
+   "file": "native/eo-kit/src/shop_ground.rs",
+   "line": 857,
+   "value": 4
+  },
+  {
+   "title": "Fascia sign and awning fit by clearance, not by fixed size",
+   "kind": "technique",
+   "text": "Fascia runs from 2 cm over the opening head up to the lowest of the cornice, the floor line and the roof; it is at least 0.42 m (0.72 for two lines) and is skipped under 0.26 m. Awning: valance 0.22 m, fall min(0.56 m, room left above 2.44 m clearance), skipped if fall is under 0.18 m, projection drawn 1.05-1.5 m and capped by the wall's fitting allowance; a canopy is at most 1.6 m deep. Gooseneck lamps on 55 % of signs: 3 if the shop is over 5.5 m, else 2.",
+   "why": "Signs cross cornices and awnings hit heads.",
+   "how_to_check": "Assert every part over the walk is at least 2.44 m up.",
+   "engines": "any",
+   "file": "native/eo-kit/src/shop_ground.rs",
+   "line": 1010,
+   "value": 4
+  },
+  {
+   "title": "Cap wall chroma, keep strong colour for trim",
+   "kind": "number",
+   "text": "Wall body paint is held to CIELAB chroma 25 with L* and hue kept; strong accents go on trim, awnings and signs. Fronts with C* 50-58 on whole walls looked like a toy town from the air.",
+   "why": "Random paint palettes turn a city into candy blocks.",
+   "how_to_check": "Compute C* of every wall tint; none above 25.",
+   "engines": "any",
+   "file": "native/eo-kit/src/wall_paint.rs",
+   "line": 108,
+   "value": 4
+  },
+  {
+   "title": "Far building facade from the record, without a mesh",
+   "kind": "technique",
+   "text": "From the same spec the near builder uses, keep only: storey heights, bay width, window width share, sill and head, lights per window, one of 8 facade classes, glass kind, wall, trim and roof colours. A shader draws it on the footprint box, about 30 microseconds of CPU per building. Narrow lots (short side under 16 m, sides 1.5 times longer) get blind side walls.",
+   "why": "Far boxes with their own palette change colour and rhythm at the LOD switch.",
+   "how_to_check": "Switch distance and compare window count and mean colour.",
+   "engines": "any",
+   "file": "native/eo-kit/src/far_facade.rs",
+   "line": 15,
+   "value": 4
+  },
+  {
+   "title": "Opening sizes and the rule that drops a bad opening",
+   "kind": "number",
+   "text": "Defaults: wall 0.3 m, reveal 0.2 m, pier at least 0.8 m, punched window 55 % of the bay, sill 0.9 m, 0.5 m under the ceiling, frame 0.07 x 0.08 m; entrance 1.8 x 2.6 m, recess 0.6 m; roller door 4.9 x 4.2 m; parapet 0.8 m. An opening is omitted when too small: punched under 0.5 m wide or 0.6 m high, shop glass under 1.2 m high, roller under 1.5 m wide. Ground-only types are turned into punched windows upstairs; party walls are blind below the neighbour's top plus 0.3 m.",
+   "why": "Scaled grammar otherwise makes slivers, shop windows on upper floors and windows into a neighbour.",
+   "how_to_check": "Count openings below the minimum sizes: zero.",
+   "engines": "any",
+   "file": "native/eo-kit/src/elevation.rs",
+   "line": 149,
+   "value": 4
+  },
+  {
+   "title": "Door threshold, ramp and shop entry limits",
+   "kind": "number",
+   "text": "A door counts as flush if its sill is within 12.7 mm of the walk. A level change up to 6.4 mm may be vertical. A ramp is at most 8.33 % (1:12). A shop entry takes at most one step; a higher door gets an entrance at walk level instead.",
+   "why": "Decides between flush door, ramp and steps.",
+   "how_to_check": "Print sill minus walk height at every door and classify it.",
+   "engines": "any",
+   "file": "scripts/world-data/sources/california-street-standards.json",
+   "line": 3770,
+   "value": 3
+  },
+  {
+   "title": "Treads must not let the hill poke through",
+   "kind": "trap",
+   "text": "Symptom: ground shows through the steps at a crest. Cause: the hill rises faster than the flight. Fix: sample the flight every quarter of the shortest tread at left, centre and right; where the ground needs k risers already, shorten the tread to available length / (k-1), not below the minimum, and give the freed length to the upper landing.",
+   "why": "Even treads ignore convex terrain.",
+   "how_to_check": "Count samples where ground is above the step under them; it must be zero.",
+   "engines": "any",
+   "file": "native/eo-streetscape/src/stairway.rs",
+   "line": 169,
+   "value": 3
+  },
+  {
+   "title": "Every shop gets a reachable door, with a last resort",
+   "kind": "check",
+   "text": "A bay may take the door only if it is shop glass, at least 1.4 m wide and not blocked: probe points 1.0 and 2.5 m out from the bay against neighbour footprints. Door width 1.1-1.9 m (bay minus 0.4 at most). A blocked planned door moves to the nearest clear bay or becomes a window. If a whole building ends with no clear door, one more pass tries every bay of its fronts; a blocked bay is still refused (a code comment says otherwise).",
+   "why": "Doors open into the neighbouring building on tight lots.",
+   "how_to_check": "For each building count doors whose probes are free; it must be at least 1.",
+   "engines": "any",
+   "file": "native/eo-kit/src/shop_ground.rs",
+   "line": 286,
+   "value": 3
+  },
+  {
+   "title": "Room depth behind a shop window from the footprint",
+   "kind": "technique",
+   "text": "Step inward from the glass in 0.25 m steps from 1 m to 3 m. At each depth test three points (8 %, 50 %, 92 % across the window) to be at least 0.3 m inside the footprint. The last depth that passes is the room's depth for the interior shader.",
+   "why": "Fake interiors on corner or thin buildings poke out of the other side.",
+   "how_to_check": "A 2 m deep wing gets a shallow room.",
+   "engines": "any",
+   "file": "native/eo-kit/src/shop_ground.rs",
+   "line": 1443,
+   "value": 3
+  },
+  {
+   "title": "Check generated sign text against a hashed denylist",
+   "kind": "check",
+   "text": "Normalise text to lower case letters and digits, hash it with a prefix, and look it up in a list of digests. Also test every run of 1 to 3 words. Refuse text with trademark symbols or over 64 characters. The repository then never holds the brand names it forbids.",
+   "why": "Generated or map-derived shop names can carry real brands.",
+   "how_to_check": "Plant a banned name inside a longer one; it must be refused.",
+   "engines": "any",
+   "file": "native/eo-kit/src/shop_ground.rs",
+   "line": 808,
+   "value": 3
+  },
+  {
+   "title": "Roof plant counts and sizes",
+   "kind": "number",
+   "text": "One rooftop unit per 170 m2, at most 9, 1.2 m from the edge; unit 1.3-2.3 x 1.8-3.5 x 1.0-1.4 m. Stair bulkhead 2.7 x 5.2 x 2.8 m from 4 storeys; lift overrun 2.5 x 2.6 x 3.6 m from 6 storeys.",
+   "why": "Empty flat roofs read as boxes from above.",
+   "how_to_check": "Count units against roof area; none past the edge.",
+   "engines": "any",
+   "file": "native/eo-kit/src/far_facade.rs",
+   "line": 628,
+   "value": 3
+  },
+  {
+   "title": "Fire escape and hanging-clutter sizes with sidewalk limits",
+   "kind": "number",
+   "text": "Fire escape: landing 1.07 m deep, rail 0.99 m, stair 0.5 m wide at 60 degrees with 0.215 m rise, slats 28 mm at 56 mm pitch, pickets 16 mm at 160 mm, drop ladder foot 2.9 m up. Awnings at most 1.219 m out, blade signs 1.981 m, clear height 2.44 m, and nothing past the narrowest sidewalk width minus the 0.46 m kerb offset. The source marks most of these as inferred.",
+   "why": "Gives life to a facade at real scale without clipping traffic.",
+   "how_to_check": "Test each piece against reach, height and earlier pieces.",
+   "engines": "any",
+   "file": "native/eo-kit/src/clutter.rs",
+   "line": 179,
+   "value": 3
+  },
+  {
+   "title": "Retaining walls where a street leaves its ground",
+   "kind": "technique",
+   "text": "Read the paved edge 5 cm inside and the bare ground 0.6 m out, at most every 3 m. Street under the ground by more than a kerb face: cut wall with parapet and coping (0.15 m deep, 6 cm proud). Street above by more than a bank can hold: fill wall with barrier parapet. Small gap under a kerbless edge: a 0.3 m edge beam. Runs under 1 m are dropped, and no wall where paving or a building is just beyond.",
+   "why": "Sunken or raised roads stretch terrain into steep grass or show their underside.",
+   "how_to_check": "View ramps from below and beside: no gaps, no grass cliffs.",
+   "engines": "any",
+   "file": "native/eo-structures/src/walls.rs",
+   "line": 42,
+   "value": 3
+  },
+  {
+   "title": "Suspension bridge from a few numbers",
+   "kind": "technique",
+   "text": "Cable: y(t) = y0 + (y1-y0)t - 4*sag*t(1-t) per span, side span sag = main sag * (side/main)^2. Suspenders at a fixed spacing centred in the span, none within 6 m of the ends or under 0.5 m long, in pairs. Cable drawn in 12 m segments near and 60 m far at twice the thickness; a far deck strip every 20 m keeps a 3 m crown within 1 cm.",
+   "why": "A landmark bridge from data with little code.",
+   "how_to_check": "Cable meets tower tops; suspender count matches spacing.",
+   "engines": "any",
+   "file": "native/eo-landmarks/src/suspension.rs",
+   "line": 437,
+   "value": 3
+  },
+  {
+   "title": "Every generated size comes from a table with refusals",
+   "kind": "process",
+   "text": "Dimensions live in one table with value, unit, source, section and confidence. An unverified entry has no number and returns an error. Departures from a standard are listed as deviations that work only after the owner approves. A planner element whose row is missing is HELD with the reason, and the old geometry stays.",
+   "why": "Stops an agent from inventing sizes that look measured.",
+   "how_to_check": "Delete one row: the element is held, not defaulted.",
+   "engines": "any",
+   "file": "Docs/CALIFORNIA-STREET-STANDARDS.md",
+   "line": 39,
+   "value": 3
+  },
+  {
+   "title": "Orient a lofted tube by vote, not by face order",
+   "kind": "technique",
+   "text": "After joining rings into faces, sum for each face the dot of its unit normal with the direction from the nearest ring centre, weighted by area (Newell normal length). If the sum is negative, reverse all the new faces. Duplicate ring points are removed first so poles make triangles.",
+   "why": "Scripted lathe and sweep parts come out inside out depending on profile direction.",
+   "how_to_check": "Build the same profile top-down and bottom-up; both face outward.",
+   "engines": "Blender, any mesh script",
+   "file": "scripts/blender-landmarks/build_city_heroes.py",
+   "line": 424,
+   "value": 3
+  },
+  {
+   "title": "Tint a scanned texture without losing its grain",
+   "kind": "technique",
+   "text": "Convert the scan's albedo to linear, divide by its mean colour (floor 0.05), clamp the ratio to 0.35-1.85, and multiply the paint colour by it. Roughness is used as a difference from its mean in the same way.",
+   "why": "Multiplying paint over a coloured scan shifts the hue and darkens it.",
+   "how_to_check": "Mean of the baked albedo equals the paint colour closely.",
+   "engines": "any",
+   "file": "scripts/blender-landmarks/build_city_heroes.py",
+   "line": 173,
+   "value": 3
+  },
+  {
+   "title": "Side lights beside a shop entrance",
+   "kind": "technique",
+   "text": "An entrance bay also gets shop glass on each side of the door, from the bay pier to 0.12 m from the door, only if that strip is at least 0.5 m wide.",
+   "why": "A lone door in a wide bay leaves a blank wall in a shop front.",
+   "how_to_check": "A 4 m entrance bay shows glass on both sides of the door.",
+   "engines": "any",
+   "file": "native/eo-kit/src/elevation.rs",
+   "line": 1639,
+   "value": 3
+  },
+  {
+   "title": "Light a fake shop room with real photometry",
+   "kind": "number",
+   "text": "Sales floor 300 lux, lobby 100; ceiling 0.8, walls 0.65, floor 0.3 reflectance; ceiling light = floor reflectance x floor lux; shelf faces get half the floor lux. Ceiling lamp luminance = E / (0.6 x pi x lens area share) for 0.61 x 1.22 m lamps on a 2.44 m grid. Room depth = 2 x area / perimeter of the plan.",
+   "why": "Interior shaders with guessed emission glow or go black against daylight.",
+   "how_to_check": "At noon the shop is darker than the street; at night it lights the front.",
+   "engines": "any",
+   "file": "native/eo-landmarks/src/shopfront.rs",
+   "line": 60,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "rest of eo-kit elevation.rs (frames, roof layout) and eo-landmarks/shopfront.rs after line 200",
+   "why": "budget"
+  },
+  {
+   "what": "eo-landmarks large files (ferry_building, fillmore_geary_detail, skyline, filbert_steps, golden_gate, palace, vegetation, parks)",
+   "why": "budget; hand-built one-off landmarks"
+  },
+  {
+   "what": "eo-kit/archetypes (stucco_row, parking_structure, edwardian_flats, downtown_tower, victorian_row), grammar, elevation.rs, most of clutter.rs",
+   "why": "budget; archetype facade grammar is still the biggest gap"
+  },
+  {
+   "what": "eo-streetscape mesh.rs, contract.rs, network.rs, section.rs, switchback.rs",
+   "why": "budget; mostly streets already covered"
+  },
+  {
+   "what": "eo-structures solve.rs, tunnel.rs, sweep.rs, joins.rs",
+   "why": "budget"
+  },
+  {
+   "what": "eo-frontage yard.rs, mesh.rs, survey.rs; supermarket and gas-station scripts beyond their first lines",
+   "why": "budget; sizes there are for one site"
+  }
+ ],
+ "read": {
+  "text_kb": 127063,
+  "read_kb": 384,
+  "files": 8322,
+  "opened": 23,
+  "whole": 6
+ }
+}

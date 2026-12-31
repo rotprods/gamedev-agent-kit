@@ -6,10 +6,10 @@
  "why": "MIT, small dependency-free JS with measured numbers; adopt the evaluation and export methods, learn the rest.",
  "read": {
   "text_kb": 12121,
-  "read_kb": 475,
+  "read_kb": 936,
   "files": 217,
-  "opened": 38,
-  "whole": 32
+  "opened": 57,
+  "whole": 49
  },
  "date": "2026-12-31",
  "graph": {
@@ -133,6 +133,96 @@
     "label": "Version compare",
     "does": "paired change against chance",
     "file": "tools/evaluate/compare.mjs"
+   },
+   {
+    "id": "hairmatch",
+    "label": "Style search",
+    "does": "grows candidate styles and compares outlines",
+    "file": "src/photo/hairmatch.js"
+   },
+   {
+    "id": "groom",
+    "label": "Groomer",
+    "does": "grows every strand and the under-hair map",
+    "file": "src/hair/groom.js"
+   },
+   {
+    "id": "strandpass",
+    "label": "Strand pass",
+    "does": "places and lights each point into textures",
+    "file": "src/hair/hair.glsl.js"
+   },
+   {
+    "id": "ribbons",
+    "label": "Ribbon draw",
+    "does": "camera-facing strands",
+    "file": "src/hair/hair.glsl.js"
+   },
+   {
+    "id": "clothsim",
+    "label": "Cloth control",
+    "does": "wake, sleep, substeps, offsets",
+    "file": "src/cloth/cloth.js"
+   },
+   {
+    "id": "nedo",
+    "label": "NeDO solver",
+    "does": "network-guided energy minimiser",
+    "file": "src/cloth/nedo.js"
+   },
+   {
+    "id": "collider",
+    "label": "Contact planes",
+    "does": "two body contacts per cloth vertex",
+    "file": "src/cloth/collider.js"
+   },
+   {
+    "id": "sheet",
+    "label": "Sim sheet",
+    "does": "coarse sheet and carry weights",
+    "file": "src/cloth/sheet.js"
+   },
+   {
+    "id": "surface",
+    "label": "Surface reader",
+    "does": "reads drawn geometry back, unwraps",
+    "file": "src/export/surface.js"
+   },
+   {
+    "id": "blendx",
+    "label": "Blender extras",
+    "does": "strands, lights, camera in the GLB",
+    "file": "src/export/blender.js"
+   },
+   {
+    "id": "hands",
+    "label": "Hand finishing",
+    "does": "subdivides and reweights hands",
+    "file": "src/export/hands.js"
+   },
+   {
+    "id": "tied",
+    "label": "Tied hair",
+    "does": "rope-settled ponytail, bun and braids",
+    "file": "src/hair/tied.js"
+   },
+   {
+    "id": "skinmat",
+    "label": "Skin material",
+    "does": "tone, relief and lighting",
+    "file": "src/materials/skin.js"
+   },
+   {
+    "id": "capture",
+    "label": "Capture",
+    "does": "pictures each person as in the photo",
+    "file": "tools/evaluate/capture.mjs"
+   },
+   {
+    "id": "evalrun",
+    "label": "Evaluation run",
+    "does": "scores, controls, report",
+    "file": "tools/evaluate/evaluate.mjs"
    }
   ],
   "edges": [
@@ -255,6 +345,78 @@
     "to": "compare",
     "rel": "feeds",
     "why": "scores"
+   },
+   {
+    "from": "look",
+    "to": "hairmatch",
+    "rel": "feeds",
+    "why": "measured traits"
+   },
+   {
+    "from": "hairmatch",
+    "to": "groom",
+    "rel": "calls",
+    "why": "outline grooms"
+   },
+   {
+    "from": "groom",
+    "to": "strandpass",
+    "rel": "feeds",
+    "why": "points and attributes"
+   },
+   {
+    "from": "strandpass",
+    "to": "ribbons",
+    "rel": "feeds",
+    "why": "lit points"
+   },
+   {
+    "from": "sheet",
+    "to": "nedo",
+    "rel": "configures",
+    "why": "rest shape and mass"
+   },
+   {
+    "from": "clothsim",
+    "to": "nedo",
+    "rel": "calls",
+    "why": "substeps"
+   },
+   {
+    "from": "collider",
+    "to": "nedo",
+    "rel": "feeds",
+    "why": "contact planes"
+   },
+   {
+    "from": "surface",
+    "to": "blendx",
+    "rel": "feeds",
+    "why": "geometry"
+   },
+   {
+    "from": "surface",
+    "to": "hands",
+    "rel": "feeds",
+    "why": "hand surfaces"
+   },
+   {
+    "from": "groom",
+    "to": "tied",
+    "rel": "calls",
+    "why": "tied and plaited styles"
+   },
+   {
+    "from": "groom",
+    "to": "skinmat",
+    "rel": "feeds",
+    "why": "under-hair colour"
+   },
+   {
+    "from": "capture",
+    "to": "evalrun",
+    "rel": "feeds",
+    "why": "pictures"
    }
   ]
  },
@@ -555,28 +717,358 @@
    "file": "src/export/model.js",
    "line": 145,
    "value": 3
+  },
+  {
+   "title": "Match the hair style by growing it and comparing outlines",
+   "kind": "process",
+   "text": "Grow a thin version of each candidate style on the person's head (5 to 16 % of the density, width scaled up), splat its length x width into a 3 mm grid seen from the photo camera, turn it into coverage 1-exp(-D) and blur. Score = sum w|D-T| / sum w max(D,T) against the photo's hair mask; weights 1.5 over the face, .35 to .55 below the chin, .15 on clipped sides. Add small penalties for implausible styles, then tune the best 3 by one slider at a time and keep a step only if it gains .001.",
+   "why": "A classifier cannot name your own style list; rendering and comparing can.",
+   "how_to_check": "Plant a known style and settings, render it, run the search and see it come back.",
+   "engines": "any procedural hair system",
+   "file": "src/photo/hairmatch.js",
+   "line": 34,
+   "value": 5
+  },
+  {
+   "title": "Keep only the cloth's offset from the skinned pose",
+   "kind": "technique",
+   "text": "Simulate a coarse sheet, store per vertex its offset from where the skeleton puts it, turned back into rest space, and add it to the skinned render mesh. With no motion the picture is exactly the resting drape, so the sim can sleep (body below .015 m/s for 1.9 s) and wake above .025 m/s, and fade out in .25 s.",
+   "why": "Sim cost is zero at rest and LOD or failure falls back cleanly to skinning.",
+   "how_to_check": "Freeze the body: the image must equal the unsimulated one.",
+   "engines": "any engine with vertex animation",
+   "file": "src/cloth/cloth.js",
+   "line": 28,
+   "value": 5
+  },
+  {
+   "title": "Turn photo colours into sliders through your own renderer",
+   "kind": "process",
+   "text": "Search melanin (step .03) and redness (.1) and grey share with the same colour formula the hair shader uses, with a soft prior, under several light levels. Then correct the renderer's bias with small tables measured on renders of known values: melanin .68 read means .74, .80 means .94; separate tables map brightness to white-hair share for loose, tied and beard hair. Colour is taken from pixels between the 42nd and 86th brightness percentile of clean hair.",
+   "why": "Shine and shade make a direct colour pick too light or too dark.",
+   "how_to_check": "Render known settings, run the reader on the renders, and check it returns them.",
+   "engines": "any photo to material pipeline",
+   "file": "src/photo/look.js",
+   "line": 158,
+   "value": 5
+  },
+  {
+   "title": "Beard density from the photo by inverting coverage",
+   "kind": "technique",
+   "text": "The photo gives, per place, the share c of skin that hair hides. Hairs per cm2 = -ln(1 - .97 c^1.25) x .59 / (hair width x 1.35 x visible hair length), length at least 3 mm; extra hairs in the first row under the upper edge (up to x4) because hairs lie downward.",
+   "why": "Turns a mask into a root count that looks as dark as the photo, for any hair length.",
+   "how_to_check": "Render the grown beard from the photo camera and compare its mean darkness with the photo per zone.",
+   "engines": "strand or card beards, fur",
+   "file": "src/hair/groom.js",
+   "line": 316,
+   "value": 4
+  },
+  {
+   "title": "Store strands in the frame of their skin triangle; lashes on the eyeball",
+   "kind": "technique",
+   "text": "Each point is kept as offsets along triangle edge, bitangent and normal of the root triangle, so hair follows any face morph or pose. Lashes use the head frame and rotate with the root's travel over the eyeball, 1.0 to 1.5 times the angle on the way down, because the small lid triangles tip over when the lid moves.",
+   "why": "Lashes rooted in triangle frames point wrong on blink.",
+   "how_to_check": "Close the eyes fully: lashes should point at the cheek, not into the eye.",
+   "engines": "any skinned engine with custom hair",
+   "file": "src/hair/hair.glsl.js",
+   "line": 41,
+   "value": 4
+  },
+  {
+   "title": "Lash roots on exact lid lines, in clumps that share a tip",
+   "kind": "technique",
+   "text": "Walk the mesh outward from the eye opening to give every vertex a ring number; iso-lines of that number are smooth curves along the lid. Upper lid: 270 lashes x density, on rings 1.85 and 2.3; lower: 90 on 1.6 and 2.1; none near the tear duct. Lengths 5.0 to 8.2 mm upper, 2.4 to 4.0 mm lower, 35 % of hairs much shorter; width 88 and 52 micrometres. Neighbours in cells of 1/15 (upper) or 1/11 of the lid aim at one tip.",
+   "why": "Gives lashes real structure instead of an even comb.",
+   "how_to_check": "Close-up side by side with a photo: uneven lengths, small triangles, gap near the nose.",
+   "engines": "strands or cards",
+   "file": "src/hair/groom.js",
+   "line": 395,
+   "value": 4
+  },
+  {
+   "title": "Occlusion per hair point from how much hair lies outside it",
+   "kind": "technique",
+   "text": "Splat all strand area into a grid (cell at least 2.2 mm). For each point sample 4 times along its outward direction at 2.6, 5.2, 9 and 14.5 mm, weight by the step, divide by the groom's mean, and use exp(-t x k) x exp(.75 strength), capped at 1.7. Store it in the fourth channel of the point and multiply the final colour by it.",
+   "why": "Gives dark gaps between locks and bright crests, which a coarse density volume misses; normalising keeps mean brightness.",
+   "how_to_check": "Toggle it: average luminance stays about equal, lock structure appears.",
+   "engines": "hair strands; bake into card vertex colour",
+   "file": "src/hair/groom.js",
+   "line": 132,
+   "value": 4
+  },
+  {
+   "title": "Mix what you see, not the pigment, for white hairs",
+   "kind": "trap",
+   "text": "A strand that stands for several grey and dark hairs must be blended in visible colour exp(-sqrt(sigma) x 5.89), then converted back to absorption. Thinning the pigment instead turns the hair ginger. Use a separate transmission blend, or a dark strand with 10 % white lets light through like glass.",
+   "why": "LOD and greying both merge hairs.",
+   "how_to_check": "Set 30 % grey on black hair: no orange cast, no glow from behind.",
+   "engines": "any hair shader",
+   "file": "src/hair/hair.glsl.js",
+   "line": 68,
+   "value": 4
+  },
+  {
+   "title": "Hair pigment sliders to absorption",
+   "kind": "number",
+   "text": "Eumelanin = 5.2 x m^3.3 (m: 0 platinum, .35 blond, .6 brown, .8 dark brown, 1 black). Pheomelanin = .9 x redness^2 x (1.2 - .5m). Absorption = eu x (.419,.697,1.37) x variation + ph x (.187,.4,1.05) + clear (.0108,.0114,.0132). Dye colour c becomes absorption (ln c / 5.89)^2. Per strand variation exp((r - .5) x vary x 2.6), and tips of long hair are 0.55 log units lighter.",
+   "why": "Physical hair colour that artists can set with two sliders.",
+   "how_to_check": "Render swatches at m = .35, .6, .8, 1 under a neutral light.",
+   "engines": "Marschner-type hair shaders",
+   "file": "src/hair/hair.js",
+   "line": 37,
+   "value": 4
+  },
+  {
+   "title": "Cheap hair multiple scattering from a density volume",
+   "kind": "technique",
+   "text": "Optical depth tau to each light: 6 steps through the 3D density, each r1 = 1.75 r0 + .0012 m from 1.4 mm. Direct term times exp(-tau); add .3 x (exp(-tau(1-af)) - exp(-tau)) with af = mix(.30,.93, C^.32), where C is the hair colour. Diffuse-like term C x wrap/PI times exp(-tau(1-af)). Multiply tau by a noise of .35 to 1.65 so light finds gaps between tufts.",
+   "why": "Light hair glows and dark hair stays deep without path tracing.",
+   "how_to_check": "Backlight blond and black hair with the same settings.",
+   "engines": "custom hair shaders in any engine",
+   "file": "src/hair/hair.glsl.js",
+   "line": 36,
+   "value": 4
+  },
+  {
+   "title": "Guard the cloth against jumps and tunnelling",
+   "kind": "process",
+   "text": "Add substeps while a limb moves more than 3.5 cm per step (up to 10), about half an arm thickness, or the sleeve ends on the other side. Body moved over max(4 cm, 5 m/s x dt) in a frame: reset to the drape. Frame over .15 s: fade out. Shape or fabric change: fade out, rebuild when quiet. Halve effort on slow machines and retry after 240 s, doubling up to 1 hour.",
+   "why": "Teleports, tab switches and sliders are what break game cloth.",
+   "how_to_check": "Teleport the character, pause the tab, drag a body slider.",
+   "engines": "any realtime cloth",
+   "file": "src/cloth/cloth.js",
+   "line": 31,
+   "value": 4
+  },
+  {
+   "title": "Game-cloth values that hold",
+   "kind": "number",
+   "text": "Springs to the skeleton: 26 1/s2 where free up to 40000 at collar, interpolated geometrically; half-held vertices return at 20 rad/s; drag 2.2 1/s; contact thickness 2 mm; friction .6 (down to .12 as it settles). Fabrics as kg/m2 and fold stiffness N: jersey .17/.0012, wool .3/.0018, poplin .13/.0018, twill .24/.0035, denim .36/.005; seams and hems double mass. Acceleration capped at 150 m/s2.",
+   "why": "A tested starting table for tops.",
+   "how_to_check": "Drape each fabric on the same body and compare fold size.",
+   "engines": "position-based or energy solvers",
+   "file": "src/cloth/cloth.js",
+   "line": 34,
+   "value": 4
+  },
+  {
+   "title": "Arm against trunk: give each cloth vertex two contact planes",
+   "kind": "trap",
+   "text": "Each sheet vertex tracks the nearest body vertex of its own part and of the other part (two hops along the mesh per step, no search). The plane blends neighbours. The other part may push only 4 mm per step and never straight against the first, and a vertex deep behind the skin keeps its old contact, or the search walks round to the far side of the arm.",
+   "why": "Armpit cloth otherwise jitters or ends inside the arm and keeps the solver from resting.",
+   "how_to_check": "Raise and lower both arms repeatedly and look for stuck sleeves.",
+   "engines": "realtime cloth against skinned bodies",
+   "file": "src/cloth/collider.js",
+   "line": 23,
+   "value": 4
+  },
+  {
+   "title": "Tell beard from shadow by fine streaks and both cheeks",
+   "kind": "trap",
+   "text": "Shade under nose, lip and chin is dark but smooth; hair is dark and full of fine streaks. Count darkness against a fitted skin-light model only where fine contrast is .07 to .16 or the pixel is very dark, read both sides, let a side under 45 % of the other borrow its reference, and cap what only one side shows.",
+   "why": "Hard side light paints beards that are not there.",
+   "how_to_check": "Test clean-shaven faces lit from one side.",
+   "engines": "photo readers",
+   "file": "src/photo/look.js",
+   "line": 103,
+   "value": 4
+  },
+  {
+   "title": "Freeze the ruler and refuse a moving codebase",
+   "kind": "check",
+   "text": "The likeness run uses one fixed copy for face finding and segmentation when comparing two versions, keys every cached person by photo, code, data and settings, aborts if a measured copy changed during the run, gives no number for a failed photo and also reports the average with failures as 0.",
+   "why": "Otherwise a code change moves the ruler, or two versions are mixed in one report.",
+   "how_to_check": "Edit a source file during a run: it must exit with an error.",
+   "engines": "any visual regression or quality score",
+   "file": "tools/evaluate/capture.mjs",
+   "line": 13,
+   "value": 4
+  },
+  {
+   "title": "Change skin tone in absorbance, not by multiplying colour",
+   "kind": "technique",
+   "text": "x = -ln(albedo). Darkening adds t x (.95,1.38,1.85), easing toward (1.02,1.12,1.05) on already dark skin; lightening lowers x but not below a pale floor (.08,.15,.20). Blood is albedo x exp(-t x (.06,.62,.50)). Palms and soles get t = -1.35 x darkness, creases less.",
+   "why": "Tints look natural from very pale to very dark skin.",
+   "how_to_check": "Sweep the tone slider on a pale and a dark face.",
+   "engines": "any skin shader",
+   "file": "src/materials/skin.js",
+   "line": 74,
+   "value": 4
+  },
+  {
+   "title": "Count tries, not seconds, in a fitting search",
+   "kind": "trap",
+   "text": "The style search stops after a fixed order of tries; the time limit is only a safety net. A time budget gives a different result on a slower machine from the same photo.",
+   "why": "Non-reproducible fits cannot be tested.",
+   "how_to_check": "Run the fit on a fast and a throttled machine and compare the settings.",
+   "engines": "any iterative fit run by an agent",
+   "file": "src/photo/hairmatch.js",
+   "line": 38,
+   "value": 3
+  },
+  {
+   "title": "Paint under-hair colour from the strands themselves",
+   "kind": "technique",
+   "text": "For every strand segment add area = width x segment x exp(-height/depth) x texels per m2 into head UV (depth 4 to 4.5 mm, ends half weight), blur by about 1.1 to 1.3 mm, then alpha = 1-exp(-gain x M). Where the UV island is cut, divide by the blurred island mask (floor .4) or a pale line runs down the back of a cropped head.",
+   "why": "Short hair, brows and stubble read as dense without more strands.",
+   "how_to_check": "Look at the back seam of a buzz cut.",
+   "engines": "any engine; bake into skin albedo",
+   "file": "src/hair/groom.js",
+   "line": 164,
+   "value": 3
+  },
+  {
+   "title": "Light strand points once into a texture, then draw ribbons",
+   "kind": "technique",
+   "text": "One full-screen pass places, skins, simulates and lights each strand point into a texel; the ribbon vertex shader only reads it, with Catmull-Rom between points and a floor of .26 px half width (.13 for stills) and alpha = true width / drawn width, resolved by per-pixel stochastic discard.",
+   "why": "A hair is thinner than a pixel, so per-pixel lighting is waste.",
+   "how_to_check": "Compare frame time with fragment lighting at the same strand count.",
+   "engines": "WebGL2, any engine with compute",
+   "file": "src/hair/hair.glsl.js",
+   "line": 2,
+   "value": 3
+  },
+  {
+   "title": "Black rings and backdrop dots at hair edges",
+   "kind": "trap",
+   "text": "A sub-pixel ribbon is often sampled beside its own edge, so interpolated colour runs below zero and leaves black rings: clamp it in the fragment shader. With MSAA, samples at the face outline keep the backdrop and show a dotted bright line: draw a far-plane pass with reversed depth test that fills them from neighbour skin pixels.",
+   "why": "Both look like shading bugs.",
+   "how_to_check": "Zoom on hairline against a bright backdrop.",
+   "engines": "forward or deferred MSAA hair",
+   "file": "src/hair/hair.glsl.js",
+   "line": 112,
+   "value": 3
+  },
+  {
+   "title": "Strand LOD that does not pop",
+   "kind": "technique",
+   "text": "Pick the drawn fraction f = strand width in pixels / target (.5 px straight, .48 curly, .42 beard), with a floor per kind (.22 to .75); widen the rest by 1/f; ease f by 1-exp(-7 dt); fade the strands above .86 f. Strands are stored in random order so any prefix covers the whole head.",
+   "why": "Constant coverage at any distance with no popping.",
+   "how_to_check": "Dolly from close to far and watch density and sparkle.",
+   "engines": "any strand renderer",
+   "file": "src/hair/hair.js",
+   "line": 142,
+   "value": 3
+  },
+  {
+   "title": "Network-guided cloth solver runs in fragment shaders",
+   "kind": "technique",
+   "text": "NeDO port: per substep, compute the energy gradient per vertex (inertia, stretch, bend, contact), let a small network choose the step from it, its neighbour mean, the last gradient and last move, 4 to 5 rounds. Runs on WebGL2 with float textures, a coarse sheet of about 3000 vertices.",
+   "why": "Stable cloth at 90 to 170 Hz substeps without compute shaders or a linear solver.",
+   "how_to_check": "Drop test and fast arm raise; watch for explosions and rest jitter.",
+   "engines": "WebGL2, mobile GPUs",
+   "file": "src/cloth/nedo.js",
+   "line": 2,
+   "value": 3
+  },
+  {
+   "title": "Smooth skin weights along the garment before simulating",
+   "kind": "trap",
+   "text": "In a creased armpit copied weights alternate between trunk and arm vertex by vertex and show as jagged edges once the arm is up. Run 8 rounds of neighbour averaging (factor .6, only on free vertices, not near the collar) on sheet weights, then blend the result into the garment weights.",
+   "why": "Transferred weights look fine in rest pose and break when posed.",
+   "how_to_check": "Pose arms up and inspect the armpit edge.",
+   "engines": "any engine",
+   "file": "src/cloth/sheet.js",
+   "line": 56,
+   "value": 3
+  },
+  {
+   "title": "Bind a render mesh to a coarse sim sheet with Loop weights",
+   "kind": "technique",
+   "text": "Plain barycentric binding shows the coarse triangles under side light. Use the weights of the Loop-subdivided sheet (2 rounds, then linear), keeping the 12 largest sheet vertices per render vertex, packed as 12-bit index and 20-bit weight.",
+   "why": "Smooth deformation from a 3000 vertex sim.",
+   "how_to_check": "Light from the side and look for faceting during motion.",
+   "engines": "proxy-mesh cloth in any engine",
+   "file": "src/cloth/sheet.js",
+   "line": 17,
+   "value": 3
+  },
+  {
+   "title": "Encode hair curves as second differences for small files",
+   "kind": "technique",
+   "text": "Strand points quantised to .05 mm are stored as the change of the change from point to point, width and colour as deltas, low and high bytes and each channel in separate blocks, then deflated. The file is about one fifth.",
+   "why": "Full-strand grooms fit inside a GLB extras block beside the card model.",
+   "how_to_check": "Round-trip a groom and compare positions within .025 mm.",
+   "engines": "any custom groom format",
+   "file": "src/export/blender.js",
+   "line": 23,
+   "value": 3
+  },
+  {
+   "title": "Export what is drawn by reading it back from the GPU",
+   "kind": "technique",
+   "text": "Intercept draw calls of each material, then run its own vertex shader with transform feedback to get positions, normals and UVs exactly as shown. New clothes or meshes need no exporter code. Vertex shaders with view tricks (teeth pulled behind lips) must be switched off while reading.",
+   "why": "The CPU mesh differs from the shader-deformed one.",
+   "how_to_check": "Diff a render of the exported file against the app render.",
+   "engines": "custom engines with shader deformation",
+   "file": "src/export/surface.js",
+   "line": 1,
+   "value": 3
+  },
+  {
+   "title": "Hands for export: fuller, subdivided, smoothed weights, 16 bit",
+   "kind": "technique",
+   "text": "Before export split hand edges once (surface bulged .75 along normals), run 6 rounds of weight averaging, then re-sharpen each finger so one bone hands to the next within about 1 cm (smoothstep .1 to .9), and write weights as 16 bit. 8-bit weights alone leave dents in a bent hand.",
+   "why": "Hands that look fine hanging break when posed by animations.",
+   "how_to_check": "Make a fist in Blender after import.",
+   "engines": "glTF export",
+   "file": "src/export/hands.js",
+   "line": 21,
+   "value": 3
+  },
+  {
+   "title": "Sharpen segmenter masks with a colour guided filter",
+   "kind": "technique",
+   "text": "Run a 256 px person segmenter twice (wide crop and close crop blended over 10 % at the border), then a colour guided filter at max 384 px on square-rooted colour, radius 3, eps .0006, apply its linear model at full resolution, remap (z-.06)/.88 and renormalise classes. Keep only the region connected to this face so a neighbour's hair is not counted.",
+   "why": "Coarse 256 px masks cannot drive hair matching.",
+   "how_to_check": "Overlay the hair mask edge on the photo at 200 %.",
+   "engines": "photo to character pipelines",
+   "file": "src/photo/segment.js",
+   "line": 43,
+   "value": 3
+  },
+  {
+   "title": "Settle a ponytail as a rope before growing strands",
+   "kind": "technique",
+   "text": "A 36-point centre line starts along a path from the tie over neck and shoulder and relaxes for 420 rounds: smoothing .10 + .3 exp(-s/.03), a fall of 1.1 mm per round, 5 length passes, push out of the body distance field. Strands are then placed around it by their position in the cut, in 30 locks, with twist and wave.",
+   "why": "A tail that rests on clothes without a physics engine at build time.",
+   "how_to_check": "Turn the body or add a hood: the tail should lie over it, not through it.",
+   "engines": "procedural hair",
+   "file": "src/hair/tied.js",
+   "line": 22,
+   "value": 3
+  },
+  {
+   "title": "Lift pore relief by pixel footprint, not in exported files",
+   "kind": "trap",
+   "text": "A pixel wider than a pore loses most relief through mipmaps and temporal smoothing. The shader scales fine slope from 1 to 2.8 as a pixel grows from .12 to .34 mm of skin, fades tiles out from .9 to 1.5 mm, and keeps 1 (true depth, coarse furrows at .42) when baking maps for a file.",
+   "why": "Skin looks waxy at portrait distance; baked maps with the lift look like leather.",
+   "how_to_check": "Compare portrait-distance renders with and without; inspect the baked normal map.",
+   "engines": "realtime skin and baking",
+   "file": "src/materials/skin.js",
+   "line": 139,
+   "value": 3
   }
  ],
  "not_read": [
   {
-   "what": "src/hair/groom.js, tied.js, hair.glsl.js, styles.js, hair.js, field.js",
-   "why": "budget; strand growth and shading not studied"
+   "what": "tools/bake_garments.py, clothes.js, bake_*.py, bake_rooms.py",
+   "why": "outside the packet, budget"
   },
   {
-   "what": "src/photo/look.js, person.js, segment.js, detect.js, hairmatch.js, worn.js, src/readglasses.js, readearrings.js",
-   "why": "budget; only their description in docs/PHOTO.md"
-  },
-  {
-   "what": "src/materials, src/core, src/cloth (except head of collider.js)",
-   "why": "budget; renderer and cloth not studied"
-  },
-  {
-   "what": "src/photo/texture.js lines 1-91 and 217-456; src/export/surface.js, hands.js, blender.js; src/acting/acting.js 1-89, body.js, motions.js, feelings.js, g2p.js",
+   "what": "src/materials/eyes.js, mouth.js, cloth.js, glass.js, jewel.js; src/clothes.js",
    "why": "budget"
   },
   {
-   "what": "tools/evaluate/evaluate.mjs, capture.mjs, page.js, report.mjs; tools/people; tools/bake_*.py",
-   "why": "budget; docs cover what they do"
+   "what": "src/hair/tied.js:81-157, styles.js, hair.js:174-180",
+   "why": "mostly braid shapes, style numbers and UI"
+  },
+  {
+   "what": "src/photo/worn.js, person.js, stand.js, texture.js (rest), detect.js, glr.js",
+   "why": "not in packet or budget"
+  },
+  {
+   "what": "tools/evaluate/compare.mjs (rest), page.js, models.mjs, serve.mjs, app.mjs, report.mjs rest of UI; tools/test_cloth.py",
+   "why": "budget; scoring core was read by the first reader"
   }
  ]
 }
