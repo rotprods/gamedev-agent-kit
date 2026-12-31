@@ -1,0 +1,599 @@
+{
+ "topic": "proof",
+ "guide": "prove-visual-work.md",
+ "nodes": [
+  {
+   "id": "technique:capture-gate",
+   "type": "technique",
+   "label": "Refuse bad captures by script",
+   "summary": "Before judging, a script rejects runs with panics, unsettled frames, missing or extra pictures, stale builds, dirty files or unmatched pairs.",
+   "tags": [
+    "capture",
+    "qa"
+   ],
+   "aliases": [
+    "comprobar capturas",
+    "capture check"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:capture-noise-floor",
+   "type": "technique",
+   "label": "Noise floor per camera",
+   "summary": "Three captures of one build after a warm-up; the largest difference per region is the floor. A change under it is not shown.",
+   "tags": [
+    "capture",
+    "metrics"
+   ],
+   "aliases": [
+    "ruido de captura",
+    "suelo de ruido"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:taa-converged",
+   "type": "metric",
+   "label": "Still frame converged",
+   "summary": "Compare frames 8 apart: RMS under 0.5 of 255 or stationary over 24 frames, between 48 and 320 frames.",
+   "tags": [
+    "taa",
+    "capture"
+   ],
+   "aliases": [
+    "convergencia temporal",
+    "fotograma estable"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:serial-pass-cost",
+   "type": "technique",
+   "label": "Frame cost on a busy machine",
+   "summary": "Sum each GPU pass's serial share and take the fastest CPU frame, in A B B A order; discard runs 0.5 ms above the side's lowest.",
+   "tags": [
+    "performance",
+    "gpu"
+   ],
+   "aliases": [
+    "coste por frame",
+    "A/B de rendimiento"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:switch-does-nothing",
+   "type": "symptom",
+   "label": "A switch changes nothing",
+   "summary": "A flag is accepted by the command line and read by nothing, so off and on pictures match and look like proof.",
+   "tags": [
+    "flags",
+    "qa"
+   ],
+   "aliases": [
+    "interruptor sin efecto",
+    "bandera muerta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:switch-effect-test",
+   "type": "technique",
+   "label": "Effect test per switch",
+   "summary": "Capture each switch on and off; fail if nothing differs or if off differs from before. Keep the dead list only shrinking.",
+   "tags": [
+    "flags",
+    "qa"
+   ],
+   "aliases": [
+    "prueba de efecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:known-bad-sentinel",
+   "type": "technique",
+   "label": "Known-bad sentinel image",
+   "summary": "One deliberately broken capture goes to each judge; a judge who rates it as high as the good one on the same card is dropped.",
+   "tags": [
+    "judge",
+    "blind"
+   ],
+   "aliases": [
+    "centinela",
+    "imagen mala conocida"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:capture-memory-overload",
+   "type": "risk",
+   "label": "Parallel captures exhaust memory",
+   "summary": "Agents launch many engine runs at once; a free-memory check at start admits all of them and the machine crashes.",
+   "tags": [
+    "agents",
+    "memory"
+   ],
+   "aliases": [
+    "falta de memoria",
+    "ejecuciones en paralelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:card-framing-check",
+   "type": "technique",
+   "label": "Check camera cards from data",
+   "summary": "A no-GPU script proves each capture pose sees its named subject, is above ground and outside buildings, at the stated hour.",
+   "tags": [
+    "capture",
+    "camera"
+   ],
+   "aliases": [
+    "encuadre de cámaras",
+    "estaciones de captura"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:proof-ladder",
+   "type": "workflow",
+   "label": "Proof ladder for agent claims",
+   "summary": "A step is written, reachable in play, effective, complete, true, affordable, confirmed, judged, kept. A builder's rung is only a claim until another session re-shows it.",
+   "tags": [
+    "agents",
+    "qa"
+   ],
+   "aliases": [
+    "escalera de pruebas",
+    "definicion de hecho"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:dead-feature-switch",
+   "type": "risk",
+   "label": "Feature switch that changes nothing",
+   "summary": "A flag is accepted by the parser but no code reads it, or play refuses it. The report looks complete. Catch it with matched on and off captures and a run-time counter.",
+   "tags": [
+    "agents",
+    "qa"
+   ],
+   "aliases": [
+    "interruptor muerto",
+    "flag sin efecto"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "principle:plant-a-fault",
+   "type": "principle",
+   "label": "Plant a fault before trusting a check",
+   "summary": "A check counts only after it catches a deliberately planted fault. Without it, a check that cannot fail looks like a pass.",
+   "tags": [
+    "qa"
+   ],
+   "aliases": [
+    "plantar un fallo",
+    "probar la prueba"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:nondeterministic-captures",
+   "type": "risk",
+   "label": "Same build, different picture",
+   "summary": "Crowd clock, wind, clouds and lit windows make two runs of one binary differ by up to 23 percent of pixels, so before and after pairs mean nothing until the clocks are pinned.",
+   "tags": [
+    "qa",
+    "capture"
+   ],
+   "aliases": [
+    "capturas no repetibles",
+    "determinismo"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:critic-score-insensitive",
+   "type": "risk",
+   "label": "Judge scores that barely move",
+   "summary": "A critic panel scored a sentinel with no props or shadows within a few points of real work, and a binary photo test stayed at zero. Add sentinels and graded tells.",
+   "tags": [
+    "agents",
+    "art-direction"
+   ],
+   "aliases": [
+    "juez automatico",
+    "critico ciego"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "principle:light-before-grade",
+   "type": "principle",
+   "label": "Fix light and material before the grade",
+   "summary": "Capture linear scene light to see whether a fault is in the light or in the curve. A grade fitted to statistics can paint colour the materials lack.",
+   "tags": [
+    "colour",
+    "lighting"
+   ],
+   "aliases": [
+    "etalonaje",
+    "tono y color"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:generated-pbr-maps",
+   "type": "risk",
+   "label": "Generated maps that copy the colour",
+   "summary": "Height, roughness and normal made by a generator can be the colour map filtered. Test correlation with albedo and normal against height, and look for upscaling.",
+   "tags": [
+    "textures"
+   ],
+   "aliases": [
+    "mapas PBR generados",
+    "texturas falsas"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "metric:texel-density-needed",
+   "type": "metric",
+   "label": "Texels per metre needed",
+   "summary": "Screen lines divided by two times distance times tan of half the vertical field of view. At 2160 lines and 1 m with 50 degrees it is about 2300.",
+   "tags": [
+    "textures"
+   ],
+   "aliases": [
+    "densidad de texels",
+    "pixeles por metro"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "metric:street-integrity-counts",
+   "type": "metric",
+   "label": "Citywide street geometry counts",
+   "summary": "Stacked, poking, cliff, sunken and floating paving per square kilometre, with limits that only ratchet down and sampled slices on each change.",
+   "tags": [
+    "streets",
+    "qa"
+   ],
+   "aliases": [
+    "calles",
+    "geometria de aceras"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:ranked-blue-noise-planting",
+   "type": "technique",
+   "label": "Ranked blue-noise planting with stable ids",
+   "summary": "Plants are accepted when a fixed rank is below density and every random value is a hash of a stable id, so far levels are subsets and nothing moves on re-export.",
+   "tags": [
+    "foliage",
+    "procedural"
+   ],
+   "aliases": [
+    "ruido azul",
+    "siembra de arboles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:motion-regularity",
+   "type": "metric",
+   "label": "Camera motion regularity",
+   "summary": "Fast part of a path: strongest frequency share <= 1/3, self-correlation <= 0.4, strength variation >= 0.35. Fails hand-written sine shake.",
+   "tags": [
+    "camera",
+    "animation"
+   ],
+   "aliases": [
+    "camera shake check",
+    "temblor de camara",
+    "movimiento mecanico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:noise-tremble",
+   "type": "technique",
+   "label": "Camera tremble from seeded noise",
+   "summary": "Slow low-passed wander, gusty 2-6 Hz part, rare damped bumps and an operator re-centring, sized as share of frame width.",
+   "tags": [
+    "camera",
+    "animation"
+   ],
+   "aliases": [
+    "handheld shake",
+    "camara en mano"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:machine-like-shake",
+   "type": "symptom",
+   "label": "Shake that reads as a machine",
+   "summary": "A tremble built from sines repeats and keeps one strength, so viewers call it stiff.",
+   "tags": [
+    "camera"
+   ],
+   "aliases": [
+    "vibracion artificial"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pivot-attribute-wind",
+   "type": "technique",
+   "label": "Wind from pivot, lever, phase and flutter",
+   "summary": "Per-vertex branch base and lever let a shader bend trunk, bob branches and tremble leaves with travelling noise gusts.",
+   "tags": [
+    "foliage",
+    "wind"
+   ],
+   "aliases": [
+    "viento en arboles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:nearest-twin",
+   "type": "metric",
+   "label": "Nearest twin instance distance",
+   "summary": "Distance between two copies of one variant turned within 12 degrees and sized within 10 %.",
+   "tags": [
+    "vegetation",
+    "instancing"
+   ],
+   "aliases": [
+    "repeticion de arboles",
+    "copias iguales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:photo-span",
+   "type": "metric",
+   "label": "Picture statistics against a photo set",
+   "summary": "Tone, edge, grain and colour numbers of a render, reported only when outside what real reference photos span.",
+   "tags": [
+    "qa",
+    "realism"
+   ],
+   "aliases": [
+    "comparar con fotos",
+    "parece render"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:blind-lineup",
+   "type": "workflow",
+   "label": "Blind line-up with photo controls",
+   "summary": "Three photos and one render, or four photos as control; report pick rate and false pick rate.",
+   "tags": [
+    "qa",
+    "judging"
+   ],
+   "aliases": [
+    "rueda de reconocimiento",
+    "prueba ciega"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:svm-stack-black",
+   "type": "risk",
+   "label": "Cycles material renders black when too big",
+   "summary": "Cycles has 255 stack values; an oversized procedural material renders black and only the log says so.",
+   "tags": [
+    "blender",
+    "materials"
+   ],
+   "aliases": [
+    "material negro"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:cold-read-animatic",
+   "type": "workflow",
+   "label": "Cold read of a box animatic",
+   "summary": "A reader who never saw the brief retells the film from blockout sheets before anything is built.",
+   "tags": [
+    "planning",
+    "film"
+   ],
+   "aliases": [
+    "animatica",
+    "lectura en frio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:one-way-reading",
+   "type": "metric",
+   "label": "One-way readings across cuts",
+   "summary": "Clocks, counters and levels declared per shot and checked by script not to run backwards.",
+   "tags": [
+    "continuity",
+    "film"
+   ],
+   "aliases": [
+    "continuidad",
+    "raccord"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:matched-capture-loop",
+   "type": "workflow",
+   "label": "Switch, matched captures, blind judge",
+   "summary": "One change behind a switch, captured off and on with equal settings, judged blind and repeated by a second party before it counts as done.",
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:baseline-capture",
+   "type": "workflow",
+   "label": "Baseline capture",
+   "summary": "Before any change: a way back, fixed cameras, one moving route and GPU time, captured twice. If the two captures differ, fix that first.",
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:claims-fixed-looks-same",
+   "type": "symptom",
+   "label": "Fixed but unchanged",
+   "summary": "The agent reports a repair and the picture is the same: old build, cache, or an exported file edited instead of its source.",
+   "evidence": "idea"
+  },
+  {
+   "id": "metric:timing-noise",
+   "type": "metric",
+   "label": "Timing noise",
+   "summary": "Run the same build twice before comparing. Other programs on the machine can move a timing by several milliseconds, more than the gain being tested.",
+   "evidence": "measured"
+  },
+  {
+   "id": "technique:blind-pair-both-orders",
+   "type": "technique",
+   "label": "Blind pair in both orders",
+   "summary": "Unlabelled pictures judged twice with sides swapped; a win only if both agree. A disagreement means this judge cannot tell, not that the pictures are equal.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:foliage-wind",
+   "type": "technique",
+   "label": "Foliage wind",
+   "summary": "Vertex motion that is still at the root, with a phase per plant, applied in the shadow pass and faded out far away.",
+   "evidence": "idea"
+  },
+  {
+   "id": "engine:blender",
+   "type": "engine",
+   "label": "Blender",
+   "summary": "3D editor. Editor servers run Python or typed tools inside it with the rights of the logged-in account.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:capture-gate",
+   "to": "workflow:matched-capture-loop",
+   "rel": "part_of",
+   "why": "Runs before judging"
+  },
+  {
+   "from": "technique:capture-noise-floor",
+   "to": "workflow:baseline-capture",
+   "rel": "part_of",
+   "why": "The second capture of the baseline, made numeric"
+  },
+  {
+   "from": "technique:capture-noise-floor",
+   "to": "symptom:claims-fixed-looks-same",
+   "rel": "fixes",
+   "why": "Separates change from noise"
+  },
+  {
+   "from": "metric:taa-converged",
+   "to": "technique:capture-gate",
+   "rel": "part_of",
+   "why": "Unconverged shots are refused"
+  },
+  {
+   "from": "technique:serial-pass-cost",
+   "to": "metric:timing-noise",
+   "rel": "improves",
+   "why": "Reads numbers that load does not move"
+  },
+  {
+   "from": "technique:switch-effect-test",
+   "to": "symptom:switch-does-nothing",
+   "rel": "fixes",
+   "why": "On and off must differ"
+  },
+  {
+   "from": "technique:known-bad-sentinel",
+   "to": "technique:blind-pair-both-orders",
+   "rel": "improves",
+   "why": "Drops blind judges"
+  },
+  {
+   "from": "technique:card-framing-check",
+   "to": "workflow:baseline-capture",
+   "rel": "part_of",
+   "why": "Fixed cameras that see the subject"
+  },
+  {
+   "from": "risk:dead-feature-switch",
+   "to": "workflow:proof-ladder",
+   "rel": "conflicts_with",
+   "why": "an inert switch passes unless the effective rung is checked"
+  },
+  {
+   "from": "principle:plant-a-fault",
+   "to": "risk:dead-feature-switch",
+   "rel": "fixes",
+   "why": "a planted dead switch shows whether the check works"
+  },
+  {
+   "from": "risk:nondeterministic-captures",
+   "to": "workflow:proof-ladder",
+   "rel": "conflicts_with",
+   "why": "effect cannot be shown without repeatable pairs"
+  },
+  {
+   "from": "principle:plant-a-fault",
+   "to": "risk:critic-score-insensitive",
+   "rel": "fixes",
+   "why": "a sentinel frame exposes an insensitive judge"
+  },
+  {
+   "from": "metric:texel-density-needed",
+   "to": "risk:generated-pbr-maps",
+   "rel": "improves",
+   "why": "checks real resolution of a map"
+  },
+  {
+   "from": "technique:noise-tremble",
+   "to": "symptom:machine-like-shake",
+   "rel": "fixes",
+   "why": "No single frequency"
+  },
+  {
+   "from": "symptom:machine-like-shake",
+   "to": "metric:motion-regularity",
+   "rel": "measured_by",
+   "why": "Line share, repeat and swell"
+  },
+  {
+   "from": "technique:pivot-attribute-wind",
+   "to": "technique:foliage-wind",
+   "rel": "part_of",
+   "why": "A concrete form of foliage wind"
+  },
+  {
+   "from": "technique:pivot-attribute-wind",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "Geometry Nodes"
+  },
+  {
+   "from": "risk:svm-stack-black",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "Cycles only"
+  },
+  {
+   "from": "workflow:blind-lineup",
+   "to": "metric:photo-span",
+   "rel": "alternative_to",
+   "why": "Judges or numbers against the same photos"
+  }
+ ]
+}

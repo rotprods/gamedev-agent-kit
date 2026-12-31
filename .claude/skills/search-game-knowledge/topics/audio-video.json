@@ -531,6 +531,143 @@
    ],
    "evidence": "read",
    "url": "https://github.com/hexgrad/kokoro"
+  },
+  {
+   "id": "risk:acestep-silent-params",
+   "type": "risk",
+   "label": "ACE-Step ignored parameters",
+   "summary": "In the Python API, instrumental and the repaint crossfade fields are ignored, and the text2music instruction is kept for other tasks. Set lyrics, repaint_mode, repaint_strength and instruction.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "parametros ignorados",
+    "musica instrumental"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:audio-repaint-extend",
+   "type": "technique",
+   "label": "Repaint and extend audio",
+   "summary": "Regenerate an interval or paint past the ends of a track from its context, then restore the untouched waveform. Turn normalization off to keep levels.",
+   "tags": [
+    "audio",
+    "music"
+   ],
+   "aliases": [
+    "repintar audio",
+    "alargar musica"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:noise-blend-variants",
+   "type": "technique",
+   "label": "Variants by noise blend",
+   "summary": "cos(v*pi/2)*n1 + sin(v*pi/2)*n2 gives takes at a chosen distance from a good seed with unchanged noise variance.",
+   "tags": [
+    "audio",
+    "generation"
+   ],
+   "aliases": [
+    "variantes",
+    "semilla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:loop-seam-repaint",
+   "type": "technique",
+   "label": "Repaint the loop seam",
+   "summary": "Rotate a cut loop by half its length so the join is in the middle, repaint a few seconds there, rotate back. Keeps the rest sample exact if normalization is off.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "bucle sin costura",
+    "union del bucle"
+   ],
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:loop-off-beat",
+   "type": "symptom",
+   "label": "Loop stumbles at the join",
+   "summary": "The generated tempo differs from the requested BPM, so a cut at the nominal length is off the bar. Measure the tempo first.",
+   "tags": [
+    "audio",
+    "loop"
+   ],
+   "aliases": [
+    "bucle a destiempo",
+    "tempo"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:phoneme-dry-run",
+   "type": "technique",
+   "label": "Phoneme dry run",
+   "summary": "Phonemize the whole script without audio, check length and vocabulary, fix words by editing phonemes, then render.",
+   "tags": [
+    "voice",
+    "tts"
+   ],
+   "aliases": [
+    "fonemas",
+    "pronunciacion",
+    "voz en espanol"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:kokoro-silent-loss",
+   "type": "risk",
+   "label": "Kokoro loses text silently",
+   "summary": "Warnings are disabled at import, lines are cut at 510 phonemes and unknown symbols are dropped.",
+   "tags": [
+    "voice",
+    "tts"
+   ],
+   "aliases": [
+    "linea cortada",
+    "voz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:tts-duration-lipsync",
+   "type": "technique",
+   "label": "Lip sync from TTS durations",
+   "summary": "pred_dur gives 25 ms frames per phoneme, so mouth shapes can be timed in any language of the model.",
+   "tags": [
+    "voice",
+    "animation",
+    "characters"
+   ],
+   "aliases": [
+    "sincronizacion labial",
+    "boca"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:jsfxr-wrong-rate",
+   "type": "risk",
+   "label": "jsfxr wrong sample rate",
+   "summary": "Rates that do not divide 44100 give wrong pitch and length; the share string loses volume and bit depth.",
+   "tags": [
+    "audio",
+    "sfx"
+   ],
+   "aliases": [
+    "efectos de sonido",
+    "tono equivocado"
+   ],
+   "evidence": "computed"
   }
  ],
  "edges": [
@@ -689,6 +826,36 @@
    "to": "workflow:event-table-first",
    "rel": "requires",
    "why": "needs event times"
+  },
+  {
+   "from": "tool:ace-step",
+   "to": "risk:acestep-silent-params",
+   "rel": "causes",
+   "why": "unused fields"
+  },
+  {
+   "from": "technique:audio-repaint-extend",
+   "to": "tool:ace-step",
+   "rel": "works_in",
+   "why": "repaint task"
+  },
+  {
+   "from": "technique:noise-blend-variants",
+   "to": "technique:sound-variation",
+   "rel": "improves",
+   "why": "matched variants"
+  },
+  {
+   "from": "technique:loop-seam-repaint",
+   "to": "technique:audio-repaint-extend",
+   "rel": "requires",
+   "why": "uses repaint"
+  },
+  {
+   "from": "technique:phoneme-dry-run",
+   "to": "risk:kokoro-silent-loss",
+   "rel": "fixes",
+   "why": "seen before render"
   }
  ]
 }

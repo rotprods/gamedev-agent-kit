@@ -452,6 +452,158 @@
     "MIT licence"
    ],
    "evidence": "read"
+  },
+  {
+   "id": "technique:silhouette-view-registration",
+   "type": "technique",
+   "label": "Find the camera of a generated view",
+   "summary": "Search azimuth and elevation against a rough volume by silhouette and normal agreement; never trust the requested angle.",
+   "tags": [
+    "multiview",
+    "ai-mesh"
+   ],
+   "aliases": [
+    "registro de vistas",
+    "ángulo de cámara",
+    "silueta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:front-back-view-swap",
+   "type": "symptom",
+   "label": "Back view placed in front",
+   "summary": "On a symmetric subject (az, el) and (180-az, -el) give the same outline, so a search over the whole circle can flip a view.",
+   "tags": [
+    "multiview"
+   ],
+   "aliases": [
+    "vista trasera delante",
+    "espejo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:normal-roughness-ratio",
+   "type": "metric",
+   "label": "Normal roughness ratio",
+   "summary": "Mean angle between a normal map and its blur, render divided by reference; above 1.3 means lumps that IoU misses.",
+   "tags": [
+    "qa",
+    "mesh"
+   ],
+   "aliases": [
+    "rugosidad",
+    "bultos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:stiff-then-flexible-fit",
+   "type": "technique",
+   "label": "Two-stiffness mesh fitting",
+   "summary": "Move the outline with a very stiff displacement field and surface normals with a flexible one, on a smoothed copy with a soft step limit.",
+   "tags": [
+    "sculpt",
+    "sdf"
+   ],
+   "aliases": [
+    "ajuste de malla",
+    "esculpido"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hdri-camera-ray-split",
+   "type": "technique",
+   "label": "Separate HDRI backdrop from HDRI light",
+   "summary": "Two world backgrounds mixed by Light Path camera or glossy rays let the backdrop be graded without changing the light.",
+   "tags": [
+    "lighting",
+    "hdri",
+    "blender"
+   ],
+   "aliases": [
+    "fondo separado",
+    "iluminación",
+    "panorama"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hdri-sun-clamp",
+   "type": "technique",
+   "label": "Clamp HDRI sun brightness",
+   "summary": "Limit the HSV value of the environment colour on the lighting branch only, keeping hue.",
+   "tags": [
+    "lighting",
+    "hdri",
+    "blender"
+   ],
+   "aliases": [
+    "limitar el sol",
+    "luciérnagas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:shared-light-data-rescale",
+   "type": "risk",
+   "label": "Scaling lights once per object",
+   "summary": "Looping over light objects and scaling data.energy scales shared data once per user; loop over unique data blocks.",
+   "tags": [
+    "blender",
+    "lighting"
+   ],
+   "aliases": [
+    "luces duplicadas",
+    "exposición"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:paid-job-submission-state",
+   "type": "technique",
+   "label": "Paid job states",
+   "summary": "Record submitting before the request and never resubmit an uncertain job; only a connection that never happened is safe to retry.",
+   "tags": [
+    "ai-generation",
+    "cost"
+   ],
+   "aliases": [
+    "pago doble",
+    "reintento"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hashed-resumable-render",
+   "type": "technique",
+   "label": "Resumable render with a manifest",
+   "summary": "Refuse to resume if the scene or script hash changed; rename frames into place only when complete and record each hash.",
+   "tags": [
+    "render",
+    "headless"
+   ],
+   "aliases": [
+    "reanudar render",
+    "secuencia de fotogramas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hdri-sky",
+   "type": "technique",
+   "label": "HDRI sky light",
+   "summary": "One panorama for background, ambient light and reflections. In Three.js set both rotations and both intensities together.",
+   "evidence": "read"
+  },
+  {
+   "id": "tool:gaffer",
+   "type": "tool",
+   "label": "Gaffer",
+   "summary": "Blender panel add-on for lights and HDRIs with solo, aim and apply-exposure. Meant for a person at the screen.",
+   "evidence": "read"
   }
  ],
  "edges": [
@@ -664,6 +816,60 @@
    "to": "license:mit",
    "rel": "licensed_under",
    "why": "LICENSE file read."
+  },
+  {
+   "from": "technique:silhouette-view-registration",
+   "to": "metric:silhouette-iou",
+   "rel": "measured_by",
+   "why": "Views are scored by shared outline area"
+  },
+  {
+   "from": "technique:silhouette-view-registration",
+   "to": "symptom:front-back-view-swap",
+   "rel": "fixes",
+   "why": "Search is held to the requested side"
+  },
+  {
+   "from": "metric:normal-roughness-ratio",
+   "to": "technique:stiff-then-flexible-fit",
+   "rel": "improves",
+   "why": "Shows lumps the fit would hide"
+  },
+  {
+   "from": "technique:hdri-camera-ray-split",
+   "to": "technique:hdri-sky",
+   "rel": "part_of",
+   "why": "Variant of the one-panorama setup"
+  },
+  {
+   "from": "technique:hdri-sun-clamp",
+   "to": "technique:hdri-sky",
+   "rel": "improves",
+   "why": "Tames a very bright sun"
+  },
+  {
+   "from": "tool:gaffer",
+   "to": "technique:hdri-camera-ray-split",
+   "rel": "implements",
+   "why": "Its HDRI handler builds it"
+  },
+  {
+   "from": "tool:gaffer",
+   "to": "risk:shared-light-data-rescale",
+   "rel": "causes",
+   "why": "Apply Exposure loops over objects"
+  },
+  {
+   "from": "technique:paid-job-submission-state",
+   "to": "tool:dream-loop",
+   "rel": "part_of",
+   "why": "From its batch helper"
+  },
+  {
+   "from": "technique:hashed-resumable-render",
+   "to": "tool:blender-cinematic-loops",
+   "rel": "part_of",
+   "why": "From its render script"
   }
  ]
 }

@@ -14,6 +14,13 @@
 - `lab/source-study`: the program and the contract used to read them with several agents. Nothing is cloned or run.
 - `game-visual-qa`: `check_captures.py` refuses captures that prove nothing, and tells a change from the noise between two captures.
 
+- Fourteen guides from what the sources teach: surf and shore, streets on real terrain, large worlds, sky and weather, likeness and
+  soft parts, clothes and rigs, walking and crowds, vehicles and traffic, rooms and interface, buildings by script, textures from
+  formulas, proof of visual work, playing a game with an agent, and editors that say success. Most of it was read, not run: each one says so.
+- Extended guides: water, foliage, digital people, AI meshes, game audio and geometry checks. Corrected in them: what ACE-Step does
+  with a repainted join, the `--rmbg` flag of PartCrafter and the bone names of UniRig.
+- `search-game-knowledge`: about 300 new pieces and 200 relations, from water to the replies of an editor that hide a failure.
+
 ## 0.5.0 (2026-12-31)
 
 Most of what is new comes from reading the source code and the documents of other projects. Each guide says what we measured, what we

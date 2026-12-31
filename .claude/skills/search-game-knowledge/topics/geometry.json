@@ -1,0 +1,520 @@
+{
+ "topic": "geometry",
+ "guide": "geometry-checks.md",
+ "nodes": [
+  {
+   "id": "technique:interference-then-distance",
+   "type": "technique",
+   "label": "Overlap first, then exact distance",
+   "summary": "Intersect two parts: volume above d^3 x 1e-12 means interference. Otherwise take vertex-triangle and edge-edge distance. 0 is contact.",
+   "tags": [
+    "geometry",
+    "checks"
+   ],
+   "aliases": [
+    "holgura",
+    "interferencia",
+    "distancia entre piezas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:boolean-volume-identities",
+   "type": "technique",
+   "label": "Boolean volume identities",
+   "summary": "vol(A+B)+vol(A*B)=vol(A)+vol(B), vol(A-B)=vol(A)-vol(A*B), and no change under a move or a 90 degree turn. Tolerance 1e-5 in Bob's fuzzer.",
+   "tags": [
+    "geometry",
+    "test"
+   ],
+   "aliases": [
+    "prueba de booleanas",
+    "identidad de volumen"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:silent-check-budget",
+   "type": "risk",
+   "label": "A check skips itself silently",
+   "summary": "Bob's near-miss warning does not run above 8 parts, skips edge pairs, and is off with -q. No note says so.",
+   "tags": [
+    "geometry",
+    "agents"
+   ],
+   "aliases": [
+    "aviso que no salta",
+    "comprobación omitida"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:rebake-loses-material-inputs",
+   "type": "risk",
+   "label": "Rebake loses material inputs",
+   "summary": "Baking colour, roughness and normal into a new Principled BSDF drops metallic, emission, coat and transmission.",
+   "tags": [
+    "blender",
+    "bake",
+    "materials"
+   ],
+   "aliases": [
+    "hornear texturas",
+    "metal negro",
+    "pierde metálico"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pair-noise-rmse",
+   "type": "technique",
+   "label": "Noise from two seeds",
+   "summary": "RMSE = sqrt(mean((a-b)^2)/2) of two renders with different seeds and no denoise, at equal time. Noise only, not bias.",
+   "tags": [
+    "render",
+    "measure"
+   ],
+   "aliases": [
+    "ruido de render",
+    "comparar a igual tiempo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:heat-skin-weights",
+   "type": "technique",
+   "label": "Heat skin weights",
+   "summary": "Spread each vertex's nearest-bone heat along mesh edges with 1/length^2 weights until stable, then drop shares under 1 %.",
+   "tags": [
+    "rig",
+    "characters"
+   ],
+   "aliases": [
+    "pesos automáticos",
+    "skinning"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:delta-check-report",
+   "type": "technique",
+   "label": "Report only what changed",
+   "summary": "After a script edit, list only parts whose exact numbers changed or that leak, plus removed ones and a count of the unchanged.",
+   "tags": [
+    "agents",
+    "tokens"
+   ],
+   "aliases": [
+    "informe de cambios",
+    "ahorrar tokens"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cavity-winding-test",
+   "type": "technique",
+   "label": "Cavity by winding number",
+   "summary": "A negative-volume shell is a real cavity only if the winding number of the other shells at its vertex is above 0.5. A box test is not enough.",
+   "tags": [
+    "mesh",
+    "check"
+   ],
+   "aliases": [
+    "sealed void",
+    "cavidad",
+    "cara invertida"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:boolean-feature-scaling",
+   "type": "technique",
+   "label": "Scale operands before a boolean",
+   "summary": "Recentre and rescale so the thinnest operand stays well above fixed tolerances: extent at most 32 times the smallest feature.",
+   "tags": [
+    "boolean"
+   ],
+   "aliases": [
+    "csg",
+    "booleana",
+    "escala"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:silent-noop-boolean",
+   "type": "risk",
+   "label": "Boolean that does nothing",
+   "summary": "A tool too small for the tolerances leaves the part unchanged with no error. Compare volume and sample the tool.",
+   "tags": [
+    "boolean"
+   ],
+   "aliases": [
+    "corte sin efecto",
+    "booleana vacia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:csg-differential-fuzz",
+   "type": "technique",
+   "label": "Differential CSG fuzz with oracle",
+   "summary": "Seeded random and adversarial boolean scripts run on two builds, plus plates whose exact volume and area are known.",
+   "tags": [
+    "testing",
+    "boolean"
+   ],
+   "aliases": [
+    "fuzzing",
+    "prueba aleatoria"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:lenient-benchmark-gate",
+   "type": "risk",
+   "label": "Pass gate that cannot see missing holes",
+   "summary": "Box, chamfer, IoU 0.8 and closedness can all pass with a small hole missing if Euler number is not checked.",
+   "tags": [
+    "benchmark"
+   ],
+   "aliases": [
+    "benchmark flojo",
+    "genero",
+    "agujero"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:guarded-decimation",
+   "type": "technique",
+   "label": "Guarded quadric decimation",
+   "summary": "Link condition, normal-turn limit and a self-crossing test with fewer collapses on failure.",
+   "tags": [
+    "lod",
+    "decimation"
+   ],
+   "aliases": [
+    "decimar",
+    "reducir poligonos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:uv-report",
+   "type": "metric",
+   "label": "UV stretch, inversions and density",
+   "summary": "Stretch, inverted triangles, texel density variation and atlas use, as numbers after packing.",
+   "tags": [
+    "uv"
+   ],
+   "aliases": [
+    "estiramiento uv",
+    "densidad de texel"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cone-ray-thickness",
+   "type": "technique",
+   "label": "Wall thickness by ray cone",
+   "summary": "Five inward rays per sample, accepting only opposing faces; under half the limit fails.",
+   "tags": [
+    "print",
+    "check"
+   ],
+   "aliases": [
+    "grosor de pared",
+    "espesor"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bore-probe-gate",
+   "type": "technique",
+   "label": "Probe required holes with rays",
+   "summary": "Axial and radial rays on the finished mesh check that each required hole exists, is through and has the diameter.",
+   "tags": [
+    "check",
+    "contract"
+   ],
+   "aliases": [
+    "agujero pasante",
+    "taladro"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:exported-glb-gates",
+   "type": "technique",
+   "label": "Checks on the exported GLB",
+   "summary": "Re-read the written file and fail on non-manifold edges, bad normals, UV overlap, wrong origin, emissive and material faults.",
+   "tags": [
+    "qa",
+    "gltf"
+   ],
+   "aliases": [
+    "validar glb",
+    "control de calidad de modelos"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:footprint-containment",
+   "type": "technique",
+   "label": "Footprint containment check",
+   "summary": "Test every vertex of a generated building or interior against the map footprint polygon with a wall-thickness margin.",
+   "tags": [
+    "buildings",
+    "qa"
+   ],
+   "aliases": [
+    "comprobar la planta",
+    "interior fuera de la fachada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:clearance-gate",
+   "type": "technique",
+   "label": "Clearance gate for script layouts",
+   "summary": "Oriented boxes for props, stairs, doors and signs, tested before export with headroom and apron rules.",
+   "tags": [
+    "interiors",
+    "qa"
+   ],
+   "aliases": [
+    "holguras",
+    "muebles bloquean la escalera"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:coplanar-face-check",
+   "type": "technique",
+   "label": "Coplanar face check",
+   "summary": "Find near-coplanar overlapping faces of different materials, within about 2 mm, before export.",
+   "tags": [
+    "qa",
+    "geometry"
+   ],
+   "aliases": [
+    "caras coplanares",
+    "parpadeo de texturas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:semantic-part-lod",
+   "type": "technique",
+   "label": "LOD by part kind",
+   "summary": "Drop named building parts by distance band and end with a painted footprint shell plus silhouette parts.",
+   "tags": [
+    "lod",
+    "buildings"
+   ],
+   "aliases": [
+    "niveles de detalle",
+    "LOD de edificios"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cell-grid-walls",
+   "type": "technique",
+   "label": "Cell-grid walls without booleans",
+   "summary": "Cut walls into cells at opening edges and emit only solid cells and reveals.",
+   "tags": [
+    "buildings",
+    "blender"
+   ],
+   "aliases": [
+    "muros con ventanas",
+    "sin booleanas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:free-edge-bevel",
+   "type": "technique",
+   "label": "Bevel only free edges",
+   "summary": "Do not bevel edges flush with a neighbour box; it cuts grooves along wall joints.",
+   "tags": [
+    "geometry",
+    "shading"
+   ],
+   "aliases": [
+    "biselado",
+    "ranuras en las juntas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:stray-vertex-bounds",
+   "type": "symptom",
+   "label": "Stray vertex stretches bounds",
+   "summary": "A vertex far from the model, often from an axis swap, stretches shadow maps and breaks culling.",
+   "tags": [
+    "shadows",
+    "export"
+   ],
+   "aliases": [
+    "sombras estiradas",
+    "vertice perdido"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:gltf-default-metal",
+   "type": "symptom",
+   "label": "Non-metal renders as metal",
+   "summary": "Omitted glTF metallicFactor defaults to 1.0.",
+   "tags": [
+    "gltf",
+    "materials"
+   ],
+   "aliases": [
+    "parece metal",
+    "material metalico por defecto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:held-out-dimension",
+   "type": "principle",
+   "label": "Keep a check dimension out of the build",
+   "summary": "Cite every dimension and reserve a published figure only for testing the derived model.",
+   "tags": [
+    "accuracy",
+    "real-place"
+   ],
+   "aliases": [
+    "medida de control",
+    "cotas con fuente"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:closed-but-wrong-boolean",
+   "type": "risk",
+   "label": "Closed solid with wrong volume",
+   "summary": "Sculta issue 928: a union gains volume in 0.4.8-0.5.0 and edge checks pass. Compare volumes.",
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:intent-assertions",
+   "type": "technique",
+   "label": "Intent assertions",
+   "summary": "Script asserts that parts stand on the floor, keep a clearance and swing without hitting. Both engines have them.",
+   "evidence": "read"
+  },
+  {
+   "id": "tool:bob",
+   "type": "tool",
+   "label": "Bob",
+   "summary": "Script modelling engine for agents with its own language, renderer and rigs. STEP with flat faces only. Read, not run.",
+   "evidence": "read"
+  },
+  {
+   "id": "engine:blender",
+   "type": "engine",
+   "label": "Blender",
+   "summary": "3D editor. Editor servers run Python or typed tools inside it with the rights of the logged-in account.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:lod",
+   "type": "technique",
+   "label": "Levels of detail",
+   "summary": "Fewer triangles for far objects. Three.js LOD uses distance over camera zoom and has zero hysteresis by default; Godot builds levels on import.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:camera-match",
+   "type": "technique",
+   "label": "Match the camera first",
+   "summary": "Render at the picture's pixel size and solve pose and field of view from landmarks or search before judging any shape. Freeze the camera afterwards.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "risk:closed-but-wrong-boolean",
+   "to": "technique:boolean-volume-identities",
+   "rel": "measured_by",
+   "why": "identities catch gained volume"
+  },
+  {
+   "from": "technique:interference-then-distance",
+   "to": "technique:intent-assertions",
+   "rel": "part_of",
+   "why": "it is the clearance behind assert"
+  },
+  {
+   "from": "tool:bob",
+   "to": "risk:silent-check-budget",
+   "rel": "causes",
+   "why": "near-miss warning limits"
+  },
+  {
+   "from": "technique:pair-noise-rmse",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "Cycles side of the comparison"
+  },
+  {
+   "from": "risk:rebake-loses-material-inputs",
+   "to": "engine:blender",
+   "rel": "works_in",
+   "why": "bake in the add-on"
+  },
+  {
+   "from": "technique:boolean-feature-scaling",
+   "to": "risk:silent-noop-boolean",
+   "rel": "fixes",
+   "why": "keeps features above tolerance"
+  },
+  {
+   "from": "technique:boolean-feature-scaling",
+   "to": "risk:closed-but-wrong-boolean",
+   "rel": "improves",
+   "why": "fewer tolerance errors"
+  },
+  {
+   "from": "risk:closed-but-wrong-boolean",
+   "to": "technique:csg-differential-fuzz",
+   "rel": "measured_by",
+   "why": "oracle volume and area find it"
+  },
+  {
+   "from": "technique:footprint-containment",
+   "to": "technique:exported-glb-gates",
+   "rel": "part_of",
+   "why": "one of the file gates"
+  },
+  {
+   "from": "technique:semantic-part-lod",
+   "to": "technique:lod",
+   "rel": "implements",
+   "why": "named-part variant"
+  },
+  {
+   "from": "technique:free-edge-bevel",
+   "to": "technique:cell-grid-walls",
+   "rel": "improves",
+   "why": "keeps joints flush"
+  },
+  {
+   "from": "technique:exported-glb-gates",
+   "to": "symptom:gltf-default-metal",
+   "rel": "fixes",
+   "why": "lint factors"
+  },
+  {
+   "from": "principle:held-out-dimension",
+   "to": "technique:camera-match",
+   "rel": "improves",
+   "why": "independent check of scale"
+  }
+ ]
+}

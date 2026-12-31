@@ -55,6 +55,12 @@ DOC_GLOBS = (
 # Names in backticks that look like tools and are not: parameters, connector commands,
 # files and names from other products. Add to this list only what you have checked.
 NOT_TOOLS = {
+    # names inside other programs and letters of formulas, in the guides that come from reading their code
+    "asset_source", "bone_0", "bone_1", "chunk_mask_mode", "cos_tilt", "d_near", "deserialize_from_dict",
+    "displacement_method", "firing_hz", "game_engine", "generate_from_tokens", "generate_music", "grip_y", "height_cm",
+    "matrix_world", "max_num_expanded_coords", "n_y", "p_freq_limit", "reference_audio", "repaint_latent_crossfade_frames",
+    "repaint_mode", "repaint_strength", "rest_load", "retake_seed", "retake_variance", "scale_z", "skin_mhmat",
+    "slip_angle", "sound_vol", "to_glb", "vertex_color_use_as_albedo", "w_i",
     # parameters
     "animation_type", "clip_ids", "dry_run", "render_path", "source_path", "output_folder",
     "target_size", "max_size", "scene_path", "input_index", "run_over", "job_id", "ai_training",

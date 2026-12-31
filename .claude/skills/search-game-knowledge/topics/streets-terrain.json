@@ -1,0 +1,210 @@
+{
+ "topic": "streets-terrain",
+ "guide": "streets-on-real-terrain.md",
+ "nodes": [
+  {
+   "id": "technique:street-ground-overlay",
+   "type": "technique",
+   "label": "Fine ground lattice round streets",
+   "summary": "A 2 m ground mesh near streets, held under the paved corridor only and snapped to its edge; coarse terrain elsewhere.",
+   "tags": [
+    "terrain",
+    "roads"
+   ],
+   "aliases": [
+    "terreno bajo la calle",
+    "ground overlay"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:roads-float-or-sink",
+   "type": "symptom",
+   "label": "Roads float or terrain pokes through",
+   "summary": "Pits, cliffs and floating paving where a coarse heightfield was lowered or raised to fit roads.",
+   "tags": [
+    "terrain",
+    "roads"
+   ],
+   "aliases": [
+    "carretera flotando",
+    "hierba a traves del asfalto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:dem-roofs-as-ground",
+   "type": "risk",
+   "label": "DEM keeps roofs as ground",
+   "summary": "Bare-earth elevation can keep large roof decks, which draw as earth mounds into the streets.",
+   "tags": [
+    "dem",
+    "lidar"
+   ],
+   "aliases": [
+    "tejado como terreno",
+    "monticulo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:fixed-degree-length",
+   "type": "risk",
+   "label": "Fixed metres per degree",
+   "summary": "Equator constants at mid latitudes shrink north-south by about 0.4 to 0.6 percent.",
+   "tags": [
+    "projection",
+    "1:1"
+   ],
+   "aliases": [
+    "proyeccion",
+    "metros por grado",
+    "escala"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:junction-mouth-blend",
+   "type": "technique",
+   "label": "Junction height from mouth cross-sections",
+   "summary": "Inverse distance blend of each leg's own cross-section at its mouth plus a weak terrain anchor.",
+   "tags": [
+    "roads",
+    "height"
+   ],
+   "aliases": [
+    "cruce en pendiente",
+    "altura de interseccion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:kerb-corner-fillet",
+   "type": "technique",
+   "label": "Kerb corner fillet with fallbacks",
+   "summary": "Circular arc limited by tangent length, else quadratic Bezier, else Hermite curve.",
+   "tags": [
+    "roads",
+    "geometry"
+   ],
+   "aliases": [
+    "esquina de bordillo",
+    "acera redondeada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:earcut-t-junctions",
+   "type": "risk",
+   "label": "Ear clipping opens T-junctions",
+   "summary": "Collinear boundary vertices are dropped by the triangulator and shared edges crack.",
+   "tags": [
+    "mesh",
+    "geometry"
+   ],
+   "aliases": [
+    "grietas",
+    "union en T"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:walk-cross-fall-clamp",
+   "type": "technique",
+   "label": "Clamp sidewalk cross fall on hills",
+   "summary": "Walk height stays within ramp slope of the kerb; the rest goes into a retaining wall.",
+   "tags": [
+    "roads",
+    "hills"
+   ],
+   "aliases": [
+    "acera en ladera",
+    "muro de contencion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:lidar-crown-segmentation",
+   "type": "technique",
+   "label": "Tree crowns from lidar",
+   "summary": "Watershed on a 0.5 m canopy raster with saddle merging and rule-based rejection of roofs and wires.",
+   "tags": [
+    "lidar",
+    "vegetation"
+   ],
+   "aliases": [
+    "copas de arboles",
+    "lidar arboles"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:forward-model-fit",
+   "type": "technique",
+   "label": "Fit through the estimator",
+   "summary": "Choose procedural parameters by comparing readings of synthetic data with readings of real data.",
+   "tags": [
+    "measurement",
+    "procedural"
+   ],
+   "aliases": [
+    "ajuste por modelo directo",
+    "calibracion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:mercator-lidar-units",
+   "type": "risk",
+   "label": "Web Mercator units are not metres",
+   "summary": "EPSG:3857 point clouds stretch plan distances by one over cosine of latitude.",
+   "tags": [
+    "lidar",
+    "projection"
+   ],
+   "aliases": [
+    "mercator",
+    "nube de puntos"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:street-ground-overlay",
+   "to": "symptom:roads-float-or-sink",
+   "rel": "fixes",
+   "why": "Fine lattice follows each street"
+  },
+  {
+   "from": "risk:dem-roofs-as-ground",
+   "to": "symptom:roads-float-or-sink",
+   "rel": "causes",
+   "why": "Mounds bank into streets"
+  },
+  {
+   "from": "technique:walk-cross-fall-clamp",
+   "to": "technique:junction-mouth-blend",
+   "rel": "part_of",
+   "why": "Same height stage"
+  },
+  {
+   "from": "technique:kerb-corner-fillet",
+   "to": "technique:junction-mouth-blend",
+   "rel": "precedes",
+   "why": "Plan shape before heights"
+  },
+  {
+   "from": "risk:mercator-lidar-units",
+   "to": "technique:lidar-crown-segmentation",
+   "rel": "conflicts_with",
+   "why": "Unprojected units inflate crowns"
+  },
+  {
+   "from": "technique:forward-model-fit",
+   "to": "technique:lidar-crown-segmentation",
+   "rel": "improves",
+   "why": "Removes estimator bias"
+  }
+ ]
+}

@@ -1,0 +1,619 @@
+{
+ "topic": "agent-play",
+ "guide": "play-a-game-with-an-agent.md",
+ "nodes": [
+  {
+   "id": "technique:foot-slide-ratio",
+   "type": "technique",
+   "label": "Foot slide ratio",
+   "summary": "Median speed of the slowest grounded foot over the body speed while moving; above 0.30 the feet slide.",
+   "tags": [
+    "animation",
+    "test"
+   ],
+   "aliases": [
+    "pies que patinan",
+    "deslizamiento de pies"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:still-state-watch",
+   "type": "technique",
+   "label": "Unchanged state after input",
+   "summary": "After three inputs that leave the game state unchanged, warn that controls are held or the game is paused.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "el juego no responde",
+    "estado sin cambios"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:entrance-witnesses",
+   "type": "technique",
+   "label": "Entry witnesses",
+   "summary": "Count the game as entered only from a held pointer lock, a vanished start control or prompt, or new camera motion.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "entrar al juego",
+    "pantalla de inicio"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:timed-frame-strip",
+   "type": "technique",
+   "label": "Timed frame strip for judges",
+   "summary": "Full-size frames in order, each with its game time and gap, so a judge can see sliding, pops and cut moves.",
+   "tags": [
+    "judge",
+    "animation"
+   ],
+   "aliases": [
+    "tira de fotogramas",
+    "juez de movimiento"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:play-detectors",
+   "type": "technique",
+   "label": "Always-on play detectors",
+   "summary": "Per-frame checks for bad position, lost pawn, endless fall, hitch, teleport, T-pose and floating, rate limited.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "detectores de fallos",
+    "caida infinita"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:judge-calibration-gate",
+   "type": "technique",
+   "label": "Calibrate the grader first",
+   "summary": "Grading refuses to run until planted bad builds fail and a known good build passes, for the same prompt and models.",
+   "tags": [
+    "judge"
+   ],
+   "aliases": [
+    "calibrar el juez",
+    "fallos plantados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:room-fuzz-replay",
+   "type": "technique",
+   "label": "Fuzz and replay a game server",
+   "summary": "Run the authoritative module with hostile random players, check each tick, replay twice and compare state hashes.",
+   "tags": [
+    "multiplayer",
+    "determinism"
+   ],
+   "aliases": [
+    "multijugador",
+    "determinismo del servidor"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bad-link-bots",
+   "type": "technique",
+   "label": "Bots over a delayed link",
+   "summary": "Test multiplayer with bots at 75 ms each way plus jitter and read server strikes, tick p99 and visible corrections.",
+   "tags": [
+    "multiplayer"
+   ],
+   "aliases": [
+    "latencia",
+    "probar multijugador con bots"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:identical-capture-frames",
+   "type": "symptom",
+   "label": "Captured frames are identical",
+   "summary": "Frames of a moving game come out the same or unevenly spaced because each screenshot stalls the game clock.",
+   "tags": [
+    "unreal",
+    "capture"
+   ],
+   "aliases": [
+    "fotogramas repetidos",
+    "capturas iguales"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:probe-moves-camera",
+   "type": "risk",
+   "label": "Probe leaves the camera on the floor",
+   "summary": "A test drag pitches the camera down and later frames show only ground, which a judge then scores.",
+   "tags": [
+    "playtest"
+   ],
+   "aliases": [
+    "camara mirando al suelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:eval-wording-leak",
+   "type": "risk",
+   "label": "Eval wording leaks into prompts",
+   "summary": "Text from test briefs or checklists copied into prompts or templates inflates scores without anyone noticing.",
+   "tags": [
+    "judge",
+    "eval"
+   ],
+   "aliases": [
+    "fuga del examen",
+    "sobreajuste a las pruebas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:clock-owned-game-driver",
+   "type": "technique",
+   "label": "Drive a game on the test's clock",
+   "summary": "Inject a driver that owns time, randomness and input and steps the game at a fixed rate, so runs repeat and can be compared.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "deterministic replay",
+    "reproducir partida",
+    "reloj falso"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:input-vs-idle-replay",
+   "type": "technique",
+   "label": "Replay with and without input",
+   "summary": "Two same-seed runs, one with keys and one without; equal screens mean the controls do nothing.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "responde a las teclas",
+    "dead input"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:offline-audio-check",
+   "type": "technique",
+   "label": "Offline render of game audio",
+   "summary": "Render Web Audio offline on the test clock and report peak, clipping, RMS, silence and onset count.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "comprobar sonido",
+    "audio test"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:headless-shot-first-frame",
+   "type": "symptom",
+   "label": "Headless screenshot shows the first frame",
+   "summary": "Under a virtual time budget a headless browser runs timers but almost no animation frames.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "captura congelada",
+    "frozen screenshot"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hud-text-measure",
+   "type": "technique",
+   "label": "Measure text from draw calls",
+   "summary": "Wrap fillText to get size, contrast, clipping and overlap of every HUD string.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "contraste de texto",
+    "HUD legible"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pinned-tuning-values",
+   "type": "technique",
+   "label": "Pin loved tuning values",
+   "summary": "The brief names config values the person likes; a script reports any that changed or vanished.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "valores fijados",
+    "keep"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:hash-stamped-evidence",
+   "type": "technique",
+   "label": "Hash-stamped evidence",
+   "summary": "Store content hashes with each screenshot or review so later edits mark it stale.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "evidencia caducada",
+    "stale review"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "principle:genre-system-owner",
+   "type": "principle",
+   "label": "One genre owns each system",
+   "summary": "In a mashup give every system to one parent genre and build the moment where they meet first.",
+   "tags": [
+    "testing"
+   ],
+   "aliases": [
+    "mezcla de generos",
+    "mashup"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:unity-build-huge-from-glb",
+   "type": "symptom",
+   "label": "Unity build far larger than the models",
+   "summary": "glTFast ships textures embedded in a GLB as RGB24 or RGBA32 with mipmaps: 16 to 21 MB for each 2K map.",
+   "tags": [
+    "unity",
+    "textures",
+    "build-size"
+   ],
+   "aliases": [
+    "build muy grande",
+    "compilación pesa demasiado",
+    "texturas sin comprimir"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:externalise-gltf-textures",
+   "type": "technique",
+   "label": "Move GLB images out for Unity compression",
+   "summary": "Write .gltf with separate images in its own folder so the Texture Importer compresses them; turn sRGB off on data maps.",
+   "tags": [
+    "unity",
+    "gltf",
+    "textures"
+   ],
+   "aliases": [
+    "sacar texturas del glb"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:replay-plan-must-assert",
+   "type": "technique",
+   "label": "Input replay that must assert and capture last",
+   "summary": "A JSON input plan is rejected unless a state or text check and a screenshot follow its final input.",
+   "tags": [
+    "playtest",
+    "web",
+    "checking"
+   ],
+   "aliases": [
+    "prueba de juego automática",
+    "captura tras la entrada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:state-to-text-hook",
+   "type": "technique",
+   "label": "Test-only game state as JSON",
+   "summary": "A page function returns a few stable values so a canvas game can be asserted; kept out of release builds.",
+   "tags": [
+    "playtest",
+    "web"
+   ],
+   "aliases": [
+    "estado del juego en texto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:pass-journal",
+   "type": "technique",
+   "label": "Pass journal with cap, rethink and build hash",
+   "summary": "One file per pass outside the game: cap and deadline, rethink after two discards, SHA-256 of the best build.",
+   "tags": [
+    "agents",
+    "process"
+   ],
+   "aliases": [
+    "diario de iteraciones",
+    "límite de rondas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:jump-apex-error",
+   "type": "metric",
+   "label": "Jump apex height and time against target",
+   "summary": "Log y per tick and compare with design: within 5% on height, and 5% or one tick on time.",
+   "tags": [
+    "gameplay",
+    "platformer"
+   ],
+   "aliases": [
+    "altura de salto",
+    "salto se queda corto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:jump-short-of-design",
+   "type": "symptom",
+   "label": "Jump is lower than the design says",
+   "summary": "Semi-implicit Euler loses about v0·dt/2 of height; half-step gravity removes the error.",
+   "tags": [
+    "gameplay",
+    "physics"
+   ],
+   "aliases": [
+    "el salto no llega",
+    "salto bajo"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:half-step-gravity",
+   "type": "technique",
+   "label": "Half gravity before the move, half after",
+   "summary": "Gives the designed apex at any fixed tick rate for constant gravity.",
+   "tags": [
+    "gameplay",
+    "physics"
+   ],
+   "aliases": [
+    "integración de medio paso"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:skill-trigger-eval",
+   "type": "technique",
+   "label": "Trigger evals with near-miss prompts",
+   "summary": "Judge picks skills from names and descriptions only; should, near-miss, combo and none prompts give precision and recall.",
+   "tags": [
+    "agents",
+    "skills"
+   ],
+   "aliases": [
+    "evaluar activación de skills"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:steam-patch-too-big",
+   "type": "symptom",
+   "label": "Small fix, huge Steam update",
+   "summary": "Compression that crosses asset boundaries, such as Unity LZ4 data.unity3d, makes most 1 MB chunks differ.",
+   "tags": [
+    "steam",
+    "unity",
+    "publishing"
+   ],
+   "aliases": [
+    "actualización de Steam muy grande",
+    "parche pesado"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "tool:genex-desktop",
+   "type": "tool",
+   "label": "genex-desktop evaluation code",
+   "summary": "Its evals folder probes a browser game with input and judges pairs of games in both orders. Read, not run.",
+   "evidence": "read"
+  },
+  {
+   "id": "skill:playtest-probe",
+   "type": "skill",
+   "label": "playtest-probe",
+   "summary": "Skill that tests a game in levels: enter, respond, survive, choices matter, a new person. Tried in writing, not on a game.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:blind-visual-judge",
+   "type": "technique",
+   "label": "Blind visual judge",
+   "summary": "A read-only agent gets request items, references and neutrally named candidates, answers YES, NO or NOT EVALUATED per item and adds an absurd control item.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:seeded-random-soak",
+   "type": "technique",
+   "label": "Seeded random soak",
+   "summary": "Five minutes of seeded random keys, mouse moves and clicks, checked in 20 s windows for stillness, hangs and memory growth.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:planted-faults",
+   "type": "technique",
+   "label": "Plant faults to test the reviewers",
+   "summary": "Copy a good build, add one known fault per copy and check that none is accepted and the good one is. It finds a broken judge; it does not certify a good one.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:control-item",
+   "type": "technique",
+   "label": "Absurd control item",
+   "summary": "Ask the judge one thing nobody requested and the build lacks. A YES voids the run.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:input-probe-baseline",
+   "type": "technique",
+   "label": "Input probe against an idle baseline",
+   "summary": "A control responds only if the change beats an idle recording and an equal window just before the press; guessed controls with no response are unknown.",
+   "evidence": "read"
+  },
+  {
+   "id": "principle:round-limits",
+   "type": "principle",
+   "label": "Fixed limits on corrections",
+   "summary": "Set limits before the first round: change construction after the same failure twice, stop if two rounds on the new construction fail, or after six in total; small faults open no round.",
+   "evidence": "idea"
+  },
+  {
+   "id": "risk:limits-not-enforced",
+   "type": "risk",
+   "label": "State files do not hold the limits",
+   "summary": "img2threejs orders steps but does not open evidence, counts only recorded refine reviews and lets the caps be set at start.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:foot-slide-ratio",
+   "to": "tool:genex-desktop",
+   "rel": "part_of",
+   "why": "Its motion check."
+  },
+  {
+   "from": "technique:still-state-watch",
+   "to": "skill:playtest-probe",
+   "rel": "improves",
+   "why": "Notices inputs that land nowhere."
+  },
+  {
+   "from": "technique:entrance-witnesses",
+   "to": "skill:playtest-probe",
+   "rel": "part_of",
+   "why": "Level of entry."
+  },
+  {
+   "from": "technique:timed-frame-strip",
+   "to": "technique:blind-visual-judge",
+   "rel": "improves",
+   "why": "Adds motion to what it can judge."
+  },
+  {
+   "from": "technique:play-detectors",
+   "to": "technique:seeded-random-soak",
+   "rel": "improves",
+   "why": "Names what broke during the soak."
+  },
+  {
+   "from": "technique:judge-calibration-gate",
+   "to": "technique:planted-faults",
+   "rel": "improves",
+   "why": "Makes planted faults a gate."
+  },
+  {
+   "from": "technique:judge-calibration-gate",
+   "to": "technique:control-item",
+   "rel": "requires",
+   "why": "A passed control voids a grade."
+  },
+  {
+   "from": "technique:bad-link-bots",
+   "to": "technique:room-fuzz-replay",
+   "rel": "precedes",
+   "why": "Determinism first is our ordering of its checklist."
+  },
+  {
+   "from": "technique:timed-frame-strip",
+   "to": "symptom:identical-capture-frames",
+   "rel": "conflicts_with",
+   "why": "A stalled clock makes the strip false."
+  },
+  {
+   "from": "risk:probe-moves-camera",
+   "to": "technique:blind-visual-judge",
+   "rel": "conflicts_with",
+   "why": "The judge scores the floor."
+  },
+  {
+   "from": "risk:eval-wording-leak",
+   "to": "technique:judge-calibration-gate",
+   "rel": "conflicts_with",
+   "why": "Scores stop meaning anything."
+  },
+  {
+   "from": "technique:input-vs-idle-replay",
+   "to": "technique:clock-owned-game-driver",
+   "rel": "requires",
+   "why": "both runs must be identical but for input"
+  },
+  {
+   "from": "technique:offline-audio-check",
+   "to": "technique:clock-owned-game-driver",
+   "rel": "part_of",
+   "why": "audio clock is the check clock"
+  },
+  {
+   "from": "technique:clock-owned-game-driver",
+   "to": "symptom:headless-shot-first-frame",
+   "rel": "fixes",
+   "why": "the test steps the game itself"
+  },
+  {
+   "from": "technique:input-vs-idle-replay",
+   "to": "technique:input-probe-baseline",
+   "rel": "alternative_to",
+   "why": "exact hashes instead of thresholds"
+  },
+  {
+   "from": "technique:externalise-gltf-textures",
+   "to": "symptom:unity-build-huge-from-glb",
+   "rel": "fixes",
+   "why": "The importer compresses them"
+  },
+  {
+   "from": "technique:replay-plan-must-assert",
+   "to": "technique:state-to-text-hook",
+   "rel": "requires",
+   "why": "Canvas games need a readable state, or their own DOM"
+  },
+  {
+   "from": "technique:pass-journal",
+   "to": "principle:round-limits",
+   "rel": "implements",
+   "why": "Caps counted in a script"
+  },
+  {
+   "from": "technique:pass-journal",
+   "to": "risk:limits-not-enforced",
+   "rel": "fixes",
+   "why": "Counts survive a new chat"
+  },
+  {
+   "from": "technique:half-step-gravity",
+   "to": "symptom:jump-short-of-design",
+   "rel": "fixes",
+   "why": "Removes the v0·dt/2 loss"
+  },
+  {
+   "from": "technique:half-step-gravity",
+   "to": "metric:jump-apex-error",
+   "rel": "measured_by",
+   "why": "The log shows the apex"
+  }
+ ]
+}

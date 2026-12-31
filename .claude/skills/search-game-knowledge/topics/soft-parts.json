@@ -1,0 +1,655 @@
+{
+ "topic": "soft-parts",
+ "guide": "likeness-and-soft-parts.md",
+ "nodes": [
+  {
+   "id": "technique:frame-budget-ladder",
+   "type": "technique",
+   "label": "Frame budget ladder",
+   "summary": "Cut shading cost, then scale, then add a display refresh per frame; 0.87 of the interval is GPU budget; climb slowly, drop fast.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "adaptive quality",
+    "calidad adaptativa",
+    "resolucion dinamica"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:exact-strand-coverage",
+   "type": "technique",
+   "label": "Exact strand coverage",
+   "summary": "Coverage of a line strip over a square pixel as the integral of a trapezoid; stable thin hair without jitter.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "analytic coverage",
+    "cobertura de pelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:constant-hair-lod",
+   "type": "technique",
+   "label": "Constant coverage strand LOD",
+   "summary": "Drop strands by rank and widen the rest so count times diameter stays constant.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "hair lod",
+    "nivel de detalle del pelo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:cornea-caustic-table",
+   "type": "technique",
+   "label": "Cornea caustic table",
+   "summary": "Photon-traced 64x64 table per light angle gives iris irradiance and entry point.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "iris caustic",
+    "caustica del iris"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:light-fit-nnls",
+   "type": "workflow",
+   "label": "Fit lights by NNLS",
+   "summary": "Solve lamp directions and powers from reference pictures by non-negative least squares on linear per-direction renders.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "light fitting",
+    "ajuste de luces"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:uv-film-and-drops",
+   "type": "technique",
+   "label": "UV film and drops",
+   "summary": "Water on skin as a UV volume grid plus cap-shaped drops with pinning threshold.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "water on skin",
+    "gotas sobre la piel",
+    "agua en la piel"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:thin-film-keeps-relief",
+   "type": "technique",
+   "label": "Thin water film keeps relief",
+   "summary": "Films up to about 120 micrometres follow pore relief; only thick water flattens the highlight.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "wet skin",
+    "piel mojada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:depth-buffer-particle-landing",
+   "type": "technique",
+   "label": "Depth buffer particle landing",
+   "summary": "Falling particles test scene depth along their step and then stick in UV or head space.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "snow on character",
+    "nieve sobre el personaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:idle-gpu-reads-slow",
+   "type": "risk",
+   "label": "Idle GPU reads slow",
+   "summary": "An underloaded GPU lowers its clock, so frame times look long and quality never climbs.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "gpu clock",
+    "gpu ociosa"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:taa-jitter-doubled",
+   "type": "symptom",
+   "label": "TAA jitter doubled",
+   "summary": "Wrong sign on the jitter offset makes the whole image shake a fraction of a pixel and look soft.",
+   "tags": [
+    "web"
+   ],
+   "aliases": [
+    "blurry taa",
+    "imagen borrosa",
+    "imagen que tiembla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:precomputed-expression-fields",
+   "type": "technique",
+   "label": "Precomputed expression fields",
+   "summary": "Solve soft tissue once per muscle and jaw angle at load; add the fields at run time and simulate only the difference.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "campos de expresión precalculados"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:vbd-soft-tissue",
+   "type": "technique",
+   "label": "Vertex block descent soft tissue",
+   "summary": "GPU vertex block descent for flesh: graph colouring, step cap that keeps tet volume above a floor, stiffening when crushed, CPU twin as test.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "tejido blando",
+    "descenso por bloques de vértice"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:strain-driven-wrinkles",
+   "type": "technique",
+   "label": "Wrinkles from strain",
+   "summary": "Deepen the rest-shape groove where area shrinks, fade it where it stretches, and clamp total compression.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "arrugas por deformación"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:channel-filtered-behaviour",
+   "type": "technique",
+   "label": "Speed-capped animation channels",
+   "summary": "Every face channel has its own critically damped filter and speed cap; groups start and release in order.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "canales de animación con límite de velocidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:draped-rest-cloth",
+   "type": "technique",
+   "label": "Draped pose as cloth rest shape",
+   "summary": "Drape offline, use the result as live rest, collide with a spherical radius map of the body.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "ropa en reposo",
+    "caída de tela"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:capillary-wet-stain",
+   "type": "technique",
+   "label": "Capillary wet stain",
+   "summary": "Conservative water flow on a fabric texture with residual, noise in conductance, dripping and drying.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "mancha de agua en tela",
+    "tela mojada"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bubble-grain-sound",
+   "type": "technique",
+   "label": "Grain and bubble water sound",
+   "summary": "Water events built from many noise contacts and Minnaert bubbles, re-rolled each time.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "sonido procedural de agua",
+    "burbujas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:age-keyframe-head",
+   "type": "technique",
+   "label": "Keyed-age head morph",
+   "summary": "Heads at a few ages, linear weighted differences, physics solved on one age, behaviour and teeth also keyed by age.",
+   "tags": [
+    "digital-people"
+   ],
+   "aliases": [
+    "envejecimiento del personaje"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:likeness-percent",
+   "type": "metric",
+   "label": "Likeness on a two-point scale",
+   "summary": "100 % is a second photo of the same person, 0 % an average stranger; face networks plus shape in mm, hair and lines. Right person 46-78, stranger with right hair 22.",
+   "tags": [
+    "face",
+    "evaluation"
+   ],
+   "aliases": [
+    "parecido",
+    "porcentaje de parecido",
+    "face similarity"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:recogniser-blind-to-shape",
+   "type": "symptom",
+   "label": "Recogniser says same person for a wrong head",
+   "summary": "A face 12 to 25 % wider or recoloured skin still gets 99-100 % from face recognition networks. Add measured parts.",
+   "tags": [
+    "face",
+    "evaluation"
+   ],
+   "aliases": [
+    "reconocimiento facial no ve la forma"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:fit-the-light-delight",
+   "type": "technique",
+   "label": "Delight a face photo by fitting the lights",
+   "summary": "Solve non-negative light from about 40 directions with the head's own shadows plus one lamp, robustly, then divide it out of the photo.",
+   "tags": [
+    "texture",
+    "photo",
+    "skin"
+   ],
+   "aliases": [
+    "quitar la luz de la foto",
+    "delighting",
+    "albedo desde foto"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:skin-tone-from-clues",
+   "type": "technique",
+   "label": "Skin lightness from several weak clues",
+   "summary": "Camera habit, lip redness, shine, eye whites and teeth vote over a range of albedo; mean error factor 1.25-1.5.",
+   "tags": [
+    "skin",
+    "photo",
+    "bias"
+   ],
+   "aliases": [
+    "tono de piel",
+    "piel demasiado clara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:dark-skin-too-light",
+   "type": "symptom",
+   "label": "Dark skin comes out too light",
+   "summary": "Bright even photos give little evidence; offer a tone slider and check by eye. A likeness score cannot see it.",
+   "tags": [
+    "skin",
+    "photo"
+   ],
+   "aliases": [
+    "piel oscura demasiado clara"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:folds-from-shading",
+   "type": "technique",
+   "label": "Recover wrinkles from shading",
+   "summary": "What the solved light and smooth head cannot explain becomes height in mesh and relief map; keep only true creases.",
+   "tags": [
+    "skin",
+    "geometry"
+   ],
+   "aliases": [
+    "arrugas desde la foto",
+    "shape from shading"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:strands-to-cards",
+   "type": "technique",
+   "label": "Convert strand hair to cards",
+   "summary": "Budgeted strips with rounded normals, narrow edges, single hairs at hairline and hair painted on the scalp.",
+   "tags": [
+    "hair",
+    "export"
+   ],
+   "aliases": [
+    "tarjetas de pelo",
+    "hair cards",
+    "pelo para juego"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:t-pose-inverse-skin",
+   "type": "technique",
+   "label": "Re-pose a mesh to T-pose for export",
+   "summary": "Invert the blended bone matrix per vertex so the new rest pose reproduces the modelled shape; direct transform under the arm.",
+   "tags": [
+    "rig",
+    "export"
+   ],
+   "aliases": [
+    "pose en T",
+    "A-pose a T-pose"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:dominance-lipsync",
+   "type": "technique",
+   "label": "Dominance blending lipsync with forced closures",
+   "summary": "Each sound claims mouth channels with exponential falloff and lead; p b m and f v enforced after.",
+   "tags": [
+    "lips",
+    "animation"
+   ],
+   "aliases": [
+    "sincronización de labios",
+    "lip sync",
+    "visemas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:face-clamp-pass",
+   "type": "technique",
+   "label": "Last pass that keeps lips and lids legal",
+   "summary": "Measured gaps on the mesh limit summed blendshapes and solve the exact blink weight.",
+   "tags": [
+    "face",
+    "rig"
+   ],
+   "aliases": [
+    "parpado atraviesa el ojo",
+    "límites de blendshapes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:capture-rest-level",
+   "type": "technique",
+   "label": "Subtract a learned resting level from face capture",
+   "summary": "Track each tracker shape's low level and remove most of it, then filter.",
+   "tags": [
+    "animation",
+    "capture"
+   ],
+   "aliases": [
+    "captura facial",
+    "cara neutra con ceño"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "workflow:photo-head-evaluation",
+   "type": "workflow",
+   "label": "Compare two versions of a head pipeline",
+   "summary": "Same ruler, light and settings; measure chance with a re-saved copy; paired interval; keep fresh photos aside.",
+   "tags": [
+    "evaluation"
+   ],
+   "aliases": [
+    "comparar versiones",
+    "evaluación"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:frame-time",
+   "type": "metric",
+   "label": "Frame time",
+   "summary": "Milliseconds per frame. 60 fps is 16.7 ms and 30 fps is 33.3 ms. Report the median and the slowest 1 %, not average frames per second.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:refractive-cornea-eye",
+   "type": "technique",
+   "label": "Eye with refracting cornea",
+   "summary": "Eyeball 11.6 mm, cornea radius 7.8 mm, index 1.336, iris 5.9 mm radius about 3.1 mm behind the apex. Refract the view ray once.",
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:eyes-look-dead",
+   "type": "symptom",
+   "label": "Eyes look dead",
+   "summary": "Flat iris, white too bright, no shade under the lid, no highlight.",
+   "evidence": "idea"
+  },
+  {
+   "id": "technique:move-and-hold",
+   "type": "technique",
+   "label": "Move, then hold",
+   "summary": "Pick a random target, ease to it and rest. Constant noise makes the head and body float.",
+   "evidence": "read"
+  },
+  {
+   "id": "asset:nobody-webgpu-human",
+   "type": "asset",
+   "label": "nobody, a head drawn in WebGPU",
+   "summary": "MIT code of one 58-year-old man drawn live. Useful to read for skin, eyes, lids, gaze and sweat. Its face tables come from generated portraits.",
+   "evidence": "read"
+  },
+  {
+   "id": "technique:parametric-face-fit",
+   "type": "technique",
+   "label": "Fit a parametric head to a photo",
+   "summary": "Solve identity, expression, pose and lens of a known head on detected points. Topology stays known; depth from one view leans to the average.",
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:hair-cards",
+   "type": "technique",
+   "label": "Hair cards by default",
+   "summary": "Use cards for groups, web and mobile; strands only for close PC shots. Decide before modelling the hair.",
+   "evidence": "idea"
+  },
+  {
+   "id": "symptom:dead-eyes",
+   "type": "symptom",
+   "label": "Eyes do not move",
+   "summary": "Look shapes move only lids. Turn the eye joints as well.",
+   "evidence": "read"
+  },
+  {
+   "id": "tool:photohuman",
+   "type": "tool",
+   "label": "Photohuman",
+   "summary": "One photo to a GLB person in the browser: 54 joints, 52 ARKit face shapes, T pose, no animations, no skin under clothes. MIT code on GNM.",
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:frame-budget-ladder",
+   "to": "metric:frame-time",
+   "rel": "improves",
+   "why": "holds frame time"
+  },
+  {
+   "from": "technique:frame-budget-ladder",
+   "to": "risk:idle-gpu-reads-slow",
+   "rel": "fixes",
+   "why": "probes upward"
+  },
+  {
+   "from": "technique:constant-hair-lod",
+   "to": "technique:exact-strand-coverage",
+   "rel": "requires",
+   "why": "thin widened strands need stable coverage"
+  },
+  {
+   "from": "technique:cornea-caustic-table",
+   "to": "technique:refractive-cornea-eye",
+   "rel": "improves",
+   "why": "adds focused light"
+  },
+  {
+   "from": "technique:thin-film-keeps-relief",
+   "to": "technique:uv-film-and-drops",
+   "rel": "part_of",
+   "why": "shading of the film"
+  },
+  {
+   "from": "technique:cornea-caustic-table",
+   "to": "symptom:eyes-look-dead",
+   "rel": "fixes",
+   "why": "iris gains a lit crescent"
+  },
+  {
+   "from": "technique:precomputed-expression-fields",
+   "to": "technique:vbd-soft-tissue",
+   "rel": "requires",
+   "why": "fields are solved by it"
+  },
+  {
+   "from": "technique:strain-driven-wrinkles",
+   "to": "technique:vbd-soft-tissue",
+   "rel": "requires",
+   "why": "strain comes from the solve"
+  },
+  {
+   "from": "technique:channel-filtered-behaviour",
+   "to": "technique:move-and-hold",
+   "rel": "improves",
+   "why": "limits how targets are reached"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:vbd-soft-tissue",
+   "rel": "implements",
+   "why": "src/fizik"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:draped-rest-cloth",
+   "rel": "implements",
+   "why": "src/giysi"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:capillary-wet-stain",
+   "rel": "implements",
+   "why": "src/giysi/islak"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:bubble-grain-sound",
+   "rel": "implements",
+   "why": "src/ses"
+  },
+  {
+   "from": "asset:nobody-webgpu-human",
+   "to": "technique:age-keyframe-head",
+   "rel": "implements",
+   "why": "src/yas"
+  },
+  {
+   "from": "technique:parametric-face-fit",
+   "to": "metric:likeness-percent",
+   "rel": "measured_by",
+   "why": "photo against render from the same camera"
+  },
+  {
+   "from": "metric:likeness-percent",
+   "to": "symptom:recogniser-blind-to-shape",
+   "rel": "fixes",
+   "why": "adds shape, hair and line parts"
+  },
+  {
+   "from": "technique:fit-the-light-delight",
+   "to": "technique:parametric-face-fit",
+   "rel": "requires",
+   "why": "needs the posed head for shadows"
+  },
+  {
+   "from": "technique:skin-tone-from-clues",
+   "to": "symptom:dark-skin-too-light",
+   "rel": "improves",
+   "why": "less bias, not gone"
+  },
+  {
+   "from": "technique:folds-from-shading",
+   "to": "technique:fit-the-light-delight",
+   "rel": "requires",
+   "why": "needs the solved light"
+  },
+  {
+   "from": "technique:strands-to-cards",
+   "to": "technique:hair-cards",
+   "rel": "part_of",
+   "why": "cards made from a groom"
+  },
+  {
+   "from": "technique:face-clamp-pass",
+   "to": "symptom:dead-eyes",
+   "rel": "improves",
+   "why": "lids follow eyes legally"
+  },
+  {
+   "from": "technique:dominance-lipsync",
+   "to": "technique:face-clamp-pass",
+   "rel": "requires",
+   "why": "final overlap removal"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "technique:t-pose-inverse-skin",
+   "rel": "implements",
+   "why": "its GLB export"
+  },
+  {
+   "from": "tool:photohuman",
+   "to": "technique:fit-the-light-delight",
+   "rel": "implements",
+   "why": "skin bake"
+  },
+  {
+   "from": "workflow:photo-head-evaluation",
+   "to": "metric:likeness-percent",
+   "rel": "requires",
+   "why": "the ruler"
+  }
+ ]
+}

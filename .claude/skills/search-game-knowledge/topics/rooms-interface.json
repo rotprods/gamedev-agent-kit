@@ -1,0 +1,184 @@
+{
+ "topic": "rooms-interface",
+ "guide": "rooms-and-interface.md",
+ "nodes": [
+  {
+   "id": "technique:indoor-follow-camera",
+   "type": "technique",
+   "label": "Indoor follow camera mode",
+   "summary": "Third person indoors: about 2.25 m boom, 0.24 m shoulder, 0.34 m under the ceiling, no upward rise or sideways swing, fixed shoulder.",
+   "tags": [
+    "camera",
+    "interior"
+   ],
+   "aliases": [
+    "camara en interiores",
+    "camara en tercera persona"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:single-focus-resolver",
+   "type": "technique",
+   "label": "Single interaction focus resolver",
+   "summary": "One resolver for all usable objects: reach from the hand, clear rays from hand and camera, one winner, few discovery dots.",
+   "tags": [
+    "interaction"
+   ],
+   "aliases": [
+    "interaccion",
+    "prompt de usar",
+    "resolutor de foco"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:solved-text-halo",
+   "type": "technique",
+   "label": "Solved halo behind HUD text",
+   "summary": "Alpha of a gaussian shadow is computed from the brightest background and the contrast the text must reach.",
+   "tags": [
+    "ui",
+    "contrast"
+   ],
+   "aliases": [
+    "sombra de texto",
+    "interfaz sobre mundo 3D"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:rendered-text-contrast",
+   "type": "metric",
+   "label": "Rendered text contrast",
+   "summary": "Glyph core against a 2 to 3 px ring in the captured frame; 4.5 to 1 at the 90th percentile.",
+   "tags": [
+    "ui",
+    "qa"
+   ],
+   "aliases": [
+    "contraste de texto",
+    "legibilidad"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:strand-lod-widening",
+   "type": "technique",
+   "label": "Strand LOD with widening",
+   "summary": "Drop strands with distance and widen the rest by 1/sqrt(kept share), capped at 2.2.",
+   "tags": [
+    "hair",
+    "lod"
+   ],
+   "aliases": [
+    "pelo por hebras",
+    "nivel de detalle del cabello"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:root-slip",
+   "type": "metric",
+   "label": "Hair root slip per morph",
+   "summary": "Root motion must equal the motion of the same skin triangle point, within 0.02 mm, for each shape key.",
+   "tags": [
+    "hair",
+    "qa",
+    "blender"
+   ],
+   "aliases": [
+    "pestanas",
+    "cejas",
+    "deslizamiento de raiz"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:swept-door-block",
+   "type": "technique",
+   "label": "Swept arc door blocking",
+   "summary": "Test clearance at the closest angle inside the arc swept this frame and block only if closing in.",
+   "tags": [
+    "door",
+    "collision"
+   ],
+   "aliases": [
+    "puerta",
+    "colision de puerta"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:footway-refusal-tests",
+   "type": "technique",
+   "label": "Footway placement refusal tests",
+   "summary": "Street furniture seats are refused with named reasons: ramps, driveways, through route, overlap, road, building.",
+   "tags": [
+    "props",
+    "city"
+   ],
+   "aliases": [
+    "mobiliario urbano",
+    "acera"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "metric:stand-in-count",
+   "type": "metric",
+   "label": "Stand-in and unsourced count",
+   "summary": "Number of placed props drawn by primitives or placed by rules without a source; may only fall.",
+   "tags": [
+    "qa",
+    "city"
+   ],
+   "aliases": [
+    "sustitutos",
+    "inventario de props"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:shading-aware-decimation-gate",
+   "type": "technique",
+   "label": "Decimation gate with picture test",
+   "summary": "Accept a reduced mesh only if two-way distance, UV slide and 12 px block differences all pass.",
+   "tags": [
+    "lod",
+    "qa"
+   ],
+   "aliases": [
+    "reduccion de triangulos",
+    "decimado"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "technique:solved-text-halo",
+   "to": "metric:rendered-text-contrast",
+   "rel": "measured_by",
+   "why": "the pixel meter proves the halo"
+  },
+  {
+   "from": "technique:indoor-follow-camera",
+   "to": "technique:single-focus-resolver",
+   "rel": "improves",
+   "why": "a close camera keeps the aim on the object in reach"
+  },
+  {
+   "from": "technique:strand-lod-widening",
+   "to": "metric:root-slip",
+   "rel": "requires",
+   "why": "strands must first stay attached"
+  },
+  {
+   "from": "technique:swept-door-block",
+   "to": "technique:single-focus-resolver",
+   "rel": "part_of",
+   "why": "doors are one provider of the interaction system"
+  }
+ ]
+}

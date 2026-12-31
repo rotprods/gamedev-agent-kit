@@ -1,11 +1,13 @@
 # A believable person, drawn in real time
 
 For a face that holds up close. Hands, arms and body modelling are in [first person and
-characters](first-person-and-characters.md).
+characters](first-person-and-characters.md). Likeness to a photo, age, soft tissue, cloth, wet skin, idle life and hair
+strands are in [likeness and soft parts](likeness-and-soft-parts.md).
 
 **How far to trust it.** We built and drew no person. Nothing here was seen on a screen. Most numbers come from
 reading one source, [nobody](https://github.com/EddizEge/nobody): one man of 58, one studio, tuned largely by eye.
-The frame rate results come from a script that runs its formulas, not its program.
+The frame rate results come from a script that runs its formulas, not its program. Speech, the clamp pass and the second
+set of blink numbers come from [Photohuman](https://github.com/super3/photohuman), read in small part and not run.
 
 | Mark | Meaning |
 |---|---|
@@ -39,6 +41,8 @@ Fixed views (idea): front, 30°, 60°, profile, from below, eye and mouth crops;
 
 Lights of the source's studio (read, `studyo.ts:26`): key 44° to one side and 43° up, strength 1; fill from the other
 side, large and low, 0.13; rim 129° round and 27° up, narrow, 0.14. Use an 85 mm equivalent lens at 1 to 1.5 m (idea).
+The source later added a second rim lamp (read; we do not have its values). To fit lamps to a target picture instead, see
+[likeness and soft parts](likeness-and-soft-parts.md).
 
 ## Skin
 
@@ -58,7 +62,10 @@ Filament and Three.js square the slider to get alpha, so type the square root (c
 | Ear | 1.4 | 4.4 | 0.32 / 0.52 | 0.57 / 0.72 | 0.20 |
 | Neck | 3.5 | 3.0 | 0.34 / 0.54 | 0.58 / 0.73 | 0.15 |
 
-Shaders change them again with oil, wet and detail (`yuzey.wgsl:197`).
+**Do not use the narrow share column as it stands.** The shader that the source ships no longer renders it (read). The
+share there is a mix from `0.34 + 0.3·oiliness` towards 0.8 by the amount of oil film (both 0 to 1), and rises towards
+0.95 with a film. Its author reports that 0.15 to 0.4 looked waxy in a blind test. Compare 0.2 and 0.55 yourself,
+without labels.
 
 - **Face-on reflection 2.8 %, index 1.4.** Read in the source and in Filament's table. Three.js uses 4 % unless you
   give an `ior` on the physical material (read).
@@ -68,8 +75,14 @@ Shaders change them again with oil, wet and detail (`yuzey.wgsl:197`).
 - **Light under the skin.** Burley distance at 2 % blood: red 0.36, green 0.128, blue 0.096 mm (read,
   `temel.wgsl:46`). The source sums blurs of 0, 0.12, 0.25, 0.5, 1, 2 and 4 mm (`yuzey.wgsl:5`). A Burley distance
   is not a blur radius.
-- **Thickness.** Light through ear and nose wing: `(0.47, 0.74, 0.40) · exp(-(0.89, 2.27, 3.0) · s)` for red, green,
-  blue, with `s` in mm, never below 1, gone from 7 to 9 mm (read, `golge.wgsl:12`).
+- **Thickness.** Light through thin parts such as the nose wing: `(0.47, 0.74, 0.40) · exp(-(0.89, 2.27, 3.0) · s)`
+  for red, green, blue, with `s` in mm, never below 1, gone from 7 to 9 mm (read, `golge.wgsl:12`).
+- **The ear has its own fit** (skin, cartilage, skin): `(0.22, 0.085, 0.060) · exp(-(0.32, 0.95, 1.05) · s)`, `s` at
+  least 1.5, faded out from 5 to 7 mm (read). With the formula above the ear dies too fast: at 3 mm it lets through 0.033
+  of the red instead of 0.084 (computed).
+- **Cavities.** Lips and folds inside get their own dark red fill, so that they never go black (read).
+- **One bounce,** for the fold beside the nose (read): each texel keeps 16 hit points of rays, re-traces one per frame and
+  reads the light of all 16 again, so a moved lamp shows at once. A ray that misses takes the light of the room.
 
 ## Eyes
 
@@ -91,6 +104,12 @@ Shaders change them again with oil, wet and detail (`yuzey.wgsl:197`).
   At 3 pixels per mm that is under one pixel (computed): draw it as brightness, not as geometry.
 - **One highlight.** The key light's reflection on the cornea, shaped like the lamp. Roughen the cornea normal
   slightly so the edge is not ruler straight. Lid and lashes must cut it (read). Both eyes show it on the same side.
+- **Numbers for that roughening** (read): bend only the reflection normal with three layers of noise, slopes 0.026,
+  0.011 and 0.004 at 0.95, 2.7 and 7.5 waves per mm, with patchy roughness about 0.036 to 0.078.
+- **Bright crescent in the iris, opposite the lamp** (read). The cornea focuses the light. Before running, trace a grid of
+  parallel rays (300 × 300) through it at 16 angles from 0 to 88°. Store brightness against a flat iris (= 1) and the mean
+  entry point on a 64 × 64 grid over ±6.4 mm. Look it up by light direction and test the lid shadow at the entry point.
+  Check with side light.
 
 ## Lids
 
@@ -110,6 +129,10 @@ longitude, latitude and height above the eyeball. So a lid **slides over the bal
 
 In a rig (idea): add a half-closed shape, or a straight blend passes through the cornea.
 
+To build the closed upper lid, the source solves the skin from edge to brow as a thin bent plate: fixed at the edge,
+continuing the still skin above, pushed out of the eyeball in 5 rounds (read). A local curve fit left a ridge of 1.2 to
+4 mm.
+
 ## Blink and gaze (read, `bakis.ts`)
 
 | Signal | Value |
@@ -125,6 +148,11 @@ In a rig (idea): add a half-closed shape, or a straight blend passes through the
 | Saccade | 30 ms + 2.4 ms per degree, at most 80. Above 4° lands 5 to 8 % short, corrected 0.15 s later |
 | Reaction to a new target | 0.2 s |
 | Eye comfort and limit, sideways | 10° and 18° (`canli.ts:24`) |
+
+**The two sources disagree, so take these as ranges** (read, Photohuman): close 75 ms, hold 30 ms, open 235 ms; interval
+`exp(1.2 + 0.5·g)` s with `g` a standard normal number, kept from 1.3 to 9 s (median 3.3 s, computed); 10 % doubles. On a
+viewer the gaze hops between eyes and mouth, and after 3.6 to 9.4 s looks away 7 to 21° for 0.5 to 1.9 s. Saccade
+22 ms + 2.2 ms per degree, reaction 45 ms.
 
 ## Head and breath (read, `canli.ts`, `huy.ts`, `mizac.ts`)
 
@@ -145,6 +173,33 @@ In a rig (idea): add a half-closed shape, or a straight blend passes through the
 - Lashes of that man: about 124 upper roots, 7 to 8.6 mm long, 54 lower, 4.6 to 5.6 mm; 0.05 to 0.06 mm thick
   (read, `kirpik_olcu.ts:13`).
 
+## Speech (read, Photohuman)
+
+**Lips that close.** A plain blend of mouth shapes leaves the lips open on p and b.
+
+1. Each sound pulls 10 mouth channels towards its shape. Outside a flat middle part its weight falls as
+   `exp(-1.5 · d^1.35)`. Our reading: `d` is the distance in time from that part, scaled by the lead or lag.
+2. The mouth starts 45 to 115 ms early (115 for rounded lips) and stays 50 to 75 ms late.
+3. At 100 steps per second, sum weight × shape and divide by the sum of weights + 0.06.
+4. **Then force:** lips sealed for p, b, m (60 ms to get there), lower lip on teeth for f, v. Damp channels that fight it.
+5. Show the picture 35 ms ahead of the sound clock.
+
+With only word times from the voice tool, align the sounds inside each word, widened by 240 ms before and 170 ms after.
+Check: say "Bob puts five pens" and step through the frames.
+
+**One order for the face, each frame:** feeling (smoothed by springs), laughter, speech, idle life, requested gestures,
+video capture (crossfaded), direct sliders, body, eyes solved in the head frame, blink, clamp. Speech lowers each feeling
+shape by its own factor. A nod is split 0.42 neck, 0.58 head.
+
+**The clamp comes last.** Soft limit on any weight above 0.95; a pucker lowers smile and stretch by up to 75 %; no lip
+press with an open jaw; widening plus jaw capped at 1.2; eye closing solved from the lid gap measured on this mesh, and
+overlapping lips pushed apart. Check: force every layer to the maximum; no gap goes negative.
+
+**Face capture from video.** Many calm faces read above zero. Follow a resting level for each signal (rises over 9 s,
+falls over 0.7 s, 0.15 s during the first 25 frames), subtract 50 to 90 % of it, apply gain and a dead zone, then a one
+euro filter (cutoff 2.2, beta 5). Freeze the gaze during blinks. In ARKit names `eyeLookInLeft` is the left eye looking to
+its right, `eyeLookInRight` the right eye looking left, and `Out` the reverse.
+
 ## Sweat (read, `alet/ter/`, `alet/isi/`)
 
 | Item | Value |
@@ -157,6 +212,7 @@ In a rig (idea): add a half-closed shape, or a straight blend passes through the
 | Cooling | flow stops in about 1 s; film and beads dry in 20 to 25 s |
 
 Build it (idea) as a rising gloss, then uneven bead clusters with much matt skin, then a few drops that stick and slide.
+Water film, running drops and wet cloth: [likeness and soft parts](likeness-and-soft-parts.md).
 
 ## Frame rate: 30, 60, 144
 
@@ -190,6 +246,8 @@ Build it (idea) as a rising gloss, then uneven bead clusters with much matt skin
 | Explosion at low frame rate | filter stepped per frame: fixed step |
 | Frightened look looking down | lids must follow the gaze |
 | Turret head, floating body | eyes first; move and hold |
+| Lips open on p, b, m | force the closure after blending |
+| Neutral face frowns under capture | subtract the resting level of each signal |
 
 ## How to check it
 
@@ -203,7 +261,7 @@ Build it (idea) as a rising gloss, then uneven bead clusters with much matt skin
 ## Not done
 
 - No face was built or filmed, no cost measured, no timing compared with people, no other skin tone tried.
-- No speech or lip sync: the source has none.
+- Speech was not heard or seen by us. The first source has none; the rules above are from the second.
 - The largest shaders were read in part. The author's web write-up did not open.
 
 ## Sources
@@ -213,9 +271,12 @@ Build it (idea) as a rising gloss, then uneven bead clusters with much matt skin
 | [EddizEge/nobody](https://github.com/EddizEge/nobody) | `285b40c7` | MIT. Notices for area light, hash and noise code |
 | [google/filament](https://github.com/google/filament) `Materials.md.html` | `4ba9a347` | Apache 2.0 |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js) physical material shaders | `88a99efe` | MIT |
+| Photohuman (linked above), a small part of it | `ad94dd9fba` | MIT; its models are Apache-2.0 |
 
 The first one's code licence does not settle rights in its **face**: its README says the tables were measured on
-unpublished Gemini portraits. Do not ship its data tables or its face without a rights review. The few skin
+unpublished generated portraits. Do not ship its data tables or its face without a rights review. The few skin
 values above are starting points from the same source. We saw no mesh, texture or
 font file from others
 in it: it uses system fonts. This is not legal advice.
+
+[Sources, one by one](../sources/README.md).

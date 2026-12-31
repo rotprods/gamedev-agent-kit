@@ -4,14 +4,15 @@ Why game plants look fake, what to change first, and how to keep one plant the s
 water and offline scenes see [natural places](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/natural-places.md).
 Far levels of a whole district are in [cities and streets](cities-and-streets.md).
 
-**How far to trust it.** We built and ran none of this. The main source is Earth Online, a city game in Rust and wgpu:
-its vegetation plan, which audited its own trees against photographs, and its impostor code.
+**How far to trust it.** We built and ran none of this: all of it was read. The main source is Earth Online, a city game in
+Rust and wgpu: its vegetation plan, which audited its own trees against photographs, and its impostor and lawn code.
 
 | Mark | Meaning |
 |---|---|
 | **Read** | a rule we saw in source code or an engine's documentation |
 | **Reported** | the author of a source says it measured or counted it |
 | **Idea** | a target or starting point that nobody has confirmed |
+| **Computed** | our arithmetic on a source's numbers |
 
 ## Decide first
 
@@ -22,6 +23,8 @@ its vegetation plan, which audited its own trees against photographs, and its im
 | Does the sun move? | Then far pictures must store colour without sunlight |
 | Summer only, or seasons? | Seasons change what you bake. Keep leaf and wood coverage apart from the start |
 | Frame time for plants? | Write a number in milliseconds before you add trees |
+
+Short of time: do steps 1 to 3 below, then look.
 
 ## Find the fault first
 
@@ -132,6 +135,45 @@ arithmetic). For a tree the camera approaches or circles, use larger views or sw
 **Check the switch** from eight directions at three heights: covered area within 3 %, lightness within 0.02 in Oklab,
 outline overlap at least 0.9 (idea, plan).
 
+### Build an octahedral impostor
+
+Hemi-octahedral: the view directions of the upper half are laid out on a square grid (read,
+[octahedral-impostor](https://github.com/agargaro/octahedral-impostor) for Three.js).
+
+```
+encode:  p = d / (|d.x| + |d.y| + |d.z|)
+         u = (1 + p.x + p.z) / 2        v = (1 + p.z - p.x) / 2
+decode:  gx = i / (N - 1)              gy = j / (N - 1)
+         x = gx - gy    z = gx + gy - 1    y = 1 - |x| - |z|      then normalise (x, y, z)
+blend:   (a, b) = position inside one grid cell, 0 to 1
+         corners (0,0), then (1,0) if a > b else (0,1), then (1,1)
+         weights min(1-a, 1-b),  |a-b|,  min(a, b)
+d = unit direction from object to camera, y up; N = views per side; i, j = view number, 0 to N-1
+```
+
+1. Bake colour without light, normal and depth, orthographic, around the bounding sphere. Bake and draw share one function
+   for the camera's axes.
+2. Clear to transparent black. At draw, divide blended colour by blended alpha (exact only if baked alpha is 0 or 1).
+3. Clamp the lookup half a texel inside each view, or leave a margin. Build mipmaps.
+4. At draw, take the camera into object space with `inverse(modelMatrix * instanceMatrix * impostorTransform)`.
+5. Before encoding set `d.y = max(d.y, 0.001)` and normalise, or a view from below shows a mirrored top view (read,
+   [Godot-Octahedral-Impostors](https://github.com/wojtekpil/Godot-Octahedral-Impostors)).
+6. Less ghosting: bake depth with 0.5 at the middle plane and shift each view by
+   `uv += view_in_plane.xy * (0.5 - depth) * scale` (read, the Godot plugin). The sign depends on your depth direction.
+7. Shadow: a second card that only casts, turned to the light and set half a radius away from it (read, the Godot plugin).
+
+**Check:** orbit a card that you moved 50 m away, turned and scaled. With odd `N` look straight down: the Three.js library
+can turn the top view 90 degrees (worked out from code). Colour each view differently and look for bleed from 200 m.
+
+The Three.js library (version 0.0.1) has no parallax or depth write. The Godot plugin is for Godot 3, not 4 (our knowledge).
+
+## Trees far away
+
+- **Who gets a card:** decide by size, not by name. Earth Online: any plant still over 8 pixels on screen where its mesh
+  stops, with the card's alpha matched to the mesh's coverage per view and mip (read).
+- **A wood hides less than it seems** (read, nanolize): a level sight line stops after `1 / (density * width)` m on average
+  (trunks per m², trunk width in m): 60 m at 0.048 and 0.35 (computed). Back a shallow wood with something dark.
+
 ## Shadow and shade
 
 - Every plant casts at every distance. The plan's near casters are opaque leaf proxies: half the leaves, 4 triangles each
@@ -152,6 +194,29 @@ outline overlap at least 0.9 (idea, plan).
 - Store the distance to the nearest edge, so growth thins and browns by paths and kerbs.
 - Bake the far ground material from the same generator, so near and far agree.
 
+### Thin the blades without popping
+
+From Earth Online's lawn (read): clumps fixed to the world, and a fixed rank per blade, so the same ones leave first.
+
+```
+n_d     = N * min(1, (4.5 / d) ^ 1.6)          blades of the clump that live at distance d
+grow_i  = clamp(n_d - i - h, 0, 1)             size factor of blade i (this line is ours)
+pixel_m = 2 * d * tan(fov_v / 2) / screen_h    size of one pixel at d, m
+width   = max(w0 / sqrt(n_d / N), 0.85 * pixel_m)
+d = distance, m; N = blades in a full clump; i = rank, 0 to N-1; h = fixed random 0 to 1 per clump
+w0 = true width, m; fov_v = vertical view angle; screen_h = screen height, px
+```
+
+Computed: `n_d / N` is 40 % at 8 m and 16 % at 14 m, and the width factor 1.6 and 2.5. Widening by the square root does not
+give all the area back (40 % of the coverage is left at 14 m, without the pixel floor). So:
+
+- Fade blades out from 14 to 21 m into a ground material with the same colour field.
+- Lay a flat thatch layer to 4.5 m, lit at about 0.3 of the blade tops, to fill the dark gaps.
+- Take each root's height from the triangle that draws the ground. Keep blades and thatch off paths and kerbs.
+- Choose `N` from your own density.
+
+**Check:** move the camera back slowly. Compare mean lawn colour and coverage at 3, 8, 14 and 25 m.
+
 ## Wind
 
 - One wind field for trees, shrubs, grass and litter. A gust crosses the scene as a front. If each plant has its own
@@ -162,6 +227,31 @@ outline overlap at least 0.9 (idea, plan).
   vertex offsets inflate bounds and spoil cached shadows.
 - Far levels must move a little too, down to about 0.1 of screen height (idea). In the source game impostors did not
   move at all.
+
+### Wind from vertex attributes
+
+The tree generator of [nanolize](https://github.com/NVlabs/nanolize) moves trees with noise, so nothing loops (read). It
+was written for Blender renders. In a game, sample a repeating noise texture (idea).
+
+Stored per vertex: the branch base; a lever `L` in metres, (distance out along the branch)² / branch length; one phase per
+branch; a flutter `f`, 0 on wood and 1 at a leaf tip.
+
+```
+sway   = w * (r^2 * H * 0.012)                          trunk lean
+bob    = n3(0.9*t) * L * 0.06                           vertical part x 1.6
+leaf   = f * (n3(2.2*t) * 0.12 + n3(6*t) * 0.03)        metres
+gain   = max(1 + (n1(0.04 * (p - w*s*t)) - 0.5) * 3.2 * G, 0.15)
+offset = gain * (sway + bob + leaf)
+w = unit wind direction; r = vertex height / tree height H (m); t = time, s; p = position, m; s = gust speed, m/s
+G = gust strength (we assume 0 to 1); n1 = noise 0 to 1; n3 = noise vector around zero
+```
+
+- Our reading: `gain` multiplies the whole offset and the phase shifts the noise lookup. We assume `n3` runs from -1 to 1.
+- Gusts are about 25 m wide. 0.9, 2.2 and 6 are not hertz. Tilt each copy of a tree about its foot.
+- **Check in a clip, not a still:** the gust front crosses the stand downwind, trunk feet do not move, neighbours are not in
+  step.
+- **Bounds:** build them from the same terms as the motion, at the largest wind, or shadows of moving blades are clipped.
+  Add every new motion term to both (read, Earth Online's grass).
 
 ## Cost
 
@@ -184,6 +274,7 @@ outline overlap at least 0.9 (idea, plan).
 | Crown goes dense and noisy | Coverage kept twice (mips and hashed test) | Do only one |
 | Grass like plastic ribbon | Blades too wide, one green | True width near, straw, clumps |
 | Trees on roofs or in water | Placement without masks | Mask with the vectors that draw roads, water, buildings |
+| Impostor shows the wrong side | Camera not taken into the object's space | Step 4 of the impostor build |
 
 ## Engine notes
 
@@ -195,16 +286,20 @@ outline overlap at least 0.9 (idea, plan).
 
 ## Not done
 
-- No tree, lawn or wind was built or timed by us.
+- No tree, lawn, impostor or wind was built or timed by us.
 - The research behind the plan's targets and leaf optics was not opened.
 - The source project's own visual verdict is "reject", so its plan is a diagnosis and a proposal, not a proven recipe.
 
 ## Sources
 
-| Source | Commit | Licence, read 2026-12-30 |
+| Source | Commit | Licence, read 2026-12-30 and 31 |
 |---|---|---|
 | [Earth Online](https://github.com/duolahypercho/earthonline): `Docs/VEGETATION-PLAN.md`, `native/eo-render/src/impostor_bake.rs`, `tree_impostors.wgsl`, `tree_impostors_common.wgsl`, `native/README.md` | `0293a06` | Apache-2.0 for its own code. Its foliage assembly in `rigid_vegetation/assembly/` is adapted from Unreal and is under the Unreal EULA. Map data and assets have other terms |
 | [Godot docs](https://github.com/godotengine/godot-docs): making trees, standard material, visibility ranges | `c8f2332` | see its `LICENSE.txt` |
 | [three.js](https://github.com/mrdoob/three.js): `src/objects/LOD.js` | `88a99ef` | MIT |
+| Earth Online again (lawn, cards), and nanolize (wind, scatter; read in small part) | `cef5689`, `7971439` | as above; Apache-2.0 |
+| The two impostor libraries, by agargaro and wojtekpil | `ca0046a`, `706e9a5` | MIT |
 
 This is not legal advice.
+
+[Sources, one by one](../sources/README.md).
