@@ -1,0 +1,240 @@
+{
+ "source": "agargaro/octahedral-impostor",
+ "commit": "ca0046a49fef8f8c75745a6e49e52752ef3cf8e3",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "Version 0.0.1: readable bake and draw, but no parallax and a transform bug",
+ "read": {
+  "text_kb": 84,
+  "read_kb": 79,
+  "files": 39,
+  "opened": 34,
+  "whole": 34
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "sphere",
+    "label": "Bounding sphere",
+    "does": "size and centre of the target",
+    "file": "src/utils/computeObjectBoundingSphere.ts"
+   },
+   {
+    "id": "grid-dir",
+    "label": "Grid to direction",
+    "does": "hemi-octahedral view directions",
+    "file": "src/utils/octahedronUtils.ts"
+   },
+   {
+    "id": "bake",
+    "label": "Atlas bake",
+    "does": "ortho views into two targets",
+    "file": "src/utils/createTextureAtlas.ts"
+   },
+   {
+    "id": "atlas-shader",
+    "label": "Bake shader",
+    "does": "unlit albedo, normal, depth",
+    "file": "src/shaders/atlas_texture/octahedral_atlas_fragment.glsl"
+   },
+   {
+    "id": "material",
+    "label": "Material patcher",
+    "does": "injects chunks into any three material",
+    "file": "src/core/octahedralImpostorMaterial.ts"
+   },
+   {
+    "id": "vertex",
+    "label": "Draw vertex",
+    "does": "view pick, weights, plane UVs",
+    "file": "src/shaders/impostor/octahedral_impostor_shader_vertex.glsl"
+   },
+   {
+    "id": "fragment",
+    "label": "Draw fragment",
+    "does": "three taps, alpha test, unpremultiply",
+    "file": "src/shaders/impostor/octahedral_impostor_shader_map_fragment.glsl"
+   },
+   {
+    "id": "normal",
+    "label": "Normal blend",
+    "does": "weighted normals into lighting",
+    "file": "src/shaders/impostor/octahedral_impostor_shader_params_fragment.glsl"
+   }
+  ],
+  "edges": [
+   {
+    "from": "sphere",
+    "to": "bake",
+    "rel": "configures",
+    "why": "ortho size"
+   },
+   {
+    "from": "grid-dir",
+    "to": "bake",
+    "rel": "feeds",
+    "why": "camera positions"
+   },
+   {
+    "from": "atlas-shader",
+    "to": "bake",
+    "rel": "draws",
+    "why": "override materials"
+   },
+   {
+    "from": "bake",
+    "to": "material",
+    "rel": "feeds",
+    "why": "two textures"
+   },
+   {
+    "from": "material",
+    "to": "vertex",
+    "rel": "configures",
+    "why": "chunks and uniforms"
+   },
+   {
+    "from": "vertex",
+    "to": "fragment",
+    "rel": "feeds",
+    "why": "UVs and weights"
+   },
+   {
+    "from": "fragment",
+    "to": "normal",
+    "rel": "calls",
+    "why": "same UVs"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Impostor view picked in the wrong space when the mesh itself is moved",
+   "kind": "trap",
+   "text": "The vertex shader gets the camera in local space with inverse(impostorTransform * modelMatrix), but draws with model * impostorTransform. The two agree only when modelMatrix is identity. Moving, turning or scaling the impostor mesh gives the wrong view. Use inverse(modelMatrix * instanceMatrix * impostorTransform).",
+   "why": "Views jump or do not match after placing the impostor in the world.",
+   "how_to_check": "Place the impostor 50 m from the origin, orbit it and compare with the real mesh.",
+   "engines": "Three.js, agargaro/octahedral-impostor at ca0046a",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_vertex.glsl",
+   "line": 9,
+   "value": 4
+  },
+  {
+   "title": "Three views with barycentric weights on the grid",
+   "kind": "technique",
+   "text": "Map the view direction to a point on an N x N grid. In the cell with fraction (x,y) use the corner, (1,0) if x>y else (0,1), and (1,1). Weights are min(1-x,1-y), |x-y| and min(x,y); they sum to 1. Each view's UV comes from intersecting the camera ray with that view's own plane, per vertex.",
+   "why": "Smooth view changes with 3 samples instead of 4.",
+   "how_to_check": "Sweep the camera and check no popping at cell borders.",
+   "engines": "Any engine",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_params_vertex.glsl",
+   "line": 75,
+   "value": 3
+  },
+  {
+   "title": "Hemi-octahedral maths",
+   "kind": "number",
+   "text": "Encode: p = d / (|x|+|y|+|z|), uv = ((1+p.x+p.z)/2, (1+p.z-p.x)/2). Decode grid g = index/(N-1): x = g.x-g.y, z = g.x+g.y-1, y = 1-|x|-|z|, then normalise. Views sit on the grid corners, so the outer row looks from the horizon. This code does not clamp y, so from below it shows mirrored top views.",
+   "why": "The base mapping for any octahedral impostor.",
+   "how_to_check": "Round trip random directions with y>0: error near zero.",
+   "engines": "Any engine",
+   "file": "src/utils/octahedronUtils.ts",
+   "line": 8,
+   "value": 3
+  },
+  {
+   "title": "Top view rotated 90 degrees when the grid count is odd",
+   "kind": "trap",
+   "text": "With odd N one view looks straight down. Three.js lookAt then gives a camera right of +X, but the shader switches its up vector to (-1,0,0) and gets a right of -Z. The cell is drawn turned by 90 degrees (computed from the code, not run). Even N never hits the pole. Use one shared basis function for bake and draw.",
+   "why": "Canopy seen from above does not match the mesh.",
+   "how_to_check": "Bake a tree with a mark on the +X side at N=13 and look from straight above.",
+   "engines": "Three.js; rule holds in any engine",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_params_vertex.glsl",
+   "line": 57,
+   "value": 3
+  },
+  {
+   "title": "Bake on a transparent black clear, divide by alpha at draw",
+   "kind": "technique",
+   "text": "Cells are cleared to RGBA 0 and texels under alpha 0.2 are discarded in the bake. Filtering and mipmaps then act like premultiplied colour, so the draw shader divides the blended RGB by blended alpha. Cut-out test uses alphaClamp (default 0.4). This is exact only when baked alpha is 0 or 1.",
+   "why": "Dark fringes around impostor leaves.",
+   "how_to_check": "View a white object on a bright sky: no dark rim.",
+   "engines": "Any engine",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_map_fragment.glsl",
+   "line": 54,
+   "value": 3
+  },
+  {
+   "title": "Early discard on a dominant view",
+   "kind": "technique",
+   "text": "If one view weight is at least 1-alphaClamp and that view's alpha is under alphaClamp, discard before fetching the other two. It is a shortcut, not exact: the other views could still have lifted the blend over the threshold.",
+   "why": "Fewer fetches in empty card area.",
+   "how_to_check": "Compare coverage with the branch off.",
+   "engines": "Any engine",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_map_fragment.glsl",
+   "line": 20,
+   "value": 2
+  },
+  {
+   "title": "Atlas cells have no padding and no half-texel clamp",
+   "kind": "trap",
+   "text": "Cell UV is clamped to 0..1, so bilinear taps and mips at a cell edge read the next view. The atlas is filled edge to edge with the object's bounding sphere and has full mipmaps. Clamp half a texel inside, or leave a margin.",
+   "why": "Lines or ghost leaves at card edges at distance.",
+   "how_to_check": "Colour each cell differently and look for bleed at 200 m.",
+   "engines": "Any engine",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_params_fragment.glsl",
+   "line": 59,
+   "value": 3
+  },
+  {
+   "title": "No parallax and no real depth in this version",
+   "kind": "trap",
+   "text": "Depth is baked into the normal alpha, but the parallax call is commented out and nothing writes fragment depth. The card shows ghosting between views and cuts into ground as a flat plane. The full octahedral draw path is also not written; only hemi works.",
+   "why": "Know what is missing before adopting it.",
+   "how_to_check": "Orbit slowly and watch for doubled branches.",
+   "engines": "Three.js",
+   "file": "src/shaders/impostor/octahedral_impostor_shader_map_fragment.glsl",
+   "line": 4,
+   "value": 3
+  },
+  {
+   "title": "Forest settings used by the demo",
+   "kind": "number",
+   "text": "200,000 trees: full mesh under 10 units, simplified mesh (error 0.05) from 10, impostor from 50. Atlas 4096 with 24x24 views (about 170 px a view), alphaClamp 0.5. Shadows use a 3x10x3 box, not the impostor. No frame time is given.",
+   "why": "A concrete start point for instanced forests.",
+   "how_to_check": "Measure frame time and compare silhouettes at the switch.",
+   "engines": "Three.js with InstancedMesh2",
+   "file": "examples/showcase/world.ts",
+   "line": 117,
+   "value": 3
+  },
+  {
+   "title": "Baker stores unlit albedo plus view-space normals",
+   "kind": "technique",
+   "text": "The bake swaps every material for a shader that writes albedo (no lights) to target 0 and the normal of the bake camera plus depth to target 1, in one pass per view. At draw the blended normal is used directly as the view normal, so lighting follows the sun. The error is up to the angle between the camera and the baked view.",
+   "why": "Impostors that react to a moving sun.",
+   "how_to_check": "Turn the light and compare mesh and impostor shading.",
+   "engines": "Three.js (WebGL2 two targets)",
+   "file": "src/shaders/atlas_texture/octahedral_atlas_fragment.glsl",
+   "line": 56,
+   "value": 3
+  },
+  {
+   "title": "cameraFactor other than 1 breaks the bake",
+   "kind": "trap",
+   "text": "cameraFactor scales both the camera zoom and the distance, while the far plane stays at two radii. Above 1 the object is cropped by zoom and pushed towards the far plane. Keep it at 1, or set margin through the ortho size only.",
+   "why": "Cropped atlas cells.",
+   "how_to_check": "Bake with 1.5 and inspect the atlas.",
+   "engines": "Three.js",
+   "file": "src/utils/createTextureAtlas.ts",
+   "line": 273,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": ".github and media",
+   "why": "no code"
+  }
+ ]
+}

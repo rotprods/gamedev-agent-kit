@@ -1,0 +1,563 @@
+{
+ "source": "duolahypercho/earthonline",
+ "part": "water and surf",
+ "commit": "cef5689ffbb83d37b1561b716a37f2ee19c49432",
+ "licence": "Apache-2.0 for own code (renderer licence map); some renderer parts under the Unreal Engine EULA; water ports from tidewater are MIT; map data ODbL",
+ "verdict": "learn",
+ "why": "The surf, wet sand, bathymetry and underwater methods are worth re-writing; the code is tied to one city and full of switches.",
+ "read": {
+  "text_kb": 127063,
+  "read_kb": 344,
+  "files": 8322,
+  "opened": 32,
+  "whole": 16
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "survey",
+    "label": "Survey bathymetry and elevation",
+    "does": "depth and ground height from public data",
+    "file": "native/eo-water/src/bathymetry.rs"
+   },
+   {
+    "id": "shore-field",
+    "label": "Shore field",
+    "does": "signed distance to shore and beach weight",
+    "file": "native/eo-water/src/field.rs"
+   },
+   {
+    "id": "beach-slopes",
+    "label": "Beach slopes",
+    "does": "foreshore slope per beach from transects",
+    "file": "native/eo-water/src/beaches.rs"
+   },
+   {
+    "id": "bathy-cook",
+    "label": "Swell cook",
+    "does": "arrival time and refraction coefficient texture",
+    "file": "native/eo-water/src/bathymetry.rs"
+   },
+   {
+    "id": "exposure",
+    "label": "Exposure field",
+    "does": "swell share, wind ratio and fetch per 100 m",
+    "file": "native/eo-water/src/exposure.rs"
+   },
+   {
+    "id": "sea-state",
+    "label": "Sea state plan",
+    "does": "spectrum systems and foam thresholds from weather",
+    "file": "native/eo-water/src/waves.rs"
+   },
+   {
+    "id": "fft",
+    "label": "FFT cascades",
+    "does": "displacement, slopes and foam on GPU",
+    "file": "native/eo-render/src/water_fft.wgsl"
+   },
+   {
+    "id": "surf",
+    "label": "Analytic surf",
+    "does": "breaking profile and foam by shore distance",
+    "file": "native/eo-render/src/water_surf.wgsl"
+   },
+   {
+    "id": "swe",
+    "label": "Shallow water window",
+    "does": "run-up, wet memory near the camera",
+    "file": "native/eo-render/src/liquid_sim.wgsl"
+   },
+   {
+    "id": "optics",
+    "label": "Water optics",
+    "does": "absorption and scattering to colour and loss",
+    "file": "native/eo-water/src/profiles.rs"
+   },
+   {
+    "id": "water-pass",
+    "label": "Water pass",
+    "does": "surface displacement and shading",
+    "file": "native/eo-render/src/water.wgsl"
+   },
+   {
+    "id": "spray",
+    "label": "Spray",
+    "does": "stateless puffs on fresh foam",
+    "file": "native/eo-render/src/water_spray.wgsl"
+   },
+   {
+    "id": "sand",
+    "label": "Shore ground",
+    "does": "wet, film and damp bands on sand",
+    "file": "native/eo-render/src/shore_surface.wgsl"
+   },
+   {
+    "id": "underwater",
+    "label": "Underwater pass",
+    "does": "volume, window, shafts, motes, exposure",
+    "file": "native/eo-render/src/underwater.wgsl"
+   },
+   {
+    "id": "float",
+    "label": "Surf push",
+    "does": "CPU twin of the surf for swimmers",
+    "file": "native/eo-water/src/beach_surf.rs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "survey",
+    "to": "beach-slopes",
+    "rel": "feeds",
+    "why": "heights for transects"
+   },
+   {
+    "from": "survey",
+    "to": "bathy-cook",
+    "rel": "feeds",
+    "why": "depth grid"
+   },
+   {
+    "from": "shore-field",
+    "to": "beach-slopes",
+    "rel": "feeds",
+    "why": "transect direction"
+   },
+   {
+    "from": "shore-field",
+    "to": "exposure",
+    "rel": "feeds",
+    "why": "land for rays"
+   },
+   {
+    "from": "sea-state",
+    "to": "fft",
+    "rel": "configures",
+    "why": "spectrum and thresholds"
+   },
+   {
+    "from": "exposure",
+    "to": "water-pass",
+    "rel": "feeds",
+    "why": "local wave gain"
+   },
+   {
+    "from": "fft",
+    "to": "water-pass",
+    "rel": "feeds",
+    "why": "waves and foam"
+   },
+   {
+    "from": "shore-field",
+    "to": "surf",
+    "rel": "feeds",
+    "why": "offshore distance"
+   },
+   {
+    "from": "beach-slopes",
+    "to": "surf",
+    "rel": "configures",
+    "why": "compresses distance"
+   },
+   {
+    "from": "bathy-cook",
+    "to": "surf",
+    "rel": "feeds",
+    "why": "depth, crests, energy"
+   },
+   {
+    "from": "surf",
+    "to": "water-pass",
+    "rel": "feeds",
+    "why": "height and foam"
+   },
+   {
+    "from": "swe",
+    "to": "water-pass",
+    "rel": "feeds",
+    "why": "height and film near camera"
+   },
+   {
+    "from": "swe",
+    "to": "sand",
+    "rel": "feeds",
+    "why": "wet memory"
+   },
+   {
+    "from": "fft",
+    "to": "spray",
+    "rel": "feeds",
+    "why": "fresh foam"
+   },
+   {
+    "from": "optics",
+    "to": "water-pass",
+    "rel": "feeds",
+    "why": "colour and loss"
+   },
+   {
+    "from": "optics",
+    "to": "underwater",
+    "rel": "feeds",
+    "why": "colour and loss"
+   },
+   {
+    "from": "fft",
+    "to": "underwater",
+    "rel": "feeds",
+    "why": "curvature for caustics"
+   },
+   {
+    "from": "surf",
+    "to": "float",
+    "rel": "checks",
+    "why": "same constants as the shader"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Analytic breaking surf from a closed-form arrival time",
+   "kind": "technique",
+   "text": "Surf needs no simulation. Model the beach as depth = 0.12 + s/55 (s metres offshore, capped at 12 m). Shallow-water travel time then has a closed form: t(s) = 2(sqrt(s*k+0.12) - sqrt(0.12)) / (k*sqrt(g)), k = 1/55, plus flat-bottom time past the cap. Phase = t(s)/T + time/T + along-shore wobble (T = 11 s); the integer part is the wave number m, the fraction u in -0.5..0.5 is the position in that wave.",
+   "why": "Waves slow, bunch up and arrive on the sand, with no state, so CPU and GPU agree and any time can be rendered.",
+   "how_to_check": "Plot crests at one instant: spacing shrinks toward shore. Scrub time backwards and forwards: same frame each time.",
+   "engines": "any shader engine",
+   "file": "native/eo-render/src/water_surf.wgsl",
+   "line": 183,
+   "value": 5
+  },
+  {
+   "title": "Closed-form breaking depth, shoaling and bore",
+   "kind": "technique",
+   "text": "For amplitude a: breaking depth Db = (3.556*a/0.78)^0.8, breaking state b = (Db-d)/(0.13*Db), shoaled amplitude a*(10/clamp(d,0.35,10))^0.25 (Green's law from 10 m). Turn into a bore with smoothstep(0.85,1.35,b); bore height min(0.6*H, 0.75*d). The constant 3.556 is what solves 2a(10/d)^0.25 = 0.78d.",
+   "why": "Each wave breaks where the depth says, so bigger waves break farther out.",
+   "how_to_check": "Raise the amplitude: the break line must move seaward as a^0.8.",
+   "engines": "any",
+   "file": "native/eo-render/src/water_surf.wgsl",
+   "line": 74,
+   "value": 5
+  },
+  {
+   "title": "One wave cross-section from swell to bore",
+   "kind": "technique",
+   "text": "Before breaking: y = 2a(c^p - mean)*peak, c = (cos(2*pi*phi)+1)/2, phi = u - skew*(1-cos 2 pi u)/(2 pi), skew 0..0.55, p from 1 to 3 as it shoals, mean = 1/sqrt((p+0.25)*pi) so the mean level stays put. After breaking: the front is a face over the last 9% of the period, the back falls as exp(-7u).",
+   "why": "A sine wave never looks like surf; this gives sharp crest, lean, steep face and long back.",
+   "how_to_check": "Draw a side section at d = 6, 3 and 1 m.",
+   "engines": "any",
+   "file": "native/eo-render/src/water_surf.wgsl",
+   "line": 122,
+   "value": 4
+  },
+  {
+   "title": "Make no two waves or crest metres equal",
+   "kind": "technique",
+   "text": "Wave height is multiplied by a set envelope abs(sin(m*pi/7))*0.6+0.55, a per-wave hash of +-10%, along-shore sines that shift with m, and a sandbar with rip channels that cuts height 20%. Crest timing gets lobes 15-90 m long (0.02-0.045 period) different per wave. Amplitude is blended with the neighbour wave for |u| > 0.25 so no seam shows.",
+   "why": "Removes the ruled parallel bands of procedural surf.",
+   "how_to_check": "Top view: no two crests parallel for long; sets arrive about every 7 waves; no line where m changes.",
+   "engines": "any",
+   "file": "native/eo-render/src/water_surf.wgsl",
+   "line": 47,
+   "value": 4
+  },
+  {
+   "title": "Trap: foam age reset draws a hard line along the crest",
+   "kind": "trap",
+   "text": "If foam age is fract(phase)*period it drops to zero at phase 0, also in gaps where there is no new roller, and a hard line appears along the whole crest. Blend from the previous wave's age to the new one over u in -0.09..0 (the face).",
+   "why": "Visible seam in any phase-driven foam.",
+   "how_to_check": "Look straight down at a gap between breaking sections when a crest passes.",
+   "engines": "any",
+   "file": "native/eo-render/src/water_surf.wgsl",
+   "line": 160,
+   "value": 3
+  },
+  {
+   "title": "Swash is a water level, not a height over the ground",
+   "kind": "technique",
+   "text": "Near the waterline set water height = max(sea height, runup), runup = a*(0.9*cusp*smoothstep(0,0.2,u)*(1-smoothstep(0.2,0.98,u))^1.4 - 0.08), a capped at 0.7 m, cusps along shore. Fast rise, slow drain; the small negative offset uncovers sand between waves. Since it is a level, it meets whatever ground is drawn.",
+   "why": "Gives a moving, scalloped waterline without fitting a mesh to the beach.",
+   "how_to_check": "From above the edge must advance in 20% of the period and retreat in the rest.",
+   "engines": "any",
+   "file": "native/eo-render/src/water.wgsl",
+   "line": 1019,
+   "value": 4
+  },
+  {
+   "title": "Trap: coarse beach vertices make the swash a sawtooth",
+   "kind": "trap",
+   "text": "Water grid cells over about 2 m cannot carry 30-60 m swash cusps; dark right-angled water triangles poke through the sand. Fade the inland swash lift to a flat 5 cm as vertex spacing goes from 1.8 to 9 m. In the same way the surf displacement is faded out between 1 and 2.5 m spacing and becomes shading and foam only.",
+   "why": "Saw teeth on the shore from high cameras.",
+   "how_to_check": "Fly to 100 m over the beach and look at the waterline.",
+   "engines": "any grid or clipmap water",
+   "file": "native/eo-render/src/water.wgsl",
+   "line": 1507,
+   "value": 3
+  },
+  {
+   "title": "Wet sand look: numbers",
+   "kind": "number",
+   "text": "Wet albedo = dry x (0.47, 0.48, 0.50), saturation x1.18 about its luminance, mixed at 0.9; roughness 0.46 to 0.22-0.24. A standing film on the freshly covered band: normal blended 0.5-0.86 toward vertical, roughness 0.03-0.11, albedo a further 0.9. Damp fades between 0.65 and 0.3 m above sea level, film between 0.42 and 0.12 m, patchy with noise. Keep the damp fringe apart from the mirror film.",
+   "why": "Darker alone reads as a grey slab; a mirror band everywhere reads as plastic.",
+   "how_to_check": "Low sun: a thin band near the water reflects the sky; above it sand is dark but matt.",
+   "engines": "any PBR",
+   "file": "native/eo-render/src/shore_surface.wgsl",
+   "line": 191,
+   "value": 4
+  },
+  {
+   "title": "Trap: a wet band keyed to terrain triangle height is a sawtooth",
+   "kind": "trap",
+   "text": "On a near-flat foreshore the height contours follow the terrain grid diagonals, so a band edge keyed to vertex height is a saw. Build the foreshore height analytically: max(shore_distance,0)*beach_slope plus 0.12 m and 0.07 m noise, and key the bands to that. Key them to sea level, not to a scaled terrain height.",
+   "why": "Jagged wet-sand edge on coarse DEMs.",
+   "how_to_check": "Aerial view of a flat beach; the edge must wander, not zigzag.",
+   "engines": "any",
+   "file": "native/eo-render/src/shore_surface.wgsl",
+   "line": 282,
+   "value": 4
+  },
+  {
+   "title": "Wet memory: wetness, film, foam and strand line decay separately",
+   "kind": "technique",
+   "text": "Per cell keep four values. Wetness: full when covered, decays with tau 15-24 s (hashed per patch). Mirror film: tau 6.5 s flat to 3.2 s steep. Foam: advected back along velocity plus 2.5% of wind, tau 2.8 s dry to 6.2 s wet. Strand line: added only while water retreats, tau 7.5 s, washed off by the next advance.",
+   "why": "The sand remembers the last wave; the shine leaves before the darkness.",
+   "how_to_check": "Freeze the waves: the shine must vanish within seconds, the dark patch in tens of seconds.",
+   "engines": "any GPU compute or render texture",
+   "file": "native/eo-render/src/liquid_sim.wgsl",
+   "line": 621,
+   "value": 4
+  },
+  {
+   "title": "Small shallow-water window that runs up a real beach",
+   "kind": "technique",
+   "text": "A 256x256 grid of 0.75 m cells follows the camera: MUSCL minmod, Audusse hydrostatic reconstruction with a Rusanov flux (a lake at rest stays at rest), depth under 0.05 mm set dry, u = q*h/(h*h+0.0005), implicit Manning drag 1+dt*(cf*|u|/h^1.333 + 0.12), speed capped at 4.5 m/s, 1-4 mm/s infiltration on receding thin sheets.",
+   "why": "Real run-up, backwash and flow round rocks near the player; the far sea stays analytic or FFT.",
+   "how_to_check": "Stop the forcing: still water must stay flat with no currents along the shore.",
+   "engines": "WebGPU, Unity compute, Unreal Niagara grid",
+   "file": "native/eo-render/src/liquid_sim.wgsl",
+   "line": 497,
+   "value": 4
+  },
+  {
+   "title": "Stable substeps for that solver",
+   "kind": "number",
+   "text": "c_max = sqrt(9.81*max_depth) + 4.5, max depth clamped 2-16 m; dt_cfl = 0.42*dx/(2*c_max); substeps = ceil(frame_dt/dt_cfl), rounded to even (ping-pong textures), clamped 2-8. Frame dt is clamped to 1/240..1/30. The window is re-initialised if the camera jumps 64 cells; otherwise only new strips of bed are uploaded.",
+   "why": "Explicit solvers blow up over deep water or on a slow frame.",
+   "how_to_check": "Run at 30 fps over the deepest cell: no NaN, no checkerboard.",
+   "engines": "any",
+   "file": "native/eo-render/src/liquid.rs",
+   "line": 919,
+   "value": 3
+  },
+  {
+   "title": "Feed the simulated window by relaxing to the analytic wave",
+   "kind": "technique",
+   "text": "Offshore and in a 10-cell border, move h and u toward a sum of three oblique wave trains by relax = clamp(dt*4.2*weight, 0, 0.85). A hard boundary value is not used. The same function initialises new cells entering the window.",
+   "why": "Waves enter the window without reflections and without a visible square.",
+   "how_to_check": "Walk along the beach: no edge or pop where the window moves.",
+   "engines": "any",
+   "file": "native/eo-render/src/liquid_sim.wgsl",
+   "line": 523,
+   "value": 3
+  },
+  {
+   "title": "Swell over measured bathymetry, cooked once into crests and energy",
+   "kind": "technique",
+   "text": "On a 6 m grid: wave speed from linear dispersion at the swell period (Fenton-McKee wavelength), arrival time by fast marching on |grad T| = 1/c, then energy flux E*cg carried down grad T in arrival order; refraction coefficient = sqrt(flux ratio), capped at 3. Shoals over 4 m deep cap the flux at Hs = 0.78h. Average 5 directions with Gaussian weights, blur 24 m for diffraction. Store depth, Kr, T/period and distance to land in one RGBA16F.",
+   "why": "Crests bend round headlands and bars and sheltered coves calm down, at runtime cost of one texture read.",
+   "how_to_check": "Draw iso-lines of T over the bathymetry: they turn parallel to the shore.",
+   "engines": "offline tool for any engine",
+   "file": "native/eo-water/src/bathymetry.rs",
+   "line": 213,
+   "value": 5
+  },
+  {
+   "title": "Trap: rays over raw survey bathymetry focus into stripes",
+   "kind": "trap",
+   "text": "A fine survey holds sand waves 30-220 m long; ray methods assume depth changes slowly over a wavelength, so energy gathers into bands. Smooth the bed by sigma 50 m for the rays only, never below half the true depth, and average several directions.",
+   "why": "False bright and dead stripes of surf.",
+   "how_to_check": "Plot Kr: no thin streaks along the travel direction.",
+   "engines": "wave ray tools",
+   "file": "native/eo-water/src/bathymetry.rs",
+   "line": 416,
+   "value": 3
+  },
+  {
+   "title": "Carry water values onto land before filtering",
+   "kind": "trap",
+   "text": "A texture of arrival time or energy read bilinearly at the waterline blends with empty land cells and steps to zero. Grow known values into unknown cells, up to 24 passes of 4-neighbour means, before upload.",
+   "why": "Wrong phase and height exactly at the shore.",
+   "how_to_check": "Sample along a transect across the waterline: values continuous.",
+   "engines": "any data texture",
+   "file": "native/eo-water/src/bathymetry.rs",
+   "line": 503,
+   "value": 3
+  },
+  {
+   "title": "Break table along a shore-normal profile",
+   "kind": "technique",
+   "text": "Per metre from offshore to sand and per 16 input heights: shoal by flux conservation H = sqrt(F/cg); break at H >= 0.78h; after that F -= 0.1/h*(F - F_stable)*dx with stable H = 0.5h (Dally); stop breaking when H < 0.35h past 20 m, so it can break again on the inner bar. Spilling or plunging from slope/sqrt(H/L0). Note: in this repo the strip mesh that uses it is off by default.",
+   "why": "Outer-bar break, reform in the trough, second break at the shore.",
+   "how_to_check": "Unit test: H never exceeds 0.78h; a 2 m wave breaks by the inner bar.",
+   "engines": "any",
+   "file": "native/eo-water/src/surf_strip.rs",
+   "line": 367,
+   "value": 4
+  },
+  {
+   "title": "Measure each beach's own slope from the elevation data",
+   "kind": "process",
+   "text": "At every waterline cell of a beach polygon, run a transect along the shore-distance gradient, fit a least-squares line to samples between mean lower low and mean higher high water, take the median per beach, and accept only 1:100 to 1:4 (else the transect hit a seawall). The author reports 1:10 (Crissy), 1:17-19 (Baker), 1:42-46 (Ocean Beach) against one assumed 1:55; an 8 m grid reads steep faces too gentle.",
+   "why": "Surf zone width and wet band follow the real beach.",
+   "how_to_check": "A synthetic 1:12 profile must come back as 1:12.",
+   "engines": "offline tool",
+   "file": "native/eo-water/src/beaches.rs",
+   "line": 145,
+   "value": 3
+  },
+  {
+   "title": "Push of a broken wave on a swimmer or prop",
+   "kind": "technique",
+   "text": "Water speed behind a bore of height H into depth d: c = sqrt(g(d+H)(2d+H)/(2d)), u = c*H/(d+H). Pulse it: rise over the last 4% of the period before the crest, decay exp(-t/1.5 s) after. No seaward push at the surface (undertow runs near the bed). Recompute breaking on the real depth under the body, not the model beach.",
+   "why": "Floating things move with the surf that is drawn.",
+   "how_to_check": "A float in the surf zone steps shoreward with each bore only.",
+   "engines": "any physics",
+   "file": "native/eo-water/src/beach_surf.rs",
+   "line": 212,
+   "value": 4
+  },
+  {
+   "title": "Underwater camera meter",
+   "kind": "technique",
+   "text": "With the eye below water, take modelled radiance in the view centre and 0.35 (vertical cosine) above and below, log mean with weights 0.25/0.5/0.25; gain = clamp((0.12/pi / meter)^0.85, 1, 32), at most 5 stops; white balance = clamp(sqrt(level/light), 0.6, 2), so only half the cast is removed. Hold the air exposure fixed while submerged.",
+   "why": "5 m down reads dark and empty without it; full auto exposure turns everything grey noon.",
+   "how_to_check": "Dive 1, 5 and 15 m: blue-green stays, deep view stays darker.",
+   "engines": "any",
+   "file": "native/eo-render/src/underwater_meter.wgsl",
+   "line": 14,
+   "value": 5
+  },
+  {
+   "title": "Trap: a passing crest pumps the underwater exposure",
+   "kind": "trap",
+   "text": "If exposure uses depth under the instantaneous wave, every crest changes the whole frame. Blend from wave depth to still-water depth with smoothstep(0.08, 1.5, depth).",
+   "why": "Breathing brightness while the camera holds still.",
+   "how_to_check": "Hold the camera 3 m down under waves and record mean luminance.",
+   "engines": "any",
+   "file": "native/eo-render/src/underwater.wgsl",
+   "line": 110,
+   "value": 4
+  },
+  {
+   "title": "Water colour from absorption and backscatter, with formulas",
+   "kind": "technique",
+   "text": "u = bb/(a+bb); r = 0.0949u + 0.0794u^2; Rrs = 0.52r/(1-1.7r) (times downwelling irradiance = light leaving the water). Kd = 1.15a + 4.18(1 - 0.52e^(-10.8a))bb (Lee 2005). Beam loss is a+b, not a+b+bb. Seen bed = albedo * exp(-Kd*depth - (a+b)*path). Mix waters by mixing a, b, bb and then solving again.",
+   "why": "One input set gives deep colour, daylight loss and visibility; no guessed view attenuation.",
+   "how_to_check": "Ocean set must give blue>green>red, pond green highest, silty river red highest.",
+   "engines": "any",
+   "file": "native/eo-water/src/profiles.rs",
+   "line": 158,
+   "value": 5
+  },
+  {
+   "title": "Surf zone sand makes shore water opaque; thin water stays clear",
+   "kind": "number",
+   "text": "Inside the surf zone mix the water toward a = (0.42,0.34,0.55), b = 1.5, bb = 0.03 per metre, gone past 450 m, scaled by smoothstep(0.05,0.35,column) so under 5-35 cm the sand shows, reduced 75% on the rising face of a wave (clearer water drawn from outside), and a fifth as strong on sheltered beaches.",
+   "why": "Ocean surf is grey-green to tan, not tropical blue, and shallows must not look like brown glass.",
+   "how_to_check": "Compare face, foam trough and ankle-deep edge.",
+   "engines": "any",
+   "file": "native/eo-render/src/water.wgsl",
+   "line": 4099,
+   "value": 4
+  },
+  {
+   "title": "Caustics from wave curvature, without tile repeat",
+   "kind": "technique",
+   "text": "Enter point = receiver + sun_dir_xz*depth/sun_y. With H the surface Hessian there, brightness = clamp(1/max(|det(I + depth*(1-1/n)*H)|, 0.3), 0.45, 2.5). One 9.7 m ripple tile repeats visibly: add a second read turned 63 degrees (scaled by 0.707) plus the next coarser cascade. To blur with depth keep b^2/(b^2+spread^2) of each cascade's curvature, spread = slant depth*(0.00465 + 0.25*slope_rms).",
+   "why": "Caustics that match the waves above, keep mean light and fade correctly.",
+   "how_to_check": "A flat surface gives exactly 1; mean over a large patch stays near 1.",
+   "engines": "any",
+   "file": "native/eo-render/src/water.wgsl",
+   "line": 1891,
+   "value": 4
+  },
+  {
+   "title": "Antialias the rim of Snell's window",
+   "kind": "technique",
+   "text": "A pixel at the critical angle covers both sky and total reflection. Half-width = sqrt((1-c^2)*(cone^2 + 1.5*slope_variance)); integrate 1-Fresnel over the part facing air with two Gauss points (0.2113, 0.7887), use their weighted direction for the one sky lookup.",
+   "why": "Sparkle and hard jumps on the window edge under waves.",
+   "how_to_check": "Look up in choppy water and compare two consecutive frames.",
+   "engines": "any",
+   "file": "native/eo-render/src/underwater.wgsl",
+   "line": 356,
+   "value": 3
+  },
+  {
+   "title": "Foam amount from wind, as a Jacobian threshold",
+   "kind": "technique",
+   "text": "Target whitecap cover W = 3.84e-6*U^3.41 (already includes the trails). Split it over the breaking cascades by steepness, divide by each cascade's trail factor (4.5, 5.2, 3.7 at 3.3 s foam life), then threshold = 1 - sigma_J*0.95*upper_quantile(share), sigma_J = chop*amplitude*sqrt(mean square slope). Softness 0.12*sigma_J. Foam life 5 s calm, 11 s storm.",
+   "why": "Foam follows the wind without hand-tuned thresholds; counting the trails twice gave 2.5 times too much.",
+   "how_to_check": "Count pixels with foam over 0.3 at 6 and 15 m/s and compare with the formula.",
+   "engines": "FFT ocean in any engine",
+   "file": "native/eo-water/src/waves.rs",
+   "line": 506,
+   "value": 4
+  },
+  {
+   "title": "Trap: giving both spectrum draws the energy of k doubles the sea",
+   "kind": "trap",
+   "text": "Feeding h0(k) and conj(h0(-k)) with the spectrum of direction k makes half the waves run upwind: a standing sea with twice the variance asked for. Give only the travelling term the energy and set the other to zero.",
+   "why": "Wind waves that slosh in place and are too high.",
+   "how_to_check": "Measure height variance of the output against the spectrum integral; watch the pattern move downwind.",
+   "engines": "Tessendorf FFT anywhere",
+   "file": "native/eo-water/src/waves.rs",
+   "line": 26,
+   "value": 4
+  },
+  {
+   "title": "Spray with no state and no buffers",
+   "kind": "technique",
+   "text": "Each instanced quad is a slot: per lifetime (1.7 s +-25%) a hash picks a point in an 80 m disc ahead of the camera and keeps it only if wind > 9 m/s (full at 17) and foam there is fresh. It rises 0.25+1.6t(1-0.45t) m from the crest height, drifts 0.22*U downwind, grows 0.6 to 2.8 m, fades (1-t)^2.",
+   "why": "Spindrift on the breaking crests for the cost of a few quads.",
+   "how_to_check": "Calm weather draws none; puffs appear only on white crests.",
+   "engines": "any with vertex texture read",
+   "file": "native/eo-render/src/water_spray.wgsl",
+   "line": 72,
+   "value": 4
+  },
+  {
+   "title": "Suspended grains in two near-lens layers",
+   "kind": "technique",
+   "text": "Walk a world lattice along each view ray: fine motes 0.4-1.2 mm in 14 cm cells within 0.7 m, coarse 1.5-6 mm in 30 cm cells to min(4/c, 4 m). Anchor the lattice to the water and drift it with current and swell sway. Keep area when a mote is under a pixel. Bright against the dark below, dark against the bright surface. Densities (1.4 and 0.09 per litre) are the author's guess.",
+   "why": "Without near parallax, underwater has no scale or motion.",
+   "how_to_check": "Strafe with a still scene: specks stream past; no shimmer at distance.",
+   "engines": "any full-screen shader",
+   "file": "native/eo-render/src/underwater.wgsl",
+   "line": 471,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "most of native/eo-render/src/water.wgsl (surface shading, foam lace, reflections, rain) and water.rs",
+   "why": "budget; shading is long and partly covered by the kit"
+  },
+  {
+   "what": "eo-water optics.rs, dive.rs, shoreline.rs, field.rs, near_water.rs, sea.rs, climate.rs, current.rs, transport.rs, spectrum.rs, obstacles.rs",
+   "why": "budget; optics formulas read through profiles.rs"
+  },
+  {
+   "what": "surf.wgsl fragment shading, underwater.wgsl fragment main, inland and micro-ripple parts of liquid_sim.wgsl",
+   "why": "budget; strip is off by default, inland is not coast"
+  },
+  {
+   "what": "native/eo-render/src/ocean_life, seabed (only start of intertidal.rs), farshore",
+   "why": "packet says skim; fish, kelp and reef not opened"
+  },
+  {
+   "what": "all tests of rendering output",
+   "why": "nothing was run"
+  }
+ ]
+}

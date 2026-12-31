@@ -1,0 +1,470 @@
+{
+ "source": "gamedev-skills/awesome-gamedev-agent-skills",
+ "commit": "87a50afff22be42be0deb8f60c85fac1189794e4",
+ "licence": "Apache-2.0 (LICENSE and NOTICE)",
+ "verdict": "learn",
+ "why": "rewrite the checks and processes in our words; the hook and full pack are not needed",
+ "read": {
+  "text_kb": 2838,
+  "read_kb": 515,
+  "files": 331,
+  "opened": 71,
+  "whole": 56
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "router",
+    "label": "Router skill",
+    "does": "picks one skill from engine files and task",
+    "file": "router/SKILL.md"
+   },
+   {
+    "id": "hook",
+    "label": "Session-start hook",
+    "does": "echoes a line telling the agent to load the router",
+    "file": ".claude-plugin/marketplace.json"
+   },
+   {
+    "id": "skills",
+    "label": "83 SKILL.md folders",
+    "does": "instructions plus references and scripts",
+    "file": "skills"
+   },
+   {
+    "id": "checkers",
+    "label": "Read-only project checkers",
+    "does": "lint Unity, Godot, Defold, Steam, docs, build size",
+    "file": "skills/unity/unity-build-size/scripts/check_unity_build_size.py"
+   },
+   {
+    "id": "playtest",
+    "label": "Browser replay runner",
+    "does": "runs a JSON input plan, saves PNGs and report",
+    "file": "skills/web-engines/web-game-playtest/scripts/playtest.mjs"
+   },
+   {
+    "id": "journal",
+    "label": "Game-loop journal",
+    "does": "counts passes, keeps the best build's hash",
+    "file": "skills/workflows/game-loop/scripts/game_loop.py"
+   },
+   {
+    "id": "tuner",
+    "label": "Jump tuner",
+    "does": "derives physics and checks a recorded jump",
+    "file": "skills/genres/platformer/scripts/jump_tuner.py"
+   },
+   {
+    "id": "validate",
+    "label": "Skill validator",
+    "does": "frontmatter, links, hook and manifest rules",
+    "file": "scripts/validate-skills.py"
+   },
+   {
+    "id": "triggers",
+    "label": "Trigger eval runner",
+    "does": "scores descriptions with an external judge",
+    "file": "scripts/run-trigger-evals.py"
+   },
+   {
+    "id": "tests",
+    "label": "Unit, engine and browser tests",
+    "does": "run published examples and scripts",
+    "file": "tests"
+   },
+   {
+    "id": "ci",
+    "label": "CI workflow",
+    "does": "offline checks on three systems and engines",
+    "file": ".github/workflows/ci.yml"
+   }
+  ],
+  "edges": [
+   {
+    "from": "hook",
+    "to": "router",
+    "rel": "configures",
+    "why": "loads it first"
+   },
+   {
+    "from": "router",
+    "to": "skills",
+    "rel": "calls",
+    "why": "routes to one"
+   },
+   {
+    "from": "skills",
+    "to": "checkers",
+    "rel": "calls",
+    "why": "agent runs after edits"
+   },
+   {
+    "from": "skills",
+    "to": "playtest",
+    "rel": "calls",
+    "why": "verify web play"
+   },
+   {
+    "from": "playtest",
+    "to": "journal",
+    "rel": "feeds",
+    "why": "report.json imported as evidence"
+   },
+   {
+    "from": "skills",
+    "to": "journal",
+    "rel": "calls",
+    "why": "long runs"
+   },
+   {
+    "from": "skills",
+    "to": "tuner",
+    "rel": "calls",
+    "why": "platformer feel"
+   },
+   {
+    "from": "validate",
+    "to": "skills",
+    "rel": "checks",
+    "why": "format and links"
+   },
+   {
+    "from": "triggers",
+    "to": "skills",
+    "rel": "checks",
+    "why": "descriptions"
+   },
+   {
+    "from": "tests",
+    "to": "checkers",
+    "rel": "checks",
+    "why": "fixtures"
+   },
+   {
+    "from": "tests",
+    "to": "skills",
+    "rel": "checks",
+    "why": "code blocks executed"
+   },
+   {
+    "from": "ci",
+    "to": "validate",
+    "rel": "calls",
+    "why": "strict"
+   },
+   {
+    "from": "ci",
+    "to": "triggers",
+    "rel": "calls",
+    "why": "--check only"
+   },
+   {
+    "from": "ci",
+    "to": "tests",
+    "rel": "calls",
+    "why": "OS matrix"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "glTFast ships images embedded in a GLB uncompressed",
+   "kind": "trap",
+   "text": "In Unity, glTFast 6.20 decodes images stored inside a .glb (or as data: URIs) with Texture2D.LoadImage: PNG becomes RGBA32 and JPEG RGB24, with mipmaps and no importer setting to compress. A 2048 px JPEG costs 16 MB and a PNG 21.3 MB in the build; three 8K maps are near 1 GB. Fix A shrinks them with gltf-transform resize; fix B writes .gltf plus separate images so the Texture Importer compresses them (author measured RGB24 embedded against DXT1 external on a 512 px JPEG).",
+   "why": "AI mesh tools and Blender export GLB with large embedded maps, and the build grows with no warning.",
+   "how_to_check": "Read the Build Report: the .glb entries at the top. After fix B the same texture shows a block format.",
+   "engines": "Unity with com.unity.cloud.gltfast; version dependent",
+   "file": "skills/unity/unity-build-size/references/gltf-textures.md",
+   "line": 27,
+   "value": 5
+  },
+  {
+   "title": "A playtest plan must check and capture after its last input",
+   "kind": "check",
+   "text": "The replay runner reads a JSON plan and rejects it unless an assertion on state or text and then a screenshot come after the final press, click, drag, hold or reload. Every new input clears both flags, so an early passing check cannot vouch for a later action. Held keys must be released, output folders must be new, plans are data and are never evaluated, and only loopback URLs or one local HTML file are accepted.",
+   "why": "Agents write playtests that press keys and report success without looking at the result.",
+   "how_to_check": "Give the runner a plan that ends with an input: it must exit 2 before opening a browser.",
+   "engines": "Web games (Chromium via Playwright)",
+   "file": "skills/web-engines/web-game-playtest/scripts/playtest.mjs",
+   "line": 55,
+   "value": 4
+  },
+  {
+   "title": "Read-only state function beside the screenshot",
+   "kind": "technique",
+   "text": "A test-only page function render_game_to_text() returns a few stable values as JSON. The runner waits until the listed top-level fields equal exactly (strings, numbers, booleans, null), so a canvas game can be asserted without pixel reading. Use stable milestones such as phase or lives, not a moving coordinate, and leave the hook out of release builds. Any HTTP status of 400 or more, failed request, console error or page error fails the run.",
+   "why": "A canvas has no DOM to assert on, and a picture alone cannot show that the rule fired.",
+   "how_to_check": "Break the rule on purpose: the expectState step must time out and the report list it.",
+   "engines": "Web canvas and WebGL games",
+   "file": "skills/web-engines/web-game-playtest/references/browser-plans.md",
+   "line": 29,
+   "value": 4
+  },
+  {
+   "title": "Pass limits and a rethink state counted outside the model",
+   "kind": "process",
+   "text": "A journal helper stores one numbered JSON entry per pass, created exclusively. Presets allow 3, 8, 16 or 32 passes (or no cap), plus an optional wall-clock deadline. A discarded pass still counts; two discards in a row set the phase to rethink; at the cap or deadline it turns to review and refuses new passes. The helper runs no model and edits no game file.",
+   "why": "Round limits written only in prose are forgotten after a long session or a new chat.",
+   "how_to_check": "Record two discards: status must say rethink. Exceed the cap: keep must fail.",
+   "engines": "Any agent loop",
+   "file": "skills/workflows/game-loop/scripts/game_loop.py",
+   "line": 203,
+   "value": 4
+  },
+  {
+   "title": "Fingerprint the best build so a resumed agent cannot overwrite it",
+   "kind": "check",
+   "text": "Each entry can store the SHA-256 of the delivered file. Once a run tracks it, keep, discard and finish must supply it again, and discard or finish fail if the bytes differ from the best kept build. An imported browser report is refused if its run ID was used before, if it failed, or if a listed PNG lacks the PNG signature. Optional snapshots save each kept single-file build as <sha>.snapshot.",
+   "why": "After a 'discard' the file on disk often still holds part of the rejected change.",
+   "how_to_check": "Change one byte of the file and run discard: it must exit 2.",
+   "engines": "Single-file games; for projects record the commit instead",
+   "file": "skills/workflows/game-loop/scripts/game_loop.py",
+   "line": 169,
+   "value": 4
+  },
+  {
+   "title": "Semi-implicit Euler makes jumps lower than designed",
+   "kind": "number",
+   "text": "With g = 2h/t² and v0 = 2h/t, adding gravity to velocity and then velocity to position peaks short by about v0·dt/2: a 56 px jump with 0.35 s to apex loses about 2.7 px at 60 Hz and 5 px at 30 Hz. To hit the design exactly add half the gravity before the move and half after. Fall gravity of 1.5 to 2 times rise gravity shortens the drop without changing height.",
+   "why": "Level gaps are built from the formula and the real jump misses them.",
+   "how_to_check": "Log y per tick for one jump and compare the maximum with h.",
+   "engines": "Any fixed-step character controller",
+   "file": "skills/genres/platformer/references/feel-tuning.md",
+   "line": 41,
+   "value": 4
+  },
+  {
+   "title": "Compare a recorded jump with its targets",
+   "kind": "check",
+   "text": "A script takes height in tiles, seconds to apex and tick rate, prints gravity and launch speed, simulates the jump as the engine integrates it, and reads a CSV of t and y (one row per tick from the jump). It fails when apex height is off by more than 5% or apex time by more than max(5% of target, one tick), and drops a last line cut off mid-write. It warns outside apex 0.25–0.5 s, coyote 0.05–0.15 s, buffer 0.05–0.2 s, tap hop 15–60%, or a fall of over half a tile per tick.",
+   "why": "'The jump feels wrong' becomes two numbers from the running game.",
+   "how_to_check": "Feed a log with a deliberately lowered gravity: exit code 1 with both errors.",
+   "engines": "2D or 3D platformers, any engine that can log",
+   "file": "skills/genres/platformer/scripts/jump_tuner.py",
+   "line": 163,
+   "value": 4
+  },
+  {
+   "title": "Trigger evals with near-miss prompts",
+   "kind": "process",
+   "text": "A JSON list holds prompts of four kinds: should, near-miss, combo, none. Each skill needs at least 3 should and 1 near-miss. A judge command gets only the skill names and descriptions plus one request and returns a JSON list; a near-miss passes only if the tempting skill is not picked and the right one is. The script reports precision, recall and worst F1, checks the file offline in CI, and calls no API itself.",
+   "why": "A skill that is never picked, or steals its neighbour's requests, is invisible to unit tests.",
+   "how_to_check": "Run before and after a description change, three times per side, from an empty folder so the judge does not load the skills.",
+   "engines": "Any agent skill pack",
+   "file": "scripts/run-trigger-evals.py",
+   "line": 249,
+   "value": 4
+  },
+  {
+   "title": "Test the code blocks the skills publish, and fail on engine error lines",
+   "kind": "check",
+   "text": "Tests cut a fenced block out of a skill by its heading, write it into a throwaway Godot project and run it headless. A run passes only with exit 0, a completion marker printed by the runner, and no line starting SCRIPT ERROR:, ERROR: or Parse Error: in the output, because Godot can exit 0 after a script error.",
+   "why": "Guides with code rot without anyone noticing, and exit codes hide failures.",
+   "how_to_check": "Add a runtime error to a published block: the test must fail.",
+   "engines": "Godot; the pattern applies to any guide with code",
+   "file": "tests/test_godot_examples.py",
+   "line": 75,
+   "value": 4
+  },
+  {
+   "title": "LZ4 in a Unity Steam build inflates patches",
+   "kind": "trap",
+   "text": "With LZ4 or LZ4HC, Unity packs player data into one data.unity3d in 128 KB compressed chunks, so a small change shifts what follows and SteamPipe, which diffs in about 1 MB chunks, sees most of the file as new. For Steam leave compression on Default; use LZ4HC only if installed size matters more. Exclude *_BurstDebugInformation_DoNotShip and *_BackUpThisFolder_ButDontShipItWithYourGame from the depot.",
+   "why": "Players download hundreds of MB for a one-line fix.",
+   "how_to_check": "Build twice with one small change and hash every file in both folders.",
+   "engines": "Unity desktop on Steam (reported from vendor docs)",
+   "file": "skills/unity/unity-build-size/references/platform-desktop-steam.md",
+   "line": 33,
+   "value": 4
+  },
+  {
+   "title": "Count coyote and buffer windows in whole ticks",
+   "kind": "trap",
+   "text": "A float countdown (timer -= dt; while timer > 0) does not give round(seconds × Hz) ticks. In Python doubles 0.1 s at 50 Hz gives 4 ticks, not 5, and 0.08 s at 60 Hz gives 4, not 5 (computed here); 32-bit floats may differ again. Store tick stamps and compare integers.",
+   "why": "Input grace differs by a tick between tick rates and feels inconsistent.",
+   "how_to_check": "Count accepted late jumps tick by tick in a test.",
+   "engines": "All engines",
+   "file": "skills/genres/platformer/scripts/jump_tuner.py",
+   "line": 122,
+   "value": 3
+  },
+  {
+   "title": "Short descriptions, because the client drops long lists",
+   "kind": "number",
+   "text": "The authors report that Claude Code lists skill descriptions within a budget of 1% of the context window and drops those of the least used skills beyond it. Their first rewrite reached 56,142 characters for the pack and the released set 29,866. In their 366-prompt run the shorter set with 'Not for ...' neighbour clauses kept triggering about level and lifted a small model on near-misses from 91.1% to 96.2% (one run per cell).",
+   "why": "A large skill set silently loses triggers.",
+   "how_to_check": "Sum the description characters and compare with the client's current documented budget.",
+   "engines": "Claude Code and similar",
+   "file": "evals/RESULTS.md",
+   "line": 31,
+   "value": 3
+  },
+  {
+   "title": "Lint the SteamPipe scripts before uploading",
+   "kind": "check",
+   "text": "A read-only checker parses the app and depot VDF (no escape processing, so paths may end in a backslash; platform tags are evaluated), then expands every FileMapping against disk. It errors on a LocalPath that names a folder without a wildcard, matches nothing, or leaves a depot empty, on a missing ContentRoot or depot script, and warns on case mismatch, SetLive default and BuildOutput inside the content root.",
+   "why": "A wrong path uploads an empty or partial depot and you find out after players do.",
+   "how_to_check": "Point LocalPath at a folder name: it must report localpath-is-folder.",
+   "engines": "Steam",
+   "file": "skills/workflows/steam-publish/scripts/check_steam_build.py",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Predict Unity build waste from .meta files and headers",
+   "kind": "check",
+   "text": "Without opening the Editor, a script reads texture .meta platform settings and image headers and audio .meta files. It flags textures of 1024 px or more stored uncompressed, Max Size above 2048, PCM clips of 1 MB or more, files of 8 MB or more in Resources or StreamingAssets, and embedded glTF images, with mip-chain byte estimates. A second script parses the last Build Report in the Editor log and fails over a budget, or if the report is cut off.",
+   "why": "Size problems are otherwise found only after a long build.",
+   "how_to_check": "Set one large texture to Compression None and run it on the project.",
+   "engines": "Unity 6",
+   "file": "skills/unity/unity-build-size/scripts/check_unity_build_size.py",
+   "line": 120,
+   "value": 3
+  },
+  {
+   "title": "A silent no-op and overwrites in gltf-transform resize",
+   "kind": "trap",
+   "text": "resize --pattern matches images by name or URI only; embedded images often have neither, so nothing matches and nothing is reported. Writing a .gltf output splits images into files named after the texture slot (baseColor_1.png) and overwrites same names, so two .gltf in one folder end up sharing images. Give each its own folder and then turn sRGB off on normal, metallic-roughness and occlusion maps in Unity.",
+   "why": "The agent believes textures were shrunk, or one model silently takes another's textures.",
+   "how_to_check": "Re-read image sizes after the command; list which files each .gltf references.",
+   "engines": "gltf-transform 4.x; Unity",
+   "file": "skills/unity/unity-build-size/references/gltf-textures.md",
+   "line": 65,
+   "value": 3
+  },
+  {
+   "title": "Drive the engine clock when recording footage",
+   "kind": "technique",
+   "text": "Saving a PNG per frame lets the game clock run on, so motion jerks (the author saw 4 to 56 px per frame instead of 8). In Bevy, advance exactly n fixed steps per update with the fixed rate a multiple of the video FPS (60 for 30; the default 64 is not), wait until pending screenshots are saved, and compile pipelines synchronously. Encode with bt709 tags, else some players show pure red as orange-red.",
+   "why": "Trailers and video evidence that stutter or shift colour although the game does not.",
+   "how_to_check": "Log the x of a constant-speed object per captured frame: equal steps.",
+   "engines": "Bevy 0.20; the fixed-clock idea applies to any engine",
+   "file": "skills/other-engines/bevy-ecs/references/recording-footage.md",
+   "line": 127,
+   "value": 3
+  },
+  {
+   "title": "A memory sequence stops checking its guard",
+   "kind": "trap",
+   "text": "In a behaviour tree a sequence that resumes at its running child does not re-evaluate the condition in front of it, even under a reactive selector. 'Chase only while visible' needs a reactive sequence that ticks from index 0 and resets the later running child when a guard fails. Parents must reset finished and aborted children, or a timed Wait finishes at once the next time; a cooldown deadline must survive reset.",
+   "why": "Enemies keep chasing a target they lost, or attack on every re-entry.",
+   "how_to_check": "Remove the target during a move action and tick once.",
+   "engines": "Any behaviour tree",
+   "file": "skills/disciplines/ai-behavior-trees-utility-ai/references/behavior-tree-core.md",
+   "line": 284,
+   "value": 3
+  },
+  {
+   "title": "Compensate utility scores for the number of considerations",
+   "kind": "technique",
+   "text": "Each consideration returns 0..1 and they are multiplied. To stop actions with more factors scoring lower, use p' = p + (1 − p)(1 − 1/n)·p; zero stays zero, so it remains a veto. Add about 0.05 inertia to the current action after discarding zero scores, and subtract the best score before exp() in softmax to avoid overflow.",
+   "why": "Agents pick the action with fewest conditions, or flicker between near ties.",
+   "how_to_check": "Draw every action's score live; two equal situations with 2 and 5 factors.",
+   "engines": "Any game AI",
+   "file": "skills/disciplines/ai-behavior-trees-utility-ai/references/utility-ai-system.md",
+   "line": 62,
+   "value": 3
+  },
+  {
+   "title": "A lost reply must not double a save or a reward",
+   "kind": "technique",
+   "text": "Keep two keys: player plus request ID returns the stored outcome on retry, and player plus reward period allows one grant across devices; write receipt, grant and balance in one transaction using server time. For profile saves compare-and-swap a revision kept beside the local save, and remember the last accepted save ID so a repeat is accepted and not applied twice. The pack tests this with two SQLite connections released by a barrier, 25 races.",
+   "why": "Offline or retried clients duplicate currency or overwrite newer progress.",
+   "how_to_check": "Send the same request after midnight; inject a failure in the balance update and see the claim rolled back.",
+   "engines": "Any backend",
+   "file": "skills/disciplines/save-systems/scripts/check_online_state.py",
+   "line": 65,
+   "value": 3
+  },
+  {
+   "title": "Steam Auto-Cloud timing and root settings",
+   "kind": "trap",
+   "text": "Auto-Cloud uploads after the game exits and downloads before the next launch, so a mid-session save is not yet in the cloud; quotas must be set or it is inactive. Set the cross-platform OS option on every root even for one platform, or later ports will not sync. Keep .tmp files out of the pattern; with Dynamic Cloud Sync the game must reload files changed during a session.",
+   "why": "Lost progress between PC and Deck.",
+   "how_to_check": "steam console: testappcloudpaths <AppId>, set_spew_level 4 4, save, quit, read the upload lines.",
+   "engines": "Steam (reported)",
+   "file": "skills/disciplines/save-systems/references/versioning-and-migration.md",
+   "line": 122,
+   "value": 3
+  },
+  {
+   "title": "Itch and web build limits apply to compressed files",
+   "kind": "number",
+   "text": "itch.io HTML5: 1,000 files, 500 MB extracted, 200 MB per file, 240 characters per path. Unity Web: only release builds compress; set Brotli (needs HTTPS and Content-Encoding: br) and Disk Size with LTO, which is a user setting under Library so CI must set it in the build script. Never test by opening index.html from disk.",
+   "why": "A build that runs locally is refused or fails to start on the host.",
+   "how_to_check": "In the Network tab confirm content-encoding br and the transferred size.",
+   "engines": "Unity Web, itch.io (reported)",
+   "file": "skills/unity/unity-build-size/references/platform-web.md",
+   "line": 11,
+   "value": 3
+  },
+  {
+   "title": "A test report only counts if a named test really passed",
+   "kind": "check",
+   "text": "A checker for NUnit XML fails when no case passed, when the run result is not Passed, when header counts differ from the cases, or when a required test name is absent. The guide adds: use a new output path per run, because a stale XML can belong to another build.",
+   "why": "A run with zero tests or an old file looks green.",
+   "how_to_check": "Point it at an empty run: exit 1.",
+   "engines": "Unity; same rule for any test runner",
+   "file": "skills/unity/unity-csharp-scripting/scripts/check_test_results.py",
+   "line": 32,
+   "value": 3
+  },
+  {
+   "title": "Capture state and picture from the same tick",
+   "kind": "trap",
+   "text": "If the state is logged in each update and the screenshot is taken at draw time, a catch-up frame can pair different moments. Label the image with its state tick and report when that tick was never drawn. Observe intermediate states of an action chain, not only the final score.",
+   "why": "False agreement or false disagreement between rule and picture.",
+   "how_to_check": "Force two updates in one frame and compare labels.",
+   "engines": "Any engine with a fixed step",
+   "file": "skills/ebitengine/ebitengine-game/references/playtest-diagnostics.md",
+   "line": 36,
+   "value": 3
+  },
+  {
+   "title": "The step clamp turns slow frames into slow motion",
+   "kind": "number",
+   "text": "An accumulator loop clamps the frame delta to step × max_steps (5 in the example) to avoid the spiral of death; below PHYSICS_HZ / max_steps frames per second the game then runs in slow motion. Godot's default is 8 steps per frame; Unity bounds it with Maximum Allowed Timestep. Reset previous state after a teleport or interpolation slides the object.",
+   "why": "Timers and physics drift from real time on weak hardware.",
+   "how_to_check": "Stall a frame for a second and compare game time with wall time.",
+   "engines": "All engines",
+   "file": "skills/disciplines/physics-tuning/references/timestep-and-ccd.md",
+   "line": 40,
+   "value": 2
+  },
+  {
+   "title": "Separate seeded streams per system and floor",
+   "kind": "technique",
+   "text": "Derive sub-seeds as a stable hash (blake2b) of run seed, stream name and depth: map and spawn per floor, combat and loot separate. Floor N then depends only on seed and N, not on how many attacks happened. Do not use Python's hash(), which is randomised per process. Save 64-bit seeds as text in JSON.",
+   "why": "Same seed gives different levels after any change in play.",
+   "how_to_check": "Generate floor 3 before and after consuming combat rolls: identical.",
+   "engines": "Procedural games",
+   "file": "skills/genres/roguelike/references/run-seeds-fov.md",
+   "line": 50,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "83 SKILL.md",
+   "why": "read by the earlier study, per packet (router/SKILL.md not opened either)"
+  },
+  {
+   "what": "check_godot_project.py, check_unity_project.py, check_defold_project.py, check_docs.py, check_steam_build.py (mostly headers or parts)",
+   "why": "rule lists taken from their headers; bodies not needed"
+  },
+  {
+   "what": "skills/ebitengine references and scripts (except one diagnostics page)",
+   "why": "Go-specific 2D; outside 3D aim; may hold further testing ideas"
+  },
+  {
+   "what": "Roblox, Defold, LÖVE, pygame, Unreal, most Godot and Unity API references; game-docs templates",
+   "why": "API usage notes, low expected value"
+  },
+  {
+   "what": "most of tests/, scripts/generate-site.py, scripts/site",
+   "why": "tests repeat the code; site building"
+  }
+ ]
+}

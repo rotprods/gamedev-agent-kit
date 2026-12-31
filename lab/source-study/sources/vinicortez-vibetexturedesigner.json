@@ -1,0 +1,403 @@
+{
+ "source": "ViniCortez/VibeTextureDesigner",
+ "commit": "700b795700bb27eab2ff5ee6f46924d3ade12208",
+ "licence": "MIT (README; licence file not seen in the map)",
+ "verdict": "adopt",
+ "why": "Code plus measured numbers for masks, wear shares and texture checks; small enough to reuse in parts.",
+ "read": {
+  "text_kb": 2140,
+  "read_kb": 302,
+  "files": 209,
+  "opened": 30,
+  "whole": 22
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "prep",
+    "label": "Mesh prep",
+    "does": "unwraps and packs, copies shared meshes",
+    "file": "tools/blender/prep_mesh.py"
+   },
+   {
+    "id": "bake",
+    "label": "Mesh map bake",
+    "does": "curvature, AO, position, normals, ids, coverage",
+    "file": "tools/blender/bake_mesh_maps.py"
+   },
+   {
+    "id": "maps",
+    "label": "Map I/O and padding",
+    "does": "loads maps, grows 16 texel gutter",
+    "file": "tools/vtd_maps.py"
+   },
+   {
+    "id": "form",
+    "label": "Form maps",
+    "does": "shelter, sky, wide curvature from position and normals",
+    "file": "tools/vtd_form.py"
+   },
+   {
+    "id": "runs",
+    "label": "Runs",
+    "does": "traces drips down the real surface",
+    "file": "tools/vtd_runs.py"
+   },
+   {
+    "id": "presets",
+    "label": "Mask presets",
+    "does": "edge wear, chips and dirt specs",
+    "file": "library/masks/edge_wear.json"
+   },
+   {
+    "id": "composite",
+    "label": "Compositor",
+    "does": "layers, dissolve shares, torn fades",
+    "file": "tools/layer_composite.py"
+   },
+   {
+    "id": "check",
+    "label": "Rule checks",
+    "does": "numbered pass/fail checks on the output",
+    "file": "tools/vtd_check.py"
+   },
+   {
+    "id": "look",
+    "label": "Look scores",
+    "does": "cloud and shape-following tests against a reference",
+    "file": "tools/vtd_look.py"
+   },
+   {
+    "id": "tiling",
+    "label": "Tiling detector",
+    "does": "autocorrelation repetition score",
+    "file": "src/tiling.rs"
+   },
+   {
+    "id": "render",
+    "label": "Preview renders",
+    "does": "neutral and low light renders, broken map test",
+    "file": "tools/blender/render_preview.py"
+   },
+   {
+    "id": "skill",
+    "label": "Agent skill",
+    "does": "rules and workflow for the agent",
+    "file": "skills/vtd-texturing/SKILL.md"
+   },
+   {
+    "id": "fetch",
+    "label": "Material fetch",
+    "does": "downloads CC0 materials",
+    "file": "tools/fetch_material.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "prep",
+    "to": "bake",
+    "rel": "feeds",
+    "why": "unwrapped mesh"
+   },
+   {
+    "from": "bake",
+    "to": "maps",
+    "rel": "feeds",
+    "why": "baked PNGs"
+   },
+   {
+    "from": "maps",
+    "to": "form",
+    "rel": "feeds",
+    "why": "position and normals"
+   },
+   {
+    "from": "maps",
+    "to": "composite",
+    "rel": "feeds",
+    "why": "masks' inputs"
+   },
+   {
+    "from": "form",
+    "to": "composite",
+    "rel": "feeds",
+    "why": "shelter and curvature"
+   },
+   {
+    "from": "runs",
+    "to": "composite",
+    "rel": "feeds",
+    "why": "drip masks"
+   },
+   {
+    "from": "presets",
+    "to": "composite",
+    "rel": "configures",
+    "why": "mask specs"
+   },
+   {
+    "from": "fetch",
+    "to": "composite",
+    "rel": "feeds",
+    "why": "materials"
+   },
+   {
+    "from": "composite",
+    "to": "check",
+    "rel": "feeds",
+    "why": "textures and masks"
+   },
+   {
+    "from": "check",
+    "to": "composite",
+    "rel": "checks",
+    "why": "failures name the fix"
+   },
+   {
+    "from": "composite",
+    "to": "render",
+    "rel": "feeds",
+    "why": "textures"
+   },
+   {
+    "from": "composite",
+    "to": "look",
+    "rel": "feeds",
+    "why": "textures"
+   },
+   {
+    "from": "skill",
+    "to": "bake",
+    "rel": "configures",
+    "why": "bake settings"
+   },
+   {
+    "from": "skill",
+    "to": "check",
+    "rel": "calls",
+    "why": "after each composite"
+   },
+   {
+    "from": "tiling",
+    "to": "composite",
+    "rel": "checks",
+    "why": "repeat in tiles"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Set wear by share of surface, not by threshold",
+   "kind": "technique",
+   "text": "Build a score per texel: noise plus weighted drivers (edges +3.6, scratches +1.6, gap noise -2.6). Cut it at the quantile 1-share, so exactly that share of the surface gets the mark on any mesh. Starting shares: paint chips 0.8 % used, 2.5 % worn, 6 % heavy; rubbed edges 3.5, 6.3, 9 %. Keep about 16 levels of soft width and break crumbs with octaves down to 2 texels.",
+   "why": "A threshold on curvature or noise gives a different amount on every model. The agent can then only tune by eye.",
+   "how_to_check": "Count texels with mask > 0.5 over covered texels only. It must match the asked share within a small margin on three unlike meshes.",
+   "engines": "any; Python and numpy, or a shader that precomputes the cut",
+   "file": "tools/layer_composite.py",
+   "line": 1073,
+   "value": 5
+  },
+  {
+   "title": "Measured wear amounts: chips are 0.7-2.8 % of paint",
+   "kind": "number",
+   "text": "On 13 Poly Haven props at 2K the author measured chips at 0.7-2.8 % of the paint, half of that area in pieces 3.5-12 mm wide. A 'used' can that had 8.7 % in big slabs read wrong. Wear is small and mostly crumbs.",
+   "why": "The kit marks 'about 1 % used, 3 % worn' as an idea. This is a measurement (author's, from original textures) that agrees.",
+   "how_to_check": "Threshold the chip mask, report the area share and the size histogram of connected pieces in mm.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/SKILL.md",
+   "line": 270,
+   "value": 4
+  },
+  {
+   "title": "Curvature mask from two local AO bakes",
+   "kind": "technique",
+   "text": "In Cycles, subtract an AmbientOcclusion node with Inside on from a normal one, both local only, 32 samples, same distance. Write (concave - convex) * 3 + 0.5, clamped. 0.5 is flat, above is edge, below is crease. Set the distance to 4-10 texels and under the thickness of thin walls.",
+   "why": "Gives signed curvature from any mesh with no plug-in and no vertex count dependence.",
+   "how_to_check": "Bake a beveled cube: flat faces read 0.5, edges above, an inner corner below.",
+   "engines": "Blender Cycles",
+   "file": "tools/blender/bake_mesh_maps.py",
+   "line": 452,
+   "value": 4
+  },
+  {
+   "title": "Thin walls saturate the curvature bake: test and shorten",
+   "kind": "trap",
+   "text": "Symptom: on thin parts most texels read full edge or full crease, so edge wear covers whole panels. One console had 39 % of texels pure black at 6 mm. Fix: probe at 512 px; while 40 % or more of covered texels are above 0.97 or below 0.03, divide the distance by 4, up to 5 tries.",
+   "why": "A default distance that suits a crate ruins a 1 mm sheet. The agent does not see it unless it measures.",
+   "how_to_check": "Script: compute the clipped share of the curvature map on coverage and fail above 0.4.",
+   "engines": "Blender; the check works on any curvature map",
+   "file": "tools/blender/bake_mesh_maps.py",
+   "line": 71,
+   "value": 4
+  },
+  {
+   "title": "Blurred mask edges kill grain: tear them instead",
+   "kind": "technique",
+   "text": "To fade dirt, take the soft ramp s and a crumb noise remapped to uniform 0-1. half = 0.6*min(1, 4s(1-s)) + 0.001; c = smoothstep((s - noise)/(2*half) + 0.5); result = 0.3*s + 0.7*c. Uniform noise makes a 30 % ramp cover 30 %. Crumb size is 1.5 times the fade width.",
+   "why": "A plain blur leaves 0.01-0.08 of the fine detail inside the fade and reads as soft or low resolution. The floor the author uses is 0.12.",
+   "how_to_check": "Inside the fade band measure 2 px high-pass rms over the mean. Fail under 0.12.",
+   "engines": "any",
+   "file": "tools/layer_composite.py",
+   "line": 1366,
+   "value": 4
+  },
+  {
+   "title": "Dirt fades are much wider than masks usually make them",
+   "kind": "number",
+   "text": "On an original boot set the mud fades over about 35 texels of a 2K map with clumps inside. The tool's first masks stopped within 2-6. The check asks for at least 10 texels from the mask core to where it drops under 0.1. Torn widths used: 10-12 grime, 140 rims, 64 ground, 96 default.",
+   "why": "Hard dirt outlines are a common reason wear looks like a sticker.",
+   "how_to_check": "Distance transform from core (mask > 0.5) to mask < 0.1, median, in texels scaled to 2K.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/references/dirt.md",
+   "line": 46,
+   "value": 3
+  },
+  {
+   "title": "Crease dirt lines cannot come from blurred AO or curvature",
+   "kind": "trap",
+   "text": "Symptom: a whole groove fills with dark blotches instead of a thin line at the foot of the wall. Cause: after blurring, the groove floor is as concave as the crease (floor reads 0.99-1.04 of the line). Fix: high-pass the curvature inside each UV island and keep only line-like responses (16 directions). Real lines are 10-12 texels at 2K and darken only a few percent.",
+   "why": "AO-multiplied grime is the usual recipe and it does not give this look.",
+   "how_to_check": "Compare mean dirt on the groove floor with the value on the crease line; floor must be clearly lower.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/references/dirt.md",
+   "line": 70,
+   "value": 3
+  },
+  {
+   "title": "Blender bake: clear and margin hide what is off the mesh",
+   "kind": "trap",
+   "text": "Symptom: every texel looks covered, or one object's margin overwrites another's islands. Cause: use_clear fills the image with opaque black, and margins are written per object. Fix: create a transparent image, bake each object with margin=0 and use_clear=False, take coverage = alpha > 0.5, then pad all maps yourself by 16 texels.",
+   "why": "A coverage map is what every later measurement and share cut depends on.",
+   "how_to_check": "After the bake, share of alpha > 0.5 must equal the summed UV area within a few percent.",
+   "engines": "Blender Cycles",
+   "file": "tools/blender/bake_mesh_maps.py",
+   "line": 495,
+   "value": 4
+  },
+  {
+   "title": "Measure textures only on covered texels",
+   "kind": "trap",
+   "text": "All maps except coverage are padded 16 texels into the gutter. Statistics over the whole image mix padding and empty space: in one case medians were halved, and the gutter once hid twice the reference's relief. Every median, share and check must use the coverage mask.",
+   "why": "Agents often take np.mean of the full image and then tune to a wrong number.",
+   "how_to_check": "A check script should refuse to run without a coverage mask.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/references/baking.md",
+   "line": 79,
+   "value": 4
+  },
+  {
+   "title": "Numbers measured on real scanned props",
+   "kind": "number",
+   "text": "From 13 Poly Haven props at 2K: detail is 0.4-1.7 L* per octave at all sizes from 1 to 100 texels. Sheltered places are 4-15 L* darker and 0.12-0.35 rougher. Faces that look up are never rougher, so top dust is a color change only. The foot is 0.04-0.22 rougher and 2-7 L* darker. Calm areas keep 53-87 % of the usual grain.",
+   "why": "Gives an agent targets for shelter, top and ground wear in place of guesses.",
+   "how_to_check": "Split covered texels by AO, normal up and height; compare median L* and roughness per group.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/references/measuring.md",
+   "line": 104,
+   "value": 4
+  },
+  {
+   "title": "Films get color and gloss, never relief",
+   "kind": "technique",
+   "text": "Scratches, rubbed edges, dirt, dust, stains and fade change only color and roughness. Relief is for things with depth: chips, dents, folds, rust. The author records this as the first feedback on the tool.",
+   "why": "A film with a normal or height map looks like a stuck-on crust.",
+   "how_to_check": "Compare normal map detail under each film mask with just outside it; ratio should stay near 1 (the tool allows 1.25).",
+   "engines": "any",
+   "file": "skills/vtd-texturing/SKILL.md",
+   "line": 215,
+   "value": 3
+  },
+  {
+   "title": "A missing mask or a crashed check is a FAIL",
+   "kind": "check",
+   "text": "The checker fails when a layer's mask was not saved, reports a check that threw as FAIL with the error, and lists what it could not check as skipped. Without the first rule a composite with no masks ended with 0 failed for a good texture and a flat fill alike.",
+   "why": "Agent-written checkers often pass when there is nothing to look at.",
+   "how_to_check": "Run the checker on an empty folder and on a flat color. Both must report failures.",
+   "engines": "any",
+   "file": "tools/vtd_check.py",
+   "line": 467,
+   "value": 3
+  },
+  {
+   "title": "Numbers can improve while the picture gets worse",
+   "kind": "process",
+   "text": "Look first at the same light and camera, reference beside result, plus a second render with low grazing light; then run checks; change one thing and look again. Noise with the right histogram scores 0 difference and a flat fill can beat a good texture on color medians.",
+   "why": "An agent that optimises one score will ship a worse texture.",
+   "how_to_check": "Keep a board of paired renders per iteration and require it before accepting a number.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/references/measuring.md",
+   "line": 15,
+   "value": 3
+  },
+  {
+   "title": "Flat white roughness means a broken download",
+   "kind": "check",
+   "text": "If a roughness map is white everywhere, treat the asset's maps as broken: the author hit this on a Poly Haven ammo box (metallic too), which rendered as a black, metallic, matte box. A white metallic map alone can be correct, for an all-metal object.",
+   "why": "Cheap test that saves a whole wrong iteration.",
+   "how_to_check": "Script: fail when min of covered roughness is above about 0.98.",
+   "engines": "any",
+   "file": "tools/blender/render_preview.py",
+   "line": 155,
+   "value": 3
+  },
+  {
+   "title": "Detect visible tiling with autocorrelation peak prominence",
+   "kind": "check",
+   "text": "Downscale to at most 1024 px, take luma, subtract a box blur of radius min(w,h)/32, run masked normalised autocorrelation by FFT with 2x zero padding. Score each peak as its value minus the highest value on a ring around it. Under 0.12 no repetition, under 0.25 faint, above visible. The ring test rejects long ridges such as wood grain.",
+   "why": "The kit checks seams but has no repetition check. This one is about 100 lines of numpy.",
+   "how_to_check": "Feed it a tile repeated 4x4 (score near 1) and white noise (near 0).",
+   "engines": "any",
+   "file": "src/tiling.rs",
+   "line": 41,
+   "value": 4
+  },
+  {
+   "title": "Real wear follows shape: test the large tone",
+   "kind": "check",
+   "text": "Fit the blurred large-scale tone on height, shelter, edge and direction slices with ridge regression, scored on 8 held-out folds. Originals explain 0.2-0.6 of it, a random field 0.0.",
+   "why": "Catches the 'noise on top' look that histograms cannot see.",
+   "how_to_check": "Cross-validated R2 under about 0.2 flags tone with no cause.",
+   "engines": "any",
+   "file": "tools/vtd_look.py",
+   "line": 156,
+   "value": 3
+  },
+  {
+   "title": "Single-user meshes before unwrap and bake",
+   "kind": "trap",
+   "text": "Symptom: identical parts of an imported glTF bake with the same wear. Cause: import shares one mesh between them. Fix: copy the mesh data per object before unwrapping.",
+   "why": "Common with kit-bashed and AI-made models.",
+   "how_to_check": "Script: fail when any mesh datablock has more than one user before the bake.",
+   "engines": "Blender",
+   "file": "skills/vtd-texturing/references/baking.md",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Hex colors are sRGB; do not convert twice",
+   "kind": "trap",
+   "text": "Recipe colors are written as sRGB swatch values. A value converted to linear before writing to an sRGB map came out twice too dark.",
+   "why": "A frequent agent mistake in texture code.",
+   "how_to_check": "Write a swatch, read the PNG back, compare the 8-bit value.",
+   "engines": "any",
+   "file": "skills/vtd-texturing/references/recipe.md",
+   "line": 26,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "tools/layer_composite.py (most of 3035 lines)",
+   "why": "only dissolve, fades, streaks and crease parts read"
+  },
+  {
+   "what": "vtd_check.py middle and end, vtd_grunge.py, vtd_spectrum.py, vtd_compare.py, vtd_prop.py, vtd_wear.py, vtd_reference.py, vtd_recipe.py",
+   "why": "budget"
+  },
+  {
+   "what": "library/masks other than edge_wear and edge_chips, library material/spectra/scan data, examples, tests, rest of src (Rust)",
+   "why": "data, repeats or budget"
+  }
+ ]
+}

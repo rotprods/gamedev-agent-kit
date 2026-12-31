@@ -9,6 +9,10 @@
   compile and was up to twice too strong, the width of Burley's profile, and the terms of Unity Asset Store and of two sets of motion.
 - `fetch_polyhaven.py` refuses a folder with the licence of somebody else. `local_ci.py` accepts a push of `HEAD~1` or of a hash.
 - Corrected: `check_parts.py` allowed a gap of 1 in any unit, so a list in metres passed with a part 93 cm away. Now it is 1 mm.
+- `docs/sources`: one page for each open source project that was studied, with its graph, what is worth taking from it with the file and
+  the line, how much was read and what nobody has read yet.
+- `lab/source-study`: the program and the contract used to read them with several agents. Nothing is cloned or run.
+- `game-visual-qa`: `check_captures.py` refuses captures that prove nothing, and tells a change from the noise between two captures.
 
 ## 0.5.0 (2026-12-31)
 

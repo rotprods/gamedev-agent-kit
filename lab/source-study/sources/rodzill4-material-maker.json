@@ -1,0 +1,424 @@
+{
+ "source": "RodZill4/material-maker",
+ "commit": "bc8ed144edba4229d50913ad485664b7bc40b6af",
+ "licence": "MIT (LICENSE.md); some node code is others' (Inigo Quilez MIT, glslSmartDeNoise BSD-2)",
+ "verdict": "adopt",
+ "why": "Short, portable formulas for noise, wear shaping, occlusion and mesh maps.",
+ "read": {
+  "text_kb": 4642,
+  "read_kb": 158,
+  "files": 1205,
+  "opened": 57,
+  "whole": 31
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "parse-args",
+    "label": "CLI entry",
+    "does": "loads .ptex and exports",
+    "file": "parse_args.gd"
+   },
+   {
+    "id": "loader",
+    "label": "Loader",
+    "does": "builds node tree from JSON",
+    "file": "addons/material_maker/engine/loader.gd"
+   },
+   {
+    "id": "graph",
+    "label": "Graph generator",
+    "does": "nests nodes, holds current mesh",
+    "file": "addons/material_maker/engine/nodes/gen_graph.gd"
+   },
+   {
+    "id": "shader-node",
+    "label": "Shader node",
+    "does": "GLSL snippets with placeholders",
+    "file": "addons/material_maker/engine/nodes/gen_shader.gd"
+   },
+   {
+    "id": "node-library",
+    "label": "Node library",
+    "does": "noise, pattern, filter maths",
+    "file": "addons/material_maker/nodes/"
+   },
+   {
+    "id": "common-glsl",
+    "label": "Common GLSL",
+    "does": "rand, hsv",
+    "file": "addons/material_maker/shader_functions.tres"
+   },
+   {
+    "id": "meshmap-node",
+    "label": "Mesh Map node",
+    "does": "exposes baked maps",
+    "file": "addons/material_maker/engine/nodes/gen_meshmap.gd"
+   },
+   {
+    "id": "map-gen",
+    "label": "Map generator",
+    "does": "bakes position, normal, AO, curvature",
+    "file": "addons/material_maker/map_generator/map_generator.gd"
+   },
+   {
+    "id": "curvature",
+    "label": "Curvature generator",
+    "does": "vertex principal curvatures",
+    "file": "addons/material_maker/map_generator/curvature_generator.gd"
+   },
+   {
+    "id": "bvh",
+    "label": "BVH generator",
+    "does": "packs triangles into a texture",
+    "file": "addons/material_maker/map_generator/bvh_generator.gd"
+   },
+   {
+    "id": "ao-shader",
+    "label": "Ray AO shader",
+    "does": "AO, bent normal, thickness",
+    "file": "addons/material_maker/map_generator/ao_fragment.tres"
+   },
+   {
+    "id": "dilate",
+    "label": "Seam dilation",
+    "does": "fills outside UV islands",
+    "file": "addons/material_maker/map_generator/dilate_compute.tres"
+   },
+   {
+    "id": "material",
+    "label": "Material node",
+    "does": "renders maps and templates per target",
+    "file": "addons/material_maker/engine/nodes/gen_material.gd"
+   }
+  ],
+  "edges": [
+   {
+    "from": "parse-args",
+    "to": "loader",
+    "rel": "calls",
+    "why": "load .ptex"
+   },
+   {
+    "from": "loader",
+    "to": "graph",
+    "rel": "feeds",
+    "why": "nodes"
+   },
+   {
+    "from": "node-library",
+    "to": "shader-node",
+    "rel": "configures",
+    "why": "code"
+   },
+   {
+    "from": "common-glsl",
+    "to": "shader-node",
+    "rel": "feeds",
+    "why": "helpers"
+   },
+   {
+    "from": "shader-node",
+    "to": "material",
+    "rel": "feeds",
+    "why": "shader for each map"
+   },
+   {
+    "from": "parse-args",
+    "to": "material",
+    "rel": "calls",
+    "why": "export_material"
+   },
+   {
+    "from": "graph",
+    "to": "meshmap-node",
+    "rel": "configures",
+    "why": "mesh, window only"
+   },
+   {
+    "from": "meshmap-node",
+    "to": "map-gen",
+    "rel": "calls",
+    "why": "get_map"
+   },
+   {
+    "from": "map-gen",
+    "to": "curvature",
+    "rel": "calls",
+    "why": "curvature"
+   },
+   {
+    "from": "map-gen",
+    "to": "bvh",
+    "rel": "calls",
+    "why": "AO"
+   },
+   {
+    "from": "bvh",
+    "to": "ao-shader",
+    "rel": "feeds",
+    "why": "data texture"
+   },
+   {
+    "from": "map-gen",
+    "to": "dilate",
+    "rel": "calls",
+    "why": "postprocess"
+   },
+   {
+    "from": "meshmap-node",
+    "to": "shader-node",
+    "rel": "feeds",
+    "why": "texture uniform"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Mesh-map nodes get no mesh from the command line",
+   "kind": "trap",
+   "text": "The --export-material argument list has no mesh option, and a mesh-map node only gets a mesh from the window (main_window). Without one, its texture is never built (get_map gives a 1x1 red error image for a missing mesh or missing UVs). So a .ptex that uses Mesh Map curvature, AO or position cannot give real wear from the command line. Derived from the code, not run.",
+   "why": "An agent would export edge wear that silently ignores the mesh.",
+   "how_to_check": "Export a graph with a Mesh Map AO node by CLI and look for a flat or red channel. Bake mesh maps in Blender instead and feed them as image nodes.",
+   "engines": "Material Maker",
+   "file": "parse_args.gd",
+   "line": 129,
+   "value": 4
+  },
+  {
+   "title": "Mesh maps read only surface 0",
+   "kind": "trap",
+   "text": "Curvature, adjacency, BVH (ray AO, thickness) and the draw pipeline all build from surface 0 of the mesh. A mesh with several material slots gets maps for the first slot only, and the AO rays ignore the other slots as occluders.",
+   "why": "Wrong or blank maps on multi-material props.",
+   "how_to_check": "Bake a two-material mesh; the second UV set stays empty. Join materials before baking.",
+   "engines": "Material Maker",
+   "file": "addons/material_maker/map_generator/mesh_rendering_pipeline.gd",
+   "line": 10,
+   "value": 3
+  },
+  {
+   "title": "Ray AO recipe and its defaults",
+   "kind": "technique",
+   "text": "Each texel casts 64 rays, one per GPU pass, into a uniform hemisphere (not cosine weighted). A miss, or a hit beyond max distance, counts 1. A hit counts 1 - cos(angle to normal), so grazing hits occlude little. Passes keep a running mean, then a 7x7 alpha-weighted box blur. Defaults: max distance 128 mesh units (in effect unlimited on a prop in metres), bias 0.005.",
+   "why": "A complete, small AO baker to rebuild as own code; set the distance to the size of the cavities you want.",
+   "how_to_check": "Bake a cube on a plane: open faces near 1, the contact dark. Change max distance from 128 to 0.05 and compare.",
+   "engines": "any",
+   "file": "addons/material_maker/map_generator/ao_fragment.tres",
+   "line": 264,
+   "value": 3
+  },
+  {
+   "title": "GPU ray traversal stops after 256 node steps",
+   "kind": "trap",
+   "text": "The BVH walk loops at most 256 times with a stack of 128 and 8 triangles per leaf. On a dense mesh a ray can run out before it finds its hit and then counts as a miss, so AO is too light and thickness too high. Inferred from the loop bound; not run.",
+   "why": "A home-made or borrowed shader ray tracer fails silently on heavy meshes.",
+   "how_to_check": "Return a flag colour when the loop ends by count; or compare with a Cycles bake of the same mesh.",
+   "engines": "any GPU baker",
+   "file": "addons/material_maker/map_generator/ao_fragment.tres",
+   "line": 99,
+   "value": 3
+  },
+  {
+   "title": "Thickness is AO cast inward",
+   "kind": "technique",
+   "text": "Thickness reuses the AO pass: max distance is minus the bounding-box diagonal, so the normal flips and rays go inside. The value is hit distance divided by the diagonal; a miss is 1. It is therefore relative to the object size, not metres.",
+   "why": "One baker gives both maps; thickness drives back light and fragile-edge wear.",
+   "how_to_check": "A thin plate reads near 0, a solid ball much higher.",
+   "engines": "any",
+   "file": "addons/material_maker/map_generator/map_generator.gd",
+   "line": 142,
+   "value": 3
+  },
+  {
+   "title": "Cavity and pointiness come from the signs of both principal curvatures",
+   "kind": "trap",
+   "text": "Vertex mean curvature H (edge dihedral angle times half edge length) and Gaussian K (angle deficit) over a third of the triangle areas give k1,k2 = H +/- sqrt(H^2-K). Vertices at one position are welded first. Cavity = -(k1+k2)/2 only where both are <= 0; pointiness = +(k1+k2)/2 only where both are >= 0. Saddles give 0 in both. Units are 1/length with no upper bound, and values exist at vertices only, so a low-poly mesh smears them over whole faces.",
+   "why": "Explains empty or over-strong edge masks from a mesh, and gives the formula for a script.",
+   "how_to_check": "Bake a bevelled box and a saddle. Scale the mesh by 10: values drop by 10, so normalise by object size.",
+   "engines": "any",
+   "file": "addons/material_maker/map_generator/curvature_generator.gd",
+   "line": 211,
+   "value": 4
+  },
+  {
+   "title": "Dilate UV islands once, reuse for every map",
+   "kind": "technique",
+   "text": "A seam map stores for each texel the UV of the texel to copy from: a horizontal pass finds the nearest covered texel within size/4 pixels, a vertical pass picks the closest of those in its column. Every mesh map is then remapped through this one texture. Cost is O(size x radius), not radius squared.",
+   "why": "Stops dark seams when mipmaps blend across UV island borders.",
+   "how_to_check": "Render the mesh at a distance; no lines along UV seams. Compare a map before and after outside the islands.",
+   "engines": "any",
+   "file": "addons/material_maker/map_generator/map_generator.gd",
+   "line": 117,
+   "value": 3
+  },
+  {
+   "title": "The curvature preview node measures V with the U position step",
+   "kind": "trap",
+   "text": "mesh_curvature.mmg computes curvature as |normal difference| / |position difference| along U, then along V, but the second position difference repeats the U offset (eps, not eps.yx). Where texel density differs between U and V the V term is wrong.",
+   "why": "Do not copy the formula as it stands.",
+   "how_to_check": "Stretch UVs 4:1 on a cylinder and compare the two axes.",
+   "engines": "Material Maker",
+   "file": "addons/material_maker/nodes/mesh_curvature.mmg",
+   "line": 155,
+   "value": 2
+  },
+  {
+   "title": "Cavity occlusion from a height map in three steps",
+   "kind": "technique",
+   "text": "Blur the height (Gaussian, sigma given at 2048 px and scaled by size/2048). Take clamp(blurred - height, 0, 1). AO = (1 - that) ^ strength, strength 1.5 by default. The clamp keeps only places lower than their surroundings. The blend mode is named Difference but is a one-sided subtract, so copying 'difference' as an absolute value would darken ridges too.",
+   "why": "A few lines give a believable occlusion or dirt-in-cracks mask with no rays.",
+   "how_to_check": "On a brick height map only the mortar lines darken; brick tops stay at 1.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/blend.mmg",
+   "line": 85,
+   "value": 4
+  },
+  {
+   "title": "Horizon AO from height: numbers",
+   "kind": "technique",
+   "text": "8 directions turned by a random angle, 'Steps' samples each with random start. For each sample gamma = angle above the tangent plane; only a new maximum adds sin(gamma) - sin(previous), weighted 1 - (d/radius)^2. AO = (1 - sum/8) ^ (1 + intensity). Graph values: radius 0.1 UV, angle bias 15 degrees, depth scale 0.08, 4 steps, then an edge-keeping denoise.",
+   "why": "Better contact shading than blur subtraction when stones have steep sides.",
+   "how_to_check": "Compare with the blur method on a pebble height map.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/hbao.mmg",
+   "line": 139,
+   "value": 2
+  },
+  {
+   "title": "Slope blur: smear a mask along the downhill direction",
+   "kind": "technique",
+   "text": "At each pixel take the gradient of a height or noise map, normalise it, and average 51 taps of the input along it, one texel apart, with Gaussian weight. The sigma is the user sigma (default 0.5) times gradient strength, so flat places are not blurred.",
+   "why": "Turns clean shape edges into broken, chipped or drip-like ones; the main wear shaper.",
+   "how_to_check": "A square warped by noise gets ragged edges; with a flat height map it is unchanged.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/slope_blur2.mmg",
+   "line": 200,
+   "value": 4
+  },
+  {
+   "title": "Warp: move UVs by the height slope",
+   "kind": "technique",
+   "text": "offset = (h(u+e) - h(u-e), h(v+e) - h(v-e)) with e = 0.1, then sample input at uv + amount * offset. The 'distance to top' mode multiplies by 1 - h(uv), so high places stay still. Amounts around 0.1 UV.",
+   "why": "One function breaks straight lines in bricks, streaks and masks, and it tiles if both inputs tile.",
+   "how_to_check": "Tile the result 2x2; no seam. Set amount 0 and get the input.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/warp.mmg",
+   "line": 49,
+   "value": 3
+  },
+  {
+   "title": "Tiling noise rule: whole-number cell counts, wrap the cell index",
+   "kind": "technique",
+   "text": "Each noise takes a size in cells (4 by default, 1 to 32, step 1). Lattice values are read at mod(cell + seed offset, size), and each octave doubles size. 'Folds' applies n = abs(2n-1) up to 5 times per octave; octaves are summed with persistence 0.5 and divided by the weight sum. The simplex version doubles coordinates and size to stay periodic.",
+   "why": "A seamless texture needs no edge fix if every layer follows this rule.",
+   "how_to_check": "Run check_texture.py --tile; try size 4.5 and see the seam.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/fbm2.mmg",
+   "line": 25,
+   "value": 4
+  },
+  {
+   "title": "Value noise here is bimodal, not uniform",
+   "kind": "trap",
+   "text": "Value noise maps each random lattice value p to sin(2 pi (p + offset))/2 + 0.5 (the offset lets it animate). The sine of a uniform number piles up near 0 and 1. A threshold therefore does not cover the share you would guess from it. Computed from the formula.",
+   "why": "Explains wear coverage that does not match the threshold, and matters when porting.",
+   "how_to_check": "Histogram the lattice values: peaks at both ends.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/fbm2.mmg",
+   "line": 27,
+   "value": 2
+  },
+  {
+   "title": "Tiling Voronoi with true border distance",
+   "kind": "technique",
+   "text": "Jittered points per cell, cell index wrapped by size. Pass 1 (3x3) finds the nearest point. Pass 2 (5x5 around it) takes the minimum of dot((mr+r)/2, normalize(r-mr)), the distance to the bisector. A stretch vector inside the distance gives long cells. It returns centre, centre distance and border distance.",
+   "why": "Cracks of even width, cobbles and flakes; F2-F1 gives uneven crack widths.",
+   "how_to_check": "Threshold the border distance: lines of constant width that wrap at the edges.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/voronoi2.mmg",
+   "line": 53,
+   "value": 3
+  },
+  {
+   "title": "Tiling scratch layer in a few lines",
+   "kind": "technique",
+   "text": "Cells of size length: random angle = base + (r - 0.5) x randomness, a cosine bend (waviness), then value = border fade x (1 - x^2) x max(0, 1 - 1000 y^2). Several layers with new offsets are combined by max and doubled. It wraps because each layer is read at fract(uv + offset).",
+   "why": "A scratch mask that can be written as an own function for roughness.",
+   "how_to_check": "Tile 3x3: no seam; scratches end softly, not at cell edges.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/scratches2.mmg",
+   "line": 36,
+   "value": 3
+  },
+  {
+   "title": "Tiled scatter with no seams",
+   "kind": "technique",
+   "text": "For each pixel loop the neighbour cells within 'overlap', wrap the cell index by the tile count, derive all random values from the wrapped cell position, rotate and scale the local UV, skip samples outside 0..1, and keep the maximum. It also returns the winning instance's position and local UV to colour or vary each copy.",
+   "why": "Pebbles, rivets, chips and leaves that tile and can be coloured per copy.",
+   "how_to_check": "Tile 2x2; copies crossing the border are whole. Lower overlap and see them clipped.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/tiler_advanced.mmg",
+   "line": 116,
+   "value": 3
+  },
+  {
+   "title": "Brick height and bevel from one rounded-box distance",
+   "kind": "technique",
+   "text": "Each pattern (running bond, herringbone, basket weave, Spanish bond) returns a box per brick. d = rounded box distance minus mortar; height = clamp(-d/bevel, 0, 1). Mortar, round and bevel are fractions of brick height (1/rows). The same box gives a per-brick id for colour.",
+   "why": "One profile function serves every masonry pattern.",
+   "how_to_check": "Bevel 0.001 gives hard bricks; mortar lines keep one width when columns change.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/bricks2.mmg",
+   "line": 36,
+   "value": 2
+  },
+  {
+   "title": "Normal from height with resolution-free strength",
+   "kind": "number",
+   "text": "Sobel with weights 1,2,1 times size x amount / 128; Scharr 3,10,3 times size x amount / 512; central difference times size x amount / 64; then 0.5 + 0.5 normalize(g, -1). The size factor keeps the slope the same when the bake resolution changes.",
+   "why": "A normal map that does not flatten or sharpen when you change size.",
+   "how_to_check": "Bake at 512 and 2048: same shading. Check the green direction with check_texture.py.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/normal_map2.mmg",
+   "line": 231,
+   "value": 3
+  },
+  {
+   "title": "Triplanar in mesh units from position and normal maps",
+   "kind": "technique",
+   "text": "Sample the texture at p.zy, p.zx and p.xy, weight by |n|^k and divide by the weight sum, k = 32 in the mesh node. p is decoded from the position map with the bounding box, so one tile is one mesh unit. The position map itself is stored 0..1 per axis, so it is stretched if read raw.",
+   "why": "Seamless wear on a mesh with bad UVs.",
+   "how_to_check": "On a long box the noise has the same grain on all faces.",
+   "engines": "any",
+   "file": "addons/material_maker/nodes/mesh_triplanar.mmg",
+   "line": 83,
+   "value": 2
+  },
+  {
+   "title": "Command-line export ends without a mesh and without an error code",
+   "kind": "check",
+   "text": "A wrong or missing target is replaced by the most similar profile name, a file that does not load is skipped, and the program ends with a plain quit(). Verify the files yourself: expected names exist, newer than the start, none blank.",
+   "why": "The exit status tells nothing.",
+   "how_to_check": "Run check_texture.py on every expected file.",
+   "engines": "Material Maker",
+   "file": "parse_args.gd",
+   "line": 96,
+   "value": 1
+  }
+ ],
+ "not_read": [
+  {
+   "what": "most of the 409 .mmg nodes (SDF 2D/3D, weaves, splines, dirt's five tilers, clouds and directional noise)",
+   "why": "budget; many repeat one another"
+  },
+  {
+   "what": "painter tools, window and UI code, parser, renderer and pipeline internals, export templates in material*.mmg",
+   "why": "UI or already covered by the kit"
+  },
+  {
+   "what": ".ptex examples",
+   "why": "not in the file map"
+  }
+ ]
+}

@@ -1,0 +1,697 @@
+{
+ "source": "EddizEge/nobody",
+ "part": "life, mouth, cloth and sweat",
+ "commit": "285b40c7970913da2d9d978711de83ea645ffe45",
+ "licence": "MIT (README; face tables measured on unpublished generated portraits)",
+ "verdict": "learn",
+ "why": "Methods carry over; the constants and tables belong to one head.",
+ "read": {
+  "text_kb": 4953,
+  "read_kb": 705,
+  "files": 389,
+  "opened": 64,
+  "whole": 46
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "mesh",
+    "label": "Head mesh",
+    "does": "Quad cage subdivided; age and expression only move points",
+    "file": "src/kafes/ag.ts"
+   },
+   {
+    "id": "tet",
+    "label": "Tet tissue builder",
+    "does": "Makes soft tissue layers inward from the skin",
+    "file": "src/fizik/ag.ts"
+   },
+   {
+    "id": "muscle",
+    "label": "Muscle table",
+    "does": "23 muscles as fibre lines plus attachment springs",
+    "file": "src/fizik/kas.ts"
+   },
+   {
+    "id": "fields",
+    "label": "Expression fields",
+    "does": "Equilibrium displacement per muscle and jaw angle",
+    "file": "src/fizik/kur.ts"
+   },
+   {
+    "id": "solver",
+    "label": "VBD solver",
+    "does": "GPU soft tissue at 480 substeps a second",
+    "file": "src/fizik/coz.wgsl"
+   },
+   {
+    "id": "ref",
+    "label": "CPU reference",
+    "does": "64-bit twin of the solver used as its test",
+    "file": "src/fizik/basvuru.ts"
+   },
+   {
+    "id": "out",
+    "label": "Surface pass",
+    "does": "Coarse to draw mesh, strain, wrinkles and folds",
+    "file": "src/fizik/cikis.wgsl"
+   },
+   {
+    "id": "blood",
+    "label": "Blood map",
+    "does": "Blanching, flush and dents from strain and pressure",
+    "file": "src/fizik/harita.wgsl"
+   },
+   {
+    "id": "lip",
+    "label": "Lip margin ring",
+    "does": "Smooths the open mouth edge",
+    "file": "src/agiz/dudak.wgsl"
+   },
+   {
+    "id": "mouth",
+    "label": "Teeth and tongue",
+    "does": "Built per person and age, moved by jaw and tongue state",
+    "file": "src/agiz/ek.ts"
+   },
+   {
+    "id": "lid",
+    "label": "Eyelids",
+    "does": "Lid poses and closed-lid membrane",
+    "file": "src/goz/kapak_oynat.ts"
+   },
+   {
+    "id": "temper",
+    "label": "Temperament",
+    "does": "Idle jobs, reactions, breath, blink, gaze",
+    "file": "src/huy/huy.ts"
+   },
+   {
+    "id": "chan",
+    "label": "Channels",
+    "does": "Filtered and speed-capped tracks",
+    "file": "src/huy/kanal.ts"
+   },
+   {
+    "id": "age",
+    "label": "Age system",
+    "does": "Four keyed heads and scalar tables",
+    "file": "src/yas/yas.ts"
+   },
+   {
+    "id": "body",
+    "label": "Body radius map",
+    "does": "Collision shape of neck and chest",
+    "file": "src/giysi/beden.ts"
+   },
+   {
+    "id": "drape",
+    "label": "Drape",
+    "does": "Offline fit of the shirt",
+    "file": "src/giysi/oturt.ts"
+   },
+   {
+    "id": "cloth",
+    "label": "Live cloth",
+    "does": "Small motion around the draped rest",
+    "file": "src/giysi/kumas.wgsl"
+   },
+   {
+    "id": "wet",
+    "label": "Wet cloth",
+    "does": "Capillary stain on a fabric texture",
+    "file": "src/giysi/islak.wgsl"
+   },
+   {
+    "id": "sweat",
+    "label": "Sweat",
+    "does": "Gland beads, film and running drops",
+    "file": "src/alet/ter/ter.wgsl"
+   },
+   {
+    "id": "sound",
+    "label": "Grain sound",
+    "does": "Procedural events and motor sound",
+    "file": "src/ses/calici.ts"
+   }
+  ],
+  "edges": [
+   {
+    "from": "mesh",
+    "to": "tet",
+    "rel": "feeds",
+    "why": "surface to volume"
+   },
+   {
+    "from": "tet",
+    "to": "solver",
+    "rel": "feeds",
+    "why": "elements"
+   },
+   {
+    "from": "muscle",
+    "to": "fields",
+    "rel": "feeds",
+    "why": "one solve per muscle"
+   },
+   {
+    "from": "solver",
+    "to": "fields",
+    "rel": "calls",
+    "why": "fields are solved by the same solver"
+   },
+   {
+    "from": "fields",
+    "to": "solver",
+    "rel": "configures",
+    "why": "starting equilibrium"
+   },
+   {
+    "from": "ref",
+    "to": "solver",
+    "rel": "checks",
+    "why": "same steps in order"
+   },
+   {
+    "from": "temper",
+    "to": "chan",
+    "rel": "feeds",
+    "why": "targets"
+   },
+   {
+    "from": "chan",
+    "to": "fields",
+    "rel": "configures",
+    "why": "activations"
+   },
+   {
+    "from": "chan",
+    "to": "lid",
+    "rel": "configures",
+    "why": "lid pose"
+   },
+   {
+    "from": "chan",
+    "to": "mouth",
+    "rel": "configures",
+    "why": "jaw and tongue"
+   },
+   {
+    "from": "solver",
+    "to": "out",
+    "rel": "feeds",
+    "why": "displacements"
+   },
+   {
+    "from": "out",
+    "to": "blood",
+    "rel": "feeds",
+    "why": "strain and pressure"
+   },
+   {
+    "from": "out",
+    "to": "lip",
+    "rel": "feeds",
+    "why": "skin positions"
+   },
+   {
+    "from": "age",
+    "to": "out",
+    "rel": "configures",
+    "why": "adds age difference"
+   },
+   {
+    "from": "age",
+    "to": "temper",
+    "rel": "configures",
+    "why": "behaviour rows"
+   },
+   {
+    "from": "age",
+    "to": "mouth",
+    "rel": "configures",
+    "why": "teeth by age"
+   },
+   {
+    "from": "out",
+    "to": "body",
+    "rel": "feeds",
+    "why": "moved skin"
+   },
+   {
+    "from": "body",
+    "to": "drape",
+    "rel": "feeds",
+    "why": "collision"
+   },
+   {
+    "from": "drape",
+    "to": "cloth",
+    "rel": "feeds",
+    "why": "rest shape"
+   },
+   {
+    "from": "body",
+    "to": "cloth",
+    "rel": "feeds",
+    "why": "collision"
+   },
+   {
+    "from": "wet",
+    "to": "cloth",
+    "rel": "configures",
+    "why": "wet mass and damping"
+   },
+   {
+    "from": "sweat",
+    "to": "wet",
+    "rel": "feeds",
+    "why": "collar beads wet the cloth"
+   },
+   {
+    "from": "temper",
+    "to": "sound",
+    "rel": "calls",
+    "why": "sound events"
+   },
+   {
+    "from": "chan",
+    "to": "cloth",
+    "rel": "feeds",
+    "why": "breath"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Precompute equilibrium fields for expressions, so the live solver only solves the difference",
+   "kind": "technique",
+   "text": "At load, solve the soft tissue once per muscle and side, and at three jaw angles (10, 20, 30 deg): 400 iterations, load ramped over the first 40%, Chebyshev rho 0.985. Store each displacement field as half floats. At run time add the fields by activation and let the dynamic solver (h=1/480 s) handle only the rest; an untouched face then needs 2 sweeps per substep instead of 4. Solve the 7 most visible muscles and the jaw first, in slices of about 2.5 ms between frames.",
+   "why": "Expressions become cheap and stable, and cheap sweeps go to touch and contact.",
+   "how_to_check": "Drive one muscle to 1 with fields on and off: the settled shapes must match within a fraction of a mm.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/fizik/kur.ts",
+   "line": 104,
+   "value": 5
+  },
+  {
+   "title": "Cap each vertex step so no tetrahedron can drop below J = 0.1",
+   "kind": "technique",
+   "text": "In vertex block descent the volume ratio J of a tet is linear in one vertex position. So the largest safe step is exact: if s<0 and J>floor and J+o*s<floor then o=(floor-J)/s, with floor 0.1. A tet already below the floor gets no limit, else the vertex locks and the solver blows up. Pair it with extra stiffness below J=0.4 (shear up to 10x) and an extra volume term below J=0.3.",
+   "why": "Inverted elements are the usual way soft tissue explodes under a hard pinch.",
+   "how_to_check": "Push a probe 30 mm into the cheek and log min J over all tets; it must stay positive.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/fizik/coz.wgsl",
+   "line": 103,
+   "value": 4
+  },
+  {
+   "title": "Keep a 64-bit CPU twin of the GPU solver and use it as the test",
+   "kind": "process",
+   "text": "The CPU reference runs the same vertex block descent steps in the same order as the compute shader, in double precision. It is the check for the GPU code. The repo does the same for the draw-surface passes and the lip pass.",
+   "why": "A compute shader cannot be debugged by looking at a face.",
+   "how_to_check": "Run both for N steps from one state and fail if the max vertex difference passes a set limit.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/fizik/basvuru.ts",
+   "line": 2,
+   "value": 4
+  },
+  {
+   "title": "Cloth rest state is the draped state; the body is a radius map",
+   "kind": "technique",
+   "text": "Drape offline, then use the draped shape as the live rest shape, so the cloth is exactly still until skin, breath or wind move it. Constraint errors are measured against draped lengths. The body is a spherical map from one point inside the chest (384x192 radius plus normal), so collision is one lookup. Breath adds up to 4.5 mm radius, weighted to the front as 0.35+0.65cos^2.",
+   "why": "A live garment that creeps or jitters at rest looks wrong at once, and mesh collision is costly.",
+   "how_to_check": "Run 60 s with no input: the cloth vertices must not move.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/giysi/kumas.wgsl",
+   "line": 53,
+   "value": 4
+  },
+  {
+   "title": "Drape a garment coarse to fine, with gravity turned down and added worn stretch",
+   "kind": "technique",
+   "text": "Offline CPU position-based drape, seeded, about 0.3 s. Levels are [grid stride, iterations, gravity share, stretch stiffness flag, friction]: [4,120,.3,0,.6], [4,80,.1,0,.6], [2,60,.07,0,.6], [2,90,.05,1,2.5], [1,55,.05,1,2.5]. Full gravity in few iterations looks like stretch. After the cloth settles, add 5% width and 2% length; friction holds the surplus and it forms folds.",
+   "why": "Gives natural folds without a long simulation.",
+   "how_to_check": "Compare edge strain after draping with and without the low gravity share.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/giysi/oturt.ts",
+   "line": 22,
+   "value": 3
+  },
+  {
+   "title": "Wet stain on cloth: conservative capillary flow on a texture",
+   "kind": "technique",
+   "text": "Water in mm on a 512x256 fabric texture. Cotton jersey holds 0.35 mm, and 0.28 mm stays in the fibre and never moves; conductance rises as (s-residual)^0.7 with noise at 3 and 10 mm, 1.35 along and 0.75 across the yarn; excess drips at 14 mm/s; drying 4e-4 mm/s (about 10x real). Both cells compute each face flux the same way, so no water is lost. Keep substeps at 1/45 s or less, and bank drying until it reaches 2e-3 mm, or a 16-bit texture rounds it away.",
+   "why": "Gives a patchy stain with a sharp edge that dries from the rim.",
+   "how_to_check": "Sum water before and after 100 steps with drying off.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/giysi/islak.wgsl",
+   "line": 2,
+   "value": 4
+  },
+  {
+   "title": "Give every face channel its own filter with speed limits",
+   "kind": "technique",
+   "text": "Each muscle, jaw, lid and head channel passes a critically damped filter with its own natural frequency and speed cap: muscles 32 rad/s and 6 units/s (about 60 ms lag), jaw 40 rad/s and 260 deg/s, lids 60 rad/s. Behaviour code writes targets as [time,value] tracks eased with u^3(10-15u+6u^2). Each channel's speed is also scaled by 0.7 to 1.3, so no two muscles start or end together.",
+   "why": "No expression can jump in two frames, whatever the logic asks.",
+   "how_to_check": "Step every input to 1 and check no channel exceeds its speed cap.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/huy/kanal.ts",
+   "line": 26,
+   "value": 4
+  },
+  {
+   "title": "Release and start expression groups in order: eyes, brows, mouth, jaw, head",
+   "kind": "technique",
+   "text": "When one expression replaces another, groups let go with their own delay and duration scale: eyes 0 s x0.85, brows 0.03 s, lips and cheek 0.07 s x1.2, jaw 0.1 s x1.45, head x2.1. A smile also starts eyes first and ends eyes last. Releasing all together made the face move as one piece.",
+   "why": "Simultaneous onset and offset reads as a puppet.",
+   "how_to_check": "Plot channel values through a transition; no two groups should share a start time.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/huy/huy.ts",
+   "line": 45,
+   "value": 4
+  },
+  {
+   "title": "Cap the total lid loss from stacked idle actions",
+   "kind": "trap",
+   "text": "Symptom: after a while the eyes look half shut. Cause: small idle actions that each lower the lid or squint add up. Fix: while idle, cap the total loss of opening at 0.75 mm (rest opening about 9.6 mm) with a soft limit, more while smiling; blinks and gaze-follow are counted apart.",
+   "why": "Layered procedural animation adds up without anyone noticing.",
+   "how_to_check": "Log lid opening over 10 idle minutes; apart from blinks it must not fall more than the cap.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/huy/canli.ts",
+   "line": 46,
+   "value": 4
+  },
+  {
+   "title": "Teeth shown at rest change with age",
+   "kind": "number",
+   "text": "Mean upper and lower central incisor show with lips relaxed (Vig and Brundo 1978, as cited in the code): under 30 years 3.4 mm upper and 0.5 mm lower; 50 to 59 years 0.5 mm upper and 2.4 mm lower. The code also scales wear 0.1 to 1.5 mm, gum recession 0.05 to 1.7 mm and crowding by age.",
+   "why": "A young face showing lower teeth, or an old one showing a full upper row, reads as the wrong age.",
+   "how_to_check": "Render a rest face per age and measure the visible incisor height.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/agiz/kisi.ts",
+   "line": 26,
+   "value": 4
+  },
+  {
+   "title": "Age morph: four keyed heads, linear weights, simulate on one age only",
+   "kind": "technique",
+   "text": "Keys at 8, 24, 58 and 90; shape and every scalar are base plus weighted differences, the same sum on CPU and GPU. Between two keys the weight uses a ramp with zero slope at the ends (soft share 0.16), skewed by interval. Physics, hand and ray picking stay in the age-58 space; the drawn skin adds the age difference and picking rays are mapped back with a fitted affine map. The slider age is remapped because faces read older than labelled between 18 to 21 and 42 to 50.",
+   "why": "One solver set-up and one table of muscles serve all ages.",
+   "how_to_check": "At 58 every pass must give bit-identical output to no age system.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/yas/yas.ts",
+   "line": 3,
+   "value": 4
+  },
+  {
+   "title": "Change behaviour with age, not only shape",
+   "kind": "number",
+   "text": "Rows for ages 8, 24, 58, 90: movement speed 1.3, 1.12, 1, 0.68; gaze dwell 0.62, 0.92, 1, 1.5; saccade delay 0.75, 0.9, 1, 1.35; blink interval 1, 0.98, 1, 2.16; blink duration 1, 1, 1, 1.15; recovery time constant 1.5, 2.8, 3.5, 6.5 s. At 90 the upper lid lifts 0.18 s later. A blink duration of 1.3 gave 174 ms closing, so the slowness went into the opening.",
+   "why": "An aged mesh that moves like an adult still reads as the adult.",
+   "how_to_check": "Run each age for 5 minutes and compare blink and saccade statistics to the rows.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/huy/yas.ts",
+   "line": 2,
+   "value": 3
+  },
+  {
+   "title": "Wrinkles from strain: deepen the rest-shape groove when skin area shrinks",
+   "kind": "technique",
+   "text": "Per drawn vertex, take the area ratio A from the coarse deformation gradient. The stored detail offset is scaled by 1 + w*(7*clamp(0.97-A, 0, 0.3) - 1.6*clamp(A-1.03, 0, 0.35)). Compressed skin deepens its own groove and stretched skin irons it. Under a pulled grab a further 0.6 is taken away.",
+   "why": "Dynamic wrinkles with no wrinkle maps and no extra simulation.",
+   "how_to_check": "Raise the brows: forehead lines must deepen; pull the cheek: lines must fade.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/fizik/cikis.wgsl",
+   "line": 148,
+   "value": 4
+  },
+  {
+   "title": "Draw creases that a coarse solver cannot make as analytic offsets",
+   "kind": "technique",
+   "text": "A 4 to 6 mm solver mesh spreads cheek motion smoothly, but real skin folds on a line. Nasolabial fold, crow's feet, under-eye rolls and drag ripples are added on the draw vertices as height along the normal: a path plus a cross-section (dip, inner width, outer roll), scaled by muscle activation. The paths were read from smile and laugh target pictures.",
+   "why": "Without the folds a simulated smile looks like stretched rubber.",
+   "how_to_check": "Render a full smile under side light with the offsets on and off.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/fizik/kivrim.ts",
+   "line": 2,
+   "value": 4
+  },
+  {
+   "title": "Clamp total compression before it reaches the wrinkle map",
+   "kind": "trap",
+   "text": "Symptom: broken black notches beside the nose and black holes between the brows in a scrunched face. Cause: mesh compression, expression strain and eye-squeeze strain add up and saturate the line map. Fix: take the largest principal compression of the 2D strain and let it approach a limit L as L(1-e^(-x/L)); leave the other direction unchanged. Set L per region.",
+   "why": "Strain-driven detail has no natural ceiling.",
+   "how_to_check": "Drive every squint and nose muscle to 1 at once and look for black pixels.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/fizik/cikis.wgsl",
+   "line": 139,
+   "value": 3
+  },
+  {
+   "title": "Redden, blanch and recover skin from the physics",
+   "kind": "technique",
+   "text": "From strain and contact pressure p (kPa): capillaries stay open by 0.15+0.85/(1+(p/4.5)^2); blood follows area ratio A as A^-0.5 (1/A turned pulled cheek yellow); refill time constant 0.6 s times an age factor, drain 0.12 s; flush after release H=0.5(1-e^(-q/3)) where the debt q decays in 25 s; oxygen 20 s when blocked, 1.5 s when flowing; dent 0.5p/(p+8) mm, 0.3 s in.",
+   "why": "Skin that stays one colour under a finger reads as plastic.",
+   "how_to_check": "Press for 3 s and release: white patch, then a red flush, then normal.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/fizik/harita.wgsl",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Fit a smooth curve to the lip margin every frame",
+   "kind": "technique",
+   "text": "Symptom: with the mouth open the lip edge from physics bulges and pinches 2 to 5 mm beside the corner and looks stepped. Fix: on 256 points of the two margins fit a Gaussian-weighted quadratic along arc length (sigma 5.5 mm at the corners, 1.2 mm mid-mouth, out to 2.6 sigma), take the difference, and carry it to nearby skin fading over 11 mm. It does nothing while the lips touch.",
+   "why": "The lip edge is where the eye goes on an open mouth.",
+   "how_to_check": "Open the jaw to 25 deg and check the margin curvature has no sign flips near the corners.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/agiz/dudak.ts",
+   "line": 2,
+   "value": 3
+  },
+  {
+   "title": "Build the tet layer from the surface by dropping a line inward",
+   "kind": "technique",
+   "text": "Each skin node drops a line inward, of length min(tissue thickness, 0.94 x radius of the largest inscribed ball). Thin parts (ear, lip, lid, nostril wing) stop at a mid surface tied to the opposite face; elsewhere the end springs to bone. One, two or three layers below 6.8 mm, below 14.5 mm, above. Upper and lower lip tissue must not be linked, or the mouth stays stuck.",
+   "why": "Makes a soft-tissue mesh from a render head with no volume mesher.",
+   "how_to_check": "Count inverted or under-10-degree tets after building; open the jaw and check the lips part.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/fizik/ag.ts",
+   "line": 106,
+   "value": 3
+  },
+  {
+   "title": "Skin that stiffens past 15% stretch",
+   "kind": "number",
+   "text": "The skin membrane spring is normal up to stretch 1.15; above it stiffness grows as e^(14(lambda-1.15)), capped at e^4, with a soft 3% transition on the compression side where slope falls to 0.15. Membrane stiffness per region in N/m: forehead 110, scalp 120, chin 100, neck 80, cheek 60, under-eye 45, lip 45, ear 40, lid 26.",
+   "why": "A linear skin either feels like jelly or cannot be pulled at all.",
+   "how_to_check": "Plot force against pull distance on the cheek: soft first, then a hard knee.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/fizik/basvuru.ts",
+   "line": 14,
+   "value": 3
+  },
+  {
+   "title": "Close the eyelid skin as a thin-plate membrane solve",
+   "kind": "technique",
+   "text": "For the closed pose, the upper lid skin from margin to brow is solved by conjugate gradient on a thin-plate energy, hinged at the margin and tangent to the fixed skin above, with vertices pushed back out of the eyeball over 5 rounds. A local curve fit left a 1.2 to 4 mm ridge. The closing line is one near-flat parabola through both corners, not the lower lid's rest curve.",
+   "why": "Blends alone bunch into lumps when the lid closes.",
+   "how_to_check": "Render the closed lid under side light: one smooth surface and a straight-ish lash line.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/goz/kapak_oynat.ts",
+   "line": 134,
+   "value": 3
+  },
+  {
+   "title": "A few big sweat glands, not many equal ones",
+   "kind": "technique",
+   "text": "65k glands with equal flux were invisible at home viewing distance. Pick pioneer glands with 20 to 60 times the flux, placed with a minimum spacing per region (forehead 7 mm, upper lip 2.6, chin 3.4, cheek 7) and clumped by noise, so over half the skin stays matte. Other beads stay tiny and pass their excess to a film.",
+   "why": "Uniform sweat reads as dust or as nothing.",
+   "how_to_check": "Screenshot at 1 m: separate beads must be visible on the forehead.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/alet/ter/liste.ts",
+   "line": 47,
+   "value": 3
+  },
+  {
+   "title": "Merge and evaporate sweat beads by volume",
+   "kind": "number",
+   "text": "Bead volume V=1.136 r^3. Beads closer than 0.97(ri+rj) merge: the smaller drains at rate 1-e^(-dt/0.035 s), at once below 6e-5 mm^3. The largest bead dries in 20 to 40 s with radius squared falling linearly: dV = 1.5 V^(1/3) 0.1533/T dt, times 1+2.2 wind, times 0.08 while sweating. Film is stored as integers with stochastic rounding so nothing is lost at 240 Hz.",
+   "why": "Gives the change from dots to drops and back with little state.",
+   "how_to_check": "Total water (beads plus film plus evaporated) must stay constant.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/alet/ter/ter.wgsl",
+   "line": 66,
+   "value": 2
+  },
+  {
+   "title": "Running drops follow paths drawn once on the face",
+   "kind": "technique",
+   "text": "Precompute drop paths in UV. Add two noise waves of up to 1.3 mm. Stop at random points every 8 to 23 mm for 0.18 to 0.93 s (1.5 s at the brow), and grow while waiting. Speed 11 to about 37 mm/s with size, slowing into stops; volume falls 0.02 per mm; at most 6 drops, a new one every 2.5 to 4 s. The trail fades over 8 s. Always erase the old head cell, or white beads never go out.",
+   "why": "No surface flow solver, yet the drop hesitates and runs like a real one.",
+   "how_to_check": "Watch one drop: at least one stop before the chin.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/alet/ter/akan.ts",
+   "line": 36,
+   "value": 3
+  },
+  {
+   "title": "Make water sounds from bubbles with the Minnaert law",
+   "kind": "technique",
+   "text": "A bubble of radius r m rings at f=3.26/r Hz and decays at d=0.13/r+0.0072 r^-1.5 per second; its pitch rises a little (about 0.12) over the decay, and the attack is one period. A slap is one 4 to 6 ms attack over hundreds of 1 to 20 ms noise contacts at 2 to 6 kHz with exponential arrival times. One drop is 12 tiny contacts; a single click was heard as a tick.",
+   "why": "Wet sound with no samples and never the same twice.",
+   "how_to_check": "Render 10 events offline and compare their spectra: none identical.",
+   "engines": [
+    "web",
+    "any"
+   ],
+   "file": "src/ses/tane.ts",
+   "line": 10,
+   "value": 3
+  },
+  {
+   "title": "Drive a machine's whole sound from one motor-speed signal",
+   "kind": "technique",
+   "text": "A single speed signal sets the motor pitch and both gains, air as speed^1.8 and motor as speed^0.8; spin-up time constant 0.2 s, spin-down 0.28 s. The motor itself is harmonics 1, 2, 3 and 7 with wandering phase. Noise used as amplitude modulation sounded like an insect.",
+   "why": "Start and stop then sound like one object, not two faders.",
+   "how_to_check": "Toggle the tool: pitch and loudness must rise and fall together.",
+   "engines": [
+    "web",
+    "any"
+   ],
+   "file": "src/ses/calici.ts",
+   "line": 88,
+   "value": 3
+  },
+  {
+   "title": "Drift the head less in close-up",
+   "kind": "technique",
+   "text": "Idle head drift is scaled by 0.35+0.65*smoothstep(0.25, 1.0, distance in m), followed with a 0.8 s lag.",
+   "why": "One degree of sway is large on screen in a close view and reads as floating.",
+   "how_to_check": "Compare on-screen pixel motion of the nose at 0.3 m and 1 m.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/huy/huy.ts",
+   "line": 114,
+   "value": 3
+  },
+  {
+   "title": "No part moves alone",
+   "kind": "principle",
+   "text": "Every idle action that does not write brows, head, gaze or blink itself gets small extras added there. A mouth that moves on a still head reads as a puppet. Requested blinks are kept at least 1 s apart, and lowering the lid alone without the ring muscle around the eye also reads as a puppet.",
+   "why": "An agent writing a gesture library can apply this as a final pass.",
+   "how_to_check": "For each action list which of head, eyes, lids and brows change; none should be a single part.",
+   "engines": [
+    "any"
+   ],
+   "file": "src/huy/huy.ts",
+   "line": 145,
+   "value": 3
+  },
+  {
+   "title": "Watchdog that lets a broken face settle back",
+   "kind": "check",
+   "text": "Every solver step: a non-finite vertex, or one more than 45 mm from its expression equilibrium, is reset with zero velocity and counted; velocity is capped at 3 m/s. A compute pass every 0.2 s counts non-finite or far nodes; on a hit the whole face eases back in 0.2 s. Test finiteness by exponent bits, because a shader compiler may assume there is no NaN.",
+   "why": "A shipped soft body must recover without a reload.",
+   "how_to_check": "Write a NaN into one vertex from a debug hook; the face must be normal within 0.5 s.",
+   "engines": [
+    "web",
+    "webgpu"
+   ],
+   "file": "src/fizik/coz.wgsl",
+   "line": 34,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "src/kafes tables, *_tablo.ts, fitted shape data",
+   "why": "generated data"
+  },
+  {
+   "what": "src/fizik/denetim.ts and ag.ts, kur.ts, huy.ts (parts), maymun.ts, patlama.ts, kas.ts tail",
+   "why": "read in part; rest is touch control and special cases"
+  },
+  {
+   "what": "src/huy/alet.ts, govde.ts, most of isler.ts job list, tepki.ts tail",
+   "why": "hand-tool logic and per-job tuning"
+  },
+  {
+   "what": "src/agiz dudakboya.wgsl, dudak_yuz.ts, dudak_renk.ts, et.ts, dis.ts body, yas.wgsl, sirt.ts",
+   "why": "lip paint and mouth geometry; skin look studied before"
+  },
+  {
+   "what": "src/yas boyun8.ts, yanak8.ts, kart.ts, rest of duzle.ts, kaydirici.ts",
+   "why": "per-face shape fixes and slider interface"
+  },
+  {
+   "what": "src/kafes kafa.ts, izdus.ts, nitelik.ts, yuzey.ts, kulak_ek.ts",
+   "why": "budget; face-specific fitting"
+  },
+  {
+   "what": "src/goz/kapak_oynat.ts (about two thirds), kapak.wgsl",
+   "why": "patch detail beyond the lid numbers the kit already has"
+  },
+  {
+   "what": "src/giysi hav.wgsl, giysi.wgsl, cocuk.ts, ses/haber.ts",
+   "why": "shading and messaging"
+  }
+ ]
+}

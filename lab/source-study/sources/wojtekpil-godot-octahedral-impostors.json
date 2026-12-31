@@ -1,0 +1,241 @@
+{
+ "source": "wojtekpil/Godot-Octahedral-Impostors",
+ "commit": "706e9a5550e77844815c8608879514e702d77e84",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "Full baker with parallax and shadow card, but Godot 3 only and no mipmaps",
+ "read": {
+  "text_kb": 114,
+  "read_kb": 115,
+  "files": 30,
+  "opened": 30,
+  "whole": 30
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "plugin",
+    "label": "Editor plugin",
+    "does": "button and batch window",
+    "file": "addons/octahedral_impostors/octahedral_impostor_plugin.gd"
+   },
+   {
+    "id": "baker",
+    "label": "Baker",
+    "does": "runs the map bakers in order",
+    "file": "addons/octahedral_impostors/scripts/baking/baker.gd"
+   },
+   {
+    "id": "grid",
+    "label": "Multi view scene",
+    "does": "N x N rotated copies, one ortho camera",
+    "file": "addons/octahedral_impostors/scripts/baking/scene_bakers/multi_bake_scene.gd"
+   },
+   {
+    "id": "maps",
+    "label": "Map bakers",
+    "does": "albedo, depth, normal, ORM material swaps",
+    "file": "addons/octahedral_impostors/scripts/baking/map_baker.gd"
+   },
+   {
+    "id": "dilate",
+    "label": "Dilation",
+    "does": "grows colour outside the alpha mask",
+    "file": "addons/octahedral_impostors/scripts/baking/dilatate_pipeline.gd"
+   },
+   {
+    "id": "export",
+    "label": "Exporter",
+    "does": "PNG, material, quad and shadow quad",
+    "file": "addons/octahedral_impostors/scripts/baking/exporter.gd"
+   },
+   {
+    "id": "draw",
+    "label": "Draw shader",
+    "does": "view pick, parallax, blend",
+    "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader"
+   },
+   {
+    "id": "shadow",
+    "label": "Shadow shader",
+    "does": "one view from the light",
+    "file": "addons/octahedral_impostors/materials/shaders/ImpostorShaderShadows.shader"
+   },
+   {
+    "id": "lod",
+    "label": "LOD node",
+    "does": "swaps mesh and impostor by distance",
+    "file": "addons/octahedral_impostors/scripts/octa_impostor_node.gd"
+   }
+  ],
+  "edges": [
+   {
+    "from": "plugin",
+    "to": "baker",
+    "rel": "calls",
+    "why": "start"
+   },
+   {
+    "from": "baker",
+    "to": "maps",
+    "rel": "calls",
+    "why": "per map"
+   },
+   {
+    "from": "maps",
+    "to": "grid",
+    "rel": "configures",
+    "why": "materials"
+   },
+   {
+    "from": "grid",
+    "to": "dilate",
+    "rel": "feeds",
+    "why": "atlas image"
+   },
+   {
+    "from": "dilate",
+    "to": "export",
+    "rel": "feeds",
+    "why": "saved maps"
+   },
+   {
+    "from": "export",
+    "to": "draw",
+    "rel": "configures",
+    "why": "params"
+   },
+   {
+    "from": "export",
+    "to": "shadow",
+    "rel": "configures",
+    "why": "params"
+   },
+   {
+    "from": "lod",
+    "to": "draw",
+    "rel": "checks",
+    "why": "distance"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "This Godot plugin is Godot 3 only",
+   "kind": "check",
+   "text": "Shaders use hint_color, WORLD_MATRIX and CAMERA_MATRIX, and scripts use yield and tool. None of that compiles in Godot 4 (my knowledge of Godot 4 renames). The README says to clone branch v2.0-new-baker. Plugin version 2.0, MIT.",
+   "why": "Do not add it to a Godot 4 project expecting it to work.",
+   "how_to_check": "Open it in the target editor; read the shader errors.",
+   "engines": "Godot 3.x only",
+   "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader",
+   "line": 250,
+   "value": 4
+  },
+  {
+   "title": "Bake the whole atlas in one render",
+   "kind": "technique",
+   "text": "Scale the object by 1/N, make N x N copies, rotate each as its view sees it, place them on a grid and render once with one orthographic camera sized to the bounding box diagonal. All maps reuse this with a material swap. It costs N^2 copies of the mesh in one draw.",
+   "why": "Fast baking without N^2 camera moves.",
+   "how_to_check": "Compare one cell with a single direct render from the same direction.",
+   "engines": "Any engine",
+   "file": "addons/octahedral_impostors/scripts/baking/scene_bakers/multi_bake_scene.gd",
+   "line": 69,
+   "value": 3
+  },
+  {
+   "title": "One step parallax from a centred depth map",
+   "kind": "technique",
+   "text": "Depth is baked linearly so that 0.5 is the object's centre plane. At draw: read depth at the card UV, shift uv by viewDirInPlane.xy*(0.5-depth)*depth_scale, clamp to 0..1, then map into the atlas cell. Do this for each of the three views (3 depth taps, then 3 albedo and 3 normal).",
+   "why": "Less ghosting between neighbouring views.",
+   "how_to_check": "Set depth_scale 0 and 1 while orbiting.",
+   "engines": "Any engine",
+   "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader",
+   "line": 352,
+   "value": 4
+  },
+  {
+   "title": "Clamp the camera above the horizon for hemi atlases",
+   "kind": "technique",
+   "text": "Before hemi-octahedral encoding set y = max(y, 0.001) and normalise. From below the card then keeps the nearest horizon view instead of folding to a mirrored top view.",
+   "why": "Impostors seen from below or on slopes.",
+   "how_to_check": "Look up at a tree from a valley.",
+   "engines": "Any engine",
+   "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader",
+   "line": 54,
+   "value": 3
+  },
+  {
+   "title": "Shadow card: separate mesh, one view, pushed away from the light",
+   "kind": "technique",
+   "text": "A second quad casts shadows only. In the shadow pass the camera is the light, so the same view pick turns it to the light. The visible card is pushed half a radius toward the camera and the shadow card half a radius away, to stop self shadowing. It samples one view, and that is the grid floor corner, not the nearest.",
+   "why": "Flat impostors shadow themselves and cast wrong shapes.",
+   "how_to_check": "Low sun: check the lit side has no bands and the ground shadow matches the mesh.",
+   "engines": "Godot 3; idea holds in any engine",
+   "file": "addons/octahedral_impostors/scripts/baking/exporter.gd",
+   "line": 106,
+   "value": 3
+  },
+  {
+   "title": "Atlas channels and resolutions",
+   "kind": "number",
+   "text": "Recommended: 16x16 views in 2048 px (128 px a view); 12 is the node default. Albedo RGBA full size, depth one channel (R8), normal and ORM at half size when size optimisation is on. Normals store X and Y; Z = sqrt(1-x^2-y^2). Albedo alpha dilation mask is reused for all maps.",
+   "why": "Memory budget for a baked set.",
+   "how_to_check": "Add up texture memory in the engine's monitor.",
+   "engines": "Any engine",
+   "file": "addons/octahedral_impostors/scripts/baking/maps/orm_map.gd",
+   "line": 21,
+   "value": 2
+  },
+  {
+   "title": "No mipmaps: every tap is LOD 0",
+   "kind": "trap",
+   "text": "Albedo, normal, ORM and depth are read with textureLod at level 0. Far away, which is where impostors are used, this shimmers. The texture array variant samples with mips but the exporter cannot build arrays.",
+   "why": "Sparkling distant forests.",
+   "how_to_check": "Slow dolly back and difference frames.",
+   "engines": "Godot plugin; any impostor",
+   "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader",
+   "line": 314,
+   "value": 3
+  },
+  {
+   "title": "normalmap_depth parameter does nothing",
+   "kind": "trap",
+   "text": "The shader declares normalmap_depth and the README says it changes how light acts on the impostor, but no line reads it. Do not tune it.",
+   "why": "Wasted tuning time.",
+   "how_to_check": "Search the shader for a second use.",
+   "engines": "Godot plugin",
+   "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader",
+   "line": 19,
+   "value": 1
+  },
+  {
+   "title": "LOD switch node is a hard swap with no hysteresis",
+   "kind": "trap",
+   "text": "The helper node checks every 0.25 s and shows the mesh under 50 m and the impostor beyond. There is no fade and no hysteresis, so it flickers at the border.",
+   "why": "Visible popping.",
+   "how_to_check": "Move back and forth across 50 m.",
+   "engines": "Godot 3",
+   "file": "addons/octahedral_impostors/scripts/octa_impostor_node.gd",
+   "line": 57,
+   "value": 2
+  },
+  {
+   "title": "Virtual plane projection treats the camera as far away",
+   "kind": "technique",
+   "text": "Because the atlas is orthographic, the camera vector in object space is multiplied by 10 before the ray-plane maths. The authors note it is only good in ortho or at distance. Do not use these impostors close up.",
+   "why": "Explains distortion near the camera.",
+   "how_to_check": "Compare at 2 radii and 20 radii.",
+   "engines": "Any engine",
+   "file": "addons/octahedral_impostors/materials/shaders/ImpostorShader.shader",
+   "line": 254,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "scenes, .material bakers, dilation shader inside scene files",
+   "why": "skipped by the map as binary or media"
+  }
+ ]
+}

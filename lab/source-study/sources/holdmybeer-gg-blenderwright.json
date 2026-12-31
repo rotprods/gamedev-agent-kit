@@ -1,0 +1,328 @@
+{
+ "source": "HoldMyBeer-gg/blenderwright",
+ "commit": "04b10e5bd66809d1bf46148eeef345447522e0d8",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "Small typed handlers whose comments record real Blender 5.x faults; good rules for writing safe tools.",
+ "read": {
+  "text_kb": 2100,
+  "read_kb": 143,
+  "files": 271,
+  "opened": 28,
+  "whole": 13
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "tools",
+    "label": "MCP tool layer",
+    "does": "typed tools, strict args, enum hints",
+    "file": "src/blenderwright/tools"
+   },
+   {
+    "id": "strict",
+    "label": "Strictness",
+    "does": "forbids unknown arguments",
+    "file": "src/blenderwright/strict.py"
+   },
+   {
+    "id": "prompts",
+    "label": "Prompt workflows",
+    "does": "cleanup, lighting, self-critique guides",
+    "file": "src/blenderwright/prompts/workflows.py"
+   },
+   {
+    "id": "socket",
+    "label": "Add-on socket server",
+    "does": "signed local protocol",
+    "file": "addon/server.py"
+   },
+   {
+    "id": "queue",
+    "label": "Main-thread queue",
+    "does": "timer drains work, cancels unstarted",
+    "file": "addon/thread_safety.py"
+   },
+   {
+    "id": "guard",
+    "label": "Render guard",
+    "does": "says busy during renders",
+    "file": "addon/render_guard.py"
+   },
+   {
+    "id": "handlers",
+    "label": "Handlers",
+    "does": "one per tool, restore state",
+    "file": "addon/handlers"
+   },
+   {
+    "id": "limits",
+    "label": "Hang limits",
+    "does": "refuse costly values",
+    "file": "addon/handlers/sculpting.py"
+   },
+   {
+    "id": "shot",
+    "label": "Viewport capture",
+    "does": "OpenGL or full render, settings restored",
+    "file": "addon/handlers/camera.py"
+   },
+   {
+    "id": "code",
+    "label": "Raw Python",
+    "does": "off unless ticked",
+    "file": "addon/handlers/code_exec.py"
+   },
+   {
+    "id": "live",
+    "label": "Live tests",
+    "does": "call every tool against real Blender and read pixels",
+    "file": "tests_live"
+   }
+  ],
+  "edges": [
+   {
+    "from": "strict",
+    "to": "tools",
+    "rel": "configures",
+    "why": "argument models"
+   },
+   {
+    "from": "prompts",
+    "to": "tools",
+    "rel": "configures",
+    "why": "what order to call them"
+   },
+   {
+    "from": "tools",
+    "to": "socket",
+    "rel": "streams",
+    "why": "commands"
+   },
+   {
+    "from": "socket",
+    "to": "guard",
+    "rel": "checks",
+    "why": "rendering"
+   },
+   {
+    "from": "socket",
+    "to": "queue",
+    "rel": "feeds",
+    "why": "work"
+   },
+   {
+    "from": "queue",
+    "to": "handlers",
+    "rel": "calls",
+    "why": "on the main thread"
+   },
+   {
+    "from": "handlers",
+    "to": "limits",
+    "rel": "checks",
+    "why": "before heavy operators"
+   },
+   {
+    "from": "handlers",
+    "to": "shot",
+    "rel": "calls",
+    "why": "pictures"
+   },
+   {
+    "from": "handlers",
+    "to": "code",
+    "rel": "calls",
+    "why": "when allowed"
+   },
+   {
+    "from": "live",
+    "to": "handlers",
+    "rel": "checks",
+    "why": "end to end"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Set an image's colour space before writing pixels",
+   "kind": "trap",
+   "text": "In their Blender 5.x code, changing colorspace_settings.name invalidates the image buffer: set it after pixels.foreach_set and everything goes black, and pack() stores nothing. Order: new image, set Non-Color, write pixels, update, pack.",
+   "why": "Black generated masks and normal maps with no error.",
+   "how_to_check": "Create, write, read one pixel back after packing.",
+   "engines": "Blender",
+   "file": "addon/handlers/raster.py",
+   "line": 167,
+   "value": 4
+  },
+  {
+   "title": "A boolean leaves an empty material slot 0 that every face uses",
+   "kind": "trap",
+   "text": "After a boolean, slot 0 can be empty while all faces point to it. Appending a material puts it in slot 1 and the object still renders grey. Fill the first empty slot; if there is a single material, replace it; only add a slot when several exist.",
+   "why": "The material is 'assigned' and nothing changes.",
+   "how_to_check": "Read polygon material_index and the slot it names after assigning.",
+   "engines": "Blender",
+   "file": "addon/handlers/materials.py",
+   "line": 58,
+   "value": 4
+  },
+  {
+   "title": "A driver on a new custom property is marked invalid for ever",
+   "kind": "trap",
+   "text": "A new ID property does not reach the evaluated copy of the object until the depsgraph runs. A driver that looks for it sooner is marked invalid and never retried. After creating it: obj.update_tag(), view_layer.update(), then add drivers. When setting the value from code, also update_tag every driven data block and set driver.is_valid=True to re-arm failed ones.",
+   "why": "Sliders that do nothing from a script and work by hand.",
+   "how_to_check": "Set the value, then read the driven property and driver.is_valid.",
+   "engines": "Blender",
+   "file": "addon/handlers/animation.py",
+   "line": 661,
+   "value": 4
+  },
+  {
+   "title": "Make unknown tool arguments an error",
+   "kind": "process",
+   "text": "Pydantic drops unknown fields by default, so a misspelt parameter gives success and no change. They set extra='forbid' on every tool's argument model. A sister file publishes each allowed value list as a JSON Schema enum so the model does not guess.",
+   "why": "Silent no-ops that an agent reads as done.",
+   "how_to_check": "Call a tool with a made-up parameter and expect a refusal.",
+   "engines": "Any MCP server",
+   "file": "src/blenderwright/strict.py",
+   "line": 3,
+   "value": 4
+  },
+  {
+   "title": "Merge split vertices before you judge an imported mesh",
+   "kind": "process",
+   "text": "GLB, FBX and OBJ split vertices at every UV or normal seam, so non-manifold counts from an import are mostly false. Order: measure; merge by distance; remove loose and degenerate; measure again; fill holes only for print or boolean use; decimate (0.1 to 0.3 for scans); recalculate normals; fix scale and apply it; auto smooth; UVs; look.",
+   "why": "Hole filling invents geometry on a mesh that was fine.",
+   "how_to_check": "Compare the non-manifold count before and after the merge.",
+   "engines": "Blender, any import",
+   "file": "src/blenderwright/prompts/workflows.py",
+   "line": 347,
+   "value": 3
+  },
+  {
+   "title": "Refuse values that hang Blender instead of failing",
+   "kind": "check",
+   "text": "Voxel remesh accepts any size: a 2 m object at 0.001 is 2000^3 cells. They estimate cells = product(dimension / voxel_size), refuse above 40,000,000 and suggest the cube root of volume / 40,000,000. Subdivision levels and path sweeps are capped the same way.",
+   "why": "A frozen editor and a timeout that explains nothing.",
+   "how_to_check": "Ask for a too small voxel and expect a refusal with a workable size.",
+   "engines": "Blender",
+   "file": "addon/handlers/sculpting.py",
+   "line": 145,
+   "value": 3
+  },
+  {
+   "title": "Cancel a queued command that never started",
+   "kind": "technique",
+   "text": "Socket threads push work to a queue drained by a main-thread timer every 10 ms. A command not started in 20 s is removed and answers 'busy, not run', below the client's 30 s socket timeout; once started it is waited for. A render_pre/complete/cancel flag answers busy during renders. The timer catches BaseException, so SystemExit cannot end it.",
+   "why": "Abandoned commands run later and change the scene twice.",
+   "how_to_check": "Start a long bake, send a create, and confirm nothing appears afterwards.",
+   "engines": "Blender",
+   "file": "addon/thread_safety.py",
+   "line": 14,
+   "value": 3
+  },
+  {
+   "title": "Set the view transform before the look",
+   "kind": "trap",
+   "text": "Changing the view transform resets the look. AgX and False Color name looks with a prefix ('AgX - Punchy'), other transforms use the bare name; setting a missing one raises TypeError, so try both.",
+   "why": "The look silently goes back to none.",
+   "how_to_check": "Read view_settings.look after setting both.",
+   "engines": "Blender",
+   "file": "addon/handlers/rendering.py",
+   "line": 200,
+   "value": 3
+  },
+  {
+   "title": "In Blender 5 image formats are refused while media type is video",
+   "kind": "trap",
+   "text": "Set image_settings.media_type='IMAGE' before file_format, and restore media_type, file_format, color_mode and color_depth after a capture. save_render writes in the scene's format whatever the file extension says.",
+   "why": "Screenshot code fails on a scene set up for video, or writes wrong data in a .png.",
+   "how_to_check": "Set the scene to FFmpeg and run the capture.",
+   "engines": "Blender 5.x",
+   "file": "addon/handlers/rendering.py",
+   "line": 81,
+   "value": 3
+  },
+  {
+   "title": "Update the view layer before reading sizes",
+   "kind": "trap",
+   "text": "dimensions and matrix_world are stale right after a transform, modifier or node change. Call view_layer.update() first, and read the evaluated object for the place after parents and constraints.",
+   "why": "An agent places the next part from old numbers.",
+   "how_to_check": "Set scale and read dimensions with and without the update.",
+   "engines": "Blender",
+   "file": "addon/handlers/objects.py",
+   "line": 429,
+   "value": 3
+  },
+  {
+   "title": "Do not pass scale to primitive operators",
+   "kind": "trap",
+   "text": "In Blender 5.1 primitive_plane_add and primitive_circle_add ignore scale while primitive_cube_add bakes it into the mesh. Create at unit size, then scale the mesh data yourself. Every create reply returns dimensions and world bounds, because a model assumed a 1 unit cylinder (it is 2).",
+   "why": "Planes of the wrong size and parts placed halfway inside each other.",
+   "how_to_check": "Read dimensions after creation.",
+   "engines": "Blender 5.1",
+   "file": "addon/handlers/objects.py",
+   "line": 96,
+   "value": 3
+  },
+  {
+   "title": "Math node inputs share a name: address them by index",
+   "kind": "trap",
+   "text": "Both inputs of a Math node are called 'Value'. Lookup by name returns the first, so a constant meant for the second lands on the linked socket and is ignored.",
+   "why": "Procedural materials with no effect from a parameter.",
+   "how_to_check": "Print inputs[1].default_value after setting it.",
+   "engines": "Blender",
+   "file": "addon/handlers/procedural.py",
+   "line": 289,
+   "value": 3
+  },
+  {
+   "title": "Sweeps: rotation-minimising frames and a curvature test",
+   "kind": "technique",
+   "text": "Carry the profile normal along the path by the smallest rotation between tangents (parallel transport), not a fixed up vector, which can flip up to 90 degrees. Radius of curvature from three points is |ab|*|bc|*|ca| / (4*area). Where it is under the profile radius the rings cross inside the bend, although the mesh is still manifold.",
+   "why": "Twisted cables and hidden self-intersections that mesh checks miss.",
+   "how_to_check": "Sweep a tight bend and compare min curvature radius / tube radius with 1.",
+   "engines": "Any engine",
+   "file": "addon/handlers/sweep.py",
+   "line": 190,
+   "value": 3
+  },
+  {
+   "title": "Overlap solids before a union; do not let them touch",
+   "kind": "trap",
+   "text": "Their thread ridge sat exactly on the core's surface and the union left edges shared by four faces. Sinking the inner corners a little into the core fixed it. A helix from the Screw modifier needs an edges-only profile: a filled face adds inner walls at every step.",
+   "why": "Non-manifold, unprintable results from 'clean' booleans.",
+   "how_to_check": "Count edges with more than two faces after the union.",
+   "engines": "Blender and any boolean",
+   "file": "addon/handlers/objects.py",
+   "line": 229,
+   "value": 3
+  },
+  {
+   "title": "Pair zone nodes before linking them",
+   "kind": "trap",
+   "text": "Simulation, repeat and for-each zone inputs get their sockets only from pair_with_output. Create all nodes, apply settings (they can change sockets), pair, then set values and links.",
+   "why": "Links fail on sockets that do not exist yet.",
+   "how_to_check": "Build a repeat zone from a script.",
+   "engines": "Blender Geometry Nodes",
+   "file": "addon/handlers/geometry_nodes.py",
+   "line": 548,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "Most of src/blenderwright/tools, ollama_chat.py, toolsets.py, validators.py, connection.py",
+   "why": "argument wrappers and chat client"
+  },
+  {
+   "what": "Handlers for physics, curves, collections, gpencil, deform, compositor, sequencer, lighting",
+   "why": "only comment lines or nothing"
+  },
+  {
+   "what": "tests, tests_live/cases.py, installer scripts, README",
+   "why": "tests repeat the code; README covered by the kit"
+  }
+ ]
+}

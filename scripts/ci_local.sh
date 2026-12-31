@@ -18,6 +18,7 @@ step "Format" uv run --extra dev ruff format --check lab scripts tests
 step "Tests" uv run --extra dev pytest -q
 step "Registry is up to date" python3 scripts/extract_tools.py --check
 step "Documents are in sync" python3 scripts/sync_docs.py --check
+step "Pages of the sources" python3 lab/source-study/study.py pages --check
 step "Names, paths and skills" python3 scripts/validate_all.py --strict
 step "Graphs" python3 lab/graph/VALIDATOR.py lab/graph/graph_complete.json lab/graph/graph_master.json
 step "Nothing private" python3 scripts/check_public.py

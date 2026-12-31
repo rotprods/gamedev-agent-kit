@@ -1,0 +1,569 @@
+{
+ "source": "duolahypercho/earthonline",
+ "part": "buildings and things made in Blender",
+ "commit": "cef5689ffbb83d37b1561b716a37f2ee19c49432",
+ "licence": "Own code Apache-2.0; some parts under Unreal Engine EULA terms; map data ODbL; asset licences mixed",
+ "verdict": "learn",
+ "why": "Good checks and numbers to re-implement; code is tied to its own map data and engine.",
+ "read": {
+  "text_kb": 127063,
+  "read_kb": 495,
+  "files": 8322,
+  "opened": 41,
+  "whole": 20
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "footprint",
+    "label": "City footprint and height",
+    "does": "Map polygon and LiDAR height give frame and ceiling",
+    "file": "scripts/blender-buildings/README.md"
+   },
+   {
+    "id": "params",
+    "label": "Cited dimension table",
+    "does": "Missing value stops the build",
+    "file": "scripts/blender-buildings/gas-station/params.py"
+   },
+   {
+    "id": "walls",
+    "label": "Wall grid builder",
+    "does": "Cell-grid walls with openings and reveals",
+    "file": "scripts/blender-buildings/build_building.py"
+   },
+   {
+    "id": "house",
+    "label": "House builder",
+    "does": "Reuses building builder; height cap",
+    "file": "scripts/blender-buildings/build_house.py"
+   },
+   {
+    "id": "station",
+    "label": "Subway builder",
+    "does": "Station interior with clearance registry",
+    "file": "scripts/blender-subway/build_embarcadero.py"
+   },
+   {
+    "id": "clear",
+    "label": "Clearance and coplanar gates",
+    "does": "Fail before export",
+    "file": "scripts/blender-subway/build_embarcadero.py"
+   },
+   {
+    "id": "bake",
+    "label": "Vertex and atlas bakes",
+    "does": "Light to vertices; PBR from baked maps",
+    "file": "scripts/blender-subway/build_station_heroes.py"
+   },
+   {
+    "id": "glb",
+    "label": "GLB files",
+    "does": "Exported assets without embedded images",
+    "file": "scripts/blender-buildings/supermarket/market_common.py"
+   },
+   {
+    "id": "gates",
+    "label": "Exported-file gates",
+    "does": "Parse GLB and lint materials and layout",
+    "file": "scripts/blender-buildings/supermarket/build_all.py"
+   },
+   {
+    "id": "contain",
+    "label": "Containment check",
+    "does": "Vertices inside footprint",
+    "file": "scripts/blender-buildings/check_interior_containment.py"
+   },
+   {
+    "id": "items",
+    "label": "Household item pipeline",
+    "does": "Scan to clean GLB with parts and colliders",
+    "file": "scripts/assets/household-items/items/src-scripts/build.py"
+   },
+   {
+    "id": "itemcheck",
+    "label": "Item checker",
+    "does": "Measured defects and renders",
+    "file": "scripts/assets/household-items/items/src-scripts/check.py"
+   },
+   {
+    "id": "kit",
+    "label": "Runtime facade kit",
+    "does": "Procedural facades in the game",
+    "file": "native/eo-kit/src/elevation.rs"
+   },
+   {
+    "id": "lod",
+    "label": "Semantic LOD",
+    "does": "Drops part kinds by distance",
+    "file": "native/eo-kit/src/lod.rs"
+   },
+   {
+    "id": "rooms",
+    "label": "Room planner",
+    "does": "Fits rooms behind windows",
+    "file": "native/eo-kit/src/interiors.rs"
+   },
+   {
+    "id": "landmarks",
+    "label": "Landmark generators and tests",
+    "does": "Code-built landmarks with tests",
+    "file": "native/eo-landmarks/tests/ferry_building.rs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "footprint",
+    "to": "walls",
+    "rel": "feeds",
+    "why": "polygon and frame"
+   },
+   {
+    "from": "footprint",
+    "to": "house",
+    "rel": "feeds",
+    "why": "height cap"
+   },
+   {
+    "from": "params",
+    "to": "walls",
+    "rel": "configures",
+    "why": "dimensions"
+   },
+   {
+    "from": "walls",
+    "to": "house",
+    "rel": "feeds",
+    "why": "shared builder"
+   },
+   {
+    "from": "walls",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "export"
+   },
+   {
+    "from": "house",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "export"
+   },
+   {
+    "from": "station",
+    "to": "clear",
+    "rel": "calls",
+    "why": "before export"
+   },
+   {
+    "from": "station",
+    "to": "bake",
+    "rel": "calls",
+    "why": "vertex light"
+   },
+   {
+    "from": "station",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "export"
+   },
+   {
+    "from": "bake",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "textures"
+   },
+   {
+    "from": "gates",
+    "to": "glb",
+    "rel": "checks",
+    "why": "materials, layout"
+   },
+   {
+    "from": "contain",
+    "to": "glb",
+    "rel": "checks",
+    "why": "interiors"
+   },
+   {
+    "from": "items",
+    "to": "glb",
+    "rel": "feeds",
+    "why": "items"
+   },
+   {
+    "from": "itemcheck",
+    "to": "items",
+    "rel": "checks",
+    "why": "re-reads GLB"
+   },
+   {
+    "from": "footprint",
+    "to": "kit",
+    "rel": "feeds",
+    "why": "walls"
+   },
+   {
+    "from": "kit",
+    "to": "lod",
+    "rel": "feeds",
+    "why": "parts with kinds"
+   },
+   {
+    "from": "kit",
+    "to": "rooms",
+    "rel": "calls",
+    "why": "behind windows"
+   },
+   {
+    "from": "footprint",
+    "to": "landmarks",
+    "rel": "feeds",
+    "why": "corners"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Re-read every exported GLB and fail on measured defects",
+   "kind": "check",
+   "text": "A separate script parses the written GLB, not the .blend. It fails on any non-manifold edge, non-unit normal, zero-area triangle, inside-out shell or collapsed UV triangle; on more than 0.5% of normals against their face; on more than 0.1% UV overlap unless the material declares sharing; on origin error over 2 mm for its floor, wall or ceiling mount; and on a re-import triangle count that differs. It also renders 8 views with back faces red.",
+   "why": "It catches holes, flipped faces and wrong pivots that a beauty render hides.",
+   "how_to_check": "Run it on a GLB with one flipped face and one 3 mm origin offset; both must fail.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/assets/household-items/items/src-scripts/check.py",
+   "line": 115,
+   "value": 5
+  },
+  {
+   "title": "Coplanar face check that predicts z-fighting",
+   "kind": "check",
+   "text": "Take up-facing faces (normal z at least 0.96, flat within 2 mm). Project them into the building's own u,v frame, so a 45 degree heading gives no false box overlaps. Bucket by height at 3 mm. Fail when two faces of different materials are less than 2.2 mm apart in height and overlap more than 15 by 15 mm. The build stops before export.",
+   "why": "Z-fighting in script-built floors is found by arithmetic, not by flying a camera.",
+   "how_to_check": "Add a decal plate 1 mm above a floor; the script must fail.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-subway/build_embarcadero.py",
+   "line": 1459,
+   "value": 4
+  },
+  {
+   "title": "Clearance gate for furniture, signs, stairs and doors before export",
+   "kind": "check",
+   "text": "Every object registers an oriented box (2D separating-axis test plus a height interval). Ramps register as 10 slices with 2.55 m headroom; stair and lift mouths get 2.5 m landing aprons. The gate fails on furniture in a ramp or apron, sign bottoms under 2.62 m, signs under 0.85 m from an escalator, floor cells inside a stair well and anything covering a lift door.",
+   "why": "An agent placing props by coordinates otherwise blocks stairs and doors without seeing it.",
+   "how_to_check": "Move a bench into an apron and run the validate-only mode.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-subway/build_embarcadero.py",
+   "line": 1338,
+   "value": 4
+  },
+  {
+   "title": "Interior containment: test every vertex against the footprint",
+   "kind": "check",
+   "text": "Read the interior GLB, apply node transforms, and take each vertex's signed distance to the footprint polygon. Outside fails. Within 0.24 m of the edge (wall 0.34 m minus 0.1 m slack) warns. The builder also drops faces with any vertex outside and drops instanced objects whole.",
+   "why": "Furniture and slabs that poke through a facade show from the street.",
+   "how_to_check": "Run on a notched L footprint with one shelf pushed 0.3 m out.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-buildings/check_interior_containment.py",
+   "line": 26,
+   "value": 4
+  },
+  {
+   "title": "Inner-space fit: corners inside is not enough on notched footprints",
+   "kind": "trap",
+   "text": "Symptom: a room or slab crosses a lightwell or L notch although all four corners test inside. Cause: polygon edges can cross the rectangle between corners. Fix: also test edge crossings. The runtime room planner tries 3 widths, steps depth down by 0.20 m, needs containment and no box overlap, and keeps the largest width times depth.",
+   "why": "Real footprints are rarely rectangles.",
+   "how_to_check": "Unit test with a U-shaped polygon and a rectangle spanning the notch.",
+   "engines": "any",
+   "file": "scripts/blender-buildings/build_building.py",
+   "line": 664,
+   "value": 3
+  },
+  {
+   "title": "Bevelling every box cuts grooves at every wall joint",
+   "kind": "trap",
+   "text": "Symptom: walls built from boxes show 2-4 cm grooves with a pale line at each joint. Cause: each box is bevelled although its neighbour is flush. Fix: bevel only free edges. For each edge, probe three quadrants 0.01 m out; if another box touches along more than 0.04 m, do not cut it. Glass panes do not count as neighbours.",
+   "why": "Modular script modelling hits this as soon as bevels are added.",
+   "how_to_check": "Two abutting boxes: the shared edge must stay sharp.",
+   "engines": "any",
+   "file": "native/eo-kit/src/free_edges.rs",
+   "line": 3,
+   "value": 4
+  },
+  {
+   "title": "Micro-bevel only large boxes, width clamped to 18-36 mm",
+   "kind": "number",
+   "text": "Bevel only boxes whose smallest side is at least 0.22 m and largest at least 0.80 m. Skip mullions, rails, frames, doors, windows and glass. Width is min side times 0.08, clamped to 0.018-0.036 m. Another builder clamps any bevel to 0.45 of the smallest side.",
+   "why": "Highlights on corners without spending triangles on thin members.",
+   "how_to_check": "Count triangles before and after on one facade.",
+   "engines": "any",
+   "file": "native/eo-kit/src/mesh.rs",
+   "line": 225,
+   "value": 3
+  },
+  {
+   "title": "LOD by what a part is, not by decimation",
+   "kind": "technique",
+   "text": "Each part has a semantic kind. Rung distances are 65, 170 and 470 m. Rung 1 drops mullions, transoms, dentils and jambs; rung 2 drops frames and sills; rung 3 is the extruded footprint with a painted window wall plus only silhouette kinds (bay, roof crown, penthouse, chimney, cornice), roof and bulkhead. Per-storey wall bands of one edge are merged.",
+   "why": "Decimation destroys window grids; dropping named kinds keeps them.",
+   "how_to_check": "Screenshot at each distance and compare silhouettes.",
+   "engines": "any",
+   "file": "native/eo-kit/src/lod.rs",
+   "line": 10,
+   "value": 4
+  },
+  {
+   "title": "Wall openings as a cell grid instead of booleans",
+   "kind": "technique",
+   "text": "Make cut lines at every opening edge along the wall and in height. Emit only the cells that are not in an opening, outer and inner skin, and reveals only where a solid cell meets an open one. Then merge doubles at 0.1 mm. Window count per wall is round((length - 2 x end pier) / bay), evenly centred (bay 2.3 m, window 1.05 m, sill 0.8, head 2.35, end pier 0.9).",
+   "why": "No boolean failures, clean normals and no hidden faces.",
+   "how_to_check": "Check manifoldness of a wall with 12 openings.",
+   "engines": "Blender or any mesh code",
+   "file": "scripts/blender-buildings/build_building.py",
+   "line": 436,
+   "value": 4
+  },
+  {
+   "title": "Envelope budget from the map footprint, and frame drift refusal",
+   "kind": "process",
+   "text": "Fixed frame: +X along the front, +Z out, Y up. Nothing may pass the world-axis footprint AABB plus 0.45 m, except awnings, canopies and signs (2.5 m). On a rotated building a protrusion p costs p x (|cos| + |sin|) of the heading. The runtime refuses a GLB whose frame differs by more than 5 cm from the live footprint. Budgets: 60k exterior and 40k interior triangles, instances counted.",
+   "why": "Hand-built heroes stay registered with the map and do not overlap neighbours.",
+   "how_to_check": "Compare the GLB AABB with the footprint in the build script.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-buildings/README.md",
+   "line": 70,
+   "value": 3
+  },
+  {
+   "title": "Height is a hard ceiling; report the shortfall",
+   "kind": "process",
+   "text": "Nothing may rise more than 0.6 m above the LiDAR median height. A gable ridge is set to min(style ridge, height + 0.55) and the report records how far it fell short. Storey count is reduced when the rolled count does not fit at 2.6 m a storey.",
+   "why": "Style defaults must not override measured data silently.",
+   "how_to_check": "Read the build report for the shortfall field.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-buildings/build_house.py",
+   "line": 23,
+   "value": 2
+  },
+  {
+   "title": "Every dimension is cited or inferred; keep one value out as a check",
+   "kind": "process",
+   "text": "A JSON holds each station dimension with source and quote, or INFERRED with the reasoning. Depths are not typed in: the code derives them from mapped escalator runs at 30 degrees. A published figure (BART platform 16.46 m below street) is used only as a test bound on the derived depth. Other values: clear ceiling 3.048 m, escalator width 1.2192 m, platform warning strip 0.61 m.",
+   "why": "A held-out number tests the model; a number fed in cannot.",
+   "how_to_check": "Grep the build code for the check key; only tests may read it.",
+   "engines": "any",
+   "file": "native/eo-landmarks/data/sf-subway-dimensions.json",
+   "line": 48,
+   "value": 4
+  },
+  {
+   "title": "Landmark unit test against the map record and cited heights",
+   "kind": "check",
+   "text": "A test builds the landmark and asserts corners within 0.25 m of the city footprint, heights within 0.05-0.1 m of cited values, unit normals within 0.001, bay count within 1 of surveyed pitch, under 150,000 triangles, and that turning the feature off restores the generic box.",
+   "why": "Turns 'looks like it' into numbers that an agent can run after each edit.",
+   "how_to_check": "Change one height by 0.3 m; the test must fail.",
+   "engines": "any",
+   "file": "native/eo-landmarks/tests/ferry_building.rs",
+   "line": 26,
+   "value": 4
+  },
+  {
+   "title": "One stray vertex from an axis swap stretches shadows",
+   "kind": "trap",
+   "text": "Symptom: the game's far shadow map is stretched and coarse. Cause: an (x,z,y) swap put escalator soffit joints 1.7 km below. Fix: the build fails if any vertex lies outside the plan bounds plus 50 m, under -2 or over +12 m of the expected range.",
+   "why": "A few invisible vertices damage the whole scene's bounds, culling and shadows.",
+   "how_to_check": "Compare the mesh AABB with an expected box before export.",
+   "engines": "any",
+   "file": "scripts/blender-subway/build_embarcadero.py",
+   "line": 4923,
+   "value": 4
+  },
+  {
+   "title": "Name all UV layers alike before joining meshes",
+   "kind": "trap",
+   "text": "Symptom: authored UVs vanish or go wrong after objects are joined. Cause: active UV layers have different names, so join keeps them as separate layers. Fix: rename each mesh's active layer to UVMap before the join. Box-projected UVs in metres skip materials with authored UVs.",
+   "why": "Common with scripts mixing primitives, fonts and imported parts.",
+   "how_to_check": "After join assert one UV layer and no all-zero UVs.",
+   "engines": "Blender",
+   "file": "scripts/blender-buildings/gas-station/gas_common.py",
+   "line": 416,
+   "value": 3
+  },
+  {
+   "title": "Sharp-edge angle of 25 degrees keeps chamfers crisp",
+   "kind": "number",
+   "text": "Mark edges sharp above a 25 degree face angle after bevelling. The two 45 degree faces of a chamfer then stay hard against the flats; with a wider angle the smoothing shows a diagonal crease. Bevel only edges with face angle 30 degrees or more.",
+   "why": "Script-bevelled models often shade badly for this reason.",
+   "how_to_check": "Render a chamfered box with a low sun.",
+   "engines": "Blender",
+   "file": "scripts/blender-buildings/gas-station/gas_common.py",
+   "line": 396,
+   "value": 3
+  },
+  {
+   "title": "Lock the aspect of printed plates to under 0.5% distortion",
+   "kind": "check",
+   "text": "For each sign, screen or price plate, compare the quad's width/height in metres with the atlas tile's width/height in pixels and fail above 0.5% difference. Sizes of the quads and tiles are kept in one table.",
+   "why": "Stretched digits and logos read as fake at once.",
+   "how_to_check": "Script over (quad size, tile size) pairs.",
+   "engines": "any",
+   "file": "scripts/blender-buildings/gas-station/BLUEPRINT.md",
+   "line": 77,
+   "value": 3
+  },
+  {
+   "title": "Missing measured value stops the build",
+   "kind": "process",
+   "text": "A params module reads a standards table and an approved-deviations file. A missing or non-scalar entry raises SystemExit; nothing falls back to a literal. Numbers are of three declared kinds: table, cited source, design choice.",
+   "why": "Agents otherwise fill gaps with plausible literals that look like measurements.",
+   "how_to_check": "Delete one entry; the build must stop.",
+   "engines": "any",
+   "file": "scripts/blender-buildings/gas-station/params.py",
+   "line": 52,
+   "value": 3
+  },
+  {
+   "title": "Emissive and dark-factor gates on exported materials",
+   "kind": "check",
+   "text": "Fail a material that is not a declared emitter but has peak emissive above 0.005. Fail an opaque textured material whose baseColorFactor maximum is under 0.25, because the factor multiplies the texture and turns it nearly black.",
+   "why": "Both faults survive a Blender preview and appear in the engine.",
+   "how_to_check": "Lint the glTF JSON materials.",
+   "engines": "glTF in any engine",
+   "file": "scripts/blender-buildings/supermarket/build_all.py",
+   "line": 384,
+   "value": 3
+  },
+  {
+   "title": "Layout math checks against interaction points",
+   "kind": "check",
+   "text": "Before export: suspended items at least 2.70 m high, storefront signs at least 3.05 m, every fixture's bounding box contained in its collision box, and at least 0.35 m ground-plane clearance from all 42 character interaction points.",
+   "why": "Keeps NPC and player use points reachable after layout edits.",
+   "how_to_check": "Unit test over the fixture list and point list.",
+   "engines": "any",
+   "file": "scripts/blender-buildings/supermarket/build_all.py",
+   "line": 1666,
+   "value": 3
+  },
+  {
+   "title": "Collision is authored as boxes apart from the render mesh",
+   "kind": "technique",
+   "text": "A function lists axis boxes separately: shop walls as four pieces that leave the door gap clear (door width plus 0.03 m), a rotated pylon as a box with half width w/2|cos| + d/2|sin|, plus lintels. They are written into the provenance file. The build also hard-fails on embedded images or missing TEXCOORD_0.",
+   "why": "Keeps doorways passable and collision cheap.",
+   "how_to_check": "Walk a capsule through each door.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-buildings/gas-station/build_gas_station.py",
+   "line": 246,
+   "value": 2
+  },
+  {
+   "title": "Bake lighting to vertices with metallic set to zero",
+   "kind": "technique",
+   "text": "Before a diffuse vertex bake, set Metallic and Transmission to 0 and restore them after; a metal has no diffuse response and bakes black. Faces are first bisected on a per-material grid (marble wall 2.1 m, concrete 3.5 m, tunnel 5.5 m) and floors share one 0.5 m grid without T-junctions. Stored value is sqrt(L/(1+L)), smoothed where normals dot above 0.72.",
+   "why": "Cheap static light for large interiors without lightmap UVs.",
+   "how_to_check": "Bake a steel column before and after the override.",
+   "engines": "Blender, custom or web engines",
+   "file": "scripts/blender-subway/build_embarcadero.py",
+   "line": 5372,
+   "value": 3
+  },
+  {
+   "title": "Ray-cast normal repair needs an exclusion list",
+   "kind": "trap",
+   "text": "A pass casts rays 80 m both ways from each face and flips the normal when the back ray is longer. Thin chamfers and slats get flipped wrongly, so closed solids and analytically oriented walls are excluded from it.",
+   "why": "Automatic normal recalculation on open script-built shells is not safe.",
+   "how_to_check": "Run back-face render after the pass.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-subway/build_embarcadero.py",
+   "line": 5310,
+   "value": 2
+  },
+  {
+   "title": "Make PBR maps from baked position, id, AO and edge maps",
+   "kind": "technique",
+   "text": "Bake per asset: material id, position, normal, AO (32 samples, about 0.3 m reach), and edge = 1 - dot(N, bevel-node normal at radius 0.012 m). Synthesize colour, roughness and height in numpy from these; make the normal map from height only inside one island. Measure metres per texel from the position map and fade fine brush streaks between 8 and 18 mm per texel.",
+   "why": "Wear and grain follow real edges and size without hand painting, and do not alias.",
+   "how_to_check": "View the atlas at 1:4 and look for shimmer.",
+   "engines": "Blender + Python",
+   "file": "scripts/blender-subway/build_station_heroes.py",
+   "line": 2286,
+   "value": 3
+  },
+  {
+   "title": "Omitted glTF metallicFactor means metal",
+   "kind": "trap",
+   "text": "Symptom: a painted or stone surface renders as metal. Cause: an omitted metallicFactor defaults to 1.0. Fix: write 0.0 on every non-metal; with an ORM texture write 1.0, since the channel multiplies the factor.",
+   "why": "Easy to miss in hand-written or post-processed GLB.",
+   "how_to_check": "Lint: every material has an explicit metallicFactor.",
+   "engines": "glTF in any engine",
+   "file": "Docs/ASSET-PBR-UV-SHADERS.md",
+   "line": 49,
+   "value": 3
+  },
+  {
+   "title": "Frontage fit: replace the floor rise, do not add it",
+   "kind": "trap",
+   "text": "When a building meets sloped ground, the ground at the door foot is the base height, and the measured floor rise replaces the style's own floor band. Adding it lifts the floor twice.",
+   "why": "Doors floating above the sidewalk are a common result.",
+   "how_to_check": "Print door sill height minus sidewalk height per building.",
+   "engines": "any",
+   "file": "native/eo-kit/src/frontage_fit.rs",
+   "line": 9,
+   "value": 2
+  },
+  {
+   "title": "Window assembly numbers for script-built facades",
+   "kind": "number",
+   "text": "Reveal at least 0.28 m in detail mode, never more than wall thickness minus 0.02. Meeting rail at 0.54 of height when height is 1.25 m or more and width 0.65 or more. Glass 0.012 m thick at half frame depth. Casing 0.095 wide and 0.048 proud; sill projects 0.055 more with a 0.032 drip below. Coping chamfer 0.02, drip 0.03, fall 0.025 m.",
+   "why": "Depth and a drip line are what make windows read as windows.",
+   "how_to_check": "Compare a render with and without reveal depth.",
+   "engines": "any",
+   "file": "native/eo-kit/src/relief.rs",
+   "line": 97,
+   "value": 3
+  },
+  {
+   "title": "Never show an empty shell through see-through glass",
+   "kind": "trap",
+   "text": "In the exterior-only export (no interior behind), door openings are closed with a panel 0.2 m inside and every see-through pane is swapped for an opaque shell-glass material that keeps the tint.",
+   "why": "Otherwise players see the inside of a hollow box.",
+   "how_to_check": "Look through each window of the exterior export.",
+   "engines": "Blender, any engine loading script-built GLB",
+   "file": "scripts/blender-buildings/build_building.py",
+   "line": 12059,
+   "value": 2
+  },
+  {
+   "title": "Pad clearance envelopes because triangles stand off the section",
+   "kind": "number",
+   "text": "Props are kept out of a deck or column envelope computed in sweep coordinates, then padded 0.1 m in plan and 0.25 m in height, because the triangulated quads of a curved sweep lie outside the ideal section.",
+   "why": "Zero-pad tests let props clip curved bridges.",
+   "how_to_check": "Place props on a curved ramp and inspect.",
+   "engines": "any",
+   "file": "native/eo-structures/src/clear.rs",
+   "line": 53,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "Most of scripts/blender-buildings/build_building.py (about 11k lines) and hand.py",
+   "why": "Per-building ornament and monkeypatched variants; budget"
+  },
+  {
+   "what": "Rest of eo-kit (most of elevation.rs, archetypes, pcg, grammar, clutter, shop ground)",
+   "why": "Budget; grammar is under the Unreal licence"
+  },
+  {
+   "what": "Most eo-landmarks generators and eo-structures lib, mesh, sweep, tunnel",
+   "why": "Budget"
+  },
+  {
+   "what": "Gas-station parts and textures, supermarket goods, subway signs, trains, modular, beaver bakes",
+   "why": "Budget"
+  },
+  {
+   "what": "blender-humans (first 90 lines of glb_writer only) and scripts/assets vehicles",
+   "why": "Covered by other packets"
+  }
+ ]
+}

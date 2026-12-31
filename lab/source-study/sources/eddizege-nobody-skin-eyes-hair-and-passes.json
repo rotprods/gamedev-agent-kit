@@ -1,0 +1,682 @@
+{
+ "source": "EddizEge/nobody",
+ "part": "skin, eyes, hair and passes",
+ "commit": "285b40c7970913da2d9d978711de83ea645ffe45",
+ "licence": "MIT (third-party notices: LTC code BSD-style with citation, pcg3d and Inigo Quilez parts MIT)",
+ "verdict": "learn",
+ "why": "Very strong techniques with numbers, but heavily fitted to one invented face and written in Turkish.",
+ "read": {
+  "text_kb": 4953,
+  "read_kb": 612,
+  "files": 389,
+  "opened": 60,
+  "whole": 41
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "tier",
+    "label": "Quality controller",
+    "does": "picks tier and frame interval",
+    "file": "src/sayfa/kademe.ts"
+   },
+   {
+    "id": "draw",
+    "label": "Renderer pass order",
+    "does": "shadow views, UV maps, skin, eyes, TAA, hair, DoF, camera",
+    "file": "src/cizici/cizici.ts"
+   },
+   {
+    "id": "light-views",
+    "label": "Shadow atlas",
+    "does": "32 depth views per frame",
+    "file": "src/cizici/golge.wgsl"
+   },
+   {
+    "id": "uv-light",
+    "label": "UV-space lighting",
+    "does": "visibility, bounce, irradiance, blur",
+    "file": "src/cizici/sekme.wgsl"
+   },
+   {
+    "id": "skin",
+    "label": "Skin shading",
+    "does": "two lobes, scattering, film, fuzz",
+    "file": "src/cizici/yuzey.wgsl"
+   },
+   {
+    "id": "taa",
+    "label": "TAA",
+    "does": "variance clip resolve",
+    "file": "src/cizici/taa.wgsl"
+   },
+   {
+    "id": "hair",
+    "label": "Compute hair",
+    "does": "rasterise, 3 layers, composite",
+    "file": "src/kil/kil.wgsl"
+   },
+   {
+    "id": "eye",
+    "label": "Eye",
+    "does": "analytic cornea, iris, lids",
+    "file": "src/goz/goz.wgsl"
+   },
+   {
+    "id": "caustic",
+    "label": "Caustic table",
+    "does": "cornea light on iris",
+    "file": "src/goz/kostik.ts"
+   },
+   {
+    "id": "water",
+    "label": "Flying water",
+    "does": "position based fluid",
+    "file": "src/su/cozucu.wgsl"
+   },
+   {
+    "id": "skinwater",
+    "label": "Water on skin",
+    "does": "film and drops in UV",
+    "file": "src/su/deri.wgsl"
+   },
+   {
+    "id": "sweat",
+    "label": "Sweat",
+    "does": "beads from pores",
+    "file": "src/alet/ter/ter.wgsl"
+   },
+   {
+    "id": "snow",
+    "label": "Snow",
+    "does": "fall, land, melt",
+    "file": "src/alet/kar/kar.wgsl"
+   },
+   {
+    "id": "breath",
+    "label": "Breath fog",
+    "does": "puffs, ray march",
+    "file": "src/alet/bugu/bugu.wgsl"
+   },
+   {
+    "id": "air",
+    "label": "Air field",
+    "does": "jet grid for dryer",
+    "file": "src/alet/hava/alan.wgsl"
+   },
+   {
+    "id": "torch",
+    "label": "Torch",
+    "does": "cone, soft shadow",
+    "file": "src/alet/fener/fener.wgsl"
+   },
+   {
+    "id": "heat",
+    "label": "Temperature signals",
+    "does": "slow body responses",
+    "file": "src/alet/isi/isi.ts"
+   },
+   {
+    "id": "wethair",
+    "label": "Wet hair patch",
+    "does": "clumps and darkens strands",
+    "file": "src/alet/yama/islak.ts"
+   },
+   {
+    "id": "patch",
+    "label": "Shader patching",
+    "does": "add-ons edit hair shader text before compile",
+    "file": "src/alet/yama.ts"
+   },
+   {
+    "id": "studio",
+    "label": "Fitted studio",
+    "does": "lamps solved from pictures",
+    "file": "src/cizici/studyo.ts"
+   }
+  ],
+  "edges": [
+   {
+    "from": "tier",
+    "to": "draw",
+    "rel": "configures",
+    "why": "scale, light stride, map rate"
+   },
+   {
+    "from": "light-views",
+    "to": "uv-light",
+    "rel": "feeds",
+    "why": "visibility"
+   },
+   {
+    "from": "uv-light",
+    "to": "skin",
+    "rel": "feeds",
+    "why": "irradiance"
+   },
+   {
+    "from": "studio",
+    "to": "skin",
+    "rel": "configures",
+    "why": "lamp values"
+   },
+   {
+    "from": "draw",
+    "to": "taa",
+    "rel": "calls",
+    "why": "resolve before hair"
+   },
+   {
+    "from": "taa",
+    "to": "hair",
+    "rel": "feeds",
+    "why": "hair drawn after"
+   },
+   {
+    "from": "caustic",
+    "to": "eye",
+    "rel": "feeds",
+    "why": "iris light"
+   },
+   {
+    "from": "water",
+    "to": "skinwater",
+    "rel": "feeds",
+    "why": "hits fill film"
+   },
+   {
+    "from": "skinwater",
+    "to": "water",
+    "rel": "feeds",
+    "why": "drips become particles"
+   },
+   {
+    "from": "sweat",
+    "to": "skinwater",
+    "rel": "feeds",
+    "why": "adds water"
+   },
+   {
+    "from": "snow",
+    "to": "skinwater",
+    "rel": "feeds",
+    "why": "melt volume"
+   },
+   {
+    "from": "air",
+    "to": "snow",
+    "rel": "streams",
+    "why": "wind"
+   },
+   {
+    "from": "air",
+    "to": "skinwater",
+    "rel": "streams",
+    "why": "shear and drying"
+   },
+   {
+    "from": "air",
+    "to": "breath",
+    "rel": "streams",
+    "why": "wind"
+   },
+   {
+    "from": "heat",
+    "to": "sweat",
+    "rel": "configures",
+    "why": "sweat level"
+   },
+   {
+    "from": "heat",
+    "to": "breath",
+    "rel": "configures",
+    "why": "fog level"
+   },
+   {
+    "from": "skinwater",
+    "to": "wethair",
+    "rel": "feeds",
+    "why": "wetness texture"
+   },
+   {
+    "from": "patch",
+    "to": "hair",
+    "rel": "configures",
+    "why": "injects wet and wind code"
+   },
+   {
+    "from": "torch",
+    "to": "skin",
+    "rel": "draws",
+    "why": "extra point light"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Frame-time ladder that trades frame rate before sharpness",
+   "kind": "technique",
+   "text": "Order of cuts: cheaper shading (checkerboard skin, light maps every 2nd frame), then internal scale down to 0.81, then one more display refresh per frame and re-pick scale, then scale to the floor, then interval up to 50 ms. Scales 1,1,.9,.81,.73,.65,.57,.5 carry relative costs 1,.91,.83,.76,.69,.62,.55,.49. GPU budget is 0.87 of the interval; go up only if the prediction fits 0.9 of it (0.96 across intervals). The interval is always a whole number of refreshes.",
+   "why": "For a slowly moving portrait, sharpness at 41 fps reads better than 55 fps blurred, and uneven pacing looks worse than a steady longer frame.",
+   "how_to_check": "Force a slow GPU (bigger canvas) and log tier, scale and interval. They must settle without oscillating.",
+   "engines": [
+    "WebGPU",
+    "web",
+    "any engine"
+   ],
+   "file": "src/sayfa/kademe.ts",
+   "line": 2,
+   "value": 5
+  },
+  {
+   "title": "Underloaded GPU looks slow: probe upward, revert, double the wait",
+   "kind": "trap",
+   "text": "A GPU with little work lowers its clock, so measured frame time is longer than the work needs. A controller then never climbs back. Cure: when the card is very idle, try the next tier up; if it does not hold, return and double the wait before the next try. Drop fast and climb slowly with separate up and down thresholds.",
+   "why": "A controller that trusts idle timings stays at low quality for ever.",
+   "how_to_check": "Start at the lowest tier on a fast GPU. It must reach the top within a few seconds.",
+   "engines": [
+    "any engine"
+   ],
+   "file": "src/sayfa/kademe.ts",
+   "line": 9,
+   "value": 4
+  },
+  {
+   "title": "Firefox reports GPU completion only every 100 ms",
+   "kind": "trap",
+   "text": "The author records that Firefox (up to at least 163) reports that submitted GPU work finished only every 100 ms or at the next submit. Frame time then equals the frame interval, so every GPU fell to the lowest tier and 20 fps. Any controller built on onSubmittedWorkDone needs a guard for this.",
+   "why": "Silent worst-case quality in one browser.",
+   "how_to_check": "In Firefox log raw onSubmittedWorkDone durations; look for quantisation near 100 ms.",
+   "engines": [
+    "WebGPU",
+    "web"
+   ],
+   "file": "src/sayfa/sahne_isci.ts",
+   "line": 87,
+   "value": 4
+  },
+  {
+   "title": "Background GPU jobs must not be timed as frame cost",
+   "kind": "trap",
+   "text": "Load-time jobs (building maps and tables on the GPU) were charged to the frame they ran beside, so the quality tier dropped in the first minute and first-time visitors saw a blurred face. Fix: send one or two job chunks in 3 of 4 frames when budget allows, else every 2nd frame, at most 3 in flight; the tier controller reads only frames with no chunk before them.",
+   "why": "First impression is the one that gets degraded.",
+   "how_to_check": "Cold load with cache off; the tier must not drop while jobs run.",
+   "engines": [
+    "WebGPU",
+    "web",
+    "any engine"
+   ],
+   "file": "src/ortak/arka.ts",
+   "line": 3,
+   "value": 4
+  },
+  {
+   "title": "Keep frames alive during long CPU build chains",
+   "kind": "technique",
+   "text": "Chains of setTimeout(0) steps of 4 to 12 ms still starved rendering: 0.4 to 1.2 s passed between frames. A shared clock fixes it: if 24 ms have passed since the last frame, all jobs wait for the next requestAnimationFrame, at most 34 ms (100 ms was too high); after more than 5 missed frames (background tab) continue on a 500 ms timer.",
+   "why": "A page that builds its assets in code must not freeze while doing so.",
+   "how_to_check": "Record rAF gaps during load.",
+   "engines": [
+    "web"
+   ],
+   "file": "src/ortak/kare_ara.ts",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "TAA resample offset sign: history must undo jitter, not double it",
+   "kind": "trap",
+   "text": "In the jittered projection the pixel shows position plus jitter. A minus sign here doubled the jitter: the whole image moved 0.1 to 0.2 px each frame and looked soft, which reads as a weak filter, not a bug. Resolve uses YCoCg variance clipping 1.5 (2.5 slow, 8 on a still silhouette), blend 0.2 falling to 0.035 when still.",
+   "why": "Common, hard to see, and people tune sharpness instead.",
+   "how_to_check": "Freeze camera and scene, difference two output frames; only noise should remain.",
+   "engines": [
+    "any renderer with TAA"
+   ],
+   "file": "src/cizici/taa.wgsl",
+   "line": 8,
+   "value": 4
+  },
+  {
+   "title": "Draw strands after TAA and filter only what they added",
+   "kind": "technique",
+   "text": "Hair is drawn without jitter after TAA to stay sharp. Box coverage then aliases 1.3 to 1.7 times harder than a reference, so only the difference (with hair minus before hair) gets a pixel filter of sigma 0.5 px. It keeps its own history, blend 0.35 moving to 0.03 still; hair over background takes motion from the head's rigid transform.",
+   "why": "Keeps sharp strands without smearing the skin under them.",
+   "how_to_check": "Still shot at 1:1: strand edges must not stair-step; skin detail unchanged with the filter on.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/cizici/kiltaa.wgsl",
+   "line": 2,
+   "value": 3
+  },
+  {
+   "title": "Exact strip-pixel coverage for thin strands without jitter",
+   "kind": "technique",
+   "text": "A square pixel projected across a line is a trapezoid: two boxes of widths c=max(|dx|,|dy|) and s=min convolved. With F its integral, coverage = F(d+r) - F(d-r), d distance to the axis, r half width. At the ends multiply by the share of the pixel column inside the segment, so consecutive segments add exactly and the total area is 2·r·length.",
+   "why": "Stable sub-pixel hair with no MSAA and no flicker.",
+   "how_to_check": "Sum coverage over an image of one segment; it must equal 2·r·length.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/kil/kapsama.ts",
+   "line": 2,
+   "value": 4
+  },
+  {
+   "title": "Strand LOD that keeps count times width constant",
+   "kind": "technique",
+   "text": "Each strand has a rank ro in 0..1 and each distance a fraction f. Below f a strand is full, above 1.6f absent, between it thins. Survivors are widened by dividing by the sum of what was let in (a polynomial fit), so strand count times diameter is the same at every distance.",
+   "why": "No density or darkness pop as the camera moves away.",
+   "how_to_check": "Dolly out and plot mean hair coverage; it must stay flat.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/kil/kil.wgsl",
+   "line": 160,
+   "value": 4
+  },
+  {
+   "title": "Three strand layers per pixel by atomicMax, rest keeps mean colour",
+   "kind": "technique",
+   "text": "Each pixel holds 3 packed depth+strand words filled by an atomicMax insertion chain (nearest wins, no locks), plus total coverage as atomicAdd times 4096. Coverage beyond the three layers takes the coverage-weighted mean brightness. Using the third strand's colour instead made neighbours jump colour and hair looked beaded and spiky. Two pieces of one strand add, not multiply.",
+   "why": "Order-independent hair in compute with bounded memory.",
+   "how_to_check": "Look at a dense hair patch at 1:1; no bead or spike noise.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/kil/kil.wgsl",
+   "line": 287,
+   "value": 4
+  },
+  {
+   "title": "Precomputed cornea caustic table for the iris",
+   "kind": "technique",
+   "text": "Trace 300×300 rays of a parallel beam through the cornea (IOR 1.336) to the iris at 16 angles from 0 to 88 degrees. Store a 64×64 grid over ±6.4 mm: irradiance relative to flat = 1 and the mean entry point, 3×3 tent filtered. Use rotational symmetry. At run time look up by light direction and test lid shadow at the stored entry point.",
+   "why": "Gives the bright crescent opposite the light, which makes an eye look wet and deep.",
+   "how_to_check": "Light from the side: the iris side away from the lamp must be brighter.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/goz/kostik.ts",
+   "line": 6,
+   "value": 4
+  },
+  {
+   "title": "Tear film waves break the ruler-straight catchlight",
+   "kind": "technique",
+   "text": "Perturb only the reflection normal with three noise octaves: slopes 0.026, 0.011 and 0.004 at 0.95, 2.7 and 7.5 cycles per mm, with patchy roughness about 0.036 to 0.078. Without it a light box edge is drawn as a straight line on the eye.",
+   "why": "Cheap, and removes the glass-marble look.",
+   "how_to_check": "Zoom the catchlight; its edge should waver slightly.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/goz/goz.wgsl",
+   "line": 275,
+   "value": 3
+  },
+  {
+   "title": "Fit studio lights to target pictures by non-negative least squares",
+   "kind": "process",
+   "text": "At every sample point of ten pictures compute shadowed transfer for 400 light directions plus one bounce, then solve non-negative least squares for direction, size and power of three lamps. Fix main lamp yaw and width from the eye catchlight. Refit from the real renderer's linear per-lamp images against photo lightness (4100 points): L* RMS 8.1 to 6.3; a second rim source later took it from 5.7 to 4.7.",
+   "why": "Matching materials under guessed lights makes the material numbers absorb the lighting error.",
+   "how_to_check": "Render at the fitted lights and report L* RMS against the photo before and after.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/cizici/studyo.ts",
+   "line": 20,
+   "value": 5
+  },
+  {
+   "title": "Skin colour maps by inverse rendering, not from the photo",
+   "kind": "technique",
+   "text": "Divide the photo by your own render light from the same camera, invert through the skin model, and store log multipliers of melanin and blood on a 48×48 UV grid, 6 bits each (±31 is ×3.9 or ÷3.9). No pixels of the picture are copied, so lighting is not baked in twice.",
+   "why": "Albedo stays valid under new light.",
+   "how_to_check": "Relight: colour blotches must not move with the lamp.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/doku/renkharita.ts",
+   "line": 1,
+   "value": 4
+  },
+  {
+   "title": "Control-variate trick: accumulated visibility without noisy specular",
+   "kind": "technique",
+   "text": "Each frame samples only part of the light views. Diffuse uses visibility V accumulated over frames times unshadowed analytic irradiance. The frame's own visibility estimate minus V is kept as a difference and applied to specular and fuzz as a correction. Same mean, penumbra does not shimmer.",
+   "why": "Soft shadows from area lights at a fraction of the samples.",
+   "how_to_check": "Still scene: per-pixel variance in penumbra with and without the term.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/cizici/yuzey.wgsl",
+   "line": 149,
+   "value": 3
+  },
+  {
+   "title": "Offset light-sample jitter by a quarter step per row",
+   "kind": "trap",
+   "text": "Light sample points jitter every frame to fill penumbrae. If all pixels step together, the upper-lip shadow moved as one block every three frames. Shifting the phase a quarter step row by row (Kensler 2013) removes the pulse.",
+   "why": "A temporal artefact that looks like geometry flicker.",
+   "how_to_check": "Watch a soft shadow edge in a still shot; no periodic breathing.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/cizici/cizici.ts",
+   "line": 269,
+   "value": 3
+  },
+  {
+   "title": "Zero weights cost GPU time unless compiled out",
+   "kind": "trap",
+   "text": "Shader branches for other character ages never ran but still cost register share: 1.2 ms at age 58. The author writes weights known to be zero into the shader text as constants and builds per-case pipelines, with identical output.",
+   "why": "One uber shader is not free even when branches are dead at run time.",
+   "how_to_check": "Time the pass with uniform zero versus const zero.",
+   "engines": [
+    "WebGPU",
+    "any GPU engine"
+   ],
+   "file": "src/cizici/cizici.ts",
+   "line": 141,
+   "value": 3
+  },
+  {
+   "title": "One bounce on skin from 16 stored hit points per texel",
+   "kind": "technique",
+   "text": "Each UV texel stores 16 ray hit places (stratified cosine hemisphere). One is retraced per frame; all 16 radiances are read again every frame from the current outgoing map, so lighting changes show at once. A miss gives room light. Bounce and subsurface blur alternate frames.",
+   "why": "Dynamic indirect light on a deforming face without denoising.",
+   "how_to_check": "Move a lamp: bounce in the nose fold must follow within a couple of frames.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/cizici/sekme.wgsl",
+   "line": 1,
+   "value": 4
+  },
+  {
+   "title": "Ear transmission needs its own fit, not the skin formula",
+   "kind": "number",
+   "text": "Ear (skin, cartilage, skin) transmitted colour is (0.22, 0.085, 0.060)·exp(-(0.32, 0.95, 1.05)·s), s in mm, at least 1.5, faded out between 5 and 7 mm. Lip and fold interiors get a separate dark red fill so cavities never go black (targets L* 2.4 to 7.8, a* 6 to 18).",
+   "why": "The general skin thickness formula in the kit makes ears die too fast.",
+   "how_to_check": "Back-light the head; the ear rim glows, the skull does not.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/cizici/golge.wgsl",
+   "line": 14,
+   "value": 3
+  },
+  {
+   "title": "Narrow specular lobe share was far too low in a blind test",
+   "kind": "number",
+   "text": "The shipped two-lobe skin uses narrow roughness 0.92·sqrt(ax·ay)·(0.92-0.27·oil), wide = min(a+0.16, 0.7), and narrow share mix(0.34+0.3·oiliness, 0.8, oil film), rising toward 0.95 with a film. The author reports that a share of 0.15 to 0.4 looked waxy in a blind test.",
+   "why": "The kit table gives narrow share 0.15 to 0.40 by region; the code no longer renders that.",
+   "how_to_check": "A/B renders at share 0.2 and 0.55 judged blind.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/cizici/yuzey.wgsl",
+   "line": 197,
+   "value": 3
+  },
+  {
+   "title": "Water film on skin follows pore relief until it is thick",
+   "kind": "technique",
+   "text": "A film up to 120 µm (140 µm left after water passes, draining in seconds) follows the 0.3 to 1.5 mm skin relief, so the highlight stays broken. A flat film looked like a white vaseline plate. It bridges folds wider than 2 mm; about 200 µm flattens in 1 to 4 mm patches. Film F0 0.020, and keep most of the skin's own gloss.",
+   "why": "The usual wet shader (flatten normal, drop roughness) is wrong for skin.",
+   "how_to_check": "Wet a cheek under a key light: highlight must stay grainy.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/cizici/yuzey.wgsl",
+   "line": 97,
+   "value": 4
+  },
+  {
+   "title": "Skin water = UV film grid plus spherical-cap drops",
+   "kind": "technique",
+   "text": "A 1024² integer-volume film in UV plus drops that move in UV. Drops are caps with contact angle 65 degrees (V = 1.136·r³). A drop slides when weight along the surface beats pinning 0.072·2r·Δcos (Furmidge); wet tracks lower the threshold, hair raises it (×(1+1.6·hair)). Bare skin holds 0.014 mm film, hair adds 0.17 mm. Film volume is kept and accounted.",
+   "why": "Believable beads, rivulets and drips without simulating 3D water on the skin.",
+   "how_to_check": "Sum film + drop + fallen volume; it must stay equal to what was poured.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/su/deri.wgsl",
+   "line": 3,
+   "value": 4
+  },
+  {
+   "title": "Film run-off speed goes with thickness squared",
+   "kind": "number",
+   "text": "Excess film flows downhill at g·h²/(3ν): 33 mm/s at 0.1 mm, 130 mm/s at 0.2 mm. Multiply by a noise factor 0.35 to 1.65 so pores and lines hold in places, and add sideways wander where hair is, so water splits into streaks and gathers in brows. Cap a step at 0.6 texel share and work only on 16×16 tiles that are wet.",
+   "why": "Gives streaking for free and costs nothing on a dry face.",
+   "how_to_check": "Time a drop front down a tilted plane at 0.1 mm.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/su/deri.wgsl",
+   "line": 175,
+   "value": 3
+  },
+  {
+   "title": "Neighbour list overflow must be sampled, not truncated",
+   "kind": "trap",
+   "text": "In position based fluids with a fixed neighbour cap, keeping the first K found biases pressure to one side and the water collapsed. Use reservoir sampling: once full, replace a random slot with probability K/(n+1), seeded by particle id so runs repeat.",
+   "why": "A silent bias that looks like a tuning problem.",
+   "how_to_check": "Fill a container with a small K; the surface must stay level.",
+   "engines": [
+    "any particle solver"
+   ],
+   "file": "src/su/cozucu.wgsl",
+   "line": 157,
+   "value": 4
+  },
+  {
+   "title": "Snow size, speed and melt numbers",
+   "kind": "number",
+   "text": "Flake size 0.6 to 3.2 mm (0.6+2.6·u^1.15): 65% clumps, 20% stars, 8% plates, 7% needles. Fall speed 0.92·(D/1.7)^-0.32 m/s, ×0.85 flat, clamped 0.5 to 1.4, velocity lag 0.07 s, plus three sine vortex scales (70, 25, 13 cm) and a spiral wobble of 0.13 to 0.24 m/s. A melted flake leaves max(0.073·D^1.4, 0.055) mm³ of water.",
+   "why": "Ready values for close-up snow that reads as snow.",
+   "how_to_check": "Track one flake for a second; speed within 0.5 to 1.4 m/s.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/alet/kar/kar.wgsl",
+   "line": 50,
+   "value": 3
+  },
+  {
+   "title": "Land particles with the scene depth buffer, then stick in surface space",
+   "kind": "technique",
+   "text": "Test a falling flake against depth at 5 points along its step (a fast one moves 15 mm while a round face comes 4 cm forward). On crossing, read the triangle id buffer, confirm the point is within 1.2 mm of that triangle, and store UV for skin or head space for hair so it rides with the animation. Lifetimes: skin melts at once, shoulder 10 to 30 s, hair 20 to 60 s.",
+   "why": "Accurate landing on a deforming character with no collision mesh.",
+   "how_to_check": "Turn the head with snow on it; flakes must not slide off or float.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/alet/kar/kar.wgsl",
+   "line": 53,
+   "value": 3
+  },
+  {
+   "title": "Hair dryer as an analytic free jet on a coarse grid",
+   "kind": "technique",
+   "text": "A 64×80×64 grid of 6.25 mm cells: axis speed U0·min(1, 6D/x) with D 4.5 cm and U0 29 m/s, half width max(D/2, 0.17x), Gaussian across. Surface triangles are splatted into the grid every 4th frame; near walls the flow turns sideways (about 1.36·u·r/(1+r²)) and a ray march shadows behind ears and nose. Water, snow, hair and breath read the same texture.",
+   "why": "One cheap wind field drives every system, and a real solver could replace one pass.",
+   "how_to_check": "Sample speed on the axis at 0.27 m and 0.54 m: it halves.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/alet/hava/jet.ts",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "Environment temperature as body signals with onset, delay and two time constants",
+   "kind": "technique",
+   "text": "One table per signal: start °C, full °C, delay, rise tau, fall tau. E.g. shiver 9 to -12, 1.5 s, tau 1.2/3; sweat 28 to 42, 1.6 s, 1.1/1; flush 21 to 40, 0.5 s, 11/10.5; fog breath 11 to -2. Delay is the min (or max) of the target over the last N seconds, so rises wait and falls act at once. Age scales each gain.",
+   "why": "Makes a character react like a body, not a switch, with pure testable code.",
+   "how_to_check": "Step the input and plot each signal.",
+   "engines": [
+    "any engine"
+   ],
+   "file": "src/alet/isi/isi.ts",
+   "line": 13,
+   "value": 3
+  },
+  {
+   "title": "Seam-crossing map for UV-space blur and water",
+   "kind": "technique",
+   "text": "For each texel outside a UV island, precompute the UV across the nearest seam (16 texel margin). UV-space blur, film flow and drops then cross seams by one lookup.",
+   "why": "Subsurface blur and running water then do not stop at seams.",
+   "how_to_check": "Run a blur across a seam and look for a line.",
+   "engines": [
+    "WebGPU",
+    "any engine with compute"
+   ],
+   "file": "src/cizici/dikis.ts",
+   "line": 1,
+   "value": 3
+  },
+  {
+   "title": "Fitting to target pictures breeds special-case code",
+   "kind": "trap",
+   "text": "The skin shader holds per-age vectors, UV circles for one forehead corner, 19 hand-traced temple creases with polynomial coefficients and a satin lobe solved for two frames. It matches the targets but does not transfer to another face, and the measuring scripts are not in the repository.",
+   "why": "An agent copying this approach should demand general terms first and keep fit scripts.",
+   "how_to_check": "Count constants tied to a UV position; try a second identity.",
+   "engines": [
+    "any renderer"
+   ],
+   "file": "src/cizici/yuzey.wgsl",
+   "line": 54,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "src/su/cizim.wgsl, src/su/su.ts body, rest of cozucu.wgsl (contact, splashes)",
+   "why": "budget; water drawing not covered"
+  },
+  {
+   "what": "src/doku/harita.wgsl, kirisik.ts, deri.ts, age files; src/hucre tables and most of kubbe.wgsl",
+   "why": "mostly fitted tables and relief detail"
+  },
+  {
+   "what": "src/yontu (only file heads), sweat drawing, breath parca.ts, snow ciz/parca, air leke/ag, torch eye/hair files, rest of goz.wgsl and cizici.ts",
+   "why": "budget; lower expected value"
+  }
+ ]
+}

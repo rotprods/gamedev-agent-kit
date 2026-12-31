@@ -1,0 +1,369 @@
+{
+ "source": "CoplayDev/unity-mcp",
+ "commit": "68b733d68514d50341924193990691908e6e70ea",
+ "licence": "MIT",
+ "verdict": "learn",
+ "why": "The comments record measured Unity faults: sprite import, sRGB captures, console filters, compile timing.",
+ "read": {
+  "text_kb": 10024,
+  "read_kb": 171,
+  "files": 1238,
+  "opened": 24,
+  "whole": 7
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "skill",
+    "label": "SKILL.md guide",
+    "does": "tells the agent to read state, act, then check console and a screenshot",
+    "file": "unity-mcp-skill/SKILL.md"
+   },
+   {
+    "id": "server",
+    "label": "Python MCP server",
+    "does": "tool schemas, preflight, retries",
+    "file": "Server/src/services/tools"
+   },
+   {
+    "id": "preflight",
+    "label": "Preflight",
+    "does": "answers busy while tests run or compiling; refreshes if files changed outside",
+    "file": "Server/src/services/tools/preflight.py"
+   },
+   {
+    "id": "reload",
+    "label": "Reload recovery",
+    "does": "sends a change once and verifies it after a lost connection",
+    "file": "Server/src/services/tools/refresh_unity.py"
+   },
+   {
+    "id": "batch",
+    "label": "batch_execute",
+    "does": "runs commands in order on the main thread, max 25 by default",
+    "file": "MCPForUnity/Editor/Tools/BatchExecute.cs"
+   },
+   {
+    "id": "tools",
+    "label": "Editor tools",
+    "does": "scenes, objects, assets, scripts",
+    "file": "MCPForUnity/Editor/Tools"
+   },
+   {
+    "id": "state",
+    "label": "Editor state cache",
+    "does": "ready, compiling, focus, play mode",
+    "file": "MCPForUnity/Editor/Services/EditorStateCache.cs"
+   },
+   {
+    "id": "refresh",
+    "label": "RefreshUnity",
+    "does": "asset refresh and compile with start detection",
+    "file": "MCPForUnity/Editor/Tools/RefreshUnity.cs"
+   },
+   {
+    "id": "code",
+    "label": "ExecuteCode",
+    "does": "compiles C# snippets, caches them",
+    "file": "MCPForUnity/Editor/Tools/ExecuteCode.cs"
+   },
+   {
+    "id": "shot",
+    "label": "Screenshot helpers",
+    "does": "camera, composited and Scene view captures, contact sheets",
+    "file": "MCPForUnity/Runtime/Helpers/ScreenshotUtility.cs"
+   },
+   {
+    "id": "sprite",
+    "label": "Sprite setup",
+    "does": "importer changes with read-back and rollback",
+    "file": "MCPForUnity/Editor/Tools/Sprite2D/SpriteImportSetup.cs"
+   },
+   {
+    "id": "import",
+    "label": "Model import pipeline",
+    "does": "allow-listed unzip, importer settings, scale",
+    "file": "MCPForUnity/Editor/Services/AssetGen/Import/ModelImportPipeline.cs"
+   },
+   {
+    "id": "console",
+    "label": "ReadConsole",
+    "does": "reads log entries with filters neutralised",
+    "file": "MCPForUnity/Editor/Tools/ReadConsole.cs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "skill",
+    "to": "server",
+    "rel": "configures",
+    "why": "how to call the tools"
+   },
+   {
+    "from": "server",
+    "to": "preflight",
+    "rel": "calls",
+    "why": "before a tool"
+   },
+   {
+    "from": "preflight",
+    "to": "state",
+    "rel": "checks",
+    "why": "is the editor ready"
+   },
+   {
+    "from": "server",
+    "to": "reload",
+    "rel": "calls",
+    "why": "for script changes"
+   },
+   {
+    "from": "server",
+    "to": "tools",
+    "rel": "streams",
+    "why": "commands over a socket"
+   },
+   {
+    "from": "batch",
+    "to": "tools",
+    "rel": "calls",
+    "why": "one by one"
+   },
+   {
+    "from": "tools",
+    "to": "refresh",
+    "rel": "calls",
+    "why": "after file changes"
+   },
+   {
+    "from": "refresh",
+    "to": "state",
+    "rel": "feeds",
+    "why": "compile state"
+   },
+   {
+    "from": "server",
+    "to": "code",
+    "rel": "calls",
+    "why": "raw C#"
+   },
+   {
+    "from": "server",
+    "to": "shot",
+    "rel": "calls",
+    "why": "verification"
+   },
+   {
+    "from": "tools",
+    "to": "sprite",
+    "rel": "calls",
+    "why": "2D import"
+   },
+   {
+    "from": "tools",
+    "to": "import",
+    "rel": "calls",
+    "why": "3D import"
+   },
+   {
+    "from": "server",
+    "to": "console",
+    "rel": "calls",
+    "why": "errors after a change"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Sprite sheets: measure the source size, not the imported texture",
+   "kind": "trap",
+   "text": "texture.width/height is the imported size. Max Size shrinks it, but sprite rects are cut in source pixels. Measured by the authors: a 4096x256 sheet at Max Size 2048 gave 8 sprites over only the left half, each half a frame, reported as success. Use TextureImporter.GetSourceTextureWidthAndHeight.",
+   "why": "Wrong frames with no error.",
+   "how_to_check": "Slice a sheet wider than 2048 and compare the sprite rects with the file size.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Sprite2D/SpriteImportSetup.cs",
+   "line": 303,
+   "value": 5
+  },
+  {
+   "title": "Editor screenshots washed out in Linear projects: a second sRGB encode",
+   "kind": "trap",
+   "text": "GUIView.GrabPixels copies pixels that are already sRGB. A RenderTexture with RenderTextureReadWrite.Default encodes them again, so the capture looks pale. Grab into a RenderTextureReadWrite.Linear target. When downscaling, match the render texture's read/write mode to the source texture's format (GraphicsFormatUtility.IsSRGBFormat), not to the project default.",
+   "why": "An agent judges colour from a false picture and then 'fixes' correct lighting.",
+   "how_to_check": "Capture a mid grey card in a Linear project; the file value must equal the value on screen, before and after downscaling.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Helpers/EditorWindowScreenshotUtility.cs",
+   "line": 238,
+   "value": 5
+  },
+  {
+   "title": "Sprite sheets: set Sprite type and no NPOT scaling first, then count what was made",
+   "kind": "check",
+   "text": "Set textureType=Sprite and npotScale=None and reimport before measuring. A Default import rescales a 96 px sheet to 128 px, and NPOT scaling makes Unity refuse to make sprites with only a console line. After the import, count the Sprite sub-assets and compare with cols x rows; if they differ, restore the old importer settings. A grid that leaves spare pixels gets a warning, a frame bigger than the sheet or of size zero is refused.",
+   "why": "The importer accepts metadata and produces nothing.",
+   "how_to_check": "LoadAllAssetsAtPath(path).OfType<Sprite>().Count() equals cols*rows.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Sprite2D/SpriteImportSetup.cs",
+   "line": 394,
+   "value": 4
+  },
+  {
+   "title": "Sprite re-slice needs SetDirty, and can empty animation clips",
+   "kind": "trap",
+   "text": "Assigning spritesheet on an importer that is already Multiple does not mark it dirty, so SaveAndReimport brings back the old grid: call EditorUtility.SetDirty(importer) first. A sprite's ID follows its name, so a new grid keeps only frames whose names it reuses; clips silently lose the others until the old grid and base name return.",
+   "why": "A second slice does nothing, or clips show missing frames.",
+   "how_to_check": "Slice twice with different grids and read the frame names; open a clip after it.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Sprite2D/SpriteImportSetup.cs",
+   "line": 382,
+   "value": 4
+  },
+  {
+   "title": "A camera render does not show the overlay UI: the picture must say what it is",
+   "kind": "trap",
+   "text": "Camera.Render() into a render texture omits Screen Space - Overlay canvases and UI Toolkit panels. Capture the composited Game view at end of frame; wait at most 2 s, because a paused or unfocused editor and batch mode may draw no frame; then fall back to a camera render and put the reason and camera name in the reply.",
+   "why": "A UI looks missing and gets 'repaired', or a fallback passes as the real view.",
+   "how_to_check": "Pause the game, capture, and read the fallback text in the result.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Runtime/Helpers/ScreenshotUtility.cs",
+   "line": 306,
+   "value": 4
+  },
+  {
+   "title": "Console readers inherit the Console window's filters",
+   "kind": "trap",
+   "text": "The internal LogEntries filter state is shared with the Console window: a severity toggle off or text in its search box silently hides entries from a script. Force the flags and clear the filter text for the read, then restore them. Take the severity from the entry's mode bits, not from the message, because full stack traces contain the word 'Exception' in any log.",
+   "why": "'No errors' while the project has errors, or false errors.",
+   "how_to_check": "Type junk in the Console search box, raise an error, read the console: it must still appear.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/ReadConsole.cs",
+   "line": 364,
+   "value": 4
+  },
+  {
+   "title": "RequestScriptCompilation only queues: 'idle' right after it is a lie",
+   "kind": "trap",
+   "text": "The compile starts on a later editor tick, so a state read at once says ready. Wait for the compilationStarted event (or a changed compile counter) with a 10 s grace before you poll for ready. In Unity 6000.3 a request with no change still reloads the domain in about 100 ms. On Unity 6 their server does not wait inside the editor across a reload; the client polls editor state.",
+   "why": "Tools run against old assemblies and report success.",
+   "how_to_check": "Edit a script, request a compile, read state at once, then after the start event.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/RefreshUnity.cs",
+   "line": 93,
+   "value": 4
+  },
+  {
+   "title": "Never resend a change whose reply was lost in a domain reload",
+   "kind": "process",
+   "text": "Writing a script reloads the domain and can cut the connection after the command already ran. If the editor refused because it was reloading, the command did not run: wait and send once more. If the line dropped after sending, do not resend: wait for ready, then check the effect, for example that the file's SHA-256 changed.",
+   "why": "Duplicate objects and doubled code edits from blind retries.",
+   "how_to_check": "Kill the connection after an edit and confirm the client reads the hash, not repeats the edit.",
+   "engines": "Unity and any editor server",
+   "file": "Server/src/services/tools/refresh_unity.py",
+   "line": 98,
+   "value": 4
+  },
+  {
+   "title": "An object reference can be set and not stick",
+   "kind": "check",
+   "text": "After ApplyModifiedProperties, call Update and read the property back; if objectReferenceValue is null, report a failure. Wrong type or missing object gives no exception.",
+   "why": "Unwired fields that fail only at play time.",
+   "how_to_check": "Assign a Texture to a GameObject field and expect an error.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Helpers/ComponentOps.cs",
+   "line": 470,
+   "value": 4
+  },
+  {
+   "title": "Replace the class, do not delete and recreate the script",
+   "kind": "trap",
+   "text": "A recreated script file gets a new GUID, so every component that used it loses its reference. Edit the class in place (keep the .meta file).",
+   "why": "'Missing script' on prefabs after an agent rewrite.",
+   "how_to_check": "Compare the guid in the .cs.meta before and after the rewrite.",
+   "engines": "Unity",
+   "file": "unity-mcp-skill/references/workflows.md",
+   "line": 112,
+   "value": 4
+  },
+  {
+   "title": "Unpack downloaded model archives with an extension allow-list",
+   "kind": "technique",
+   "text": "From a provider zip, write only model and texture files (.gltf .glb .bin .fbx .obj .mtl, common image and compressed texture types). Scripts, DLLs and asmdefs are skipped, because Unity compiles and loads what lands under Assets.",
+   "why": "A downloaded asset can run code in the editor.",
+   "how_to_check": "Put a .cs file in a test zip; it must not appear under Assets.",
+   "engines": "Unity; also Godot with .gd files",
+   "file": "MCPForUnity/Editor/Services/AssetGen/Import/ModelImportPipeline.cs",
+   "line": 20,
+   "value": 4
+  },
+  {
+   "title": "Auto-scale on import measures mesh bounds only",
+   "kind": "trap",
+   "text": "Their importer sets useFileScale=false and multiplies globalScale by target / largest mesh.bounds side. mesh.bounds ignore child transforms, so for a model built from several placed or scaled parts the result can be far off (our reading of the code, not run). Measure world bounds of an instance instead.",
+   "why": "Imported props at the wrong size although 'normalised'.",
+   "how_to_check": "Import a two-part model with the parts apart; measure Renderer.bounds of an instance.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Services/AssetGen/Import/ModelImportPipeline.cs",
+   "line": 210,
+   "value": 3
+  },
+  {
+   "title": "renderer.materials makes copies; prefabs lose them",
+   "kind": "trap",
+   "text": "Writing through renderer.material(s) creates a runtime copy that Undo cannot fully revert and that is not an asset. Before saving a prefab, find materials where EditorUtility.IsPersistent is false, save them as .mat files and assign them.",
+   "why": "Prefab saves with empty or pink material slots.",
+   "how_to_check": "Change a colour on an instance, save the prefab, reopen it.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/Prefabs/ManagePrefabs.cs",
+   "line": 289,
+   "value": 3
+  },
+  {
+   "title": "Snippet compilers leak one assembly for each run",
+   "kind": "trap",
+   "text": "Mono cannot unload an in-memory assembly. Running the same C# snippet in a loop grows memory until the next domain reload. Cache the compiled result by the exact source (they keep 64).",
+   "why": "Editor memory grows in long agent sessions.",
+   "how_to_check": "Run one snippet 500 times and watch the loaded assembly count.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/ExecuteCode.cs",
+   "line": 53,
+   "value": 3
+  },
+  {
+   "title": "Switch off editor throttling for unattended test runs",
+   "kind": "technique",
+   "text": "A background editor sleeps. During a run set EditorPrefs ApplicationIdleTime=0 and InteractionMode=1, call the internal UpdateInteractionModeSettings by reflection, keep the old values in SessionState so they survive a reload, and restore them on finish and on error. The operating system can still slow an unfocused editor.",
+   "why": "Tests hang until someone clicks the window.",
+   "how_to_check": "Run play mode tests with Unity unfocused, with and without it.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Services/TestRunnerNoThrottle.cs",
+   "line": 100,
+   "value": 3
+  },
+  {
+   "title": "Screenshot around the object to judge it",
+   "kind": "technique",
+   "text": "For six-view captures they take the bounds of all active renderers under the target, use radius = max(2.5 x extents length, 5), place a temporary camera, and return one labelled contact sheet at 480 px per tile without writing assets. The 5 m floor makes small props tiny; set your own distance for them.",
+   "why": "One view hides broken backs and floating parts.",
+   "how_to_check": "Capture a 20 cm prop and check that it fills enough of the tile.",
+   "engines": "Unity",
+   "file": "MCPForUnity/Editor/Tools/ManageScene.cs",
+   "line": 918,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "Editor tools beyond the ranges cited (ManageScript, ManageScene, ManageUI, ManageTexture, Graphics, Animation, Physics, VFX)",
+   "why": "size; searched by comment words only, most files not opened"
+  },
+  {
+   "what": "Server/src transport, CLI, telemetry; Editor windows, client configurators",
+   "why": "plumbing and UI"
+  },
+  {
+   "what": "unity-mcp-skill/references/tools-reference.md, resources-reference.md and most of workflows.md",
+   "why": "parameter catalogue and examples"
+  }
+ ]
+}

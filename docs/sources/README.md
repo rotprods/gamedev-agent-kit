@@ -1,0 +1,52 @@
+# Sources, one by one
+
+<!-- Made by lab/source-study/study.py from lab/source-study/sources. Do not edit. -->
+
+Each page has the graph of one open source project, what is worth taking from it with the
+file and the line, and what nobody has read yet. The share is counted from a log of the
+lines that were shown, not estimated.
+
+Nothing here was installed or run. A number is what the code or its author says.
+
+| Source | Verdict | Read | Findings | Good for |
+|---|---|---|---|---|
+| [agargaro/octahedral-impostor](agargaro-octahedral-impostor.md) | learn | 94 % | 11 | Version 0.0.1: readable bake and draw, but no parallax and a transform bug |
+| [ahujasid/mcp-for-blender](ahujasid-mcp-for-blender.md) | link | 4 % | 16 | Best verification-by-picture script seen here and good guides; learn the ideas, do not copy the code. |
+| [Ameobea/three-good-godrays](ameobea-three-good-godrays.md) | adopt | all of it | 11 | Small, complete and current pass for Three.js; clear formulas |
+| [Ameobea/three-hex-tiling](ameobea-three-hex-tiling.md) | learn | all of it | 10 | Short and easy to patch in, but data maps go through a colour curve and the texture scale changes |
+| [azakhary/humanoit](azakhary-humanoit.md) | learn | 3 % | 30 | Code is MIT and worth adapting in parts; it is tied to its own body data and Epic-licensed character assets. |
+| [Bndrwe/bob](bndrwe-bob.md) | learn | 9 % | 25 | Young engine with copyable check maths and report design; verify its silent limits before relying on it. |
+| [ChiR24/Unreal_mcp](chir24-unreal-mcp.md) | learn | 1 % | 26 | Deep, code-backed Unreal editor craft and picture checks; take the method and traps, not the server. |
+| [CoplayDev/unity-mcp](coplaydev-unity-mcp.md) | learn | 2 % | 16 | The comments record measured Unity faults: sprite import, sRGB captures, console filters, compile timing. |
+| [dexyfex/CodeWalker](dexyfex-codewalker.md) | learn | 2 % | 22 | Working reader and renderer of a shipped open world's data; the design is visible, the code is not reusable. |
+| [Donchitos/Claude-Code-Game-Studios](donchitos-claude-code-game-studios.md) | learn | 7 % | 24 | take the check-harness ideas and evidence gates, not the studio roles |
+| [duolahypercho/earthonline: buildings and things made in Blender](duolahypercho-earthonline-buildings-and-things-made-in-blender.md) | learn | under 1 % | 29 | Good checks and numbers to re-implement; code is tied to its own map data and engine. |
+| [duolahypercho/earthonline: cars, traffic and sound](duolahypercho-earthonline-cars-traffic-and-sound.md) | learn | under 1 % | 27 | Real constants for driving, crashes, traffic, sound and camera; Rust and engine-specific code. |
+| [duolahypercho/earthonline: drawing a whole city](duolahypercho-earthonline-drawing-a-whole-city.md) | learn | under 1 % | 26 | Strong, measured GPU-driven city techniques; take the ideas, never the Unreal-derived folders. |
+| [duolahypercho/earthonline: judging pictures and speed](duolahypercho-earthonline-judging-pictures-and-speed.md) | adopt | under 1 % | 27 | Reusable capture gates, noise floor, blind packets and cost A/B, mostly standard library; learn or port, engine-specific parts need rewriting |
+| [duolahypercho/earthonline: people and behaviour](duolahypercho-earthonline-people-and-behaviour.md) | learn | under 1 % | 26 | Good mechanisms with numbers; mixed licences, so reimplement and do not copy. |
+| [duolahypercho/earthonline: real map data and streets](duolahypercho-earthonline-real-map-data-and-streets.md) | learn | under 1 % | 27 | Deep, measured street-on-terrain and lidar methods; mixed licences, so rewrite from the ideas. |
+| [duolahypercho/earthonline: sky, light and tone](duolahypercho-earthonline-sky-light-and-tone.md) | learn | under 1 % | 25 | Sourced light numbers with tests; code is tied to one city and many switches. |
+| [duolahypercho/earthonline: the plan and its lessons](duolahypercho-earthonline-the-plan-and-its-lessons.md) | learn | under 1 % | 30 | Honest record of where agent-built city work failed, with numbers; the plan is largely unbuilt and the gate verdict is REJECT. |
+| [duolahypercho/earthonline: water and surf](duolahypercho-earthonline-water-and-surf.md) | learn | under 1 % | 29 | The surf, wet sand, bathymetry and underwater methods are worth re-writing; the code is tied to one city and full of switches. |
+| [EddizEge/nobody: life, mouth, cloth and sweat](eddizege-nobody-life-mouth-cloth-and-sweat.md) | learn | 14 % | 28 | Methods carry over; the constants and tables belong to one head. |
+| [EddizEge/nobody: skin, eyes, hair and passes](eddizege-nobody-skin-eyes-hair-and-passes.md) | learn | 12 % | 30 | Very strong techniques with numbers, but heavily fitted to one invented face and written in Turkish. |
+| [firtoz/leonida-unfolded](firtoz-leonida-unfolded.md) | link | 7 % | 27 | Strong WebGPU streaming, memory and benchmark methods; GPL code, and it reads commercial game files, so take ideas only. |
+| [gamedev-skills/awesome-gamedev-agent-skills](gamedev-skills-awesome-gamedev-agent-skills.md) | learn | 18 % | 25 | rewrite the checks and processes in our words; the hook and full pack are not needed |
+| [genex-games/genex-desktop](genex-games-genex-desktop.md) | adopt | under 1 % | 30 | MIT, deep and tested-minded playtest, motion-check and judging code; adopt the mechanisms and thresholds, not the app. |
+| [HoldMyBeer-gg/blenderwright](holdmybeer-gg-blenderwright.md) | learn | 7 % | 15 | Small typed handlers whose comments record real Blender 5.x faults; good rules for writing safe tools. |
+| [img2threejs/img2threejs](img2threejs-img2threejs.md) | learn | 7 % | 26 | Best mined for checks, rig order and effect contracts; the whole pipeline is heavy and tied to its own spec format. |
+| [jaisurya-dev-art/rigby2d](jaisurya-dev-art-rigby2d.md) | adopt | 2 % | 10 | Text work file with rules, checker, headless autorig and lint: an agent can drive it. |
+| [kanaworksai-hue/sozai-search-mcp](kanaworksai-hue-sozai-search-mcp.md) | adopt | 27 % | 10 | Small standard-library fetcher and measurer with real safety checks and size handling. |
+| [makehumancommunity/mpfb2](makehumancommunity-mpfb2.md) | adopt | 7 % | 27 | Scriptable people with CC0 output; link and call it, do not copy its code. |
+| [mmikk/hextile-demo](mmikk-hextile-demo.md) | adopt | 3 % | 10 | Cleanest and best explained hex tiling with correct normals |
+| [NVlabs/nanolize](nvlabs-nanolize.md) | adopt | under 1 % | 30 | Working Blender generators and numeric checks under a permissive licence; end-to-end quality is self-reported and marked research preview. |
+| [Poly-Haven/Public-API](poly-haven-public-api.md) | link | 17 % | 10 | Use the service under its terms; learn API habits, do not copy the server code. |
+| [RodZill4/material-maker](rodzill4-material-maker.md) | adopt | 3 % | 21 | Short, portable formulas for noise, wear shaping, occlusion and mesh maps. |
+| [Sollumz/Sollumz](sollumz-sollumz.md) | link | 6 % | 18 | Best single list of validators and limits for this map format, from the authoring side. |
+| [super3/photohuman](super3-photohuman.md) | adopt | 4 % | 27 | MIT, small dependency-free JS with measured numbers; adopt the evaluation and export methods, learn the rest. |
+| [TokisanGames/Terrain3D](tokisangames-terrain3d.md) | adopt | 24 % | 25 | Working MIT clipmap terrain; code and documents give exact numbers. Link the add-on for Godot; learn the method elsewhere. |
+| [ViniCortez/VibeTextureDesigner](vinicortez-vibetexturedesigner.md) | adopt | 14 % | 18 | Code plus measured numbers for masks, wear shares and texture checks; small enough to reuse in parts. |
+| [wave-harmonic/crest](wave-harmonic-crest.md) | adopt | 33 % | 27 | MIT, shipped ocean code with working constants for LOD, foam, shallows, queries and waterline; built for Unity built-in pipeline, no WebGL. |
+| [wojtekpil/Godot-Octahedral-Impostors](wojtekpil-godot-octahedral-impostors.md) | learn | all of it | 10 | Full baker with parallax and shadow card, but Godot 3 only and no mipmaps |
+| [wrong-nebula/sculta](wrong-nebula-sculta.md) | learn | 5 % | 24 | strong, readable guard code for booleans, decimation, UV and print checks; do not take its benchmark headlines at face value |

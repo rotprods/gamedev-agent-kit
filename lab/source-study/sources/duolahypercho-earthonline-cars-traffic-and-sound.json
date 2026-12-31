@@ -1,0 +1,559 @@
+{
+ "source": "duolahypercho/earthonline",
+ "part": "cars, traffic and sound",
+ "commit": "cef5689ffbb83d37b1561b716a37f2ee19c49432",
+ "licence": "Apache-2.0 for own code; Unreal EULA for marked UE-derived parts (car files read carry no such mark)",
+ "verdict": "learn",
+ "why": "Real constants for driving, crashes, traffic, sound and camera; Rust and engine-specific code.",
+ "read": {
+  "text_kb": 127063,
+  "read_kb": 459,
+  "files": 8322,
+  "opened": 30,
+  "whole": 8
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "input",
+    "label": "Input",
+    "does": "stick curve, mouse look, buttons",
+    "file": "native/eo-player/src/input.rs"
+   },
+   {
+    "id": "character",
+    "label": "Character controller",
+    "does": "capsule walk, jump, coyote",
+    "file": "native/eo-player/src/character.rs"
+   },
+   {
+    "id": "camera",
+    "label": "Camera",
+    "does": "boom, shake, driver head",
+    "file": "native/eo-player/src/camera.rs"
+   },
+   {
+    "id": "vehicle",
+    "label": "Vehicle body",
+    "does": "chassis, wheels, gears, steering",
+    "file": "native/eo-player/src/vehicle.rs"
+   },
+   {
+    "id": "tyres",
+    "label": "Tyre solver",
+    "does": "slip, ellipse, bump stop",
+    "file": "native/eo-player/src/vehicle/tires.rs"
+   },
+   {
+    "id": "records",
+    "label": "Car records",
+    "does": "sourced parameters, loader checks",
+    "file": "native/eo-player/src/vehicle/settings.rs"
+   },
+   {
+    "id": "crumple",
+    "label": "Crumple",
+    "does": "contact hook crush zone",
+    "file": "native/eo-player/src/crumple.rs"
+   },
+   {
+    "id": "damage",
+    "label": "Damage record",
+    "does": "energy from impulses",
+    "file": "native/eo-player/src/damage.rs"
+   },
+   {
+    "id": "dents",
+    "label": "Dent maths",
+    "does": "cage offsets from energy",
+    "file": "native/eo-player/src/crash_marks.rs"
+   },
+   {
+    "id": "dentstream",
+    "label": "Dent stream",
+    "does": "weights and blocks for the GPU",
+    "file": "native/eo-agents/src/automotive/dent_stream.rs"
+   },
+   {
+    "id": "marks",
+    "label": "Tyre marks",
+    "does": "power-based marks and smoke",
+    "file": "native/eo-player/src/tyre_marks.rs"
+   },
+   {
+    "id": "glass",
+    "label": "Car glass",
+    "does": "pane classes and transmittance",
+    "file": "native/eo-agents/src/automotive/glass.rs"
+   },
+   {
+    "id": "traffic",
+    "label": "Traffic sim",
+    "does": "lanes, following, junctions",
+    "file": "native/eo-sim/src/vehicles.rs"
+   },
+   {
+    "id": "lab",
+    "label": "Traffic lab",
+    "does": "headless replay and network audit",
+    "file": "Docs/TRAFFIC-LAB.md"
+   },
+   {
+    "id": "city",
+    "label": "City sound",
+    "does": "chooses voices and beds",
+    "file": "native/eo-audio/src/city.rs"
+   },
+   {
+    "id": "mixer",
+    "label": "Mixer",
+    "does": "virtual voices, spatial mix",
+    "file": "native/eo-audio/src/mixer.rs"
+   },
+   {
+    "id": "crashaudio",
+    "label": "Crash audio",
+    "does": "modal crash synthesis",
+    "file": "native/eo-audio/src/crash.rs"
+   },
+   {
+    "id": "npcvoice",
+    "label": "NPC voice",
+    "does": "speech, 3 voices, ducking",
+    "file": "native/eo-audio/src/npc_voice.rs"
+   }
+  ],
+  "edges": [
+   {
+    "from": "input",
+    "to": "character",
+    "rel": "feeds",
+    "why": "move and look"
+   },
+   {
+    "from": "input",
+    "to": "vehicle",
+    "rel": "feeds",
+    "why": "steer, pedals"
+   },
+   {
+    "from": "records",
+    "to": "vehicle",
+    "rel": "configures",
+    "why": "all numbers"
+   },
+   {
+    "from": "vehicle",
+    "to": "tyres",
+    "rel": "calls",
+    "why": "wheel forces"
+   },
+   {
+    "from": "tyres",
+    "to": "marks",
+    "rel": "feeds",
+    "why": "slip and load"
+   },
+   {
+    "from": "crumple",
+    "to": "vehicle",
+    "rel": "configures",
+    "why": "contact gap"
+   },
+   {
+    "from": "vehicle",
+    "to": "damage",
+    "rel": "feeds",
+    "why": "contact impulses"
+   },
+   {
+    "from": "damage",
+    "to": "dents",
+    "rel": "feeds",
+    "why": "energy and point"
+   },
+   {
+    "from": "dents",
+    "to": "dentstream",
+    "rel": "feeds",
+    "why": "cage offsets"
+   },
+   {
+    "from": "damage",
+    "to": "crashaudio",
+    "rel": "feeds",
+    "why": "impulse and speed"
+   },
+   {
+    "from": "damage",
+    "to": "camera",
+    "rel": "feeds",
+    "why": "jolt"
+   },
+   {
+    "from": "character",
+    "to": "camera",
+    "rel": "feeds",
+    "why": "pivot and speed"
+   },
+   {
+    "from": "traffic",
+    "to": "city",
+    "rel": "feeds",
+    "why": "car positions"
+   },
+   {
+    "from": "city",
+    "to": "mixer",
+    "rel": "calls",
+    "why": "play and update"
+   },
+   {
+    "from": "crashaudio",
+    "to": "mixer",
+    "rel": "streams",
+    "why": "samples"
+   },
+   {
+    "from": "npcvoice",
+    "to": "mixer",
+    "rel": "streams",
+    "why": "speech"
+   },
+   {
+    "from": "lab",
+    "to": "traffic",
+    "rel": "checks",
+    "why": "replay and audit"
+   },
+   {
+    "from": "glass",
+    "to": "dentstream",
+    "rel": "draws",
+    "why": "same car draw"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Give a rigid car a crumple zone by moving the contact's allowed gap",
+   "kind": "technique",
+   "text": "In the solver's contact-modification hook, let the two chassis overlap by a crush distance that grows under force: a short elastic spring first, then the Campbell line F = A + B*x fitted from crash tests, two cars in series. The crush per step is found by a 40-step bisection so the energy taken matches the energy left. Collision shapes are not deformed. Push height is the bumper band 0.41-0.51 m.",
+   "why": "A rigid chassis ends a 40 km/h crash in one 60 Hz step, a huge deceleration with no crush time.",
+   "how_to_check": "Drive into a wall at 15, 40, 56 km/h: stop time spans many steps and crush depth is near 0.27/0.37/0.47 m at 40/48/56.",
+   "engines": "Any engine with a contact modification hook (Rapier, PhysX, Jolt).",
+   "file": "native/eo-player/src/crumple.rs",
+   "line": 3,
+   "value": 5
+  },
+  {
+   "title": "Flat wall hits: the solver gives one side twice the force",
+   "kind": "trap",
+   "text": "A broad flat wall meets a bumper along a line, but a convex solver keeps up to 3 corners plus a centre point, so one side gets twice the force and the car twists. The fix takes the two ends of the contact strip and pushes only there. Also set solver warm start to 0 while a crash is under way so a network rewind replays the same.",
+   "why": "Symptom: a square hit into a wall yaws the car.",
+   "how_to_check": "Hit a wall square at 50 km/h; yaw rate must stay near zero and replays must match.",
+   "engines": "Impulse solvers with contact manifolds.",
+   "file": "native/eo-player/src/crumple.rs",
+   "line": 349,
+   "value": 3
+  },
+  {
+   "title": "Read crash energy from solver impulses without touching the solver",
+   "kind": "technique",
+   "text": "After each step take the normal impulse P of each pair, with the bodies' state before the step: energy lost = P*u - k*P^2/2, where u is the closing speed at the point and k the inverse effective mass. Gather a pair's contacts in one settle window (1 s), merge hits closer than 0.3 m weighted by energy, cap hits per car. Ignore steps closing slower than 2*g*dt (pushing, not striking).",
+   "why": "Gives damage, sound and camera shake one physical number, with no change to driving.",
+   "how_to_check": "Compare with (1-e^2)u^2/2k: the authors got 0.92-0.99 of it at 4, 15, 50 km/h.",
+   "engines": "Any engine exposing contact impulses.",
+   "file": "native/eo-player/src/damage.rs",
+   "line": 12,
+   "value": 5
+  },
+  {
+   "title": "Pushing adds up to fake damage",
+   "kind": "trap",
+   "text": "Two cars or a car and a wall that press each other lose k*P^2/2 every step, which sums to a crash across a window. Discard energy for steps whose closing speed is not above 2*g*dt, and add a damage threshold from the bumper standard: energy of a 2.5 mph face hit or 1.5 mph corner hit is free.",
+   "why": "Symptom: a parked car leaned on grows dents.",
+   "how_to_check": "Hold the throttle against a wall for 30 s; the damage record must stay empty.",
+   "engines": "All physics damage systems.",
+   "file": "native/eo-player/src/damage.rs",
+   "line": 108,
+   "value": 4
+  },
+  {
+   "title": "Kerb faces make a raycast suspension kick 10x",
+   "kind": "trap",
+   "text": "Rapier multiplies spring force by 1/max(cos_tilt,0.1) and zeroes damper speed below 0.1, so a ray hitting a near-vertical kerb face gives a large undamped kick. Below cos 0.60 rescale the impulse to be proportional to cos/0.6^2 instead. Add a bump stop from 0.65 of travel (spring x1.8, damp 4.0, capped at 2.5x max suspension force).",
+   "why": "Symptom: the car launches off kerbs and ramp edges.",
+   "how_to_check": "Drive at a 15 cm kerb at 30 km/h at a shallow angle; vertical speed stays small.",
+   "engines": "Rapier raycast vehicles; same shape of problem in other ray wheels.",
+   "file": "native/eo-player/src/vehicle/tires.rs",
+   "line": 274,
+   "value": 4
+  },
+  {
+   "title": "Tyre model in five lines with numbers",
+   "kind": "technique",
+   "text": "One slip state per wheel. Load sensitivity: grip factor = clamp(1 - s*(load/rest - 1), 0.5, 1.2). Lateral force = grip_y*tanh(C*|slip angle|/mu) with C 14.5 front and 16.5 rear (stable rear). Combined demand is scaled down by max(hypot(x/gx, y/gy),1). Past 9-30 degrees side grip fades by smoothstep to 0.8. A brake may stop a wheel but never reverse it.",
+   "why": "Stable, tunable car handling without a full Pacejka fit.",
+   "how_to_check": "Skidpad g and braking distance against a published test of the same car (authors use a 10% band).",
+   "engines": "Any custom wheel solver.",
+   "file": "native/eo-player/src/vehicle/tires.rs",
+   "line": 65,
+   "value": 4
+  },
+  {
+   "title": "Limit steering by lateral acceleration, not by a speed curve",
+   "kind": "technique",
+   "text": "Steer angle limit = atan(a_lat*wheelbase/v^2) with a_lat 7 rising to 8 m/s2 with speed; keys ramp with 0.1 s rise, 0.09 s release, 0.035 s when crossing over to the other side.",
+   "why": "Keyboard and pad cars stay drivable at speed for every wheelbase with one rule.",
+   "how_to_check": "At 30 and 100 km/h full lock must give about 0.7-0.8 g and no spin.",
+   "engines": "Any vehicle controller.",
+   "file": "native/eo-player/src/vehicle.rs",
+   "line": 664,
+   "value": 4
+  },
+  {
+   "title": "Replay determinism: never let a car's body sleep or use f32 libm",
+   "kind": "trap",
+   "text": "Sleep timers cannot be restored from a snapshot, so server and client diverge: set can_sleep(false) on cars. Platform atan2f and tanhf can differ by one bit, so tyre trig runs in f64. Recompute mass properties right after insert or the wheel solve divides by zero mass. Sum wheel water drag before applying it so wheel order cannot bias yaw.",
+   "why": "Symptom: rare corrections in online play and replay mismatches.",
+   "how_to_check": "Record a route and compare quantized body state every fixed step.",
+   "engines": "Deterministic or rollback multiplayer.",
+   "file": "native/eo-player/src/vehicle.rs",
+   "line": 437,
+   "value": 4
+  },
+  {
+   "title": "Validate the car against a published road test",
+   "kind": "check",
+   "text": "Automate 0-60, 70-0 braking and a skidpad on a level surface with the driver's mass, and compare with a published test of the same model (their sedan reference 8.9 s). Store every parameter with unit, bounds, source or the word estimate, and make the loader fail on any parameter nothing reads.",
+   "why": "Tuning by feel drifts and dead parameters mislead.",
+   "how_to_check": "Run the script after each change; a red line if outside 10%.",
+   "engines": "Any engine.",
+   "file": "native/eo-player/src/vehicle/settings.rs",
+   "line": 283,
+   "value": 4
+  },
+  {
+   "title": "Dented meshes need long triangles split and a wheel clearance",
+   "kind": "technique",
+   "text": "A triangle only bends at its corners, so inner panels with long triangles poke through a dented skin: split caged bodies' triangles to 0.30 m, move anything 8-90 mm under paint 1.25x as far as the paint, keep the 4 strongest of 8 cage weights, and push cage offsets clear of the wheels.",
+   "why": "Symptom: bumper beam, lamp housings or floor show through a dent.",
+   "how_to_check": "Dent front, corner, side at 50 km/h and look for inner parts in the dent face.",
+   "engines": "Vertex-shader or CPU deformation in any engine.",
+   "file": "native/eo-agents/src/automotive/dent_stream.rs",
+   "line": 297,
+   "value": 4
+  },
+  {
+   "title": "Dent depth from energy with mass-scaled stiffness",
+   "kind": "number",
+   "text": "Depth solves energy = A*x + B*x^2/2 as x = 2*spare/(a + sqrt(a^2 + 4*b*spare)), with A,B scaled by vehicle mass, a no-crush energy w*A^2/(2B), energy shared between bodies by 1/(w*B), and falloff (1-(r/R)^2)^2. The minimum hit width is 0.254 m (a pole).",
+   "why": "Turns one crash energy into a believable dent per car class.",
+   "how_to_check": "At 56 km/h front crush lands at 0.37-0.65 m.",
+   "engines": "Any damage system.",
+   "file": "native/eo-player/src/crash_marks.rs",
+   "line": 207,
+   "value": 3
+  },
+  {
+   "title": "Skid marks and smoke from sliding power per wheel",
+   "kind": "technique",
+   "text": "Power = load*friction*hypot(longitudinal slip, speed*sin(slip angle)). Marks fade in from 6 to 30 kW, tyre smoke starts above 18 kW. A 0.6 g corner at 2 degrees of slip is under 3 kW, so normal driving leaves nothing. Rings of 2048 mark segments and 256 puffs.",
+   "why": "One physical threshold instead of per-event rules; no marks while cornering normally.",
+   "how_to_check": "Cruise a bend: no marks. Lock the wheels: marks and smoke.",
+   "engines": "Any engine.",
+   "file": "native/eo-player/src/tyre_marks.rs",
+   "line": 111,
+   "value": 4
+  },
+  {
+   "title": "Voice manager: mix the 64 most audible of 384, keep the rest virtual",
+   "kind": "technique",
+   "text": "Every 4 steps score each source as level estimate x 4^priority, current voices held by 1.5x, pick 64 with a partial sort; virtual voices keep advancing their playhead and fade over 12 ms. Audio thread never allocates or locks; commands come by a wait-free ring. Looping clips start at a fixed per-id phase offset so nearby cars do not comb-filter.",
+   "why": "Keeps important sounds audible with bounded CPU and no clicks.",
+   "how_to_check": "150 loud priority-1 sources plus one quiet priority-7 source: the quiet one must still be heard.",
+   "engines": "Any engine with its own mixer; the scoring works in middleware too.",
+   "file": "native/eo-audio/src/mixer.rs",
+   "line": 1033,
+   "value": 4
+  },
+  {
+   "title": "Same clip on many sources comb-filters",
+   "kind": "trap",
+   "text": "Two nearby cars playing one engine loop in phase sound hollow. Start each looping voice at a hashed phase offset from its id (id*0x9E3779B1 >> 16 mod length), and vary pitch per car by +-8%.",
+   "why": "Symptom: phasing or one loud engine where there are two.",
+   "how_to_check": "Spawn two cars with the same clip side by side and listen or compare spectra.",
+   "engines": "Any audio system.",
+   "file": "native/eo-audio/src/mixer.rs",
+   "line": 868,
+   "value": 3
+  },
+  {
+   "title": "Traffic sound: 14 voices with reach 110 m and keep 130 m",
+   "kind": "number",
+   "text": "Only the nearest 14 cars get engine and tyre-road voices. A new car needs to be inside 110 m, an existing one stays until 130 m. Engine pitch follows speed, tyre noise grows as (v/15)^1.6 and becomes louder than the engine on fast roads, its low-pass opens with wetness. Voices fade in 0.4 s and out 0.5 s.",
+   "why": "Stops voices flickering on and off at the edge of range.",
+   "how_to_check": "Drive past a queue; no voice pops at the boundary.",
+   "engines": "Any city sim.",
+   "file": "native/eo-audio/src/city.rs",
+   "line": 672,
+   "value": 3
+  },
+  {
+   "title": "Crash sound synthesised from impulse",
+   "kind": "technique",
+   "text": "Energy = J*v/2; loudness = (E/full)^0.3 gated by closing speed smooth(0.1,0.8); brightness edge = 1200+4800*(v/14)^1.3 Hz. Layers: knock 7 ms, 4 shell + 12 panel + 6 glass modes with +-8% jitter, crunch noise with rare x5 cracks under the fold envelope, glass 12 ms later at ~150 taps/s. Delay by distance/343. Cap 16 voices, 8 blows, 4 new per frame.",
+   "why": "One generator covers any speed and material without a sample library.",
+   "how_to_check": "Offline-render 5, 20, 50 km/h; loudness and centroid must rise monotonically.",
+   "engines": "Any engine that can stream procedural audio.",
+   "file": "native/eo-audio/src/crash.rs",
+   "line": 195,
+   "value": 4
+  },
+  {
+   "title": "Engine and road sound from physics state",
+   "kind": "technique",
+   "text": "Firing frequency = rpm/60*cylinders/2; give half orders fixed hashed weights so cylinders differ, add per-firing jitter 1 +- (0.2 - 0.12*load), 14 Hz chop at the limiter, turbo whine at 1500+4300*spool Hz. Wind level 0.55*(v/40)^2.2, road level (v/30)^1.2, squeal near 1130 Hz with 20 ms attack and 90 ms release.",
+   "why": "An engine that follows rpm and load without recorded ramps.",
+   "how_to_check": "Play a rpm sweep and check the dominant frequency equals firing_hz.",
+   "engines": "Procedural audio in any engine.",
+   "file": "native/eo-audio/src/car.rs",
+   "line": 422,
+   "value": 3
+  },
+  {
+   "title": "Camera shake as squared trauma, pure function of time",
+   "kind": "technique",
+   "text": "Trauma 0..1 decays 1.25/s; shake = trauma^2; max yaw and pitch 2.5 deg, roll 3.5 deg, noise at 14 Hz sampled from the clock, so it does not depend on frame rate. Crash trauma comes from speed change beyond 2*g*dt and is full at 40 km/h; a passenger jolt is a quarter of that.",
+   "why": "Frame-rate independent shake that dies cleanly and ignores resting contacts.",
+   "how_to_check": "Same shake trace at 30 and 144 fps; zero offset after 0.8 s.",
+   "engines": "Any engine.",
+   "file": "native/eo-player/src/camera.rs",
+   "line": 1476,
+   "value": 4
+  },
+  {
+   "title": "Frame-exact smoothing: solve the spring, do not integrate it",
+   "kind": "technique",
+   "text": "For camera follow use the exact solution of a critically damped spring toward a linearly moving target. It trails a turn of rate r by 2r/omega and an acceleration a by a/omega^2, so pick omega from the lag you accept (omega 6 settles to 2% in 0.97 s).",
+   "why": "Explicit Euler smoothing changes with frame rate.",
+   "how_to_check": "Split a step into many and compare: results must be equal.",
+   "engines": "Any engine.",
+   "file": "native/eo-player/src/camera.rs",
+   "line": 1275,
+   "value": 3
+  },
+  {
+   "title": "Third-person boom: probe a fan, then raise, then swing",
+   "kind": "process",
+   "text": "Probe the boom with 5 rays offset by the camera radius plus one sphere sweep; soft hits (foliage, people) shorten less than walls. If too short, try raising the angle in steps, then swinging sideways with a cost per radian, preferring the last side. Do not raise or swing when the player looks up and the only hit is the ground.",
+   "why": "Stops the camera jamming into walls or flipping sides.",
+   "how_to_check": "Walk along a wall and into a narrow alley; the boom must not oscillate.",
+   "engines": "Any third-person camera.",
+   "file": "native/eo-player/src/camera.rs",
+   "line": 692,
+   "value": 3
+  },
+  {
+   "title": "Count coyote time and jump buffer in fixed steps",
+   "kind": "number",
+   "text": "Coyote 0.100 s and jump buffer 0.120 s, converted once to whole fixed steps. Capsule radius 0.35, half height 0.55, step 0.3 m, slope 45 deg, snap 0.15 m; walk 1.6, run 5.6, sprint 7.4, jump 2.7 m/s. Stick deadzone 0.18 radial with power curve 1.8.",
+   "why": "Same jump window on any frame rate and in replays.",
+   "how_to_check": "Walk off a ledge and press jump 90 ms later: it works; 110 ms: it does not.",
+   "engines": "Any character controller.",
+   "file": "native/eo-player/src/tuning.rs",
+   "line": 74,
+   "value": 3
+  },
+  {
+   "title": "Target speed is the minimum of sqrt(2*a*d) caps",
+   "kind": "technique",
+   "text": "Each tick an AI car takes the minimum of caps sqrt(2*decel*distance) for the leader (decel 4.2, plus creep 0.4 m/s), crossing conflicts, keep-clear box and people (decel 3.0, stop margin 1.6 m), then limits the change by accel or decel. ABS 9.0 m/s2 is used only if a person is already inside the normal braking distance.",
+   "why": "Smooth, explainable following and yielding with no teleport stops.",
+   "how_to_check": "Log speed; no step change larger than decel*dt, no contact with a pedestrian placed at braking distance.",
+   "engines": "Any traffic AI.",
+   "file": "native/eo-sim/src/vehicles.rs",
+   "line": 4606,
+   "value": 4
+  },
+  {
+   "title": "Audit the lane network and replay traffic headlessly",
+   "kind": "check",
+   "text": "Run the real simulation step at 60 Hz without graphics, write a 2D HTML replay sampling every 12th step, flag any car that jumps more than 1 m in a step, and list ways with no lanes, one direction, against the one-way tag, unreachable or dead-end lanes.",
+   "why": "Traffic bugs are network bugs as often as AI bugs, and they are invisible from the street.",
+   "how_to_check": "Run over every map tile with a fixed seed; the problem list must not grow.",
+   "engines": "Any road sim built from map data.",
+   "file": "Docs/TRAFFIC-LAB.md",
+   "line": 325,
+   "value": 4
+  },
+  {
+   "title": "Window glass: decide front face for two-faced panes",
+   "kind": "trap",
+   "text": "Bodies that model each pane as an outer and inner face pass light twice and look too dark unless the shader treats the face toward the eye as the first surface and the other as the second. Privacy glass is allowed only behind the front doors on multipurpose bodies, so read the B-pillar from the driver door glass mesh rather than from wheelbase rules.",
+   "why": "Symptom: cabin invisible through front windows on some cars only.",
+   "how_to_check": "Compare transmitted luminance on a one-face and a two-face body.",
+   "engines": "Any car renderer.",
+   "file": "native/eo-agents/src/automotive/glass.rs",
+   "line": 19,
+   "value": 3
+  },
+  {
+   "title": "Pane transmittance with angle",
+   "kind": "number",
+   "text": "With F0=((n-1)/(n+1))^2 and T0 at normal incidence: Ti = min(T0/(1-F0)^2,1), cos_t = sqrt(1-(1-nv^2)/n^2), T = (1-F)^2*Ti^(1/cos_t) with Schlick F. Exact per-polarisation Fresnel is needed for reflection, since Schlick is a fifth low at 60 degrees.",
+   "why": "Glass darkens toward grazing angles the right way.",
+   "how_to_check": "Plot T against angle and compare with the two-polarisation formula.",
+   "engines": "Any shader.",
+   "file": "native/eo-agents/src/automotive/glass.rs",
+   "line": 106,
+   "value": 3
+  },
+  {
+   "title": "Unused shader arrays cost 10 ms",
+   "kind": "trap",
+   "text": "A sticker picker that declared per-slot private arrays (20 u32, 20 f32) in the car shader cost about +10 ms per frame even when skipped at run time; removing the arrays gave -8.5 ms with identical frames. Disabling code by a runtime branch did not help.",
+   "why": "Symptom: a feature that is off, or rarely runs, still costs GPU time.",
+   "how_to_check": "A/B with the code compiled out, not only branched over.",
+   "engines": "WGSL/Metal at least; measure elsewhere.",
+   "file": "Docs/CAR-MATERIALS-PLAN.md",
+   "line": 1603,
+   "value": 3
+  },
+  {
+   "title": "Loop-safe synthesis and loudness targets",
+   "kind": "technique",
+   "text": "Make synthesised loops seamless by running one-pole filters round the buffer as a ring (second pass starting from the first's end) and using whole numbers of tone cycles. Make clips at -3 dBFS and set gain to targets: one-shots -22, loops -24, beds -28 LUFS, gain within +-18 dB, peak under -1 dBFS.",
+   "why": "Clicks at loop seams and uneven loudness between generated clips.",
+   "how_to_check": "Measure BS.1770 loudness and the first-to-last sample jump.",
+   "engines": "Any audio pipeline.",
+   "file": "native/eo-audio/src/synth.rs",
+   "line": 13,
+   "value": 3
+  }
+ ],
+ "not_read": [
+  {
+   "what": "native/eo-sim/src/vehicles.rs (6400 lines)",
+   "why": "only the target-speed and horn blocks read; junction claims, parking, bypass not read"
+  },
+  {
+   "what": "native/eo-agents/src/vehicles.rs and most of automotive/ (cages, wear, records, decals)",
+   "why": "budget; only glass and dent_stream heads"
+  },
+  {
+   "what": "native/eo-audio/src/npc_voice.rs, house.rs, rest of car.rs and mixer.rs",
+   "why": "only constants and doc header for voices"
+  },
+  {
+   "what": "native/eo-player/src/character.rs movement and most of camera.rs",
+   "why": "grepped only for movement; budget"
+  },
+  {
+   "what": "CAR-MATERIALS-PLAN sections 1-6, 8, 11 in part",
+   "why": "1-6 and 11 are paint/crash design partly known to the kit; 7.3+ partial"
+  }
+ ]
+}

@@ -1,0 +1,540 @@
+{
+ "source": "firtoz/leonida-unfolded",
+ "commit": "fe0271be4c88b31e167cf54fdb801bd0d8936aab",
+ "licence": "GPL-3.0-only",
+ "verdict": "link",
+ "why": "Strong WebGPU streaming, memory and benchmark methods; GPL code, and it reads commercial game files, so take ideas only.",
+ "read": {
+  "text_kb": 6584,
+  "read_kb": 488,
+  "files": 629,
+  "opened": 89,
+  "whole": 71
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "input",
+    "label": "Camera view",
+    "does": "pose, speed and turn of the player",
+    "file": "src/explore/view/street-camera-projection.hot.ts"
+   },
+   {
+    "id": "priority",
+    "label": "Stream priority",
+    "does": "ranks work by distance and screen centre",
+    "file": "src/explore/streaming/street-priority.ts"
+   },
+   {
+    "id": "capacity",
+    "label": "Capacity tiers",
+    "does": "picks worker and cache sizes from the machine",
+    "file": "src/explore/streaming/street-capacity.ts"
+   },
+   {
+    "id": "frame",
+    "label": "World frame",
+    "does": "selects chunks and level swaps",
+    "file": "src/explore/world/street-world-frame.hot.ts"
+   },
+   {
+    "id": "terrain-lod",
+    "label": "Terrain level",
+    "does": "keeps parent until the child drew",
+    "file": "src/explore/world/street-world-terrain-lod.hot.ts"
+   },
+   {
+    "id": "terrain-sched",
+    "label": "Terrain page scheduler",
+    "does": "orders page bake work",
+    "file": "src/explore/terrain/street-terrain-scheduler.ts"
+   },
+   {
+    "id": "admission",
+    "label": "GPU admission",
+    "does": "allocates whole jobs under error scopes",
+    "file": "src/explore/webgpu/street-webgpu-geometry-admission.hot.ts"
+   },
+   {
+    "id": "memory",
+    "label": "Memory ledger",
+    "does": "counts requested GPU bytes",
+    "file": "src/explore/webgpu/street-webgpu-memory.ts"
+   },
+   {
+    "id": "pressure",
+    "label": "Pressure recovery",
+    "does": "learns limit and evicts",
+    "file": "src/explore/webgpu/street-webgpu-pressure.ts"
+   },
+   {
+    "id": "selection",
+    "label": "CPU budget",
+    "does": "shrinks ranges when selection is slow",
+    "file": "src/explore/webgpu/street-webgpu-selection-budget.hot.ts"
+   },
+   {
+    "id": "resolution",
+    "label": "Resolution control",
+    "does": "scales pixels from queue waits",
+    "file": "src/explore/webgpu/street-webgpu-resolution.hot.ts"
+   },
+   {
+    "id": "occlusion",
+    "label": "Depth tiles",
+    "does": "culls from the last depth",
+    "file": "src/explore/webgpu/street-webgpu-occlusion.ts"
+   },
+   {
+    "id": "canopy",
+    "label": "Canopy culling",
+    "does": "compacts far tree instances",
+    "file": "src/explore/webgpu/street-webgpu-canopy-culling.ts"
+   },
+   {
+    "id": "water",
+    "label": "Water",
+    "does": "FFT ocean, shoreline and shading",
+    "file": "src/explore/webgpu/street-webgpu-water-shader.ts"
+   },
+   {
+    "id": "foliage",
+    "label": "Plant ground field",
+    "does": "darkens ground under plants",
+    "file": "src/explore/webgpu/street-webgpu-foliage-coverage.ts"
+   },
+   {
+    "id": "taa",
+    "label": "Temporal resolve",
+    "does": "blends history",
+    "file": "src/explore/webgpu/street-webgpu-temporal-shader.ts"
+   }
+  ],
+  "edges": [
+   {
+    "from": "input",
+    "to": "priority",
+    "rel": "feeds",
+    "why": "view direction ranks work"
+   },
+   {
+    "from": "priority",
+    "to": "frame",
+    "rel": "feeds",
+    "why": "ordered chunks"
+   },
+   {
+    "from": "capacity",
+    "to": "frame",
+    "rel": "configures",
+    "why": "budgets"
+   },
+   {
+    "from": "frame",
+    "to": "terrain-lod",
+    "rel": "calls",
+    "why": "level swaps"
+   },
+   {
+    "from": "terrain-lod",
+    "to": "terrain-sched",
+    "rel": "feeds",
+    "why": "page requests"
+   },
+   {
+    "from": "frame",
+    "to": "admission",
+    "rel": "streams",
+    "why": "uploads"
+   },
+   {
+    "from": "terrain-sched",
+    "to": "admission",
+    "rel": "streams",
+    "why": "baked pages"
+   },
+   {
+    "from": "admission",
+    "to": "memory",
+    "rel": "feeds",
+    "why": "new allocations"
+   },
+   {
+    "from": "admission",
+    "to": "pressure",
+    "rel": "calls",
+    "why": "on failure"
+   },
+   {
+    "from": "pressure",
+    "to": "memory",
+    "rel": "checks",
+    "why": "bytes before and after"
+   },
+   {
+    "from": "selection",
+    "to": "frame",
+    "rel": "configures",
+    "why": "ranges"
+   },
+   {
+    "from": "resolution",
+    "to": "taa",
+    "rel": "configures",
+    "why": "render size"
+   },
+   {
+    "from": "occlusion",
+    "to": "frame",
+    "rel": "checks",
+    "why": "hidden chunks"
+   },
+   {
+    "from": "canopy",
+    "to": "frame",
+    "rel": "draws",
+    "why": "far trees"
+   },
+   {
+    "from": "frame",
+    "to": "water",
+    "rel": "draws",
+    "why": "sea"
+   },
+   {
+    "from": "foliage",
+    "to": "taa",
+    "rel": "draws",
+    "why": "ground shading before resolve"
+   },
+   {
+    "from": "water",
+    "to": "taa",
+    "rel": "feeds",
+    "why": "stencil water bit"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "Scale resolution from time blocked on a full GPU queue",
+   "kind": "technique",
+   "text": "Do not steer on frame time. Count only the time the renderer waits because 2 submissions are already in flight (ignore waits under 8 ms, cap one sample at 50 ms). Sample 400 ms windows, reset after a 1000 ms gap. A blocked share of 0.35 lowers one step (0.5 is an emergency, 2 steps); 4 windows under 0.18 raise it. Scales 1, .88, .75, .625, .5, .4, .33, .25, never under 480x270.",
+   "why": "Frame time also rises from CPU stalls such as decoding, which lowering pixels does not fix.",
+   "how_to_check": "Add a CPU busy loop: the scale must not move. Add overdraw: it must step down and later recover.",
+   "engines": "WebGPU, any API with submission-done callbacks",
+   "file": "src/explore/webgpu/street-webgpu-resolution.hot.ts",
+   "line": 9,
+   "value": 4
+  },
+  {
+   "title": "Allocate GPU jobs under an error scope and publish only when whole",
+   "kind": "technique",
+   "text": "Reserve the full job (all buffers of one geometry job, or a batch of 4 textures, 2 batches at once) inside out-of-memory and validation error scopes. Nothing enters the resident maps until every scope has settled. On out of memory, free by priority, retry once, then defer the item.",
+   "why": "createBuffer returns an invalid object instead of throwing, so a half-built asset gets bound and breaks whole frames.",
+   "how_to_check": "Force a failure with a huge allocation: the frame still draws and the item retries or waits.",
+   "engines": "WebGPU",
+   "file": "src/explore/webgpu/street-webgpu-geometry-admission.hot.ts",
+   "line": 24,
+   "value": 4
+  },
+  {
+   "title": "Learn the memory limit from a real failure",
+   "kind": "technique",
+   "text": "WebGPU reports no free memory. Start uncapped. After a failed allocation, when eviction freed at least what was needed, set the combined cache limit to min(old limit, resident bytes before). Evict in order: inactive terrain, farthest meshes not drawn this frame, textures.",
+   "why": "Fixed budgets are too low for big GPUs and too high for small ones.",
+   "how_to_check": "Run on a small GPU: after the first failure the resident total stays under one value.",
+   "engines": "WebGPU",
+   "file": "src/explore/webgpu/street-webgpu-pressure.ts",
+   "line": 30,
+   "value": 4
+  },
+  {
+   "title": "Reversed float depth, and what changes with it",
+   "kind": "technique",
+   "text": "depth32float, clear to 0, compare greater; layers millimetres apart stay distinct hundreds of metres away. All else must follow: depth bias changes sign, float bias units are far finer than 24-bit ones (they use 64), readers use 1 - depth, and the matrix writes clipW - clipZ so near is 1.",
+   "why": "Coplanar decals, markings and kerbs flicker at distance with standard depth.",
+   "how_to_check": "Two planes 5 mm apart seen from 300 m: no flicker. Check decals still sit in front.",
+   "engines": "WebGPU, Three.js WebGPURenderer, engines",
+   "file": "src/explore/webgpu/street-webgpu-constants.ts",
+   "line": 479,
+   "value": 4
+  },
+  {
+   "title": "Keep the painted parent until the child has really drawn",
+   "kind": "trap",
+   "text": "A resident child tile may have uploaded nothing opaque, or lack its textures or pipeline, so swapping on 'loaded' leaves a hole. Swap only when the child drew opaque pixels in the previous frame, or all its colour inputs are ready. A far range is shortened only after its replacement drew.",
+   "why": "One-frame holes and grey flashes at every level change.",
+   "how_to_check": "Throttle disk and fly: no frame may show sky through ground.",
+   "engines": "any streaming engine",
+   "file": "src/explore/world/street-world-terrain-lod.hot.ts",
+   "line": 45,
+   "value": 4
+  },
+  {
+   "title": "Check all WGSL without a GPU",
+   "kind": "script",
+   "text": "Run the renderer's own setup against a proxy device that records every createShaderModule, over several flag combinations, then validate each module with naga and tint. It proves the WGSL compiles, not that bind group layouts match or that pixels are right.",
+   "why": "Headless CI and agents have no GPU, and a shader typo surfaces only in a browser.",
+   "how_to_check": "Break one generated shader: the script must fail.",
+   "engines": "WebGPU projects",
+   "file": "scripts/check-shaders.ts",
+   "line": 2,
+   "value": 4
+  },
+  {
+   "title": "Prove the benchmark measures the path you think",
+   "kind": "trap",
+   "text": "Before any number, check the adapter is not a software or fallback one, and confirm which thread renders: here the flag exploreRenderer=webgpu selects the main thread although it reads like the worker path. A fresh browser profile can report other memory and thread counts, which changes budgets.",
+   "why": "An agent benchmarks the fallback path or other budgets and reports a false gain.",
+   "how_to_check": "The script prints adapter, renderer path and budgets with each result and fails on swiftshader or llvmpipe.",
+   "engines": "browser games",
+   "file": ".agents/skills/leonida-webgpu-benchmark/SKILL.md",
+   "line": 26,
+   "value": 4
+  },
+  {
+   "title": "Scripted benchmark that rejects its own bad runs",
+   "kind": "process",
+   "text": "Use one visible tab, wait 4.3 s of stable counts, warm the route, then drive a fixed periodic motion per submission (period 144, 1.5 m strafe, 6 degree yaw), discard 12 frames and keep 145. Run both builds in both orders, twice. Fail a run when frame ids are missing or queue depth drifts by more than 1. Report p95, p99 and intervals over 100 ms.",
+   "why": "Hand-driven camera paths and dropped frames make two builds look different when they are not.",
+   "how_to_check": "Run the same build as A and B: the gap must be inside the stated noise.",
+   "engines": "browser games, adaptable to engines",
+   "file": ".agents/skills/leonida-webgpu-benchmark/scripts/webgpu.ts",
+   "line": 184,
+   "value": 4
+  },
+  {
+   "title": "Count GPU bytes by wrapping create and destroy",
+   "kind": "technique",
+   "text": "Wrap device.createBuffer, createTexture and destroy and keep a live total. A texture mip is ceil(w/block) x ceil(h/block) x layers x block bytes x samples; BC1 and BC4 use 8 bytes per 4x4 block, other BC formats 16. A FinalizationRegistry catches objects dropped without destroy. It counts requested bytes, not driver heaps.",
+   "why": "The browser gives no video memory figure, so budgets have nothing to act on.",
+   "how_to_check": "Load and unload a region twice: the total must return to the same value.",
+   "engines": "WebGPU",
+   "file": "src/explore/webgpu/street-webgpu-memory.ts",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "Do not destroy a resource that a kept render bundle holds",
+   "kind": "trap",
+   "text": "Explicit destroy() makes a retained GPURenderBundle invalid although the bundle holds a reference. Defer the destroy until the bundle is rebuilt or dropped.",
+   "why": "Streaming eviction breaks a cached static scene.",
+   "how_to_check": "Evict a mesh while the camera is still: no validation errors.",
+   "engines": "WebGPU",
+   "file": "src/explore/webgpu/street-webgpu-memory.ts",
+   "line": 84,
+   "value": 3
+  },
+  {
+   "title": "Slice uploads and yield to input",
+   "kind": "number",
+   "text": "Geometry uploads are capped at 16 MiB a frame, 4 MiB while moving; textures 8 MiB, 2 MiB moving. Each transfer is cut in 1 MiB slices with a timer yield between them. Destroyed-but-not-released resources are capped at 24 MiB or 512 objects.",
+   "why": "One large upload blocks input and the next frame.",
+   "how_to_check": "Stream during a turn and count intervals over 50 ms with the slice on and off.",
+   "engines": "WebGPU, WebGL",
+   "file": "src/explore/webgpu/street-webgpu-geometry-admission.hot.ts",
+   "line": 117,
+   "value": 3
+  },
+  {
+   "title": "Keep vertices local and subtract the view origin per frame",
+   "kind": "technique",
+   "text": "Each mesh keeps local vertices and its own world origin in double precision on the CPU. Each frame the GPU gets mesh origin minus a region origin. The temporal pass reprojects relative to the previous eye, never through world coordinates. Caches built for one origin are dropped when it changes.",
+   "why": "32-bit positions jitter and history smears far from the world origin.",
+   "how_to_check": "Place the camera 50 km out: edges and temporal history must look as at the origin.",
+   "engines": "WebGPU, any custom renderer",
+   "file": "src/explore/webgpu/street-webgpu-geometry.hot.ts",
+   "line": 241,
+   "value": 3
+  },
+  {
+   "title": "Rank streaming work by distance and screen centre",
+   "kind": "number",
+   "text": "Score = d2 + max(d2, 16) x offset x 3, where d2 is squared distance to the box and offset is the squared screen distance of its projected rectangle from the centre, capped at 1. Off-screen items add 1,000,000. Mip side asked = next power of two of 1.5 x projected pixels, minimum 128.",
+   "why": "Pure distance loads what is behind the camera before what the player looks at.",
+   "how_to_check": "Turn and stand still: the screen centre sharpens first.",
+   "engines": "any streaming engine",
+   "file": "src/explore/streaming/street-priority.ts",
+   "line": 460,
+   "value": 3
+  },
+  {
+   "title": "Self-occlusion guard for CPU occlusion from last depth",
+   "kind": "technique",
+   "text": "Read back a coarse tile of the farthest depth (24 px tiles) from the last frame, at most every 300 ms. Only near opaque static geometry may occlude, objects nearer than 12 m are never tested, and depth margin is 0.000005 in reversed depth. A skipped draw can then never be the depth that justified skipping another.",
+   "why": "Temporal occlusion culling can hide an object using its own or a moving object's old depth, and it flickers.",
+   "how_to_check": "Stand still with water and rollers in view for a minute: the draw list stays stable.",
+   "engines": "WebGPU, custom engines",
+   "file": "src/explore/webgpu/street-webgpu-occlusion.ts",
+   "line": 89,
+   "value": 3
+  },
+  {
+   "title": "Cull far instances in one compute workgroup per draw",
+   "kind": "technique",
+   "text": "Each workgroup owns one indirect draw, scans its tiles in source order and compacts visible instance indices with a prefix sum. Bounds are computed in double precision and borderline cases are kept with a relative tolerance. Source order keeps the same depth ties as the CPU ranges, so overlapping cutouts do not flicker.",
+   "why": "CPU culling of many instance tiles costs frame time; unordered GPU compaction changes which leaf wins.",
+   "how_to_check": "Compare a still image with GPU culling on and off: identical.",
+   "engines": "WebGPU compute",
+   "file": "src/explore/webgpu/street-webgpu-canopy-culling.ts",
+   "line": 45,
+   "value": 3
+  },
+  {
+   "title": "Keep ocean phase as a fraction of a turn",
+   "kind": "trap",
+   "text": "A float time loses wave phase after long sessions. Store each frequency's phase step as a 32+16 bit fraction of a turn per 100 ms step and use integer wrap. The error stays below 0.0001 rad after 2^32 steps. The FFT is 256x256 in 3 bands, with a blend between two steps.",
+   "why": "Waves stutter or freeze in long-running worlds.",
+   "how_to_check": "Start the clock at 30 days: motion must look as at zero.",
+   "engines": "any GPU FFT or wave shader",
+   "file": "src/explore/water/street-ocean-fft.ts",
+   "line": 24,
+   "value": 3
+  },
+  {
+   "title": "Flood-fill shoreline at full resolution",
+   "kind": "trap",
+   "text": "Mark sea by flood fill from open water on the full-resolution height grid, and only then coarsen (stride 8) for far meshes. A canal can reach the sea through a passage narrower than one coarse sample. Basins below sea level with no path from the border stay dry.",
+   "why": "Coarse flood fill dries canals; a plain height test floods inland pits.",
+   "how_to_check": "A test map with a one-cell canal and an inland pit.",
+   "engines": "any terrain with water",
+   "file": "src/explore/water/street-ocean-shoreline.ts",
+   "line": 176,
+   "value": 3
+  },
+  {
+   "title": "Blend water reflection from facet to mean normal at grazing angles",
+   "kind": "technique",
+   "text": "Normal mips average towards flat, so far water at grazing angles turns into a mirror. Blend the reflection from the facet normal to the mean as the pixel footprint grows from 0.24 to 4 m, and widen sun-glint roughness (GGX 0.11) with footprint from 0.08 to 3 m. Another path stores slope and slope squared in mips and integrates Beckmann in a 2D table.",
+   "why": "Aliasing, sparkle or a mirror sea at the horizon.",
+   "how_to_check": "From 2 m high, far sea is darker than the sky just above and does not crawl.",
+   "engines": "any water shader",
+   "file": "src/explore/webgpu/street-webgpu-water-shader.ts",
+   "line": 129,
+   "value": 3
+  },
+  {
+   "title": "Give animated water less temporal history",
+   "kind": "technique",
+   "text": "Camera reprojection does not move waves or reflections. Mark water with a stencil bit and use history weight 0.64 at grazing and 0.28 from above, against 0.85 (0.78 moving) elsewhere. Also clamp luma to mean plus or minus 1.6 sigma and reject history beyond max(35 mm, 4%) depth.",
+   "why": "Ghost trails and smeared waves under temporal AA.",
+   "how_to_check": "Watch a sun glint from a still camera and from a moving one.",
+   "engines": "custom TAA",
+   "file": "src/explore/webgpu/street-webgpu-temporal-shader.ts",
+   "line": 127,
+   "value": 3
+  },
+  {
+   "title": "Ground shading under plants from a small compute field",
+   "kind": "technique",
+   "text": "Splat plant footprints into a 288 x 288 field of 0.25 m cells around the eye, snapped to 8 m, keeping the maximum (shrub 0.68, grass 0.22, cap 0.8). Fade with height of the receiver from 0.12 to 0.6 m and apply only where the normal is up (>0.55). Rebuild only when the window moves or a chunk inside changes. Reserve half a snap step at the edge.",
+   "why": "Plants look pasted on the ground where shadow maps cannot resolve them.",
+   "how_to_check": "Toggle it at noon under shrubs; walk 8 m and look for a jump.",
+   "engines": "WebGPU, any engine with compute",
+   "file": "src/explore/webgpu/street-webgpu-foliage-coverage.ts",
+   "line": 12,
+   "value": 3
+  },
+  {
+   "title": "Join two terrain materials by height, not by UV mix",
+   "kind": "technique",
+   "text": "At a chart seam, sample each chart at its own coordinates over a 45 mm overlap. Share = proximity x smoothstep(-0.5, 0.5, 3 x height difference), and rotate each normal by its chart rotation. Never interpolate UVs between charts.",
+   "why": "UV interpolation between charts smears a band of stretched texels.",
+   "how_to_check": "Look along a seam between paving and soil at 1 m.",
+   "engines": "any terrain shader",
+   "file": "src/explore/webgpu/street-webgpu-terrain-seams.ts",
+   "line": 3,
+   "value": 3
+  },
+  {
+   "title": "Record the GPU power limit with every benchmark",
+   "kind": "trap",
+   "text": "The project's GPU sat at a 10 W limit during parts of the changed runs. They repeated the affected pairs for both builds without the limit before reporting. Log power and clocks beside frame times.",
+   "why": "A power or thermal limit looks like a code regression or hides a gain.",
+   "how_to_check": "The result file has power and clock samples for both builds.",
+   "engines": "any laptop or shared GPU",
+   "file": "docs/goals/webgpu/frame-pacing.md",
+   "line": 37,
+   "value": 3
+  },
+  {
+   "title": "Count frames in every rolling second, not the average",
+   "kind": "check",
+   "text": "The goal is at least 40 new scene frames in every rolling second during streaming, idle, walking, turning and flight, with long frames checked separately. Report the minimum count, p95, p99 and worst gap for each action.",
+   "why": "An average hides a half-second stall during streaming.",
+   "how_to_check": "A script slides a 1 s window over submission times and fails under the floor.",
+   "engines": "any",
+   "file": "docs/goals/webgpu/frame-pacing.md",
+   "line": 5,
+   "value": 3
+  },
+  {
+   "title": "Held-out pixel error can hide world drift",
+   "kind": "trap",
+   "text": "When camera poses are solved from landmarks, keep at least 2 holdouts, but also check against settled renders: low held-out error inside one solver can coexist with a drifting world if the triangulated points drift together.",
+   "why": "An agent reports a matched reference video while the path has slid.",
+   "how_to_check": "Render the solved poses and compare edges over the whole shot, not only at anchors.",
+   "engines": "reference matching for any engine",
+   "file": "scripts/reference-tracking/README.md",
+   "line": 36,
+   "value": 3
+  },
+  {
+   "title": "Score picture alignment with edge directions and a best shift",
+   "kind": "script",
+   "text": "Downscale both frames to 192x108, keep gradients above 44, score each pixel by both edge weights times 0.25 + 0.75 cos2 of the angle between edges, normalise by the energies and multiply by overlap^0.35. Search shifts of +-76 by +-14 px in steps of 2. Report score at pose, best shift and gain for every frame; mask HUD and moving things.",
+   "why": "Colour differences cannot tell a wrong camera from different light.",
+   "how_to_check": "Shift a render by 10 px on purpose: the best shift must report it.",
+   "engines": "any render-to-reference check",
+   "file": "scripts/reference-tracking/alignment.ts",
+   "line": 10,
+   "value": 3
+  },
+  {
+   "title": "Cover turns with the frustum corners, not an angle margin",
+   "kind": "trap",
+   "text": "A turn margin given as an angle misses the trailing corners of a wide screen. Project the 4 corner rays of the padded view into the selection set.",
+   "why": "Corners pop in during turns on wide displays.",
+   "how_to_check": "Turn fast at 21:9 and watch the trailing corners.",
+   "engines": "any",
+   "file": "src/explore/world/street-world-preparation.hot.ts",
+   "line": 13,
+   "value": 2
+  },
+  {
+   "title": "Clamp impostor atlas taps to their own view tile",
+   "kind": "trap",
+   "text": "Filtering or chroma taps at the edge of one view in an impostor atlas read the neighbour view. Clamp the coordinate to the current tile, premultiply by coverage, and dilate colour into transparent texels before mips.",
+   "why": "Coloured or dark fringes and ghost limbs on far trees.",
+   "how_to_check": "View a far tree against sky at each view change.",
+   "engines": "any impostor bake",
+   "file": "src/explore/foliage/street-canopy-atlas.ts",
+   "line": 141,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "most of src/explore/world, view, assets, inspection, webgl, index",
+   "why": "budget; app glue, older WebGL path and tools"
+  },
+  {
+   "what": "streaming scene and region workers, dynamic terrain and terrain page workers",
+   "why": "large and tied to the game's formats; only priority, constants and scheduler read"
+  },
+  {
+   "what": "most WebGPU passes (terrain, object, layered, shadows, water pass, sky, vertex packing, block untile)",
+   "why": "budget; constants and selected shaders read instead"
+  },
+  {
+   "what": "materials loaders and decoders, environment sky and clouds",
+   "why": "game formats and assets; not reusable"
+  },
+  {
+   "what": "scripts/reference-tracking capture, solver .ts and .cpp files; scripts/benchmark-fps.ts",
+   "why": "budget; README, alignment, sky heading, landmarks and draft correction read"
+  }
+ ]
+}

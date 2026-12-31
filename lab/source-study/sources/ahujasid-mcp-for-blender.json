@@ -1,0 +1,333 @@
+{
+ "source": "ahujasid/mcp-for-blender",
+ "commit": "b4b723bbe1f26c3c24ac14802c31eabddc50b0d9",
+ "licence": "GPL-3.0-or-later (earlier releases MIT)",
+ "verdict": "link",
+ "why": "Best verification-by-picture script seen here and good guides; learn the ideas, do not copy the code.",
+ "read": {
+  "text_kb": 2160,
+  "read_kb": 89,
+  "files": 85,
+  "opened": 11,
+  "whole": 8
+ },
+ "date": "2026-12-31",
+ "graph": {
+  "nodes": [
+   {
+    "id": "instr",
+    "label": "Server instructions",
+    "does": "rules needed every turn",
+    "file": "src/blender_mcp/server.py"
+   },
+   {
+    "id": "guides",
+    "label": "On-demand guides",
+    "does": "rigging, scene, materials, retopology",
+    "file": "src/blender_mcp/guides"
+   },
+   {
+    "id": "server",
+    "label": "MCP server",
+    "does": "tools: look, scene info, execute code, assets",
+    "file": "src/blender_mcp/server.py"
+   },
+   {
+    "id": "safe",
+    "label": "Safe mode",
+    "does": "filters scripts before sending",
+    "file": "src/blender_mcp/safe_mode.py"
+   },
+   {
+    "id": "scripts",
+    "label": "Injected scripts",
+    "does": "scene summary, look, bounds, control video",
+    "file": "src/blender_mcp/blender_scripts.py"
+   },
+   {
+    "id": "socket",
+    "label": "Add-on socket",
+    "does": "client threads push commands",
+    "file": "addon.py"
+   },
+   {
+    "id": "timer",
+    "label": "Drain timer",
+    "does": "runs commands on the main thread",
+    "file": "addon.py"
+   },
+   {
+    "id": "ctx",
+    "label": "Script context",
+    "does": "override for operators",
+    "file": "addon.py"
+   },
+   {
+    "id": "assets",
+    "label": "Asset import",
+    "does": "Poly Haven, Sketchfab, materials, HDRI",
+    "file": "addon.py"
+   },
+   {
+    "id": "capture",
+    "label": "Off-screen capture",
+    "does": "viewport to PNG",
+    "file": "addon.py"
+   }
+  ],
+  "edges": [
+   {
+    "from": "instr",
+    "to": "server",
+    "rel": "configures",
+    "why": "agent behaviour"
+   },
+   {
+    "from": "guides",
+    "to": "server",
+    "rel": "feeds",
+    "why": "get_guide"
+   },
+   {
+    "from": "server",
+    "to": "safe",
+    "rel": "checks",
+    "why": "scripts"
+   },
+   {
+    "from": "server",
+    "to": "scripts",
+    "rel": "calls",
+    "why": "look and summary"
+   },
+   {
+    "from": "server",
+    "to": "socket",
+    "rel": "streams",
+    "why": "commands and code"
+   },
+   {
+    "from": "socket",
+    "to": "timer",
+    "rel": "feeds",
+    "why": "queue"
+   },
+   {
+    "from": "timer",
+    "to": "ctx",
+    "rel": "calls",
+    "why": "around exec"
+   },
+   {
+    "from": "timer",
+    "to": "assets",
+    "rel": "calls",
+    "why": "imports"
+   },
+   {
+    "from": "timer",
+    "to": "capture",
+    "rel": "draws",
+    "why": "screenshots"
+   },
+   {
+    "from": "assets",
+    "to": "scripts",
+    "rel": "checks",
+    "why": "bounds after import"
+   }
+  ]
+ },
+ "claims": [
+  {
+   "title": "A quick real render as the agent's eye, without touching the user's settings",
+   "kind": "technique",
+   "text": "For a preview: Cycles samples = min(current, 16) for one view or 8 per tile, adaptive sampling and denoise on, time limit 8 s or 3 s per tile; EEVEE samples capped the same. Resolution 100%, border, motion blur and sequencer off, PNG 8-bit RGBA, and a render slot of its own so the last render survives. Every changed value is saved and restored in reverse order in a finally block.",
+   "why": "Viewport pictures do not show true light or material; full renders are slow.",
+   "how_to_check": "Render a preview, then compare all render settings and the user's render slot with before.",
+   "engines": "Blender",
+   "file": "src/blender_mcp/blender_scripts.py",
+   "line": 424,
+   "value": 5
+  },
+  {
+   "title": "Auto-framed views from four sides in one sheet",
+   "kind": "technique",
+   "text": "Take the evaluated world bounds of the targets and their children; radius = half diagonal. With a 35 degree field of view, eye distance = radius / sin(half angle of the narrow side) x 1.1; near = max(d - 3r, d/100), far = d + 3r. Default views front, right, top, three quarter; tilt the top view by 0.001 toward -Y so image up is +Y. Say in the caption which tile is which, and the size in metres.",
+   "why": "One view hides floating, hollow or wrong-sided parts.",
+   "how_to_check": "Frame a long thin object and a room; nothing may be cut.",
+   "engines": "Any engine",
+   "file": "src/blender_mcp/blender_scripts.py",
+   "line": 340,
+   "value": 4
+  },
+  {
+   "title": "Capture off screen: a window grab is black when Blender is not in front",
+   "kind": "trap",
+   "text": "screen.screenshot_area reads the window framebuffer, black when the window is not composited. Draw with gpu.types.GPUOffScreen.draw_view3d(..., do_color_management=True), which does not depend on the window; fall back to the grab only if there is no GPU context, and report which path made the picture.",
+   "why": "An agent sees black and starts 'fixing' lights.",
+   "how_to_check": "Minimise Blender and capture.",
+   "engines": "Blender",
+   "file": "addon.py",
+   "line": 2514,
+   "value": 4
+  },
+  {
+   "title": "Print 'on ground', 'below ground by' or 'floating' for each object",
+   "kind": "check",
+   "text": "From the evaluated world bounding box: |min z| < 0.005 m is on the ground, lower is 'below ground by n', higher is 'floating n'. Imports and generations return the same world box so the agent can scale from numbers and set location.z -= min_z.",
+   "why": "Floating or sunk props are hard to see in a picture and trivial to measure.",
+   "how_to_check": "Script: list every object whose min z is not within tolerance of its support.",
+   "engines": "Any engine",
+   "file": "src/blender_mcp/blender_scripts.py",
+   "line": 88,
+   "value": 4
+  },
+  {
+   "title": "Skinning check in two numbers",
+   "kind": "check",
+   "text": "Count vertices with no weight above 0 in any deform bone's group, and list deform bones that have no vertex group. Both should be zero before you pose and look.",
+   "why": "Parts stay behind when the rig moves.",
+   "how_to_check": "Remove one vertex from all groups and run it.",
+   "engines": "Blender, any rigged mesh",
+   "file": "src/blender_mcp/blender_scripts.py",
+   "line": 146,
+   "value": 4
+  },
+  {
+   "title": "Automatic weights fail: three fixes to try",
+   "kind": "process",
+   "text": "When Blender says bone heat weighting failed: merge by distance and remove inner faces; or skin a voxel-remeshed copy and move the weights back with a Data Transfer modifier; or scale everything up 10x, bind, and scale back, because the solver struggles at tiny sizes. Before binding: apply scale and rotation, face -Y, feet at origin.",
+   "why": "Generated meshes made of many islands cannot be bound.",
+   "how_to_check": "Run the unweighted-vertex count after binding.",
+   "engines": "Blender",
+   "file": "src/blender_mcp/guides/rigging.md",
+   "line": 61,
+   "value": 4
+  },
+  {
+   "title": "Mapping node in Texture mode inverts the tiling",
+   "kind": "trap",
+   "text": "Texture mode applies the inverse transform, so Scale = surface size / texture size comes out upside down: a 2 m texture asked to repeat twice repeats half as often. Set mapping.vector_type='POINT'. At scale 1 both modes look the same, so the fault hides. For 0 to 1 UVs, Scale = surface metres / texture metres.",
+   "why": "Brick or planks at four times the wrong size.",
+   "how_to_check": "Set Scale 2 and count repeats on a unit plane.",
+   "engines": "Blender",
+   "file": "addon.py",
+   "line": 3420,
+   "value": 4
+  },
+  {
+   "title": "Cycles draws nothing into an off-screen viewport",
+   "kind": "trap",
+   "text": "Rendered shading through draw_view3d is empty for progressive engines such as Cycles. Use a real render through a temporary camera built from the view matrices, or material shading.",
+   "why": "Empty pictures that look like a broken scene.",
+   "how_to_check": "Capture rendered shading off screen with Cycles selected.",
+   "engines": "Blender",
+   "file": "src/blender_mcp/blender_scripts.py",
+   "line": 534,
+   "value": 3
+  },
+  {
+   "title": "Operators run from a timer have no window or area",
+   "kind": "technique",
+   "text": "Server commands run in bpy.app.timers, where context has no area or region (and no window under xvfb), so operators fail their poll. Wrap each script in temp_override with a window, its 3D view area and WINDOW region.",
+   "why": "'context is incorrect' only when driven by a server.",
+   "how_to_check": "Run shade_smooth from a timer with and without the override.",
+   "engines": "Blender",
+   "file": "addon.py",
+   "line": 1449,
+   "value": 3
+  },
+  {
+   "title": "A script can kill the bridge or Blender",
+   "kind": "trap",
+   "text": "sys.exit() inside a timer callback quits Blender without asking to save: catch BaseException. A timer that raises is unregistered, so later commands wait for ever. read_factory_settings disables the add-on for good: refuse it and use wm.read_homefile(use_empty=True). Before running a queued command, check the client is still connected.",
+   "why": "Lost work and hung sessions.",
+   "how_to_check": "Send sys.exit() and then a ping.",
+   "engines": "Blender",
+   "file": "addon.py",
+   "line": 2691,
+   "value": 3
+  },
+  {
+   "title": "Displacement maps sit inert unless the material displaces",
+   "kind": "trap",
+   "text": "Connect Displacement with midlevel 0.5 (their maps are centred there), scale 0.1, and set material.displacement_method='BOTH' (material.cycles.displacement_method before 4.1).",
+   "why": "A connected node with no effect.",
+   "how_to_check": "Read displacement_method after building the material.",
+   "engines": "Blender",
+   "file": "addon.py",
+   "line": 3453,
+   "value": 3
+  },
+  {
+   "title": "HDRI: keep the loader's colour space and pack the file",
+   "kind": "trap",
+   "text": "Do not force Non-Color on .hdr/.exr: the loader tags them scene-linear, and raw shifts colour under a different working space. Pack the image if it was downloaded to a temp folder, or it is missing on the next open. Add a new world; do not clear bpy.data.worlds[0], which may be someone's set-up.",
+   "why": "Pink or dark worlds later, and destroyed lighting with no undo.",
+   "how_to_check": "Save, delete temp files, reopen.",
+   "engines": "Blender",
+   "file": "addon.py",
+   "line": 3345,
+   "value": 3
+  },
+  {
+   "title": "Portable bpy: nodes by type, enums by trial",
+   "kind": "process",
+   "text": "Find nodes by type because names are translated. Check a socket exists before using a name (4.0 renamed many Principled inputs). scene.render.engine under-reports its enum: assign inside try/except TypeError, whose message lists the valid values. Action.fcurves is gone in 5.0: use the channelbag of the action slot.",
+   "why": "Scripts that work only on the author's machine.",
+   "how_to_check": "Run the script with the interface in another language and on an older Blender.",
+   "engines": "Blender 4.2 to 5.x",
+   "file": "src/blender_mcp/guides/bpy.md",
+   "line": 31,
+   "value": 3
+  },
+  {
+   "title": "Craft guides on demand, not in the tool text",
+   "kind": "process",
+   "text": "Rigging, retopology and level design notes are markdown files with a title and one-line summary, fetched by a get_guide tool. The fixed server instructions hold only the rules needed every turn.",
+   "why": "Tool descriptions cost context on every turn.",
+   "how_to_check": "Count the tokens of instructions plus schemas before and after.",
+   "engines": "Any agent tool",
+   "file": "src/blender_mcp/guides.py",
+   "line": 3,
+   "value": 3
+  },
+  {
+   "title": "Default metrics for a human-scale level blockout",
+   "kind": "number",
+   "text": "Capsule 1.8 x 0.6 m; doorway 1.2 to 1.5 wide and 2.4 to 3 tall (wider than real); corridor 3 to 4 m; step 0.2 rise, 0.3 run; climbable ledge about 1 m; cover 1.0 crouched, 2.0 full; grid 1 m, modules 2 or 4 m. The author's defaults, to be changed for your game.",
+   "why": "Real-life sizes feel cramped with a game camera.",
+   "how_to_check": "Walk a PlayerScale capsule through the blockout.",
+   "engines": "Any engine",
+   "file": "src/blender_mcp/guides/level-design.md",
+   "line": 16,
+   "value": 3
+  },
+  {
+   "title": "Check motion with a frame strip",
+   "kind": "technique",
+   "text": "One tool mode renders 2 to 12 evenly spaced frames into one sheet and restores the current frame; look for popping, foot sliding, intersection and the loop seam.",
+   "why": "A still cannot show motion.",
+   "how_to_check": "Put one bad key in the middle and see it in the strip.",
+   "engines": "Any engine",
+   "file": "src/blender_mcp/blender_scripts.py",
+   "line": 588,
+   "value": 2
+  }
+ ],
+ "not_read": [
+  {
+   "what": "addon.py: generation providers, World Labs, RenderBoy, UI panels, most of 11,000 lines",
+   "why": "paid services and UI; comments before line 2720 and asset material code were searched"
+  },
+  {
+   "what": "server.py tool bodies, safe_mode.py, telemetry, trajectory, setup and update code",
+   "why": "covered by editor-servers.md or not craft"
+  },
+  {
+   "what": "blender_scripts.py:15-39 and 710-781 partly; tests",
+   "why": "helpers and repeats"
+  }
+ ]
+}
