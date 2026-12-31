@@ -31,5 +31,6 @@ Some steps name skills with checking programs, such as `check-prop-geometry`. Th
 
 ## How far to trust it
 
-The methods come from projects of other people, read at the source, and from a few tests of ours. Each skill ends with what we did not try. None has been
-compared with an agent without it.
+The methods come from projects of other people, read at the source, and from a few tests of ours. Each skill ends with what we did not try. Two were
+compared with agents without them, `build-city-block` and `make-game-plants`: on a short street they won nothing but cleaner geometry, so
+[what everybody knew was taken out](https://github.com/rotprods/gamedev-agent-kit/blob/main/learnings/working-with-agents/try-the-task-without-the-skill-first.md). The other five have not been compared.

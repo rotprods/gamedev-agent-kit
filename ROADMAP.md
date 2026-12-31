@@ -8,7 +8,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
   two programs has tried to break them.
 - [x] Every check runs in about a minute.
 - [x] Every skill of `game-studio` has been used once, and what its first user had to guess is written.
-- [ ] Two of them were compared with agents that did not have them, and what did not help is out.
+- [x] Two of them were compared with agents that did not have them, and what did not help is out.
 - [ ] Both plugins install from the public address.
 - [ ] It has a tag and a release.
 
@@ -71,8 +71,8 @@ What is missing, most useful first. Each line is done when somebody has run it a
   nobody has run.
 - [ ] `check_texture.py`, `check_parts.py` and `check_gaps.py`, on the assets of a real project.
 - [ ] `check_clothes.py` on a real character, `check_motion.py` on captured motion and `check_captures.py` on captures of a real game.
-- [ ] The skills of `game-studio` against an agent without them, and in a real game. Each of the seven was used once, on something invented for
-  the test.
+- [ ] The other five skills of `game-studio` against an agent without them, and all seven in a real game. Each was used once, on something
+  invented for the test.
 - [ ] `drive_game.cjs` on a commercial game, `check_grain.py` on the textures of a real project and `check_streets.py` on a whole city.
 - [ ] The skill `model-real-building`, with a whole new building, and `finish.py apply` judged in a large scene.
 - [ ] The rock method and `rock_from_photos.py`, with a new real place.
