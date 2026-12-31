@@ -39,6 +39,9 @@ requestAnimationFrame(frame);
 # document.timeline runs on the real clock, which the driver does not own.
 UNOWNED = 'g.fillStyle="#fff"; g.fillRect((document.timeline.currentTime * 7) % 300, 5, 4, 4);'
 
+# Sound started before any key, and never woken after one: the browser keeps it silent.
+PLAYED = "const o = audio.createOscillator(); o.connect(audio.destination); o.start(); "
+
 STEPS = [{"wait": 20}] + [{"key": "ArrowRight", "frames": 20}, {"wait": 10}] * 3
 
 
@@ -85,7 +88,7 @@ def test_the_good_game_passes_and_leaves_pictures(tmp_path):
         (GAME.replace("#fc0", "#000").replace("#123", "#000").replace("#fff", "#000"), "blank"),
         (faulty("/*CLOUD*/", UNOWNED), "not repeatable"),
         (faulty("/*RIGHT*/", ""), "dead controls"),
-        (GAME.replace("audio.resume();", ""), "audio"),
+        (GAME.replace("audio.resume();", "").replace("const held", PLAYED + "const held"), "audio"),
     ],
     ids=["no listener", "error", "frozen", "black", "random", "ignored key", "silent"],
 )
@@ -184,6 +187,7 @@ def test_an_endless_loop_ends_the_run(tmp_path):
         {"steps": [{"key": "a", "frames": 1e12}]},
         {"steps": [{"click": [1], "frames": 5}]},
         {"size": [0, 0], "steps": [{"key": "a", "frames": 5}]},
+        {"steps": [{"wait": 10, "frames": 500}, {"key": "a", "frames": 5}]},
     ],
 )
 def test_a_wrong_plan_is_refused_with_a_message(tmp_path, plan):
@@ -245,3 +249,59 @@ def test_a_state_that_appears_after_a_click_is_not_called_moving(tmp_path):
     code, text, _ = drive(tmp_path, html, steps, args=["--state", "window.G"])
     assert code == 0 and "no state at the start: standing state not assessed" in text, text
     assert "every field moves" not in text
+
+
+def test_a_key_that_downloads_a_file_does_not_hang_the_run(tmp_path):
+    """A save game or a picture for the player: the page stays where it is."""
+    save = (
+        "  if (held.KeyS) { held.KeyS = false; const a = document.createElement('a');"
+        " a.href = 'data:text/plain,hi'; a.download = 'save.txt'; a.click(); }"
+    )
+    steps = [{"wait": 10}, {"key": "ArrowRight", "frames": 20}, {"key": "KeyS", "frames": 5}]
+    steps += [{"key": "ArrowRight", "frames": 20}]
+    html = faulty("/*SECOND*/", save + " s.saved = held.KeyS === false; ")
+    html = html.replace("s.y, 12, 12", "s.y, 12, s.saved ? 6 : 12")
+    code, text, _ = drive(tmp_path, html, steps, args=["--timeout", "6"])
+    assert code == 0, text
+
+
+@pytest.mark.parametrize("kind", ["Set", "Map"])
+def test_a_state_kept_in_a_set_or_a_map_is_read(tmp_path, kind):
+    add = "add(++n)" if kind == "Set" else "set(++n, 1)"
+    html = f"""<!doctype html><body><h1 id=p>0</h1><script>
+    let n = 0; window.__game = {{ level: 1, taken: new {kind}() }};
+    addEventListener("keydown", () => {{ __game.taken.{add}; p.textContent = n; }});
+    </script>"""
+    code, text, _ = drive(tmp_path, html)
+    assert code == 0, text
+
+
+def test_an_empty_state_is_not_called_moving(tmp_path):
+    html = GAME.replace("const held = {};", "const held = {}; const real = window.__game;")
+    html = html.replace("const s = window.__game;", "const s = real; window.__game = {};")
+    code, text, _ = drive(tmp_path, html)
+    assert code == 0 and "every field moves" not in text and "no fields" in text, text
+
+
+def test_a_sound_that_was_never_asked_for_is_a_note(tmp_path):
+    """The context is made at the start; the only sound comes at the end of the game."""
+    code, text, _ = drive(tmp_path, GAME.replace("audio.resume();", ""))
+    assert code == 0 and "no sound was asked for" in text, text
+
+
+def test_no_time_at_all_is_wrong_use(tmp_path):
+    code, text, _ = drive(tmp_path, GAME, args=["--timeout", "0"])
+    assert code == 2 and "--timeout" in text
+
+
+def test_a_file_that_a_key_asks_for_arrives_at_the_same_frame_each_time(tmp_path):
+    """The next room comes with fetch. The answer comes on the real clock, the frames do not."""
+    ask = 'held[e.code] = true; fetch("plan.json").then(r => r.json()).then(() => { s0.got = s0.t; });'
+    html = GAME.replace("held[e.code] = true;", ask)
+    html = html.replace("const held = {};", "const held = {}, s0 = window.__game;")
+    html = html.replace(
+        "g.fillRect(s.coin * 300, 160, 6, 6);", "g.fillRect(0, 160, s.got || 1, 6);"
+    )
+    steps = [{"wait": 5}] + [{"key": "ArrowRight", "frames": 10}] * 4
+    code, text, _ = drive(tmp_path, html, plan={"size": [320, 180], "every": 1, "steps": steps})
+    assert code == 0, text

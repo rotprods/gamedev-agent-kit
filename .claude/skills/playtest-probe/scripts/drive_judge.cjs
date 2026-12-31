@@ -47,6 +47,9 @@ function stuckState(full, idle) {
   if (full.samples[0].state === undefined) {
     return { note: "no state at the start: standing state not assessed" };
   }
+  if (!leaves(full.samples[0].state).size) {
+    return { note: "the state has no fields at the start: standing state not assessed" };
+  }
   const first = leaves(idle.samples[0].state);
   const moving = new Set();
   for (const s of idle.samples) {

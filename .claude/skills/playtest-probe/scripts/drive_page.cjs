@@ -18,6 +18,25 @@ function own(seed) {
     construct: (t, args, nt) => Reflect.construct(t, args.length ? args : [EPOCH + now], nt),
     apply: () => new Real(EPOCH + now).toString() });
   performance.now = () => now;
+  // The answer to a fetch comes on the real clock: the owned clock stands still until it is here,
+  // for 2 s at most. The game reads it before the wait below looks again.
+  const real = window.setTimeout.bind(window);
+  let pending = 0;
+  const track = (answer) => {
+    let open = 1;
+    const done = () => { pending -= open; open = 0; };
+    pending += 1;
+    answer.then(done, done);
+    real(done, 2000);
+    return answer;
+  };
+  const { fetch } = window;
+  window.fetch = (...args) => track(fetch.apply(window, args));
+  for (const k of ["json", "text", "arrayBuffer", "blob"]) {
+    const read = Response.prototype[k];
+    Response.prototype[k] = function () { return track(read.call(this)); };
+  }
+  const answers = async () => { while (pending) await new Promise((done) => real(done, 1)); };
   const add = (f, ms, args, again) => {
     const gap = Math.max(4, Number(ms) || 0);
     timers.set(++id, { f, args, at: now + gap, gap: again ? gap : 0 });
@@ -36,7 +55,9 @@ function own(seed) {
     addEventListener(k, (e) => { gesture ||= e.isTrusted; }, true);
   }
   // Counted here, not by the browser's autoplay rule: the driver's own calls pass that rule.
-  const wake = (ctx) => { if (gesture) for (const s of audio) if (s.ctx === ctx) s.on = true; };
+  const wake = (ctx) => {
+    for (const s of audio) if (s.ctx === ctx) { s.asked = true; s.on ||= gesture; }
+  };
   if (window.AudioContext) {
     window.AudioContext = class extends window.AudioContext {
       constructor(...args) { super(...args); audio.push({ ctx: this, on: gesture }); }
@@ -59,12 +80,13 @@ function own(seed) {
   // A screenshot taken while the page leaves (a restart key) never returns: the driver waits.
   let leaving = false;
   window.navigation?.addEventListener("navigate", (e) => {
-    leaving ||= !e.destination.sameDocument;
+    leaving ||= !e.destination.sameDocument && e.downloadRequest === null; // a download stays
   });
   window.__drive = {
     ready: () => !leaving && document.readyState === "complete",
     async step(count) {
       for (let i = 0; i < count && !leaving; i++) {
+        await answers();
         const end = now + 1000 / 60;
         for (;;) {
           let next = null;
@@ -83,9 +105,12 @@ function own(seed) {
         frames = [];
         for (const [, f] of due) { run(f, [now]); await null; }
       }
+      await answers();
       return leaving;
     },
-    audio: () => (audio.length ? audio.some((s) => s.on) : null),
+    // null: no context. 0: made, but no sound was asked for. 1: asked for, and silent. 2: on.
+    audio: () => (audio.length
+      ? Math.max(...audio.map((s) => (s.on ? 2 : Number(Boolean(s.asked))))) : null),
   };
 }
 
