@@ -262,7 +262,7 @@
    "id": "technique:texel-shadow-bias",
    "type": "technique",
    "label": "Shadow bias from texel size",
-   "summary": "Derive normal offset and depth pull from slope phi = clamp(90 - sun altitude, 55, 71) in texels times texel size; no stripes, gap under 1.5 texels.",
+   "summary": "Derive normal offset and depth pull from slope phi = clamp(90 - sun altitude, 66.7, 75) in texels times texel size; no stripes, gap under 2 texels.",
    "tags": [
     "shadows",
     "bias"
@@ -295,7 +295,7 @@
    "id": "technique:cached-shadow-rings",
    "type": "technique",
    "label": "Cached far shadow rings",
-   "summary": "Two 4096 px two-layer rings (128 MiB) redraw a tile a frame after the sun turns 0.05 degrees or the camera moves 1/8 radius; take their depth floor from the terrain.",
+   "summary": "Two 4096 px two-layer rings (128 MiB) redraw a tile a frame after the sun turns 0.05 degrees or the camera moves 1/8 radius along the ground; take their depth floor from the terrain.",
    "tags": [
     "shadows",
     "performance"
@@ -343,7 +343,7 @@
    "id": "technique:ranked-light-lists",
    "type": "technique",
    "label": "Rank lights and write stable lists",
-   "summary": "Rank by distance to the eye with fixed tie breaks and write each list by prefix sum; lamp shadows cache 48 tiles of 512 px, at most 2 new maps a frame.",
+   "summary": "Rank by distance to the eye with fixed tie breaks and write each list by prefix sum; lamp shadows cache 48 lamp tiles of 512 px, at most 2 new maps a frame.",
    "tags": [
     "lights",
     "clustering"

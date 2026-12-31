@@ -58,7 +58,7 @@
    "id": "technique:server-correction-replay",
    "type": "technique",
    "label": "Correct, rewind and replay",
-   "summary": "Past 2 mm of difference the server sends the whole player state after input k; the client restores it and replays later inputs. Draw the jump away with offset*exp(-dt/0.1); above 30 m snap.",
+   "summary": "Past 2 mm of difference, or a driving mismatch, the server sends the whole player state after input k; the client restores it and replays later inputs. Draw the jump away with offset*exp(-dt/0.1); above 30 m snap.",
    "tags": [
     "netcode",
     "prediction"
@@ -126,7 +126,7 @@
    "id": "technique:past-time-interpolation",
    "type": "technique",
    "label": "Draw others slightly in the past",
-   "summary": "Delay = 2 snapshot intervals + 2.5 jitter + 1 tick, kept between 3 and 30 ticks; 117 ms at 60 ticks and 20 snapshots without jitter. Hermite curve across horizontal axes, linear height.",
+   "summary": "Delay = 2 snapshot intervals + 2.5 jitter + 1 tick, kept between 3 and 30 ticks; 117 ms at 60 ticks and 20 snapshots without jitter. For other players, Hermite curve across horizontal axes, linear height.",
    "tags": [
     "netcode",
     "animation"
@@ -227,7 +227,7 @@
    "id": "technique:near-player-cells",
    "type": "technique",
    "label": "Simulate only near players",
-   "summary": "512 m cells run while a player is near and close 5 s after none is within 320 m. Spawn density follows each player's share of the cell; an agent 2 m inside another cell moves there with id and route.",
+   "summary": "512 m cells run while a player is near and close 5 s after none is within 320 m. Spawn density follows each player's share of the cell; an agent 2 m inside another running cell moves there with id and route.",
    "tags": [
     "netcode",
     "world"

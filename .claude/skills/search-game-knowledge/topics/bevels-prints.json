@@ -223,7 +223,7 @@
    "id": "technique:fit-calibration-separation",
    "type": "technique",
    "label": "Clearance apart from printer correction",
-   "summary": "D_cut = D_shaft + 2*radial clearance + measured undersize, in mm, stored by printer, nozzle, material and bore direction (vertical if axis z >= 0.996, horizontal if <= 0.087). Missing data is reported, not borrowed.",
+   "summary": "D_cut = D_shaft + 2*radial clearance + measured undersize, in mm, stored by printer, nozzle, material and bore direction (vertical if axis z >= 0.996, horizontal if <= 0.087, angled between). Missing data is reported, not borrowed.",
    "tags": [
     "printing",
     "fit"
@@ -254,7 +254,7 @@
    "id": "technique:print-export-facet-refine",
    "type": "technique",
    "label": "Refine curved faces only at export",
-   "summary": "Split tagged curved faces onto the true surface until the gap is at most max(0.01 mm, longest side * 0.0001), split shared edges once, then check closed and no new self crossing.",
+   "summary": "Split tagged curved faces onto the true surface until the gap is at most max(0.01 mm, longest side of the part's box * 0.0001), split shared edges once, then check closed and no new self crossing.",
    "tags": [
     "printing",
     "export"

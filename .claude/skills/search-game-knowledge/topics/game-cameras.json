@@ -54,7 +54,7 @@
    "id": "technique:gameplay-camera-probe",
    "type": "technique",
    "label": "Scripted gameplay camera probe",
-   "summary": "Settle 1 s at 60 Hz, play fixed moves and record the drawn camera: flag lost player, pops over 30 cm or 720 deg/s, FOV jumps over 2 degrees, hidden 0.2 s or clipping.",
+   "summary": "Settle 1 s at 60 Hz, play fixed moves and record the drawn camera: flag lost player, moves over 30 cm off the character's or 720 deg/s, FOV jumps over 2 degrees, hidden 0.2 s or clipping.",
    "tags": [
     "camera",
     "testing"

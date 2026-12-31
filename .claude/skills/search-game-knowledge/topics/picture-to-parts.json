@@ -689,7 +689,7 @@
    "id": "risk:score-fooled-by-framing",
    "type": "risk",
    "label": "Fit, crop or lights fool the score",
-   "summary": "A fit per view hides a wrong length (a cylinder 30 % too long and tilted scored 0.64 against 1.00), crops to each own box remove size and place, and the model lights can raise a score.",
+   "summary": "A fit per view hides a wrong length (a cylinder 30 % too long and tilted scored 0.64 on the 90° view against 1.00), crops to each own box remove size and place, and the model lights can raise a score.",
    "tags": [
     "metric",
     "qa"

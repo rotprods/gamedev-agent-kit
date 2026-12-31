@@ -74,7 +74,7 @@
    "id": "technique:win-and-lose-bots",
    "type": "technique",
    "label": "One bot must win and one must lose",
-   "summary": "Each step a bot gets a frozen copy of the state and returns keys. Winning bot reaches the win screen, losing bot the loss screen; runs stop at 600 s. A missing bot is not assessed, never a pass.",
+   "summary": "Each step a bot gets a frozen copy of the state and returns keys. Winning bot reaches the win screen, losing bot the loss screen; runs stop at 600 s. A missing bot is not assessed, never a pass. Writing both bots is our advice.",
    "tags": [
     "testing",
     "bots"
