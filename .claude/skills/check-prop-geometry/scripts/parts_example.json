@@ -1,0 +1,22 @@
+{
+  "object": "toolbox",
+  "unit": "mm",
+  "frame": "right +X, back +Y, up +Z, origin under the centre, on the floor",
+  "parts": [
+    {"name": "body", "parent": null, "size": [400, 200, 180], "at": [0, 0, 90],
+     "from": ["observed", "inferred", "observed"], "critical": true,
+     "unseen": "back and bottom are flat and plain"},
+    {"name": "lid", "parent": "body", "size": [400, 200, 40], "at": [0, 0, 200],
+     "from": ["observed", "inferred", "observed"], "critical": true,
+     "unseen": "inside is an open shell with a 2 mm wall",
+     "hinge": {"point": [0, 100, 180], "axis": [1, 0, 0], "limits_deg": [-110, 0], "from": "inferred"}},
+    {"name": "latch", "parent": "body", "size": [40, 8, 50], "at": [0, -104, 180],
+     "from": ["observed", "inferred", "observed"], "critical": true,
+     "unseen": "the back of the latch is flat",
+     "hinge": {"point": [0, -100, 160], "axis": [1, 0, 0], "limits_deg": [0, 90], "from": "inferred"}},
+    {"name": "handle", "parent": "lid", "size": [160, 20, 40], "at": [0, 0, 240],
+     "from": ["observed", "inferred", "observed"], "critical": true,
+     "unseen": "same section front and back",
+     "hinge": {"point": [0, 0, 220], "axis": [1, 0, 0], "limits_deg": [-90, 90], "from": "inferred"}}
+  ]
+}
