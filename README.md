@@ -38,12 +38,14 @@ the skills tell your agent how to use them.
 ![Four renders of a temple in Madrid, made by an agent from open data](docs/images/real-place-draft.jpg)
 
 ```bash
-claude plugin marketplace add rotprods/gamedev-agent-kit
+claude plugin marketplace add rotprods/gamedev-agent-kit --sparse .claude-plugin plugins
 ```
 
 ```bash
 claude plugin install real-place-modeler@gamedev-agent-kit
 ```
+
+Keep `--sparse`: without it, Claude Code also downloads the eight projects in `upstream/` and can stop after 120 seconds.
 
 Then ask: *Model the Temple of Debod in Madrid 1:1 in Blender, inside and outside.* The picture is a first
 draft, without photos. There is also an [example with photos and its measures](docs/guides/real-place-example.md).
