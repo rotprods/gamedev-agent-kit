@@ -9,7 +9,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
 - [x] Every check runs in about a minute.
 - [x] Every skill of `game-studio` has been used once, and what its first user had to guess is written.
 - [x] Two of them were compared with agents that did not have them, and what did not help is out.
-- [ ] Both plugins install from the public address.
+- [x] Both plugins install from the public address.
 - [ ] It has a tag and a release.
 
 ## Version 0.7.0 is done when
