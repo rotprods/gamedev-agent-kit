@@ -8,7 +8,7 @@ What is missing, most useful first. Each line is done when somebody has run it a
   between them.
 - [x] Each new skill was compared with an agent without it, or carries a program with its tests. The ones that did not help are out.
 - [x] A clean clone runs every check, and the plugin installs from it.
-- [ ] It has a tag and a release.
+- [x] It has a tag and a release.
 
 ## Version 0.4.0 is done when
 
