@@ -130,7 +130,7 @@ At every sample point of ten pictures compute shadowed transfer for 400 light di
 
 ### Wrinkle profile and how crossing grooves combine
 
-A groove is drawn as distance x to a polyline, width w, exponent p: 0.78*exp(-(sqrt(x^2+0.0036w^2)*3/w)^p) + 0.22*exp(-x^2/(0.8w^2)), so the bottom is sharp and the shoulder soft. Each side gets a raised bulge of 0.12*depth, centred 1.25w out. Grooves combine as a remaining-height product, carp *= 1 - min(0.95, d*profile/Dmax) with Dmax 1.7 mm, then height = -Dmax*(1-carp)+bulge. Segments with one id count once, at the nearest point. The lookup position is jittered by 0.13 mm and 0.05 mm noise. [`harita.wgsl:27`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L27)
+A groove is drawn as distance x to a polyline, width w, exponent p: 0.78*exp(-(sqrt(x^2+0.0036w^2)*3/w)^p) + 0.22*exp(-x^2/(0.8w^2)), so the bottom is sharp and the shoulder soft. Each side gets a raised bulge of 0.12*depth, centred 1.25w out: 0.12*depth*exp(-((x-1.25w)/(0.6w))^2). Grooves combine as a remaining-height product, carp *= 1 - min(0.95, d*profile/Dmax) with Dmax 1.7 mm, then height = -Dmax*(1-carp)+bulge. Segments with one id count once, at the nearest point. The lookup position is jittered by 0.13 mm and 0.05 mm noise. [`harita.wgsl:27`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L27)
 
 - Solves: Additive grooves dig double pits where lines cross, and analytic polylines look ruled.
 - Check: Cross two 1 mm grooves of equal depth: the crossing is less than twice as deep, and no seam shows at polyline joints.
@@ -410,7 +410,7 @@ The skin shader holds per-age vectors, UV circles for one forehead corner, 19 ha
 
 ### Micro-line net from a Gabriel graph of the same nodes
 
-Micro grooves are the edges of the Gabriel graph of the pore nodes (no third node inside the circle on edge AB, measured with the local direction metric read at the edge midpoint so both ends agree). Each groove is two Gaussians, 0.65 at sigma 0.045L and 0.35 at 0.12L. A 16-byte cell record keeps the 7 strongest edges (14 bits each) and 4 largest pores (7 bits each), so the shader never searches. [`uret.wgsl:38`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/uret.wgsl#L38)
+Micro grooves are the edges of the Gabriel graph of all scattered nodes, not only the visible pores (no third node inside the circle on edge AB, measured with the local direction metric read at the edge midpoint so both ends agree). Each groove is two Gaussians, 0.65 at sigma 0.045L and 0.35 at 0.12L. A 16-byte cell record keeps the 7 strongest edges (14 bits each) and 4 largest pores (7 bits each), so the shader never searches. [`uret.wgsl:38`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/uret.wgsl#L38)
 
 - Solves: A connected polygon net that follows pores, with fixed cost per pixel.
 - Check: Debug-draw edges: they join at pores and never cross.
@@ -431,7 +431,7 @@ For each moment texel the wrinkle height slope is sampled 4x4 times and E[px^2],
 
 ### Neck skin: warped waves at four spacings, then tone them together
 
-Neck creases are signed oriented noise at spacings 0.9, 1.35, 2.15 and 3.6 mm along the measured skin direction, on a cylinder unwrap (65 mm radius), warped by noise of 8.5 mm (1.7 mm) and 2.1 mm (0.12 mm). Sum v, soft-limit v/(1+0.7|v|), then o = v - 0.45|v| + 0.09 so crests are wide and troughs narrow. The same signed value tints troughs redder and darker and crests paler. Crossing wave families looked like notches; parallel ones did not. [`harita.wgsl:122`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L122)
+Neck creases are signed oriented noise at spacings 0.9, 1.35 and 2.15 mm (weights 0.7, 0.8, 0.42) along the measured skin direction, on a cylinder unwrap (65 mm radius), warped by noise of 8.5 mm (1.7 mm) and 2.1 mm (0.12 mm). Sum v, soft-limit v/(1+0.7|v|), then o = v - 0.45|v| + 0.09 so crests are wide and troughs narrow. Height is 0.125 mm x o, plus 0.15 mm x an unshaped 3.6 mm wave. The same signed value tints troughs redder and darker and crests paler. Crossing wave families looked like notches; parallel ones did not. [`harita.wgsl:122`](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/doku/harita.wgsl#L122)
 
 - Solves: Neck skin is crepe, not forehead wrinkles, and one spacing looks ruled.
 - Check: Side-lit neck crop: flowing folds, no even spacing, colour follows relief.

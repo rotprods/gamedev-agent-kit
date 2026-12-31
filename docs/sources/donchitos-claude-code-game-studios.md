@@ -159,7 +159,7 @@ For a mashup, name for each system which parent leads it: input and camera go to
 
 ### Two scripted players: one must win, one must lose
 
-The game folder holds bot.js with window.BOT.end and window.BOT.lose. The check calls the bot once per fixed step (60 a second) with a frozen {scene, copy of state}; it returns the keys to hold, so it can play but never change the game. The run ends 300 steps after results or over, half a second after leaving it, or at a 600 s cap, and a throwing bot is its own result row. The repository ships no bot: the builder writes it per game. [`one-shot-driver.js:559`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L559)
+The game folder holds bot.js with window.BOT.end and window.BOT.lose. The check calls the bot once per fixed step (60 a second) with a frozen {scene, copy of state}; it returns the keys to hold, so it can play but never change the game. The run ends 300 steps after results or over, half a second after leaving it, or at a 600 s cap, and a throwing bot is its own result row. The repository ships no bot, and the current build skill tells the agent to write none. [`one-shot-driver.js:559`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L559)
 
 - Solves: Proves that both endings can be reached through the real controls.
 - Check: Run BOT.end and BOT.lose; each must report an end row with the expected scene. A missing bot is 'not assessed', never a pass.
@@ -288,7 +288,7 @@ Run physics on a fixed step, never the frame rate, so the same shot gives the sa
 The game logs loop events of kind act, result and reward, and keeps state.beat (show, try, test). The check reports how often each happened, the step of the first reward, acts after it (repeat), deaths, restarts, acts inside the try beat, and whether each ending had something gained. [`one-shot-driver.js:609`](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/scripts/one-shot-driver.js#L609)
 
 - Solves: A build that renders and takes input but never rewards, never repeats or cannot restart.
-- Check: A bot run must show act, result and reward above 0 and a restart after a loss.
+- Check: Our advice (idea; the source sets no such rule): a bot run shows act, result and reward above 0 and a restart after a loss.
 
 ### End screen with no exit, failure with no recovery
 

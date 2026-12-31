@@ -140,21 +140,21 @@ Resize both to 960 px long side and compute tone, three-scale contrast, edge wid
 
 ### Puddles from the ground's own heights: priority flood plus runoff budget
 
-Sample the ground as a height grid. Priority-flood from the edge (and drains) gives each cell its fill height and the cell it drains to. Walking the pop order backwards sums the catchment of each hollow. Want = amount_mm x 1e-3 x catchment area; bisect the level 40 times until the volume under it equals that, never above the brim. Drop hollows under 3 mm deep or under 4 cells. amount 1 = after a shower, 3 = an hour of rain, 10 = all it holds. [`wet.py:1821`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L1821)
+Sample the ground as a height grid. Priority-flood from the edge (and drains) gives each cell its fill height and the cell it drains to. Walking the pop order backwards adds each dry cell's area to its parent (a wet cell passes nothing on); a hollow's catchment is the sum over its cells. Want = amount_mm x 1e-3 x catchment area; bisect the level 40 times until the volume under it equals that, never above the brim. Drop puddles whose water is under 3 mm deep or covers under 4 cells. amount 1 = after a shower, 3 = an hour of rain, 10 = all it holds. [`wet.py:1821`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L1821)
 
 - Solves: Painted puddle masks sit on slopes and ignore ruts; here ruts and kerb feet fill first and a wide dip gets only a film.
 - Check: Render top view: every shore follows a height contour; no hollow is filled above its lowest exit.
 
 ### Wet look per material: drink first, shine later
 
-Per material: colour multiplier, saturation multiplier, the wetness at which pores are full, film strength, beading, damp roughness factor. Asphalt 0.42/1.10/0.50, concrete 0.55/1.12/0.60, stone 0.60/1.20/0.35, brick 0.55/1.20/0.75, soil 0.40/1.15/0.55, wood 0.50/1.25/0.70, cloth 0.50/1.10/0.95, metal 0.97/1.0/none, paint 0.95/1.05/none. Darkening ramps with wetness from 0 to the pore value; the clear coat (IOR 1.33, roughness 0.025) only starts above it, over the next 0.3. [`wet.py:3213`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L3213)
+Per material: colour multiplier, saturation multiplier, the wetness at which pores are full, film strength, beading, damp roughness factor. Asphalt 0.42/1.10/0.50, concrete 0.55/1.12/0.60, stone 0.60/1.20/0.35, brick 0.55/1.20/0.75, soil 0.40/1.15/0.55, wood 0.50/1.25/0.70, cloth 0.50/1.10/0.95, metal 0.97/1.0/none, paint 0.95/1.05/none. Darkening ramps with wetness from 0 to the pore value; the clear coat (IOR 1.33, roughness 0.025) only on porous materials: smoothstep from the pore value over the next 0.3 (to at most 1), times film strength. [`wet.py:3213`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L3213)
 
 - Solves: One 'wetness' slider that darkens and glosses everything alike looks like varnish.
 - Check: Sweep wetness 0 to 1 on asphalt and painted metal: asphalt darkens before it shines; metal barely darkens.
 
 ### Hand: acceptance numbers that refuse a bad hand
 
-At rest: thumb base bone 0.24 of hand length (0.21-0.29); 0.6 or more of the ball-of-thumb skin follows the thumb; thumb free part 0.80 of index (0.60-0.95), 2.2-2.9 times long as wide (fingers 3.6+); last joint 0.85-1.0 and nail 0.80-0.95 of middle joint width; web path 1.27 x straight line. Middle finger 0.46 of hand; index, ring, little 0.87, 0.94, 0.66 of middle. The unadjusted base mesh failed several: thumb base 0.149, ball share 0.46, nail area 0.25 and 0.69 against 0.30-0.60. Numbers can refuse a hand, never accept it. [`README.md:61`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/closeup/README.md#L61)
+At rest: thumb base bone 0.24 of hand length (0.21-0.29); 0.6 or more of the ball-of-thumb skin follows the thumb; thumb free part 0.80 of index (0.60-0.95), 2.2-2.9 times long as wide (fingers 3.6+); each finger (not the thumb) is at its last joint 0.85-1.0 and at its nail 0.80-0.95 of its own middle joint width; web path 1.27 x straight line. Middle finger 0.46 of hand; index, ring, little 0.87, 0.94, 0.66 of middle. The unadjusted base mesh failed several: thumb base 0.149, ball share 0.46, nail area 0.25 and 0.69 against 0.30-0.60. Numbers can refuse a hand, never accept it. [`README.md:61`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/closeup/README.md#L61)
 
 - Solves: Agent-built hands read as mittens: thumb like a fifth finger, cone fingers.
 - Check: Script these on the mesh and skin weights, then look at it in a low view.
@@ -210,7 +210,7 @@ The contract lists sudden events with what they show: switch, flash, flicker, im
 
 ### Cut lint from camera numbers alone
 
-With camera position, subject and lens per shot, framing width = distance x 36 / lens. A cut is "too alike" when the subjects are under 1.0 framing widths apart, the width ratio is under 1.4 and the view angle under 30 degrees. It crosses the axis when the cameras are on opposite sides and both at least 15 degrees off it. A shot is a still risk at 6 s or more with at most one move and under 3 degrees of camera sweep, unless marked as a hold. Three equal sizes in a row are flagged. [`measure.py:244`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/animatic/measure.py#L244)
+With camera position, subject and lens per shot, framing width = distance x 36 / lens. A cut is "too alike" when the subjects are under 1.0 framing widths (the smaller of the two) apart, the width ratio (larger over smaller) is under 1.4 and the view angle under 30 degrees. It crosses the axis when the cameras are on opposite sides and both at least 15 degrees off it. A shot is a still risk at 6 s or more with at most one move and under 3 degrees of camera sweep, unless marked as a hold. Three equal sizes in a row are flagged. [`measure.py:244`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/animatic/measure.py#L244)
 
 - Solves: Jump cuts, side swaps and dead shots are found before anything is built or rendered.
 - Check: Feed two nearly equal cameras and a mirrored pair; each must be flagged.
@@ -224,7 +224,7 @@ Slow part: Gaussian noise through two one-pole low-passes (about 0.35-0.8 Hz), w
 
 ### Tree wind from two vertex attributes and 4D noise
 
-The tree generator stores per vertex the branch base (wind_pivot) and (lever = metres out on the branch squared over its length, phase per branch, flutter 0 wood to 1 leaf tip). Offset = trunk lean with rel_height^2 * height * 0.012, plus branch bob noise(t*0.9) * lever * 0.06 (vertical x1.6), plus flutter * (noise at 2.2 t x0.12 + noise at 6 t x0.03). A gust is noise at scale 0.04 sampled at position minus direction*speed*time, gain max(1+(n-0.5)*3.2*gust, 0.15). Instanced trees are tilted about their own foot. [`wind.py:164`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/flora/wind.py#L164)
+The tree generator stores per vertex the branch base (wind_pivot) and (lever = metres out on the branch squared over its length, phase per branch, flutter 0 wood to 1 leaf tip). a = strength * max(1+(n-0.5)*3.2*gust, 0.15), n = noise at scale 0.04 sampled at position minus direction*speed*time. Offset = a*(0.6 wind + 1.6 slow noise) * rel_height^2 * height * 0.012, plus a * lever * 0.06 * (noise(t*0.9) with vertical x1.6 + 0.3 wind), plus flutter * (a+0.3*strength) * (noise at 2.2 t x0.12 + noise at 6 t x0.03). Instanced trees are tilted about their own foot. [`wind.py:164`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/flora/wind.py#L164)
 
 - Solves: A stand answers a gust as a travelling wave; nothing loops; no script at render time.
 - Check: Play it: the gust front crosses the stand downwind, trunk bases do not move, neighbours are not in step.
@@ -301,21 +301,21 @@ The lead lists relations {a, b, window or event, kind: touch|clear|slide, gap_mm
 
 ### Wetness is never uniform, and a wet paving is a broken mirror
 
-wetness = amount + 1.6u(noise 0.35/m - 0.5) + 0.8u(noise 3.1/m - 0.5), u = 0.35; add 0.6c(pit - 0.5), 0.35 x hold (ruts, silt); multiply by 1 - 0.35(1 - up) and by clamp(4nz + 1.2) so undersides stay dry; splash near the ground; wheel bands add near^2 x 0.3. In pits, water stands where (pit - (1 - fill))/0.12 + 0.5 > 0, so stone heads stay dull until flooded. No film on faces steeper than 9 to 17 degrees (true normal z 0.988 to 0.956). [`wet.py:3423`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L3423)
+wetness = amount + 1.6u(noise 0.35/m - 0.5) + 0.8u(noise 3.1/m - 0.5), u = 0.35; add 0.6c(pit - 0.5), 0.35 x hold (ruts, silt); multiply by 1 - 0.35(1 - up) and by clamp(4nz + 1.2) so undersides stay dry; splash near the ground; wheel bands add near^2 x 0.3. In pits, water stands where (pit - (1 - fill))/0.12 + 0.5 > 0, gated by smoothstep(0, 0.15, fill) so dry pits hold none; stone heads stay dull until flooded. No film on faces steeper than 9 to 17 degrees (true normal z 0.988 to 0.956). [`wet.py:3423`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L3423)
 
 - Solves: A mesh step one cell wide mirrors the sky as a white line; a uniform film hides the texture.
 - Check: Look at a wet kerb or patch edge at grazing angle: no white rim; pits shine, stone heads do not.
 
 ### Rain rings sized from the drop distribution
 
-Drops per m3 above d mm: 8000/L x exp(-L d), L = 4.1 R^-0.21. Fall speed 9.65 - 10.3 exp(-0.6 d) m/s. On a pond use two ring classes: small (1-2 mm): life 0.28 s, wavelength 10 mm, crest 0.25 mm, 2 layers; big (2 mm up): life 0.85 s, wavelength 20 mm, crest 1 mm, 4 layers. Each layer is a Voronoi with cell = sqrt(layers/(rate x life)), one ring per cell and period, reach 0.42 cell; height falls as sqrt(wavelength/radius). Fade rings out on water thinner than 1 to 3 mm. Heights are the author's estimates. [`wet.py:3682`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L3682)
+Drops per m3 above d mm: 8000/L x exp(-L d), L = 4.1 R^-0.21. Fall speed 9.65 - 10.3 exp(-0.6 d) m/s, never below 0.3. On a pond use two ring classes: small (1-2 mm): life 0.28 s, wavelength 10 mm, crest 0.25 mm, 2 layers; big (2 mm up): life 0.85 s, wavelength 20 mm, crest 1 mm, 4 layers. Each layer is a Voronoi with cell = sqrt(layers/(rate x life)), one ring per cell and period, reach 0.42 cell; height falls as sqrt(wavelength/radius). Fade rings out on water thinner than 1 to 3 mm. Heights are the author's estimates. [`wet.py:3682`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L3682)
 
 - Solves: Ring ripples at invented density and size look like a shader demo; rings sloping under 1/50 vanish in the render.
 - Check: At 8 mm/h about 1,200 rings per m2 per second, about 100 of them big.
 
 ### Rain in the air: near drops in a wrapping box, streak sticks, far sheets
 
-Near drops live in a box of half side 6 m that follows the camera (position wrapped), at most 60,000; if the rain has more, raise the smallest diameter by ln(n/max)/L. Each is a stick as long as its motion relative to the camera over the shutter time, with transparency = 1 - the share of the streak the drop fills, lit 0.35 translucent/diffuse. Far rain is 5 emissive sheets out to 450 m using the horizon sky colour (mean of the panorama rows 52-70 %). Nothing that decides a drop may be read at sub-frame time, or drops dash through shelters. [`wet.py:4220`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L4220)
+Near drops live in a box of half side 6 m that follows the camera (position wrapped), at most 60,000; the smallest drop is 1 mm; if the box holds more drops over 1 mm, add ln(n/max)/L to it. Each is a stick as long as its motion relative to the camera over the shutter time, with transparency = 1 - the share of the streak the drop fills, lit 0.35 translucent/diffuse. Far rain is 5 emissive sheets out to 450 m using the horizon sky colour (mean of the panorama rows 52-70 %). Nothing that decides a drop may be read at sub-frame time, or drops dash through shelters. [`wet.py:4220`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/wet.py#L4220)
 
 - Solves: Particle rain costs grow with path length and nearly vanishes, or looks like confetti, under motion blur.
 - Check: Drive the camera at 25 m/s: rain comes almost level at the lens; count stays constant.
@@ -630,7 +630,7 @@ Of repairs per 100 m: 22 % hand-filled round holes 0.35-0.9 m, then 40 % in a wh
 
 ### Loose things come from the same maps, by rule
 
-Densities per m2: gravel stones 420 (size 6 mm + 11 mm x gravel amount, lognormal 0.45), mud clods 60, leaves 30, needles 140. Along an edge per metre and side: 22 grass tufts, 30 stones, 110 tufts per m2 of verge; tufts in runs by a 2.5 m wave; grass grows in cracks 4 mm and wider. Stones are thrown out of wheel tracks (kept where rand > wear); gravel roads need 320 stones/m2 between tracks because a flat picture gives the road away. Stones sink so lift = 0.12 x size. [`paving.py:1630`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/paving.py#L1630)
+Densities per m2: gravel stones 420 (size 6 mm + 11 mm x gravel amount, lognormal 0.45), mud clods 60, leaves 30, needles 140. Along an edge per metre and side: 22 x grass tufts in runs on a 2.5 m wave, 30 x stones stones (both 0.5 by default); verge 110 x grass tufts per m2, evenly; grass grows in cracks 4 mm and wider. Stones are thrown out of wheel tracks (kept where rand > wear); gravel roads need 320 stones/m2 between tracks because a flat picture gives the road away. Stones sink so lift = 0.12 x size. [`paving.py:1630`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/kit/paving.py#L1630)
 
 - Solves: Even scatter over a road shows that no traffic ever passed.
 - Check: Tracks are clean, edges and centre carry debris.
@@ -658,7 +658,7 @@ Behind the last readable trunks place 3 rows of walls on a 10 m grid, inset one 
 
 ### Judges who see no difference is not a vote for the change
 
-A revision is compared blind with the delivered shot on two questions: where is the request done, and which fits the film better. It is rejected if it breaks a check the old one passed, shows more than 10 % fewer visible pieces in the middle frame (one configuration), changes a held value, or the judges do not find the request done. The author is told that doing nothing and saying why is a right result, and that half the request in the same style beats all of it in another. [`REVISE.md:202`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/roles/REVISE.md#L202)
+A revision is compared blind with the delivered shot on two questions: where is the request done, and which fits the film better. It is rejected if it breaks a check the old one passed, shows more than 10 % fewer visible pieces in the middle frame (one configuration), changes a held value, or the judges do not find the request done or find it fits the film less. The author is told that doing nothing and saying why is a right result, and that half the request in the same style beats all of it in another. [`REVISE.md:202`](https://github.com/NVlabs/nanolize/blob/7971439b6313599fa9c301d46d97ddc61fea6276/nano-code2video/harness/roles/REVISE.md#L202)
 
 - Solves: Stops change for its own sake and style drift in fix rounds.
 - Check: Submit an unchanged shot: it must be rejected as not done.

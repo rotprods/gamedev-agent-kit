@@ -200,14 +200,14 @@ If a solved chart has bad triangles, take two faces far apart (two farthest-poin
 
 ### Keep fit clearance and printer undersize as two numbers
 
-Cutter diameter = shaft + 2 * radial clearance + measured diametral bore undersize. The measured value is keyed by printer, nozzle, material and bore direction (vertical if |axis z| >= 0.996, horizontal if &lt;= 0.087). A missing entry is reported as missing and never borrowed from another direction. [`calibration.rs:233`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-print/src/calibration.rs#L233)
+Cutter diameter = shaft + 2 * radial clearance + measured diametral bore undersize. The measured value is keyed by printer, nozzle, material and bore direction (vertical if |axis z| >= 0.996, horizontal if &lt;= 0.087, angled between). A missing entry is reported as missing and never borrowed from another direction. [`calibration.rs:233`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-print/src/calibration.rs#L233)
 
 - Solves: Printed holes shrink differently by direction; one global 'tolerance' hides what was measured and what was designed.
 - Check: Ask for a horizontal bore with only vertical data: status must say missing.
 
 ### Facet tolerance applied at print export only
 
-Faces tagged with their exact surface are refined at export: allowed gap = max(0.01 mm, longest side * 0.0001), 0.75 of that on spheres and tori, at most 12 rounds and 500000 triangles. Shared edges split once, so the mesh stays closed; splits that would fold are pinned; if refinement adds a self-intersection the original is written. [`print_facets.rs:70`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-core/src/print_facets.rs#L70)
+Faces tagged with their exact surface are refined at export: allowed gap = max(0.01 mm, longest side of the whole part's box * 0.0001), 0.75 of that on spheres and tori, at most 12 rounds and 500000 triangles. Shared edges split once, so the mesh stays closed; splits that would fold are pinned; if refinement adds a self-intersection the original is written. [`print_facets.rs:70`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-core/src/print_facets.rs#L70)
 
 - Solves: Slicers print the facets they get; the modelling mesh can stay light.
 - Check: Export a 40 mm cylinder of 24 sides to 3MF and count facets; check watertight.
@@ -235,7 +235,7 @@ Scale to unit extent, search pairs with 1e-6 padding, ignore pairs that share a 
 
 ### Decimation that keeps a solid a solid
 
-Quadric collapse, planes weighted by triangle area. Solve for the optimum only if |det| > 1e-8 and keep it only inside the edge box padded by 25% of the edge length, else midpoint or end. Refuse an edge without exactly two faces, without exactly two common neighbours, the tetrahedron case, or a face normal turning past dot 0.25 (about 75 degrees). Keep at least 5% of triangles. [`ops.rs:4659`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-core/src/ops.rs#L4659)
+Quadric collapse, planes weighted by triangle area. Solve for the optimum only if |det| > 1e-8 and keep it only inside the edge box padded by 25% of the edge length, else midpoint or end. Refuse an edge without exactly two faces, without exactly two common neighbours, the tetrahedron case, or a face normal turning past dot 0.25 (about 75 degrees). A ratio under 5% is raised to 5%; a triangle-count target has no such floor (minimum 4). [`ops.rs:4659`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-core/src/ops.rs#L4659)
 
 - Solves: Unguarded collapse makes non-manifold edges, spikes and flipped faces.
 - Check: Decimate a torus to 10%: still closed, genus 1.
@@ -417,7 +417,7 @@ Repair welds at 1e-6 of the diagonal, drops faces under diagonal^2*1e-14 and dup
 
 ### Gaps in face groups chosen by normal
 
-top and bottom are normal z beyond 0.7, sides is |z| under 0.3. Faces tilted between about 17 and 46 degrees from vertical are in none of them, and the groups depend on rotation. [`selector.rs:166`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-core/src/selector.rs#L166)
+top and bottom are normal z beyond 0.7, sides is |z| under 0.3. Faces tilted between about 17 and 44 degrees from vertical are in none of them, and the groups depend on rotation. [`selector.rs:166`](https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/crates/sculta-core/src/selector.rs#L166)
 
 - Solves: An agent's edit by side name silently skips bevels and slopes.
 - Check: Select sides on a 30 degree cone: empty.

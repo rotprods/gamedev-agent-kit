@@ -611,7 +611,7 @@ Computed on a synthetic stepped cylinder: the weak-perspective formula was 3.1 %
 
 ### Score with one scale and shift, fixed once from the input view
 
-Register the candidate by view-plane translation and one positive uniform scale taken from one rim in the input picture; apply that same transform to all views. No yaw, roll, depth shift or stretch, no per-model auto-frame. A cylinder 30 % too long and tilted 18° to hide it scored IoU 0.64 under this rule and 1.00 when correct. [`single-image-reconstruction.md:124`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L124)
+Register the candidate by view-plane translation and one positive uniform scale taken from one rim in the input picture; apply that same transform to all views. No yaw, roll, depth shift or stretch, no per-model auto-frame. A cylinder 30 % too long and tilted 18° to hide it scored IoU 0.64 on the 90° side view under this rule and 1.00 when correct. [`single-image-reconstruction.md:124`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L124)
 
 - Solves: Free pose optimisation at scoring hides length errors.
 - Check: Make the tilted long control; it must fail.

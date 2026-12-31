@@ -535,7 +535,7 @@
   {
    "title": "Compare marks by four kinds, in Lab",
    "kind": "check",
-   "text": "On L*, with window sizes as shares of object size: a fleck is more than 6 L* from a 0.025 local mean; a cloud is where a 0.006 median, lightly blurred, is more than 4 L* from a 0.12 mean. Count pale/dark flecks and clouds per region; for roughness use 0.08 and 0.06. Critical when shares differ by more than 1 point and the ratio (with 0.4 % floor) leaves 0.5-2.0; medium above 0.5 point and outside 0.67-1.5.",
+   "text": "On L*, with window sizes as shares of object size: a fleck is more than 6 L* from a 0.025 local mean; a cloud is where a 0.006 median, lightly blurred, is more than 4 L* from a 0.12 mean. Count pale/dark flecks and clouds per region; for roughness use 0.08 and 0.06. Critical when shares differ by more than 1 point and the ratio (with 0.4 % added to both) leaves 0.5-2.0; medium above 0.5 point and outside 0.67-1.5.",
    "why": "One distance score hides which kind of mark is wrong.",
    "how_to_check": "A flat fill must score 'too few' in every kind the reference has.",
    "engines": "any PBR texture pipeline",
@@ -601,7 +601,7 @@
   {
    "title": "Grain must gather in places",
    "kind": "number",
-   "text": "On calm places of 12 scans the marks of one octave have a kurtosis of 5 to 17 at one texel and 3 to 5 at 30 texels. Gaussian noise has 3 everywhere and reads as felt. Multiply each finer octave by a strength field built from the larger octaves, close to an exponential with mean square 1, with per-octave spread from 1.0 (fine) to 0.25 (coarse).",
+   "text": "On calm places of 12 scans the marks of one octave have a kurtosis of 5 to 17 at one texel and 3 to 5 at 30 texels. Gaussian noise has 3 everywhere and reads as felt. Multiply each finer octave by a strength field built from the larger octaves, about exp(s x g) divided by its rms (g normal noise), where s, the spread of its logarithm, is u (0.2-0.6, default 0.5) times 1.0 (fine) to 0.25 (coarse).",
    "why": "Even noise looks synthetic even when its spectrum matches.",
    "how_to_check": "Kurtosis of the finest band: near 3 is too even.",
    "engines": "any PBR texture pipeline",
@@ -612,7 +612,7 @@
   {
    "title": "Vary colour along its own hue, not across",
    "kind": "technique",
-   "text": "Work in CIE Lab. Variation moves lightness and saturation along the colour's own a*b* direction, turned up to about 15 degrees toward red (measured 0-35 degrees on 13 scans). Two equal random a and b axes gave pink and green camouflage. Near grey the step shrinks: it is scaled by min(1, 0.15 + chroma/18).",
+   "text": "Work in CIE Lab. Variation moves lightness and saturation along the colour's own a*b* direction, turned up to about 15 degrees toward red (measured 0-35 degrees on 13 scans), plus a warm yellow (0.85, 1.81) so a grey drifts that way. Darkening steps are soft-limited to 0.6 x chroma + 0.3. Two equal random a and b axes gave pink and green camouflage. Near grey the step shrinks: it is scaled by min(1, 0.15 + chroma/18).",
    "why": "Random per-channel or a/b noise creates rainbow speckle.",
    "how_to_check": "Scatter plot a*, b* of one material: a thin line through the hue, not a disc.",
    "engines": "any PBR texture pipeline",

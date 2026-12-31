@@ -99,7 +99,7 @@ After a reconnect the client builds a fresh world from the server's state. On fo
 
 ### Priority weight and interest radii
 
-Entities sit in 64 m cells. Radius: traffic car 250 m, walker 150 m, player 600 m, player car 400 m, plus 15 m for an entity the client already holds. Weight is (1 + min(speed,20)/4) / (1 + d/25) + 0.05; players, and player cars within 60 m, get about 1000, which means must send. [`interest.rs:116`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-net/src/interest.rs#L116)
+Entities sit in 64 m cells. Radius: traffic car 250 m, walker 150 m, player 600 m, player car 400 m, plus 15 m for an entity the client already holds. Weight is (1 + min(abs(speed),20)/4) / (1 + d/25) + 0.05, d on the ground plane; players, and player cars within 60 m, get about 1000, which means must send. [`interest.rs:116`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-net/src/interest.rs#L116)
 
 - Solves: Gives starting numbers for who is told what, and no flicker at the edge.
 - Check: Move an entity back and forth across a radius and count new and remove records.
@@ -120,14 +120,14 @@ Each session gains one token per server tick, capped at 30, and runs one input p
 
 ### Send a small position check; correct with the whole state
 
-The client sends the position it got after its newest input, in millimetres. If the server differs by more than 2 mm on any axis, or in driving mode, it sends its whole player state, floats bit for bit, after input k. The client restores it, replays later inputs, and only one correction id is open at a time. [`lib.rs:289`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-server/src/lib.rs#L289)
+The client sends the position it got after its newest input, in millimetres. If the server differs by more than 2 mm on any axis, or the two disagree on whether the player drives, it sends its whole player state, floats bit for bit, after input k. The client restores it, replays later inputs, and only one correction id is open at a time. [`lib.rs:289`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-server/src/lib.rs#L289)
 
 - Solves: Corrections are rare and cheap to detect, and exact when needed.
 - Check: Shove the player 1.5 m on the server and measure replayed steps and visible jump.
 
 ### Client clock and interpolation delay formula
 
-Sample = server tick + RTT/2 - local tick. Apply a positive error at 0.1 and a negative one at 0.02, so the clock follows the fastest path; snap over 30 ticks. Jitter = 0.95*old + 0.05*abs(error). Draw at now minus clamp(2*snapshot interval + 2.5*jitter + 1, 3, 30) ticks. [`client.rs:351`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-net/src/client.rs#L351)
+Sample = server tick + RTT/2 - local tick. Apply a positive error at 0.1 and a negative one at 0.02, so the clock follows the fastest path; snap over 30 ticks, leaving jitter as it is. Jitter = 0.95*old + 0.05*abs(error). Draw at now minus clamp(2*snapshot interval + 2.5*jitter + 1, 3, 30) ticks. [`client.rs:351`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-net/src/client.rs#L351)
 
 - Solves: One lost snapshot is bridged and the delay grows only when the link needs it.
 - Check: Run with 80 ms RTT and 20 ms jitter; count frames that had to extrapolate.
@@ -148,7 +148,7 @@ A seeded wrapper around the UDP socket delays, jitters, drops and duplicates bot
 
 ### Regions that simulate only near players, with hand-off
 
-The world is 512 m cells. A cell runs while a player is near and closes 5 s after none is within 320 m. Spawn density is scaled by the share of each player's disc inside the cell. An agent 2 m inside another cell moves there with its id and route; the server records the largest pose change during hand-off, which must be 0. Each cell draws ids from its own block of 65536. [`regions.rs:105`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-server/src/regions.rs#L105)
+The world is 512 m cells. A cell runs while a player is near and closes 5 s after none is within 320 m. Spawn density is scaled by the share of each player's disc inside the cell. An agent 2 m inside another running cell moves there with its id and route; the server records the largest pose change during hand-off, which must be 0. Each cell draws ids from its own block of 65536. [`regions.rs:105`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-server/src/regions.rs#L105)
 
 - Solves: Traffic and crowds stay shared and continuous for several players without simulating the city.
 - Check: Watch the hand-off moved distance and the opened and closed counts in the server report.
@@ -178,8 +178,8 @@ The draw offset is old position minus new position and decays as exp(-dt/0.1 s).
 
 Tangents come from the snapshots on either side, so velocity does not step 20 times a second and feet do not tick. Height stays linear so a kerb does not overshoot. A jump of 40 m or an arrived flag draws at the new place. [`snapshot.rs:733`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/native/eo-net/src/snapshot.rs#L733)
 
-- Solves: Linear interpolation of walkers makes visible foot ticking.
-- Check: Plot a walker's speed per frame; it should have no steps at snapshot times.
+- Solves: Linear interpolation of walking players makes visible foot ticking.
+- Check: Plot a walking player's speed per frame; it should have no steps at snapshot times.
 
 ### Stateless UDP handshake with no amplification
 

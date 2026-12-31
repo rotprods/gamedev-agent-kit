@@ -300,7 +300,7 @@ A strand that stands for several grey and dark hairs must be blended in visible 
 
 ### Hair pigment sliders to absorption
 
-Eumelanin = 5.2 x m^3.3 (m: 0 platinum, .35 blond, .6 brown, .8 dark brown, 1 black). Pheomelanin = .9 x redness^2 x (1.2 - .5m). Absorption = eu x (.419,.697,1.37) x variation + ph x (.187,.4,1.05) + clear (.0108,.0114,.0132). Dye colour c becomes absorption (ln c / 5.89)^2. Per strand variation exp((r - .5) x vary x 2.6), and tips of long hair are 0.55 log units lighter. [`hair.js:37`](https://github.com/super3/photohuman/blob/ad94dd9fba9c344b8b0df7b1be42ddc963a459fc/src/hair/hair.js#L37)
+Eumelanin = 5.2 x m^3.3 (m: 0 platinum, .35 blond, .6 brown, .8 dark brown, 1 black). Pheomelanin = .9 x redness^2 x (1.2 - .5m). Absorption = eu x (.419,.697,1.37) x variation + ph x (.187,.4,1.05) x (1 + variation)/2 + clear (.0108,.0114,.0132). Dye colour c becomes absorption (ln c / 5.89)^2. Per strand variation exp((r - .5) x vary x 2.6), vary = 0.8 x a 0-1 slider, and tips of long hair are 0.55 log units lighter. [`hair.js:37`](https://github.com/super3/photohuman/blob/ad94dd9fba9c344b8b0df7b1be42ddc963a459fc/src/hair/hair.js#L37)
 
 - Solves: Physical hair colour that artists can set with two sliders.
 - Check: Render swatches at m = .35, .6, .8, 1 under a neutral light.

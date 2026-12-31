@@ -124,7 +124,7 @@ Campbell's model is force per width = A + B*C. With b0 = 2.5 mph (no permanent c
 
 ### Four wear masks baked from the shipped mesh
 
-One 4096 atlas, Cycles CPU, seed 0: R ambient occlusion within 1.0 m including a road plane; G cavity = 1 - AO within 4 cm; B convex edge = angle between the true normal and a traced 1 cm bevel normal, smoothstep(0.02, 0.25) of 1-cos, times 1-G; A dirt = 0.5*low(full under 0.12 m, none over 0.6 m) + 0.3*faces-down + 0.4*cavity + 0.2*(1-AO) + 0.25*faces-up*AO. The traced bevel also works across split vertices and separate parts. [`bake_masks.py:619`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/scripts/assets/enhance-vehicles/bake_masks.py#L619)
+One 4096 atlas, Cycles CPU, seed 0: R ambient occlusion within 1.0 m including a road plane; G cavity = 1 - AO within 4 cm; B convex edge = angle between the shading normal and a traced 1 cm bevel normal, smoothstep(0.02, 0.25) of 1-cos, times 1-G; A dirt = 0.5*low(1 - smoothstep(0.12, 0.6, height in m)) + 0.3*faces-down + 0.4*cavity + 0.2*(1-AO) + 0.25*faces-up*AO, clamped 0..1 (down = smoothstep(0.15, 0.85, -nz), up = smoothstep(0.55, 0.95, nz)). The traced bevel also works across split vertices and separate parts. [`bake_masks.py:619`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/scripts/assets/enhance-vehicles/bake_masks.py#L619)
 
 - Solves: Wear and dirt that sit where they should, without painting.
 - Check: Show each channel alone on the model.
@@ -190,7 +190,7 @@ At LOD2 every non-tyre wheel child is removed and a 20-segment dish is built: li
 Measure each corner's largest tyre radius on LOD0 before anything, about the spin axis. After decimation, pull any vertex outside it back onto it. This keeps wheels from growing or sinking below the road, and handles different front and rear sizes. [`build_lods.py:1641`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/scripts/assets/enhance-vehicles/build_lods.py#L1641)
 
 - Solves: Far wheels clip into the ground or look bigger.
-- Check: Lowest tyre vertex stays at ground height in every LOD.
+- Check: No tyre vertex in any LOD is lower than on LOD0.
 
 ### Delete thin rib lattices at LOD1 and protect what sits behind a plate
 
@@ -236,7 +236,7 @@ To move a head scan's colour, bump and specular to your own UVs: scale it by hea
 
 ### A failed-contract GLB stops the build
 
-The animal runner parses each GLB and refuses it unless there is one mesh, one primitive, exactly the expected attributes, at most 256 joints, the same joint order in every LOD, the named clips only in LOD0, only LINEAR or STEP, and no compression extensions. --check rebuilds in a scratch folder and compares bytes. [`run-animals-v1.py:235`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/scripts/assets/animals/run-animals-v1.py#L235)
+The animal runner parses each GLB and refuses it unless there is one mesh, one primitive, one material, exactly the expected attributes, at most 256 joints, the same joint order in every LOD, the named clips only in LOD0, only LINEAR or STEP, and no compression extensions. --check rebuilds in a scratch folder and compares bytes. [`run-animals-v1.py:235`](https://github.com/duolahypercho/earthonline/blob/cef5689ffbb83d37b1561b716a37f2ee19c49432/scripts/assets/animals/run-animals-v1.py#L235)
 
 - Solves: Catches silent exporter changes.
 - Check: Plant a second material; the build must fail.
