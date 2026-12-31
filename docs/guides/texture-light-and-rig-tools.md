@@ -17,7 +17,7 @@ The texture check and the mask recipe were run. The light script was run in Blen
 | Need | Use | Why |
 |---|---|---|
 | Tiling rust, stone, wear from noise | Material Maker (MIT) | a graph in a JSON file, export by command line |
-| Wear on the real edges of one mesh | bake in Blender | a tiling graph does not know the mesh |
+| Wear on the real edges of one mesh | bake in Blender | a tiling graph does not know the mesh, and the command line of Material Maker loads none |
 | Lights and sky by script | plain Blender Python | no add-on, no hidden state |
 | A person tunes many lights on screen | Gaffer (GPL-2.0-or-later) | one panel, solo button, HDRI browser |
 | 2D character with bones, meshes, engine runtimes | Rigby2D (MIT or Apache-2.0) | command line and a text work file |

@@ -349,7 +349,7 @@
   {
    "title": "Dent depth from energy with mass-scaled stiffness",
    "kind": "number",
-   "text": "Depth solves energy = A*x + B*x^2/2 as x = 2*spare/(a + sqrt(a^2 + 4*b*spare)), with A,B scaled by vehicle mass, a no-crush energy w*A^2/(2B), energy shared between bodies by 1/(w*B), and falloff (1-(r/R)^2)^2. The minimum hit width is 0.254 m (a pole).",
+   "text": "Depth solves energy = A*x + B*x^2/2 as x = 2*spare/(a + sqrt(a^2 + 4*b*spare)) with a = A and b = B/2, with A,B scaled by vehicle mass, a no-crush energy w*A^2/(2B), energy shared between bodies by 1/(w*B), and falloff (1-(r/R)^2)^2. The minimum hit width is 0.254 m (a pole).",
    "why": "Turns one crash energy into a believable dent per car class.",
    "how_to_check": "At 56 km/h front crush lands at 0.37-0.65 m.",
    "engines": "Any damage system.",

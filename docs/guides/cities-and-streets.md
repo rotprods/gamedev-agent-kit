@@ -3,7 +3,8 @@
 Tiles, far levels, windows, facades, people, traffic, budget and precision. For one building or square start with
 [real places](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/real-places.md) and
 [scenes and levels](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/scenes-and-levels.md). This guide
-begins where a district needs streaming. Trees are in [foliage](foliage.md).
+begins where a district needs streaming. Trees are in [foliage](foliage.md), ground and junctions in
+[streets on real terrain](streets-on-real-terrain.md), walls and windows in [buildings by script](buildings-by-script.md).
 
 **How far to trust it.** We built and ran none of this. The main source is Earth Online (a San Francisco game in Rust and
 wgpu). Its values are its choices, not laws.
@@ -36,7 +37,8 @@ and lights (idea).
 - Beside each file keep address, date, licence, credit line and digest. The source uses OpenStreetMap (ODbL: visible credit; a changed database stays ODbL,
   and if you ship anything made from it you may also have to offer that database: read sections 4.4 to 4.6), city open data (PDDL) and ESA WorldCover (CC BY 4.0) (read).
 - Do not extract geometry or textures from commercial map services.
-- One unit is one metre, one vertical datum, random seeds from stable ids.
+- One unit is one metre, one vertical datum, random seeds from stable ids. Project with UTM, or with a scale for the latitude:
+  see [streets on real terrain](streets-on-real-terrain.md).
 - Check data: the source reports 292 streets in the wrong direction and aerial tiles off by up to 154 m.
 
 ## Tiles and streaming
@@ -178,7 +180,8 @@ together, no jam that never clears. Then run twice with the same seed and compar
 | Render thread submit; uploads; main thread | 0.5; 0.4; 0.5 |
 | Reserve | 1.0 |
 
-- The target is not met everywhere. One section of the project's plan reports 9.5 to 13.6 ms on five paths.
+- The target is not met everywhere. One section of the project's plan reports 9.5 to 13.6 ms on five paths; its README says a median of
+  11 to 16 ms.
 - Far city memory: a pool of 4 million vertices and 12 million indices, against measured peaks of 3.0 and 9.1 million
   (read, comment).
 - We found no city wide limit on draw calls. Count yours: a merged mesh per cell, instancing for repeated objects, and
@@ -193,8 +196,8 @@ A 32 bit float steps in larger jumps as positions grow (read, Godot's large worl
 Steps are about 0.2 mm at 2 to 4 km, 1 mm at 8 to 16 km and 4 mm past 32 km. Godot recommends single precision up to
 2 to 4 km for first person, 4 to 8 km for third person and 16 to 32 km top down.
 
-- Earth Online still sends absolute float positions to the GPU. Its moving origin is a plan, not code (read). Do not
-  copy it as done.
+- Earth Online's newer planet path has a moving origin in code: double positions and a local frame that moves after 1,024 m (read).
+  We did not check whether its street city uses it.
 - The plan is a good checklist: keep vertices relative to their tile; move the origin when the eye is 1,024 m away; move
   by whole tiles; shift history buffers, shadow caches and physics at the same step; feed noise and wind from tile local
   coordinates, never from the moving frame.

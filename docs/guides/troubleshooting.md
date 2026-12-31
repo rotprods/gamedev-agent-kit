@@ -7,6 +7,7 @@ If an agent cannot connect to a program, use the skill `mcp-health` first.
 | Blender worked and stopped answering | another window or add-on is using the same port, 9876 by default. Close one |
 | A long command dies halfway | the client has a time limit. Split it, or run Blender without a window |
 | Everything is huge or tiny | mixed units. Ask for the size of something that you know, in cm |
+| A call says success and nothing changed | [editors that say success](editors-that-say-success.md) |
 | The render is black | no light, or the camera is inside an object. Print the position of both |
 | It looks like plastic | the same roughness everywhere, no bevels, or one flat light |
 | Each fix breaks something else | the task is too big. Go back to the last good version and change one part |

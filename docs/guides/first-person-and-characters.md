@@ -1,5 +1,7 @@
 # Hands, first person and characters
 
+For a third person camera indoors see [rooms and interface](rooms-and-interface.md).
+
 ## Hands on an object
 
 1. Close each finger until it touches the part, and save that pose. Do not place fingers by eye.

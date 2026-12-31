@@ -293,8 +293,8 @@
   {
    "title": "Close a captured gait cycle exactly by spreading the seam error",
    "kind": "technique",
-   "text": "Take the difference between the first and last frame of the cut cycle. Add it to every frame with weight c(u) = 0.5 - u, u from 0 to 1. Positions get a weighted vector, rotations a fractional power of the error quaternion. Then resample so phase 0 and 0.5 are the two touchdowns.",
-   "why": "Both ends meet, velocity too, without a cross-fade that softens the foot plant.",
+   "text": "Take the difference between the first and last frame of the cut cycle. Add it to every frame with weight c(u) = 0.5 - u, u from 0 to 1. Positions get a weighted vector, rotations a fractional power of the error quaternion. Then resample so phase 0 and 0.5 are the two touchdowns. The jump in speed at the seam stays, so choose cycles whose ends move alike.",
+   "why": "Both ends meet without a cross-fade that softens the foot plant.",
    "how_to_check": "Frame at u=0 equals frame at u=1 to float precision. Phase 0.5 is the right touchdown in every clip.",
    "engines": "Any engine",
    "file": "native/eo-agents/src/npc_gait.rs",
@@ -315,7 +315,7 @@
   {
    "title": "Inertialization: keep the difference and let a critically damped spring kill it",
    "kind": "technique",
-   "text": "On a clip switch do not cross-fade. Store per joint the offset and its velocity, parent-relative, and decay them with y = 4 ln2 / halflife. Play only the new clip plus the offset. Halflife 68 ms for stops, pivots and starts, 115 ms in cruise, 145 ms to idle. Clamp offset velocity to 12 rad/s.",
+   "text": "On a clip switch do not cross-fade. Store per joint the offset and its velocity, parent-relative, and decay them with y = 4 ln2 / halflife (twice the usual critically damped rate, so half is gone in about 0.6 of the named time). Play only the new clip plus the offset. Halflife 68 ms for stops, pivots and starts, 115 ms in cruise, 145 ms to idle. Clamp offset velocity to 12 rad/s.",
    "why": "One clip is sampled, feet keep the new clip's contacts, and there is no half-blend pose.",
    "how_to_check": "Force a switch mid-stride and plot a joint angle: no jump and no overshoot; offset under 10 percent after about 3 halflives (computed for a zero start velocity).",
    "engines": "Any engine",

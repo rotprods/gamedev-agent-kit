@@ -36,7 +36,7 @@ Both are young. Learn from them before you depend on them.
 | Open and non-manifold edges | yes; strict mode, on by default in the CLI, rolls back | yes, `WT`, edge counts and one open place |
 | Winding, bad numbers, volume, box, genus | yes | volume, box, pieces, genus |
 | Faces that cross | yes, also a lint, with a work budget | none found in the report |
-| Thin walls, slivers, parts that cross or nearly touch | `lint` warnings | only what you `assert` |
+| Thin walls, slivers, parts that cross or nearly touch | `lint` warnings | `assert`, and a warning for near parts, vertex to triangle only, up to 8 parts |
 | Intent: clearance, grounded, hinge swing | `assert`, `clearance`, `swing_clear()` | `assert`, `clearance`, `swing_clear()`, `slide_clear()` |
 | **Wrong volume in a closed result** | **no** | **no** |
 
@@ -62,6 +62,8 @@ Both are young. Learn from them before you depend on them.
 | STEP | true surfaces where tagged, flat faces elsewhere | flat faces, closed parts only |
 | 3MF | per part | closed parts only |
 | OBJ, STL, PLY | no unit in the file | no unit in the file |
+
+Bob's add-on for Blender bakes only base colour, roughness and normal. Metal and glow go back to their defaults (read).
 
 After any export: open the file in a second program, count the parts and measure the box.
 

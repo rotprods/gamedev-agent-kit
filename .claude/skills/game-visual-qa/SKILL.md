@@ -44,6 +44,7 @@ python3 $SKILL/scripts/check_captures.py floor a1.png a2.png a3.png -o floor.jso
 python3 $SKILL/scripts/check_captures.py compare before.png after.png --floor floor.json
 ```
 
+A small change hides in the noise of a full frame: crop all the pictures alike, also the two for the floor.
 `gate` finds pictures that do not open, are one flat colour, have another size or are a copy of another one. `compare` names the
 parts of the picture that changed more than the noise. It says that something changed, not that it is better. Take the floor again
 for each camera. Discard the first capture after a start: shaders and textures are still arriving.

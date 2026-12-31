@@ -61,7 +61,7 @@ then divide every w by their sum, and use the same weights for colour, normal, r
 | Macro variation | 1 or 2 shared noise reads | read: Terrain3D multiplies colour by two noises, less on slopes |
 | Random turn and shift per tile cell | 1 | read: Terrain3D `detiling`. Rotate the normal and the gradients too |
 | Two offset copies chosen by noise | 2 | reported. Pass explicit gradients |
-| Hex tiling | 3 | read: MIT demo |
+| Hex tiling | 3 | read: MIT demo, [how to do it](textures-from-formulas.md) |
 | A second, larger scale far away | +1 layer | read: Terrain3D blends to it from 100 to 170 m, at 0.3 of the frequency |
 
 - **Read:** the hex tiling demo uses weight exponent 7 and fall-off contrast 0.6 (`hextiling.h:6-7`).
@@ -141,7 +141,7 @@ away only the covered share goes into roughness. Deep scratches that reach prime
 |---|---|---|
 | Edge mask, Blender Cycles, `Ambient Occlusion` with Inside, 1 − AO | 0.00 on flat faces, 0.49 to 0.61 on bevels | measured, 1 m cube, 1 to 3 mm bevels |
 | Occlusion distance for that mask | 10 to 30 mm for 1 to 3 mm bevels; the value rises with the distance | measured, same cube |
-| Chipped paint | about 1 % used, 3 % worn; half the edges whole | idea |
+| Chipped paint | about 1 % used, 3 % worn; half the edges whole | reported: 0.7 to 2.8 % on 13 scanned props |
 | Bevel on a hand-sized prop | 1 to 3 mm | idea |
 
 Mask thresholds do not travel. Two agents needed different ramp and noise values on the same box (measured). Look at

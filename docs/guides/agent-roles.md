@@ -25,7 +25,7 @@ tool, or a refusal the builder cannot take back (idea).
 | Accept a mesh or an export | Yes: [geometry-auditor](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/agents/geometry-auditor.md) | A second program checks numbers written before the build |
 | Find why it is slow | Yes: [performance-investigator](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/agents/performance-investigator.md) | Long logs stay out of the main context |
 | Check licences and claims | Yes: [source-checker](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/agents/source-checker.md) | Needs the web and no write access |
-| Press the controls of a build | Yes: [playtest-prober](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/agents/playtest-prober.md) | A player's route, not the author's |
+| Press the controls of a build | Yes: [playtest-prober](https://github.com/rotprods/gamedev-agent-kit/blob/main/.claude/agents/playtest-prober.md) | A player's route, not the author's. [How to play a build](play-a-game-with-an-agent.md) |
 | Art, audio, design, engine expert | No: a skill or a checklist | Same context, same tools; only the name changes |
 | Director, producer, lead, sprint planner | No | A verdict with no new input |
 | A second reviewer who reads code and numbers | No new file: ask your general reviewer | Claude Code can already do it. Give it other material than the judge |

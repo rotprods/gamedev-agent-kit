@@ -41,7 +41,8 @@ the network, and check that it is not in the game that you publish.
 - Only one process writes in each editor.
 - Try heavy work on a small copy first, without a window, with a limit of time and of memory.
 - Place many objects with PCG or in one call, not one by one.
-- A save that failed is a task that failed.
+- A save that failed is a task that failed. A reply of success proves nothing:
+  [editors that say success](editors-that-say-success.md).
 - If the method that was asked for cannot be used, say so and stop. Do not use another one in silence.
 - Before you delete an asset, look at what uses it.
 

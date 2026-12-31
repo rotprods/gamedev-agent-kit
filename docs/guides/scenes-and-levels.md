@@ -2,7 +2,8 @@
 
 ## A level that can be played comes first
 
-1. Fix the numbers of the player: height, jump, reach, width of a door.
+1. Fix the numbers of the player: height, jump, reach, width of a door
+   ([rooms and interface](rooms-and-interface.md) has the formulas).
 2. Build the level in grey, on a common grid. Judge the way through it, the scale, the rhythm and what can
    be seen.
 3. Play it. Do not work on the art of an area that nobody has played.

@@ -123,7 +123,8 @@ offset(t) = (x0 + (v0 + y * x0) * t) * exp(-y * t)
 ```
 
 `x0` is the offset at the switch, `v0` its speed, `t` seconds since, `h` the half life in seconds. With `v0 = 0`, 8 % is left
-after `3h` (computed). The source uses `h` = 68 ms for starts, stops and pivots, 115 ms in cruise, 145 ms to idle.
+after `3h` (computed). The source sets 68 ms for starts, stops and pivots, 115 ms in cruise and 145 ms to idle, but its code decays
+with `4 * ln(2) / h`, twice as fast. For the same motion, put 34, 58 and 73 ms in the formula above.
 
 ## 6. Limits that a script can check
 

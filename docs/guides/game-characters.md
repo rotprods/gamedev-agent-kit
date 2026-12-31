@@ -108,8 +108,8 @@ Each step fixes the reference for the next. Going back costs the UVs, bakes and 
 **Photohuman** (**read** in its README). The export is one GLB of about 20 to 30 MB with 54 joints, 30 in the fingers,
 and 52 ARKit face shapes. It stands in a T pose with no animations. There is no skin under the clothes, so choose them
 before you export. A lot of hair means up to 450,000 triangles. The `eyeLook` shapes move only lids: drive the
-`LeftEye` and `RightEye` joints too. Brown and dark skin can come out too light, and older jaws too young. Fix the base
-colour and compare with the person in neutral light.
+`LeftEye` and `RightEye` joints too. `eyeLookInLeft` is the left eye looking to its right. Brown and dark skin can come out too light, and older jaws too young. Fix the base
+colour and compare with the person in neutral light. To score a likeness, see [likeness and soft parts](likeness-and-soft-parts.md).
 
 - Photo: the original file, front view, soft light, neutral mouth, eyes open, forehead clear (**idea**). Take side
   photos for your own check: one front photo does not fix depth.
@@ -122,7 +122,7 @@ it.
 separately. **ICT-FaceKit** (MIT, **read**) is a head of 26,719 vertices with 100 identity modes and ARKit-style shape
 names with `_L` and `_R`; rename them and join split pairs for ARKit tools. It makes a good wrap target.
 
-**MPFB** needs Blender 4.2 or newer (**read**).
+**MPFB** needs Blender 4.2 or newer (**read**). To build, dress and export with it by script, see [clothes and rigs](clothes-and-rigs.md).
 
 **Scan.** Never ship the raw scan. Wrap your topology onto it, exclude hair, eyes and inner mouth from the fit, then
 bake normals and displacement (**idea**). Record a neutral face and separate expressions, or everybody inherits the
