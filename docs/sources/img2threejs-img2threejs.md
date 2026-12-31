@@ -9,7 +9,7 @@ Best mined for checks, rig order and effect contracts; the whole pipeline is hea
 | Repository | [img2threejs/img2threejs](https://github.com/img2threejs/img2threejs), commit `6516ceb7fe` |
 | Licence | Apache-2.0 |
 | Verdict | **learn**: take the ideas, not the code |
-| Read | 11 %: 1040 of 9074 KB of text, on 2026-12-31 |
+| Read | 16 %: 1475 of 9074 KB of text, on 2026-12-31 |
 | Run | no. Everything here comes from reading |
 
 ## How it is built
@@ -50,6 +50,17 @@ flowchart LR
   n31["Atmosphere"]
   n32["Sound synth"]
   n33["Browser pixel tests"]
+  n34["Reference admission"]
+  n35["Observation layers"]
+  n36["Suitability rubric"]
+  n37["Object decomposition"]
+  n38["Camera fit"]
+  n39["Character layer ontology"]
+  n40["Feature review design"]
+  n41["Placement"]
+  n42["Composer"]
+  n43["Scene measure"]
+  n44["Textured lane"]
   n0 -->|feeds| n2
   n1 -->|configures| n2
   n1 -->|configures| n16
@@ -85,6 +96,14 @@ flowchart LR
   n20 -->|calls| n31
   n20 -->|streams| n32
   n33 -->|checks| n20
+  n34 -->|feeds| n35
+  n36 -->|configures| n35
+  n35 -->|feeds| n39
+  n37 -->|feeds| n41
+  n38 -->|feeds| n41
+  n41 -->|feeds| n42
+  n42 -->|feeds| n43
+  n40 -->|checks| n39
 ```
 
 - **Image intake**: Probes image, fits camera, extracts colour and material evidence (`forge/stage1_intake/solve_camera_pose.py`)
@@ -121,6 +140,17 @@ flowchart LR
 - **Atmosphere**: fog cards and shafts (`runtime/vfx/atmosphere.mjs`)
 - **Sound synth**: seeded layers into Web Audio (`runtime/vfx/sound.mjs`)
 - **Browser pixel tests**: contribution, scale, order, shader and audio checks (`tests/weapon-vfx-browser.mjs`)
+- **Reference admission**: rejects unusable pictures (`forge/stage1_intake/check_reference_admission.py`)
+- **Observation layers**: fixed order of looking (`grimoire/intake/image_analysis.md`)
+- **Suitability rubric**: pass, conditional, reject (`grimoire/intake/validation_rubric.md`)
+- **Object decomposition**: two-round inventory with crop checks (`forge/stage0_route/decomposition.py`)
+- **Camera fit**: 7 parameters from landmarks (`forge/stage1_intake/solve_camera_pose.py`)
+- **Character layer ontology**: build and rig method per part (`grimoire/character/structure_decomposition.md`)
+- **Feature review design**: per-feature patches and footprints (`grimoire/review/divine_eye_microscope.md`)
+- **Placement**: size, yaw, depth, support (`forge/stage6_compose/placement.py`)
+- **Composer**: writes scene module from hashed inputs (`forge/stage6_compose/compose.py`)
+- **Scene measure**: renders in Chrome, measures (`forge/stage6_compose/measure.py`)
+- **Textured lane**: generate, normalise, render, judge, deliver (`forge/textured/deliver.py`)
 
 ## What we took from it
 
@@ -151,6 +181,13 @@ Cut the path into segments of random length (0.55 to 1.45). Recurse on a split a
 
 - Solves: Plain midpoint displacement makes loops and crossed quads at high jitter.
 - Check: For many seeds and jitter values, every segment has positive progress along the axis and no turn exceeds 0.8 rad.
+
+### Classify a character part by whether it crosses a joint, not by hard or soft
+
+Give each part one primary layer: core volume, bending appendage, subtracted void, inside-a-void part, single-bone part, cross-joint shell, surface marking, effect, collider. A part inside one bone's region gets weight 1 on the nearest bone, overriding any falloff (a cuff at the wrist otherwise squashes). Cloth 1-2 cm off the skin follows with the same spatial weight function; its sway bones need a very small radius so no skin vertex falls inside. [`structure_decomposition.md:36`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/character/structure_decomposition.md#L36)
+
+- Solves: Stops clipping jewellery and stretching metal.
+- Check: Pose-sweep: every single-bone part has one weight of 1.0; rigid parts keep their shape.
 
 ### Turntable gate: find background enclosed inside the figure, and fail if the mask did not segment
 
@@ -245,7 +282,7 @@ Draw layers in order of meaning: lightning, destruction, trail, wind, shockwave,
 
 ### Flame and explosion from a few view-facing slices of 3D noise
 
-Draw 4, 7 or 11 quads stacked in depth, turned to the camera around the fire axis, sharing domain-warped value noise; gain = 4.7/slices*intensity, alpha capped near 0.9. For a burst, age and heat come from distance to the blast point, not height, and the erosion grows with that distance, so tips tear and darken. A plume advects noise upward at 2.8 units/s. No textures. [`fire.mjs:71`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/fire.mjs#L71)
+Draw 4, 7 or 11 quads stacked in depth, turned to the camera around the fire axis, sharing domain-warped value noise; gain = 4.7/slices*intensity, alpha capped near 0.9. For a burst, age and heat come from distance to the blast point, not height, and the erosion grows with that distance, so tips tear and darken. A plume moves the noise upward by about 0.85 flame heights per second (2.8 is the speed in noise units, before scaling). No textures. [`fire.mjs:71`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/runtime/vfx/fire.mjs#L71)
 
 - Solves: A card sprite fire looks flat; a ray march costs too much.
 - Check: Orbit the camera: no card edges, a solid hot base and torn tips.
@@ -319,6 +356,69 @@ Beats in order: anticipation, commitment, contact, consequence, aftermath, each 
 
 - Solves: Agents tend to fire everything on one frame with no windup.
 - Check: Feed a plan with all cues at one time: it must fail.
+
+### Head built from measured ratios in head-height units, with a top view in the block stage
+
+Measure every landmark on the front picture, unit = crown-to-chin height, and record per row how it was measured (pixel scan or grid reading). Build cranium, muzzle, jaw as overlapping blocks (muzzle overlaps cranium by 0.15 units), then sockets, brow, appendages judged as black silhouettes, then creases. Check the plan view (top/bottom) after the first blocks. Mark which steps tolerate only about 5 % error. [`head_construction.md:211`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/character/head_construction.md#L211)
+
+- Solves: Modellers default to human or dog proportions; a plan view catches the wrong snout.
+- Check: Re-measure the model's front and top renders and compare each ratio with the table.
+
+### Measure part coverage on the visible footprint, never on an isolation render
+
+Hiding all other parts shows surfaces the photo can never contain. The wings read dark share 0.436 against 0.224 and the spars were thinned to 0.72; measured correctly they read 0.189 and had never been too thick. Instead render the full frame, render again with only that part hidden, and use the pixels that differ. Keep isolation renders for structural questions. [`divine_eye_microscope.md:99`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/review/divine_eye_microscope.md#L99)
+
+- Solves: A confident false finding that costs a correction cycle.
+- Check: The footprint mask of a part behind another is smaller than its isolation mask.
+
+### Zoom a comparison with setViewOffset, not by moving the camera
+
+To review a small feature, crop a sub-rectangle of the original projection with PerspectiveCamera.setViewOffset into a 512 or 1024 target, DPR 1, antialias off, fixed supersampling. Moving closer or going orthographic changes the projection. Critical features get at least 128-256 px; if a feature is 1-2 px in the source, return insufficient-reference-resolution. [`divine_eye_microscope.md:67`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/review/divine_eye_microscope.md#L67)
+
+- Solves: Whole-image scores run on small grids where small features vanish.
+- Check: The patch overlays exactly on the same rectangle of the full render.
+
+### Turntable evidence can be one image copied four times
+
+The project's turntable gate passes one PNG filed under four azimuth labels. Hash every capture, reject repeats unless each has its own recorded camera transform (a truly symmetric part may give equal pixels). A round that changes exposure, light or framing to save a candidate does not count. [`procedural_evidence.md:47`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/review/procedural_evidence.md#L47)
+
+- Solves: An agent can satisfy a multi-view gate without multiple views.
+- Check: Feed the same file four times; the script must fail.
+
+### Axial length of a stepped round part from two rims, with abstain limits
+
+With rim major and minor diameters a, b and centre separation s: length/diameter = |s| / sqrt(a² − b²). Require each rim: 6 points over 120°, 32 px across, b/a 0.20-0.90, ellipse residual 2 px at 512. Abstain if the solution interval is wider than 0.20 or independent check points do not improve by both 1 px and 20 %. [`single-image-reconstruction.md:54`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L54)
+
+- Solves: One picture gives depth badly; visible circles give a ratio.
+- Check: Synthetic cylinder with known length recovered within 0.03.
+
+### Changing a part's length moves its ends and children differently per geometry type
+
+For a centred cylinder, changing height only moves both ends by half; also move the pivot +ΔL/2, children at near/far end by −ΔL/2 and +ΔL/2. An endpoint-defined cylinder ignores height (ends move 0/0). A lathe scaled twice gave −0.058/+0.158 instead of 0/+0.1. Test by measuring rebuilt world vertices, child anchors, a downstream sibling and an unrelated part. [`single-image-reconstruction.md:179`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L179)
+
+- Solves: A spec diff looks right while the runtime mesh is wrong.
+- Check: World positions near/far 0/+ΔL within 1e-6, no sideways drift.
+
+### The camera solver reports 'converged' on a small step, and confidence 0.95 follows
+
+The 7-parameter damped least squares returns converged when the RMS is below 1e-6 px OR when an accepted step is tiny (≤1e-8 after scaling). The result's confidence is 0.95 for any 'converged' status, whatever the residual. Its degeneracy test rejects only collinear points, so coplanar landmarks pass although its guide asks for non-coplanar ones. [`camera_fitting_solver.py:65`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage1_intake/camera_fitting_solver.py#L65)
+
+- Solves: An agent trusts a camera that does not fit.
+- Check: Gate on the final reprojection error in pixels, not status or confidence; reject coplanar sets yourself.
+
+### Admit a reference picture before using it as truth
+
+Reject before any work: short side under 64 px; foreground below 0.05 or above 0.97 of the frame; largest connected blob under 0.60 of foreground (on a 96-cell grid); perceptual-hash distance 6 or less to an admitted picture (adds nothing); or undecodable. Return the reason with each rejection. [`check_reference_admission.py:34`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage1_intake/check_reference_admission.py#L34)
+
+- Solves: Scores against an empty or broken mask are meaningless.
+- Check: Feed a blank, a cluttered and a duplicate picture; each is refused with its reason.
+
+### Intake refusals and the questions to ask
+
+Refuse: ambiguous target, a scene instead of an object, main shape hidden or blurred or transparent, demand for exact dimensions, smoke, liquid, caustics or lace. For people: do not reject for hair or folds; ask which style (7.5, 5-6 or 2-3 heads), whether maximum likeness is wanted, and ask for front, side, back, a neutral background, higher resolution and close-ups. With one poor view say likeness cannot be promised and offer a stylised fallback. [`validation_rubric.md:50`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/intake/validation_rubric.md#L50)
+
+- Solves: Sets honest scope before work.
+- Check: The first reply names the class, the missing views and the style choice.
 
 ### Keep hair, decals and panels rigid; automatic weights give hair neck weight
 
@@ -481,6 +581,104 @@ Sample base and tip at absolute past times. Break the run where the two end swee
 - Solves: Bow-tie quads and recoil wipe out the ribbon.
 - Check: Trail a thrust, a reversal and a recoil.
 
+### A head rubric made only of measurable weighted rows
+
+Write 5 rows with weights summing to 10 (frame widths 3.0, eye placement 2.5, facial flatness 1.5, appendage silhouette 1.5, threat details 1.5), each with a full-marks range (about ±0.02 head units) and a zero condition; pass is above 9. Rank features by how little error destroys the likeness, and list expected failures with sign and fix. [`head_construction.md:262`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/character/head_construction.md#L262)
+
+- Solves: A score of 9 means something only if each row is a measurement.
+- Check: A script computes rows 1-3 from the model bounds without rendering.
+
+### Separate a dark object from a dark backdrop by hue and saturation, filled from the corners
+
+Flood-fill the background inward from the image corners with a compound test, not a brightness threshold. The worked rule for a navy studio backdrop against black horns was b−r ≥ 13 and max &lt; 78 and saturation > 0.32. Filling keeps enclosed dark regions (pupils, mouth) as foreground. A lowest-foreground-pixel scan for the feet picked the cast shadow and moved the head count from 3.2 to 3.7. [`head_construction.md:18`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/character/head_construction.md#L18)
+
+- Solves: A plain threshold eats dark parts and takes shadows as anatomy.
+- Check: Overlay the mask on the picture; horns and pupils stay, shadow is out.
+
+### Before scoring a dark colour region, check whether the reference dark is material or shading
+
+Bucket the reference's dark pixels by min(r,g,b). A material clusters near black (32.9 % near-black on the wing); cavity shading spreads mid-grey (ear: 14 % near-black, peak 60-79). Concave unlit features are report-only; otherwise the agent paints a material to match a shadow. [`divine_eye_microscope.md:163`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/review/divine_eye_microscope.md#L163)
+
+- Solves: Prevents inventing a dark material.
+- Check: Histogram of min channel inside the region.
+
+### The orthographic shortcut is off by 3 to 11 % and fails on small round rims
+
+Computed on a synthetic stepped cylinder: the weak-perspective formula was 3.1 % low at 10° field of view and 11.5 % low at 30°. With ±1 px marking error the answer spread was 0.024 for a 200 px rim at b/a 0.5 but 0.27 for a 64 px rim at b/a 0.9, although both pass the pixel floors. [`single-image-reconstruction.md:202`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L202)
+
+- Solves: Tells when to fit the perspective and when to ask for a better view.
+- Check: Repeat the fit with marks moved ±1 px and report the interval.
+
+### Score with one scale and shift, fixed once from the input view
+
+Register the candidate by view-plane translation and one positive uniform scale taken from one rim in the input picture; apply that same transform to all views. No yaw, roll, depth shift or stretch, no per-model auto-frame. A cylinder 30 % too long and tilted 18° to hide it scored IoU 0.64 under this rule and 1.00 when correct. [`single-image-reconstruction.md:124`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L124)
+
+- Solves: Free pose optimisation at scoring hides length errors.
+- Check: Make the tilted long control; it must fail.
+
+### The evaluator must strip the candidate's lights and cameras
+
+A model factory that sets its own lights, environment or exposure can change its own score. Import only geometry and materials into one scorer-owned scene and remove all nested lights and cameras; reject scene-side overrides. Never tune exposure to rescue a candidate. [`single-image-reconstruction.md:126`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/docs/design/single-image-reconstruction.md#L126)
+
+- Solves: Look-dev rigs inflate or hide material faults.
+- Check: Add a bright light to the model; ID masks and colour differences must not change.
+
+### Hair versus skin: Otsu split plus a separation test
+
+Split head-region luminance with Otsu, then require class gap ≥ 12 levels and gap ÷ (sum of both standard deviations) ≥ 2.0; otherwise report no hair/skin split. Any single broad population gives about 1.73; a bald render measured 1.12, haired reference views 2.45-4.18. A fixed percentile was a trap (38 % hair by construction). Hair is taken as the darker class, so light hair on darker skin needs another test (my reading). [`extract_hair_evidence.py:66`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage1_intake/extract_hair_evidence.py#L66)
+
+- Solves: Otsu always returns a split, even on a bald head.
+- Check: Run on a bald render: it must answer no split.
+
+### Box-blur de-lighting also flattens real colour differences
+
+The de-light step multiplies each pixel by median luma ÷ box-blurred luma (radius = short side/20, clamped 6-48; strength 0.6; factor 0.35-2.6). No mask is used, so backdrop and dark materials enter the blur and dark hair or cloth is brightened as if shadowed. Its confidence is capped at 0.72. Treat the output as a guess and compare beside the source. [`delight_albedo.py:239`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage1_intake/delight_albedo.py#L239)
+
+- Solves: Colours sampled from a 'de-lit' picture can be wrong.
+- Check: De-light a flat two-tone test card: tones should not converge near the border.
+
+### Intake observation in fixed layers, facts before inferences
+
+Before any code, write: identity and confidence; overall form and symmetry; macro, meso, micro parts; spatial relations as subject-predicate-object with contact type; materials; colour and finish; identity marks; what the view does not show. Use object-space words (front, proximal), not left of the photo. Each unknown becomes a listed item that may justify asking for input. [`image_analysis.md:15`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/intake/image_analysis.md#L15)
+
+- Solves: Agents glance once and jump to code.
+- Check: Every layer has an entry and every unknown is listed before the spec.
+
+### A measure-only lane for private pictures
+
+If the user allows local measurement but not viewing, decide that before the first read: no model vision, previews, crops or copies, only tools the user named, one access-log row per read, and the visual gate reports unmeasured so the result is at most a draft. A resumed run keeps the lane. [`procedural_decisions.md:48`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/grimoire/intake/procedural_decisions.md#L48)
+
+- Solves: Skills that say 'look at the image first' would leak a private photo.
+- Check: The log has no pixel data and no unapproved tool.
+
+### Check a generator's model file for outside references before importing it
+
+Before opening a generated glTF, GLB or OBJ in Blender, list buffer, image, mtllib and map paths. Refuse absolute paths, URL schemes, '..' (also after percent decoding) and anything that resolves, following symlinks, outside the generation's own folder. The GLB type is sniffed by its magic bytes, not the suffix. [`_common.py:205`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/textured/_common.py#L205)
+
+- Solves: A downloaded asset can make the importer read or fetch other files.
+- Check: A test file with an absolute buffer URI is refused.
+
+### Comparison score aligned on each figure's own box cannot see size or place
+
+The scene metric crops reference and render each to its foreground box, resamples both to 192×192 and computes silhouette overlap and interior difference. Position, overall scale and aspect stretch are removed before comparing. Gate placement separately (per object box overlap, height in metres). [`measure.py:212`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage6_compose/measure.py#L212)
+
+- Solves: A scene with everything shifted or stretched can score high.
+- Check: Stretch the render 1.3× in width; this score barely moves.
+
+### Place objects from one picture with few choices, then drop them on support
+
+Camera fitted from landmarks with one real metric span; object depth = relative depth ÷ anchor relative depth × anchor depth; position = ray through the bottom centre of its box at that depth; size picked from low, middle, high of a class height range; yaw from 8 steps. Then cast rays down from the lowest vertices and shift so the object rests on its support, resolving supports in dependency order and failing on cycles. [`placement.py:439`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage6_compose/placement.py#L439)
+
+- Solves: Limits what a model can invent in a scene layout.
+- Check: Gap to support is 0 and no crossing triangles.
+
+### Turntable render setup that scales with the model
+
+Views at 0, ±45, 90 and 180°, three area lights turned with the camera (key −40°/30° up 350 W, fill 45°/10° 120 W, rim 160°/35° 250 W) with energy times (height/1.8)², 85 mm lens, grey 0.42 world, Standard view transform, exposure −0.6; distance fits half height and half width with 1.12 margin. [`render.py:115`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/textured/render.py#L115)
+
+- Solves: Same look for any model size, so reviews compare.
+- Check: A 0.2 m and a 2 m copy render with equal brightness.
+
 ### Skinned meshes need frustumCulled=false or a bounds update in three.js
 
 The bounding sphere of a SkinnedMesh is computed at rest, so a limb swung outside it makes the whole mesh vanish at screen edges. The generator switches culling off for skinned meshes. [`generate_threejs_factory.py:2316`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage3_build/generate_threejs_factory.py#L2316)
@@ -516,7 +714,18 @@ glTF splits vertices at UV seams, so raw non-manifold counts inflate (43,462 aga
 - Solves: Raw counts cause needless repair passes.
 - Check: Report both counts.
 
+### Interpenetration test with containment by solid angle
+
+First box trees and triangle-triangle interval crossing (touching is not penetration). Then for closed shells, sum the solid angle of all triangles seen from a point; |angle| > 2π means inside. It handles points where rays would hit vertices or edges. Inconsistent winding raises an error instead of returning zero. [`geometry.py:169`](https://github.com/img2threejs/img2threejs/blob/6516ceb7fe9f8ea78c2da9cfffde00b7dc695186/forge/stage6_compose/geometry.py#L169)
+
+- Solves: Triangle crossing misses a part fully inside another.
+- Check: A small cube inside a big one reports 1; two touching cubes report 0.
+
 ## What nobody has read
 
-- tests/vfx-host.test.mjs after line 200, tests/vfx-wind.test.mjs 476-546 partly, tests/vfx-polish*.mjs, tests/vfx-energy*.mjs, tests/vfx-matter*.mjs, tests/*-scene.mjs, forge/tests/test_vfx_director.py: unit and probe code; mostly unread
-- runtime/vfx/index.mjs, forge/vfx/brief.py, iterate.py, _io.py, export_catalogue.mjs: wiring and file handling
+- forge/_shared (route, decision, state machinery): workflow plumbing, outside this packet
+- grimoire/intake/routing.md, scripts.md: routing text
+- forge/stage1_intake extract_pbr_evidence, probe_glb, label_glb_nodes, material_region_analysis, extract_part_color_recipe, analyze_texture, bind_detail_properties, gradient stops, most of extract_landmarks: budget
+- forge/stage0_route except decomposition.py: host routing
+- forge/textured rest of _chain, generate, inspect, jev_backend, normalize already read: partly read by first reader
+- stage6 runtime.mjs, measure_runtime.mjs, request.py; forge/stage2 spec author; forge/tests; docs/pipelines: budget or outside packet

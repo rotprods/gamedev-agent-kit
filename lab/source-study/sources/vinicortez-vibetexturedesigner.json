@@ -6,10 +6,10 @@
  "why": "Code plus measured numbers for masks, wear shares and texture checks; small enough to reuse in parts.",
  "read": {
   "text_kb": 2140,
-  "read_kb": 302,
+  "read_kb": 729,
   "files": 209,
-  "opened": 30,
-  "whole": 22
+  "opened": 38,
+  "whole": 26
  },
  "date": "2026-12-31",
  "graph": {
@@ -91,6 +91,60 @@
     "label": "Material fetch",
     "does": "downloads CC0 materials",
     "file": "tools/fetch_material.py"
+   },
+   {
+    "id": "spectrum-grain",
+    "label": "Spectrum grain",
+    "does": "adds only the missing grain per octave",
+    "file": "tools/vtd_spectrum.py"
+   },
+   {
+    "id": "spectra-table",
+    "label": "Measured spectra",
+    "does": "std per octave per material",
+    "file": "library/spectra.json"
+   },
+   {
+    "id": "conditions",
+    "label": "Conditions table",
+    "does": "wear and exposure amounts per condition",
+    "file": "library/conditions.json"
+   },
+   {
+    "id": "wear-builder",
+    "label": "Wear builder",
+    "does": "turns a condition into ordinary layers",
+    "file": "tools/vtd_wear.py"
+   },
+   {
+    "id": "recipe-lint",
+    "label": "Recipe lint",
+    "does": "finds keys that do nothing",
+    "file": "tools/vtd_recipe.py"
+   },
+   {
+    "id": "compositor",
+    "label": "Layer compositor",
+    "does": "masks and layers into PBR maps",
+    "file": "tools/layer_composite.py"
+   },
+   {
+    "id": "grunge",
+    "label": "3D grunge",
+    "does": "procedural fields on the position map",
+    "file": "tools/vtd_grunge.py"
+   },
+   {
+    "id": "compare",
+    "label": "Compare",
+    "does": "spots, places, shapes against a reference",
+    "file": "tools/vtd_compare.py"
+   },
+   {
+    "id": "reference",
+    "label": "Reference reader",
+    "does": "regions and region stats from an asset",
+    "file": "tools/vtd_reference.py"
    }
   ],
   "edges": [
@@ -183,6 +237,66 @@
     "to": "composite",
     "rel": "checks",
     "why": "repeat in tiles"
+   },
+   {
+    "from": "spectra-table",
+    "to": "spectrum-grain",
+    "rel": "feeds",
+    "why": "targets per octave"
+   },
+   {
+    "from": "spectrum-grain",
+    "to": "compositor",
+    "rel": "draws",
+    "why": "grain detail"
+   },
+   {
+    "from": "conditions",
+    "to": "wear-builder",
+    "rel": "configures",
+    "why": "amounts"
+   },
+   {
+    "from": "wear-builder",
+    "to": "compositor",
+    "rel": "feeds",
+    "why": "layers"
+   },
+   {
+    "from": "recipe-lint",
+    "to": "compositor",
+    "rel": "checks",
+    "why": "before the run"
+   },
+   {
+    "from": "grunge",
+    "to": "compositor",
+    "rel": "feeds",
+    "why": "masks"
+   },
+   {
+    "from": "compositor",
+    "to": "compare",
+    "rel": "feeds",
+    "why": "textures"
+   },
+   {
+    "from": "compositor",
+    "to": "check",
+    "rel": "feeds",
+    "why": "textures and masks"
+   },
+   {
+    "from": "check",
+    "to": "compare",
+    "rel": "calls",
+    "why": "spot measures"
+   },
+   {
+    "from": "reference",
+    "to": "compare",
+    "rel": "feeds",
+    "why": "regions"
    }
   ]
  },
@@ -384,20 +498,332 @@
    "file": "skills/vtd-texturing/references/recipe.md",
    "line": 26,
    "value": 2
+  },
+  {
+   "title": "Measure grain as energy per octave",
+   "kind": "technique",
+   "text": "Blur the map with Gaussians of sigma 0.6, 1.2, 2.4 ... 77 texels (at 2048). Each band is the difference of two successive blurs. Take its std in 64-texel tiles of flat unmarked surface and keep the median over tiles. Do it for L*, roughness x100 and normal tangent x x100. Eight numbers per channel then describe a material's grain, and a generated map can be compared band by band.",
+   "why": "A mottle plus white noise has energy only at both ends and looks like clouds with salt. Scans have similar energy in all octaves.",
+   "how_to_check": "Run the same statistic on a scan and on the generated map and compare the eight numbers.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_spectrum.py",
+   "line": 167,
+   "value": 5
+  },
+  {
+   "title": "Add only the grain that is missing",
+   "kind": "technique",
+   "text": "Before adding noise, measure the layer's own per-octave std on covered texels. Add per octave sqrt(max(target^2 - present^2, 0)). A scan or rich material gets little and a flat fill gets all. The mesh's normal map is counted as present relief.",
+   "why": "Adding full grain on top of a scan doubles it.",
+   "how_to_check": "Re-measure after: each octave should be near the target, not above it.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_spectrum.py",
+   "line": 511,
+   "value": 5
+  },
+  {
+   "title": "Stop colour and gloss grain at about 60 texels",
+   "kind": "trap",
+   "text": "A measured spectrum also holds large octaves. Those came from ageing, shelter and handling on the scan. Replayed as noise they made camouflage on a cardboard box and a ceramic pot. For colour and roughness, cap octave 6 (sigma 19 texels) at 1.2 times the median of the five finer ones and zero octaves 7 and 8. Large tone must come from masks that follow the form.",
+   "why": "Stops camouflage patches from a spectrum match.",
+   "how_to_check": "Look at the map blurred by 40 texels: only form-driven shapes should remain.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_spectrum.py",
+   "line": 149,
+   "value": 5
+  },
+  {
+   "title": "Compare marks by four kinds, in Lab",
+   "kind": "check",
+   "text": "On L*, with window sizes as shares of object size: a fleck is more than 6 L* from a 0.025 local mean; a cloud is where a 0.006 median, lightly blurred, is more than 4 L* from a 0.12 mean. Count pale/dark flecks and clouds per region; for roughness use 0.08 and 0.06. Critical when shares differ by more than 1 point and the ratio (with 0.4 % floor) leaves 0.5-2.0; medium above 0.5 point and outside 0.67-1.5.",
+   "why": "One distance score hides which kind of mark is wrong.",
+   "how_to_check": "A flat fill must score 'too few' in every kind the reference has.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_compare.py",
+   "line": 73,
+   "value": 5
+  },
+  {
+   "title": "Gloss and tone must follow the form",
+   "kind": "technique",
+   "text": "Add layers driven by baked form before any wear: shelter (baked shelter map times noise of 0.05 m) makes covered places darker and rougher; touch (up-facing and wide convex curvature, minus shelter) makes them smoother; ground (lowest part, fading by 0.35 of height, capped at 0.5 m) is dull. In a review the form explained 30 to 66 % of the large gloss changes of scanned originals and almost nothing of the generated ones.",
+   "why": "One gloss over a whole prop looks airbrushed.",
+   "how_to_check": "Regress blurred roughness on AO, up-facing, curvature and height for yours and a scan.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_wear.py",
+   "line": 156,
+   "value": 5
+  },
+  {
+   "title": "Calibrate checks on originals, flat fills and random clouds",
+   "kind": "process",
+   "text": "Each limit in the checker carries the range it was set from: scanned originals against known bad builds. Large tone that follows shape: originals 5-66 %, random fields 0-3 %. Soft blobs without detail on paint: originals 0-37 %, camouflage 91-94 %, limit 55 %. A check ships only when both sides of the gap were measured.",
+   "why": "Invented thresholds pass bad work or fail good scans.",
+   "how_to_check": "For each new check, run it on a scan, a flat fill and a random-cloud texture.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_check.py",
+   "line": 134,
+   "value": 5
+  },
+  {
+   "title": "Lint recipes: a misspelt key does nothing silently",
+   "kind": "check",
+   "text": "Before compositing, list for every place (layer, mask, noise, fill, detail) the keys it reads. Warn on unknown keys with the nearest name, on 'fill' beside 'material', on a mask key without a mask, and on a detail with no swing. Errors: unknown op, map or layer name. 13 of 30 details in one recipe changed nothing.",
+   "why": "An agent believes its edit worked because nothing failed.",
+   "how_to_check": "Write 'octave' for 'octaves': one line must name it.",
+   "engines": "any JSON-driven tool",
+   "file": "tools/vtd_recipe.py",
+   "line": 153,
+   "value": 5
+  },
+  {
+   "title": "Old surfaces have far more gloss and normal grain",
+   "kind": "number",
+   "text": "Std per octave measured on scans, finest first. New paint: roughness x100 about 0.3-0.4, normal x100 0.40 falling to 0.04. Aged paint (a jerrycan): roughness 2.7-3.2 in every octave, normal 5.4 falling to 0.22, colour L* 0.5-0.7 against 0.17-0.29 new. So ageing raises roughness grain about 8 times but colour grain only about 3 times.",
+   "why": "Aged looks made with colour noise only stay plastic.",
+   "how_to_check": "Measure std of roughness per band on your map against these rows.",
+   "engines": "any PBR texture pipeline",
+   "file": "library/spectra.json",
+   "line": 5,
+   "value": 4
+  },
+  {
+   "title": "One noise drives colour, gloss and height",
+   "kind": "technique",
+   "text": "Each octave mixes three independent noises through a Cholesky root so the channels correlate: colour takes 0.70, roughness 0.87 and height 0.75 of a common noise, with roughness sign reversed. A darker fleck is then rougher and lower. Measured on scans at 2-16 texels: L* vs roughness -0.6, L* vs height +0.24 to +0.62, roughness vs height -0.30 to -0.75.",
+   "why": "Independent noise per channel reads as three unrelated films.",
+   "how_to_check": "Correlate the high-passed channels in pairs; the signs must match.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_spectrum.py",
+   "line": 58,
+   "value": 4
+  },
+  {
+   "title": "Grain must gather in places",
+   "kind": "number",
+   "text": "On calm places of 12 scans the marks of one octave have a kurtosis of 5 to 17 at one texel and 3 to 5 at 30 texels. Gaussian noise has 3 everywhere and reads as felt. Multiply each finer octave by a strength field built from the larger octaves, close to an exponential with mean square 1, with per-octave spread from 1.0 (fine) to 0.25 (coarse).",
+   "why": "Even noise looks synthetic even when its spectrum matches.",
+   "how_to_check": "Kurtosis of the finest band: near 3 is too even.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_spectrum.py",
+   "line": 65,
+   "value": 4
+  },
+  {
+   "title": "Vary colour along its own hue, not across",
+   "kind": "technique",
+   "text": "Work in CIE Lab. Variation moves lightness and saturation along the colour's own a*b* direction, turned up to about 15 degrees toward red (measured 0-35 degrees on 13 scans). Two equal random a and b axes gave pink and green camouflage. Near grey the step shrinks: it is scaled by min(1, 0.15 + chroma/18).",
+   "why": "Random per-channel or a/b noise creates rainbow speckle.",
+   "how_to_check": "Scatter plot a*, b* of one material: a thin line through the hue, not a disc.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_spectrum.py",
+   "line": 460,
+   "value": 4
+  },
+  {
+   "title": "Level each part before counting clouds",
+   "kind": "trap",
+   "text": "A dark part beside a light part is counted as a large cloud. A flat fill with no mark read 15.9 % pale and 18.9 % dark clouds, while the original read 13.3 and 18.9. Shift every part (material id) to the object's median before spot detection.",
+   "why": "Otherwise cloud shares measure the colour scheme, not wear.",
+   "how_to_check": "Run the detector on a flat fill per part: it must report about zero.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_compare.py",
+   "line": 187,
+   "value": 4
+  },
+  {
+   "title": "Measure the shape and strength of flecks",
+   "kind": "check",
+   "text": "Streakiness is the coherence of the structure tensor of the fleck mask: 0 round dots, near 1 scratches, weighted by edge energy. Also take the mean L* step of the flecks and the chroma they lose. Flag a streak gap over 0.04/0.08, a step ratio over 1.3/1.6, and pale flecks that lose 1.15/1.3 times more chroma than the reference's.",
+   "why": "Counts can match while the result has white round salt where the reference has faint faded scratches.",
+   "how_to_check": "Feed dots and then lines of equal area: streak goes from near 0 to near 1.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_compare.py",
+   "line": 318,
+   "value": 4
+  },
+  {
+   "title": "Large tone must follow the shape as much as the reference",
+   "kind": "check",
+   "text": "Average colour and roughness over blocks of 32 texels inside one part. Fit them on height, AO, far AO, curvature and facing direction, weighted down for unseen texels. The explained share must be at least 0.5 of the reference's when the reference has 0.15 or more. The spread must stay under 1.6 times the reference's plus 0.5 L* or 0.01 roughness.",
+   "why": "Dirt and fading placed by noise look scattered without cause.",
+   "how_to_check": "A random-noise version of the texture must fail.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_check.py",
+   "line": 1394,
+   "value": 4
+  },
+  {
+   "title": "Calm places keep their grain, marks gather",
+   "kind": "number",
+   "text": "In real textures the calmest tenth of a part keeps 0.3 to 0.9 of the usual 1-2 texel grain, while marks of 4-32 texels vary across the part (coefficient of variation at least 0.3, or 0.6 of the reference's). Blurring calm places was wrong: leather kept 0.43 of its grain against 0.90.",
+   "why": "Uniform marks look generated; blurred calm places look low-res.",
+   "how_to_check": "Measure both per part in 32-texel blocks.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_check.py",
+   "line": 930,
+   "value": 4
+  },
+  {
+   "title": "Paint chips need a halo",
+   "kind": "number",
+   "text": "Around a chip, metal shows through for about 3 mm, fading; as crumbling grains of 2.5 mm noise, not a blurred ring. The paint within 5-15 mm is darker, greyer and often rougher. A 1 mm lip stands just outside. Break the ring with noise of 8 mm.",
+   "why": "A chip cut by one mask edge looks like a sticker.",
+   "how_to_check": "Profile colour and metalness across a chip edge.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/layer_composite.py",
+   "line": 2092,
+   "value": 4
+  },
+  {
+   "title": "A film must not write a flat normal",
+   "kind": "trap",
+   "text": "A dirt or dust fill carried a flat normal. Blended at 0.5 opacity it removed half of a scan's relief under every dirty place. A film writes colour and roughness only; it leaves normal and height below untouched.",
+   "why": "Silent loss of relief under dirt.",
+   "how_to_check": "Difference the normal map with and without the dirt layer.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/layer_composite.py",
+   "line": 2546,
+   "value": 4
+  },
+  {
+   "title": "Centre detail noise on the mesh texels only",
+   "kind": "trap",
+   "text": "A detail swing is centred on its mean. Taken over the whole map, the zeros in empty UV space pulled the mean down and made every part 8 to 15 % paler, more with looser UVs. Compute means, quantiles and contrast over covered texels, per part.",
+   "why": "A wrong albedo that depends on UV packing.",
+   "how_to_check": "Same recipe on tight and loose UVs: same median colour.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/layer_composite.py",
+   "line": 2274,
+   "value": 4
+  },
+  {
+   "title": "Keep coverage when the noise changes",
+   "kind": "technique",
+   "text": "Before applying levels, remap a new noise to the quantiles of the old one (257 steps, order kept). Thresholds then cover the same share of any object. For a chosen share, remap to a normal distribution. Octaves finer than 2 texels are dropped.",
+   "why": "Swapping noise style or adding octaves silently changes how much wear there is.",
+   "how_to_check": "Coverage at fixed levels before and after.",
+   "engines": "any procedural mask",
+   "file": "tools/vtd_grunge.py",
+   "line": 206,
+   "value": 4
+  },
+  {
+   "title": "Score where marks are, apart from how many",
+   "kind": "check",
+   "text": "Blur both spot masks by 0.03 of object size. Report the correlation of the two density maps, and the share of result spots sitting where reference density is under a quarter of its mean. Critical if that share is over 0.5, or correlation is under 0.25 and share over 0.3. Ignore correlation for even grain. If the result was made from one photo or text, drop position and judge amounts on the whole object.",
+   "why": "Equal counts in wrong places still look wrong; an unfair position test can never pass.",
+   "how_to_check": "Shuffle the mask by UV islands: counts stay, misplaced rises.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_compare.py",
+   "line": 377,
+   "value": 3
+  },
+  {
+   "title": "Delete old renders and check files, not exit codes",
+   "kind": "trap",
+   "text": "Blender ends with code 0 when its Python script fails. The review deletes the earlier pictures first, runs one identical command for result and reference (only the texture folder differs) and fails if any expected picture is missing.",
+   "why": "A stale picture from the last version stands in for a failed render.",
+   "how_to_check": "Break the script on purpose: the run must fail.",
+   "engines": "Blender",
+   "file": "tools/vtd_compare.py",
+   "line": 790,
+   "value": 3
+  },
+  {
+   "title": "Change roughness as a share of the headroom",
+   "kind": "technique",
+   "text": "An exposure term gives a gloss value g. Add g*(1 - r) if g is positive and g*r if negative, where r is the part's roughness, then round to 0.02. Parts with the same change share one layer.",
+   "why": "A fixed offset clips on matte parts and overshoots on glossy ones.",
+   "how_to_check": "Roughness stays inside 0..1 for any base without clipping.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_wear.py",
+   "line": 174,
+   "value": 3
+  },
+  {
+   "title": "Scale wear by coverage, cap at 0.6, spill into opacity",
+   "kind": "technique",
+   "text": "A condition gives each effect a number times the user's amount. It multiplies the mask's share, count or area, not the opacity. A share is capped at 0.6 of the surface; the excess multiplies opacity up to 1. When both are full the tool prints that it stopped, and when a requested effect draws on no part it prints why.",
+   "why": "An agent asks for 3x wear and silently gets 1.4x, or nothing.",
+   "how_to_check": "Ask for rust on plastic: a line must say why nothing happens.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_wear.py",
+   "line": 321,
+   "value": 3
+  },
+  {
+   "title": "Find drawn hard edges the reference does not have",
+   "kind": "check",
+   "text": "Inside UV islands, 3 texels from the border, a one-texel step of 6 L* or 0.12 roughness is hard if the reference has no half step within 3 texels. Fail an island (2000+ texels) when such texels exceed 1 %, or when those with 7 neighbours in 7x7 total more than 0.5 times the square root of its area. The length test catches blobs that a share hides on large islands (0.3 %).",
+   "why": "Binary dirt masks and splits through dirt.",
+   "how_to_check": "Threshold a dirt mask at 0.5: it must fail.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_check.py",
+   "line": 1322,
+   "value": 3
+  },
+  {
+   "title": "Detect scratches in the normal map by line integral",
+   "kind": "check",
+   "text": "Take normal x,y minus its box mean of radius 6. Average the slope across a line over 17 texels in 12 directions and keep the maximum: grain cancels, grooves add up. A groove reads above 0.03 or 3 times the part's usual, away from bevels. Cut-in scratches covered 1.4-30 % of a part; good builds 0.0-0.5 %, limit 1 %.",
+   "why": "Grain statistics cannot see scratches on leather, board or worn paint.",
+   "how_to_check": "Stamp lines into the height: the share must rise.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_check.py",
+   "line": 739,
+   "value": 3
+  },
+  {
+   "title": "Verify woven cloth by its thread peak",
+   "kind": "check",
+   "text": "On 64-texel Hann-windowed normal tiles, take the strongest FFT peak and its 3x3 neighbours as a share of all power between 2 and 10 texels. Six scanned cloths gave 0.39-0.94, paint, wood and brass 0.08-0.16, white noise 0.02; require 0.3. Threads are 2.6-4.6 texels apart at 2048 and run along the UV axes of each island.",
+   "why": "Cloth with grain but no threads reads as plastic.",
+   "how_to_check": "Run on a noise normal map: about 0.02.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/vtd_check.py",
+   "line": 1556,
+   "value": 3
+  },
+  {
+   "title": "Blur masks inside UV islands",
+   "kind": "trap",
+   "text": "A plain UV blur mixes in empty space and neighbouring islands, which sit elsewhere on the mesh. At 48 px it moved a mask by more than 0.05 on 34 % of one object and drew lines at seams. Average only the run of texels of the same island.",
+   "why": "Seam lines and leaked wear.",
+   "how_to_check": "Blur a mask that is 1 on one island: neighbours stay 0.",
+   "engines": "any PBR texture pipeline",
+   "file": "tools/layer_composite.py",
+   "line": 930,
+   "value": 3
+  },
+  {
+   "title": "Leather grain numbers",
+   "kind": "number",
+   "text": "On a scanned ottoman: cells about 7 x 3.5 mm, crevices 1 mm wide covering a fifth of the surface, walls across the pull wide and strong, walls along it thin, no cell with a flat top. Cells under 5 texels cannot be drawn.",
+   "why": "Plain Voronoi leather looks like bricks or print.",
+   "how_to_check": "Measure crevice share and cell aspect.",
+   "engines": "textures-from-formulas",
+   "file": "tools/vtd_grunge.py",
+   "line": 941,
+   "value": 3
   }
  ],
  "not_read": [
   {
-   "what": "tools/layer_composite.py (most of 3035 lines)",
-   "why": "only dissolve, fades, streaks and crease parts read"
+   "what": "tools/vtd_prop.py, vtd_brief.py, vtd_fast.py, vtd_swatch.py, vtd_image.py",
+   "why": "not opened"
   },
   {
-   "what": "vtd_check.py middle and end, vtd_grunge.py, vtd_spectrum.py, vtd_compare.py, vtd_prop.py, vtd_wear.py, vtd_reference.py, vtd_recipe.py",
+   "what": "tools/layer_composite.py lines 1-640 and 2860-3035, parts of 1-1412 not read by the first reader",
    "why": "budget"
   },
   {
-   "what": "library/masks other than edge_wear and edge_chips, library material/spectra/scan data, examples, tests, rest of src (Rust)",
-   "why": "data, repeats or budget"
+   "what": "tools/vtd_grunge.py lines 331-759, 1151-1714; library/conditions.json 185-357",
+   "why": "budget"
+  },
+  {
+   "what": "tools/vtd_regions.py, vtd_runs-related, vtd_look1.py, examples/, tests/, src/*.rs",
+   "why": "budget or out of packet"
   }
  ]
 }
