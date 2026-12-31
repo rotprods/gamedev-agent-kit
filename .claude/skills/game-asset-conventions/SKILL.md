@@ -68,6 +68,22 @@ python3 $SKILL/scripts/make_texture.py orm T_Rock_ORM.png --ao ao.png --rough h.
 It also makes `cells`, `scratches` and `slopeblur`. Wear covers exactly the `--share` that you ask for. The occlusion is a guess from
 the height, not from rays. Run `check_texture.py --tile` on the result, and look at it: a number cannot say that it looks right.
 
+### Compare the grain with a real texture
+
+A generated texture can pass `check_texture.py` and still be noise. `check_grain.py` measures the contrast at eight sizes, from 0.6 to
+77 texels, and names the fault: flat, plain noise, clouds with salt, blobs or camouflage, soft (blurred or enlarged), rainbow noise.
+
+```bash
+python3 $SKILL/scripts/check_grain.py T_Rock_BC.png
+python3 $SKILL/scripts/check_grain.py T_Rock_BC.png --rough T_Rock_ORM.png:G --normal T_Rock_N.png --reference scan.jpg
+```
+
+Give the reference about the same texels per metre. Roughness and normal fail only against `--reference-rough` and
+`--reference-normal`. Do not pass a packed map or a mask as the picture. Tried on 15 scanned materials and 8 photographs that it had
+not seen: no false alarm, and it named 22 of the 23 when we blurred them by 4 pixels, all of them by 8. It passes camouflage that has
+grain on it, and it can fail a flat painted atlas. A pass does not say that the texture looks right. The method behind it:
+[Textures that match a scan](https://github.com/rotprods/gamedev-agent-kit/blob/main/docs/guides/textures-that-match-a-scan.md).
+
 ## The exported file
 
 Check the `.glb` or `.gltf` itself before an engine opens it. It needs only Python:
