@@ -1,0 +1,446 @@
+{
+ "topic": "bevels-prints",
+ "guide": "bevels-unwraps-and-prints.md",
+ "nodes": [
+  {
+   "id": "principle:bevel-width-meaning",
+   "type": "principle",
+   "label": "Say what bevel width means",
+   "summary": "Width can be chord, slide, depth or percent. With slide d=1 the chord is 1.93 at 30 degrees, 1.41 at 90 and 0.52 at 150, so choose one meaning and select edges by meaning, never by number.",
+   "tags": [
+    "mesh",
+    "bevel"
+   ],
+   "aliases": [
+    "ancho del bisel",
+    "que significa el ancho del biselado",
+    "bisel distinto en cada arista"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "symptom:bevel-crosses-itself",
+   "type": "symptom",
+   "label": "Bevel makes spikes or crossed faces",
+   "summary": "The bevel went past the width where an edge shrinks to nothing, or a notch crossed the outline; a torn solid then makes the next boolean fail with a misleading message.",
+   "tags": [
+    "mesh",
+    "bevel"
+   ],
+   "aliases": [
+    "el bisel hace picos",
+    "caras cruzadas al biselar",
+    "el biselado se rompe"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:bevel-contact-limit",
+   "type": "technique",
+   "label": "Bevel limit from corner velocities",
+   "summary": "Each new corner moves linearly with the amount, so each edge gets t = length / approach. Clamp all selected edges together just under the smallest and report the applied value.",
+   "tags": [
+    "mesh",
+    "bevel"
+   ],
+   "aliases": [
+    "ancho maximo de bisel",
+    "ancho máximo seguro del biselado"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "risk:concave-notch-crossing",
+   "type": "risk",
+   "label": "Edge limit misses a concave notch",
+   "summary": "The edge limit sees only corners joined by an edge: a 10 x 4 plate with a V notch allows 2.0 but crosses itself at 0.08. Test self crossing even when nothing was clamped.",
+   "tags": [
+    "mesh",
+    "bevel"
+   ],
+   "aliases": [
+    "muesca concava al biselar",
+    "muesca cóncava",
+    "el limite no detecta el cruce"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:refuse-broken-bevel",
+   "type": "technique",
+   "label": "Bevel a copy and refuse a broken result",
+   "summary": "No flipped or collapsed triangle, a closed input stays closed, no new self crossing; else return an error naming a point. Count faces again in the exported file.",
+   "tags": [
+    "mesh",
+    "qa"
+   ],
+   "aliases": [
+    "validar el biselado",
+    "malla abierta despues del bisel"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:silent-bevel-fallback",
+   "type": "risk",
+   "label": "Bevel falls back without saying",
+   "summary": "In one engine some selections drop the profile, and a width of 1e-7 or less returns the input as success. Compare cross sections at shape 0.8 and 0.5 and count faces.",
+   "tags": [
+    "mesh",
+    "qa"
+   ],
+   "aliases": [
+    "biselado que no hace nada",
+    "el perfil se ignora"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:smeared-uvs-after-bevel",
+   "type": "symptom",
+   "label": "Texture smeared on the new bevel faces",
+   "summary": "UVs averaged across a seam smear the texture over the faces the bevel creates.",
+   "tags": [
+    "uv",
+    "bevel"
+   ],
+   "aliases": [
+    "textura estirada en el bisel",
+    "uv manchadas al biselar"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:donor-face-uv",
+   "type": "technique",
+   "label": "Bevel UVs from one donor face",
+   "summary": "Fit uv = c0 + cx*x + cy*y per source face and sample each new point from one donor, the largest UV area at a seam; two faces are continuous only if both shared ends agree within 0.0001.",
+   "tags": [
+    "uv",
+    "bevel"
+   ],
+   "aliases": [
+    "conservar las uv al biselar",
+    "uv de una sola cara donante"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:box-projection-orientation",
+   "type": "technique",
+   "label": "Box projection without mirrored text",
+   "summary": "Pick the main axis of each face normal; with Z up V is Z on all walls so courses line up: +X (y,z), -X (-y,z), +Y (-x,z), -Y (x,z). Stretching each face to its own atlas box breaks texel density.",
+   "tags": [
+    "uv",
+    "textures"
+   ],
+   "aliases": [
+    "proyeccion de caja",
+    "proyección de caja",
+    "texto en espejo en las paredes"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:lscm-if-better",
+   "type": "technique",
+   "label": "Keep a solved chart only if better",
+   "summary": "Start from a flat projection as baseline; take the angle preserving solve only with fewer folded triangles, or none and no more stretch. Without seams no chart may end worse than flat.",
+   "tags": [
+    "uv",
+    "mesh"
+   ],
+   "aliases": [
+    "desplegar uv sin pliegues",
+    "lscm con pliegues",
+    "despliegue de uv"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:uv-fold-repair-split",
+   "type": "technique",
+   "label": "Halve charts that still fold",
+   "summary": "Give faces to the nearer of two far faces (step cost rises across creases), split into connected parts and solve again until no triangle folds.",
+   "tags": [
+    "uv",
+    "mesh"
+   ],
+   "aliases": [
+    "partir islas uv plegadas",
+    "islas que se solapan consigo mismas"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:exact-surface-unroll",
+   "type": "technique",
+   "label": "Unroll cylinders and cones exactly",
+   "summary": "Tag faces with the true surface when made: cylinder u = r*angle, v = height; cone a polar map by slant distance and sin of the half angle. A folded triangle means use the solver.",
+   "tags": [
+    "uv",
+    "mesh"
+   ],
+   "aliases": [
+    "desplegar un cilindro",
+    "uv de cono sin distorsion"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:atlas-long-strip",
+   "type": "risk",
+   "label": "Long or L shaped charts waste atlas",
+   "summary": "One long strip sets the scale for the atlas: cut it into bands, try straight cuts on L and ring shapes, keep a cut only if the packed rectangles shrink and nothing folds.",
+   "tags": [
+    "uv",
+    "textures"
+   ],
+   "aliases": [
+    "atlas desperdiciado",
+    "isla muy larga baja la resolucion",
+    "empaquetado de uv malo"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:shaft-does-not-fit",
+   "type": "symptom",
+   "label": "Printed shaft does not fit the hole",
+   "summary": "A hole of N flats is D*cos(pi/N) across (5 mm with 32 sides is 4.976) and each printer makes bores small; one vague tolerance hides both.",
+   "tags": [
+    "printing",
+    "fit"
+   ],
+   "aliases": [
+    "el eje no entra en el agujero",
+    "el agujero impreso sale pequeno",
+    "el agujero impreso sale pequeño"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:fit-calibration-separation",
+   "type": "technique",
+   "label": "Clearance apart from printer correction",
+   "summary": "D_cut = D_shaft + 2*radial clearance + measured undersize, in mm, stored by printer, nozzle, material and bore direction (vertical if axis z >= 0.996, horizontal if <= 0.087). Missing data is reported, not borrowed.",
+   "tags": [
+    "printing",
+    "fit"
+   ],
+   "aliases": [
+    "holgura de impresion 3d",
+    "holgura de impresión",
+    "calibrar la impresora"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:polygon-hole-correction",
+   "type": "technique",
+   "label": "Sides of a round hole from the sag",
+   "summary": "Clear diameter is D*cos(pi/N); for a sag tol on radius R use N = ceil(pi / acos(1 - tol/R)). Dividing by cos(pi/N) compensates, unless the measured undersize already contains it.",
+   "tags": [
+    "printing",
+    "mesh"
+   ],
+   "aliases": [
+    "cuantos lados para un agujero redondo",
+    "compensar agujero facetado"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:print-export-facet-refine",
+   "type": "technique",
+   "label": "Refine curved faces only at export",
+   "summary": "Split tagged curved faces onto the true surface until the gap is at most max(0.01 mm, longest side * 0.0001), split shared edges once, then check closed and no new self crossing.",
+   "tags": [
+    "printing",
+    "export"
+   ],
+   "aliases": [
+    "facetas visibles en la pieza impresa",
+    "refinar malla para imprimir"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:two-colour-part-opens",
+   "type": "symptom",
+   "label": "Two colour print file has open meshes",
+   "summary": "An exporter writing each material of a part as its own 3MF object turns one closed part into two open meshes, and slots above the printer count wrap round silently.",
+   "tags": [
+    "printing",
+    "export"
+   ],
+   "aliases": [
+    "pieza de dos colores abierta en el laminador",
+    "3mf de dos colores"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:per-triangle-material",
+   "type": "technique",
+   "label": "One closed mesh, material per triangle",
+   "summary": "Keep one closed mesh and put the material on each triangle, then check every object has no boundary edge and the material count fits the printer.",
+   "tags": [
+    "printing",
+    "export"
+   ],
+   "aliases": [
+    "material por triangulo",
+    "dos colores sin abrir la malla"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "symptom:part-tiny-in-slicer",
+   "type": "symptom",
+   "label": "Part arrives tiny in the slicer",
+   "summary": "Metres written to STL arrive 1000 times too small, because STL, OBJ, PLY and OFF carry no unit and the reader guesses.",
+   "tags": [
+    "printing",
+    "units"
+   ],
+   "aliases": [
+    "la pieza sale diminuta",
+    "stl en metros",
+    "pieza mil veces mas pequena"
+   ],
+   "evidence": "computed"
+  },
+  {
+   "id": "technique:state-export-unit",
+   "type": "technique",
+   "label": "Pass the unit and read the box in mm",
+   "summary": "3MF and STEP declare units, glTF is metres, STL and OBJ none. Pass the unit, read the file box in mm, and on STEP import use the unit of the geometry context and measure a known side.",
+   "tags": [
+    "printing",
+    "units"
+   ],
+   "aliases": [
+    "unidades al exportar",
+    "unidad del archivo stl o step"
+   ],
+   "evidence": "read"
+  }
+ ],
+ "edges": [
+  {
+   "from": "principle:bevel-width-meaning",
+   "to": "technique:bevel-contact-limit",
+   "rel": "precedes",
+   "why": "Meaning first, then the safe amount."
+  },
+  {
+   "from": "technique:bevel-contact-limit",
+   "to": "symptom:bevel-crosses-itself",
+   "rel": "fixes",
+   "why": "No edge passes through zero length."
+  },
+  {
+   "from": "risk:concave-notch-crossing",
+   "to": "symptom:bevel-crosses-itself",
+   "rel": "causes",
+   "why": "The edge limit does not see it."
+  },
+  {
+   "from": "technique:refuse-broken-bevel",
+   "to": "symptom:bevel-crosses-itself",
+   "rel": "fixes",
+   "why": "A broken result is never handed on."
+  },
+  {
+   "from": "technique:refuse-broken-bevel",
+   "to": "technique:bevel-contact-limit",
+   "rel": "requires",
+   "why": "Build with the clamped amount, then test."
+  },
+  {
+   "from": "risk:silent-bevel-fallback",
+   "to": "technique:refuse-broken-bevel",
+   "rel": "conflicts_with",
+   "why": "A success that changed nothing passes a closed check."
+  },
+  {
+   "from": "technique:donor-face-uv",
+   "to": "symptom:smeared-uvs-after-bevel",
+   "rel": "fixes",
+   "why": "No average across seams."
+  },
+  {
+   "from": "technique:box-projection-orientation",
+   "to": "technique:lscm-if-better",
+   "rel": "alternative_to",
+   "why": "Tiling material versus own atlas."
+  },
+  {
+   "from": "technique:uv-fold-repair-split",
+   "to": "technique:lscm-if-better",
+   "rel": "improves",
+   "why": "Removes folds that remain."
+  },
+  {
+   "from": "technique:exact-surface-unroll",
+   "to": "technique:lscm-if-better",
+   "rel": "alternative_to",
+   "why": "When the true surface is known."
+  },
+  {
+   "from": "risk:atlas-long-strip",
+   "to": "technique:uv-fold-repair-split",
+   "rel": "conflicts_with",
+   "why": "More charts must still pack."
+  },
+  {
+   "from": "technique:fit-calibration-separation",
+   "to": "symptom:shaft-does-not-fit",
+   "rel": "fixes",
+   "why": "Printer error is measured, not guessed."
+  },
+  {
+   "from": "technique:polygon-hole-correction",
+   "to": "symptom:shaft-does-not-fit",
+   "rel": "fixes",
+   "why": "Flats no longer shrink the hole."
+  },
+  {
+   "from": "technique:print-export-facet-refine",
+   "to": "technique:polygon-hole-correction",
+   "rel": "improves",
+   "why": "Finer sides at export only."
+  },
+  {
+   "from": "technique:per-triangle-material",
+   "to": "symptom:two-colour-part-opens",
+   "rel": "fixes",
+   "why": "The mesh is never split."
+  },
+  {
+   "from": "technique:state-export-unit",
+   "to": "symptom:part-tiny-in-slicer",
+   "rel": "fixes",
+   "why": "The size is read back in mm."
+  },
+  {
+   "from": "technique:state-export-unit",
+   "to": "technique:fit-calibration-separation",
+   "rel": "precedes",
+   "why": "Fits need a known unit."
+  },
+  {
+   "from": "technique:refuse-broken-bevel",
+   "to": "technique:donor-face-uv",
+   "rel": "precedes",
+   "why": "UVs are filled on a mesh that passed."
+  },
+  {
+   "from": "technique:state-export-unit",
+   "to": "technique:print-export-facet-refine",
+   "rel": "precedes",
+   "why": "The tolerance is in mm."
+  }
+ ]
+}

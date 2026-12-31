@@ -604,6 +604,117 @@
    "label": "Gaffer",
    "summary": "Blender panel add-on for lights and HDRIs with solo, aim and apply-exposure. Meant for a person at the screen.",
    "evidence": "read"
+  },
+  {
+   "id": "technique:reference-admission",
+   "type": "technique",
+   "label": "Admit the reference picture",
+   "summary": "Refuse an unreadable picture, short side under 64 px, object under 0.05 or over 0.97 of the frame, largest blob under 0.60 of object pixels, or a near duplicate (hash distance 6 or less). A blank and a cluttered one must fail.",
+   "tags": [
+    "asset",
+    "qa"
+   ],
+   "aliases": [
+    "comprobar la foto antes de modelar",
+    "rechazar una imagen mala",
+    "admitir la referencia"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:corner-flood-object-mask",
+   "type": "technique",
+   "label": "Object mask by corner flood fill",
+   "summary": "A brightness threshold eats dark parts on a dark backdrop. Flood fill the background from the corners with a colour test so enclosed dark parts stay, then overlay the mask; a shadow taken as feet changes proportions.",
+   "tags": [
+    "mask",
+    "qa"
+   ],
+   "aliases": [
+    "el recorte se come las partes oscuras",
+    "mascara del objeto",
+    "máscara sobre fondo oscuro"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:converged-camera-not-fitted",
+   "type": "risk",
+   "label": "Solver says converged, camera is wrong",
+   "summary": "One solver reports converged on a tiny step and then confidence 0.95 whatever the error, and accepts points on one plane. Gate on reprojection error in pixels and reject a flat point set yourself.",
+   "tags": [
+    "camera",
+    "qa"
+   ],
+   "aliases": [
+    "la camara converge pero no encaja",
+    "cámara mal ajustada",
+    "confianza alta y error grande"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "technique:visible-footprint-mask",
+   "type": "technique",
+   "label": "Measure a part where the camera sees it",
+   "summary": "A part rendered alone shows surfaces the photo cannot contain: a dark share read 0.436 against 0.224 and spars were wrongly thinned, while visible pixels read 0.189. Use the ID pass mask.",
+   "tags": [
+    "mask",
+    "metric"
+   ],
+   "aliases": [
+    "medir la pieza por separado engana",
+    "solo pixeles visibles",
+    "máscara visible de la pieza"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "risk:copied-turntable-views",
+   "type": "risk",
+   "label": "Turntable views that are one picture",
+   "summary": "A turntable gate passed one PNG filed under four azimuth labels. Hash every capture and reject a repeat unless each has its own recorded camera transform.",
+   "tags": [
+    "qa",
+    "review"
+   ],
+   "aliases": [
+    "la misma imagen en cuatro angulos",
+    "la misma captura en cuatro ángulos",
+    "vistas copiadas en el giro"
+   ],
+   "evidence": "read"
+  },
+  {
+   "id": "risk:score-fooled-by-framing",
+   "type": "risk",
+   "label": "Fit, crop or lights fool the score",
+   "summary": "A fit per view hides a wrong length (a cylinder 30 % too long and tilted scored 0.64 against 1.00), crops to each own box remove size and place, and the model lights can raise a score.",
+   "tags": [
+    "metric",
+    "qa"
+   ],
+   "aliases": [
+    "la puntuacion engana",
+    "la puntuación sube con la pieza torcida",
+    "recorte que oculta el tamano"
+   ],
+   "evidence": "reported"
+  },
+  {
+   "id": "technique:one-fit-for-all-views",
+   "type": "technique",
+   "label": "One shift and scale for every view",
+   "summary": "Fix one shift and uniform scale from the input view for all views, check placement and height apart, and import only geometry and materials into the scoring scene.",
+   "tags": [
+    "metric",
+    "qa"
+   ],
+   "aliases": [
+    "mismo ajuste para todas las vistas",
+    "no recortar cada imagen por su caja"
+   ],
+   "evidence": "idea"
   }
  ],
  "edges": [
@@ -870,6 +981,66 @@
    "to": "tool:blender-cinematic-loops",
    "rel": "part_of",
    "why": "From its render script"
+  },
+  {
+   "from": "technique:reference-admission",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "First step."
+  },
+  {
+   "from": "technique:corner-flood-object-mask",
+   "to": "workflow:picture-to-parts",
+   "rel": "part_of",
+   "why": "Checked when the picture is frozen."
+  },
+  {
+   "from": "technique:corner-flood-object-mask",
+   "to": "metric:silhouette-iou",
+   "rel": "improves",
+   "why": "The outline is only as good as the mask."
+  },
+  {
+   "from": "risk:converged-camera-not-fitted",
+   "to": "technique:camera-match",
+   "rel": "conflicts_with",
+   "why": "A status is not a fit."
+  },
+  {
+   "from": "technique:visible-footprint-mask",
+   "to": "technique:id-pass",
+   "rel": "requires",
+   "why": "The mask comes from it."
+  },
+  {
+   "from": "technique:visible-footprint-mask",
+   "to": "metric:part-colour",
+   "rel": "improves",
+   "why": "Hidden surfaces do not count."
+  },
+  {
+   "from": "risk:copied-turntable-views",
+   "to": "symptom:score-up-picture-same",
+   "rel": "causes",
+   "why": "The gate passes with no new view."
+  },
+  {
+   "from": "risk:score-fooled-by-framing",
+   "to": "symptom:score-up-picture-same",
+   "rel": "causes",
+   "why": "The number moves, the model does not improve."
+  },
+  {
+   "from": "technique:one-fit-for-all-views",
+   "to": "risk:score-fooled-by-framing",
+   "rel": "fixes",
+   "why": "A wrong length can no longer hide."
+  },
+  {
+   "from": "technique:one-fit-for-all-views",
+   "to": "metric:silhouette-iou",
+   "rel": "improves",
+   "why": "Keeps size and place in the score."
   }
  ]
 }

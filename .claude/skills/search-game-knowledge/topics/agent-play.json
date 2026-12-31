@@ -504,6 +504,24 @@
     "wrong size in engine"
    ],
    "evidence": "measured"
+  },
+  {
+   "id": "tool:drive-game",
+   "type": "tool",
+   "label": "drive_game.cjs",
+   "summary": "Plays a browser game on an owned clock with and without each input. Names dead keys, blank or frozen pictures, hangs, page errors, a state that stands still and runs that do not repeat. In the skill playtest-probe. Tried on three small games.",
+   "tags": [
+    "browser",
+    "playtest",
+    "checking"
+   ],
+   "aliases": [
+    "probar un juego de navegador",
+    "jugar solo el juego y ver si responde",
+    "teclas que no hacen nada",
+    "test a browser game automatically"
+   ],
+   "evidence": "measured"
   }
  ],
  "edges": [
@@ -638,6 +656,18 @@
    "to": "tool:check-glb",
    "rel": "measured_by",
    "why": "adds up the memory of the textures"
+  },
+  {
+   "from": "tool:drive-game",
+   "to": "technique:clock-owned-game-driver",
+   "rel": "implements",
+   "why": "it owns the clock, the timers and the random numbers of the page"
+  },
+  {
+   "from": "tool:drive-game",
+   "to": "technique:input-vs-idle-replay",
+   "rel": "implements",
+   "why": "it plays the same plan with and without each input and compares pictures"
   }
  ]
 }
